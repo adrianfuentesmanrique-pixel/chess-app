@@ -50,6 +50,8 @@ import { Students } from './students.js';
 import { SimulUI } from './simul-ui.js';
 import { Activity } from './activity.js';
 import { Survival } from './survival.js';
+import { listNew, markTried, SLIDE_MS as NEWS_SLIDE_MS } from './new-features.js';
+import { showAccountNotice } from './account-notice.js';
 import { logActivity, ActivityFeed } from './activity-log.js';
 import { Notifications } from './notifications.js';
 import { shouldInvite, MAX_ASKS } from './remind-invite.js';
@@ -1427,6 +1429,20 @@ export const Home = {
     $('home-puzzle-board').onclick = () => DailyMissions.goPuzzle();
     $('home-discover-btn').onclick = () => this.goDiscover();
     $('home-discover-board').onclick = () => this.goDiscover();
+    $('home-new-track').onclick = e => {
+      const s = e.target.closest('.home-new-slide');
+      if (s) this.openNew(this.news[+s.dataset.i]);
+    };
+    $('home-new-prev').onclick = () => this.showNews(this.newsAt - 1);
+    $('home-new-next').onclick = () => this.showNews(this.newsAt + 1);
+    $('home-new-dots').onclick = e => {
+      const d = e.target.closest('.home-new-dot');
+      if (d) this.showNews(+d.dataset.i);
+    };
+    // The time stops while the app is in the background and starts again after.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.stopNews(); else if (activeScreen === 'home') this.startNews();
+    });
     $('profile-missions-row').onclick = () => showScreen('home');
     $('home-next-list').onclick = e => {
       const row = e.target.closest('.home-row');
@@ -1501,8 +1517,78 @@ export const Home = {
   // pick through every one of these (drawDiscover only throws when it has none).
   refresh() {
     this.render();
+    this.drawNew();
     this.drawNext();
     this.drawBoards();
+  },
+
+  // ── "¡Nuevo!": a carousel of the features not tried yet (js/new-features.js) ──
+  // One slide per feature, turning every SLIDE_MS while Home is in view; the
+  // active dot fills up as its time runs (the timer). An arrow or a dot moves
+  // by hand and starts the time again.
+  news: [],
+  newsAt: 0,
+  newsTimer: null,
+  async drawNew() {
+    const list = await listNew();
+    const ids = list.map(f => f.id).join();
+    const card = $('home-new');
+    card.classList.toggle('hidden', !list.length);
+    if (!list.length) { this.news = []; this.stopNews(); return; }
+    // Redrawn only when the set changed, so a slide is never jerked back to 1.
+    if (ids !== this.news.map(f => f.id).join()) {
+      this.news = list;
+      this.newsAt = Math.min(this.newsAt, list.length - 1);
+      $('home-new-track').innerHTML = list.map((f, i) =>
+        `<button class="home-new-slide" type="button" data-i="${i}" role="group" aria-label="${i + 1} / ${list.length}">` +
+        `<span class="home-new-row"><span class="home-new-icon" aria-hidden="true">${f.icon}</span>` +
+        `<span class="home-new-text"><b>${esc(t(f.title))}</b><span class="home-sub">${esc(t(f.text))}</span></span></span>` +
+        `<span class="btn primary home-new-btn">${esc(t(f.btn))}</span></button>`).join('');
+      $('home-new-dots').innerHTML = list.length < 2 ? '' : list.map((f, i) =>
+        `<button class="home-new-dot" type="button" data-i="${i}" aria-label="${esc(t(f.title))}"><i></i></button>`).join('');
+      card.classList.toggle('single', list.length < 2);
+    }
+    this.showNews(this.newsAt);
+  },
+  showNews(i) {
+    const n = this.news.length;
+    if (!n) return;
+    this.newsAt = (i + n) % n;
+    $('home-new-track').style.transform = `translateX(-${this.newsAt * 100}%)`;
+    $('home-new-track').querySelectorAll('.home-new-slide').forEach((s, k) => {
+      s.setAttribute('aria-hidden', String(k !== this.newsAt));
+      s.tabIndex = k === this.newsAt ? 0 : -1;
+    });
+    // The fill restarts on the new dot: the class comes off, a frame, back on.
+    const dots = $('home-new-dots').querySelectorAll('.home-new-dot');
+    dots.forEach(d => d.classList.remove('on'));
+    void $('home-new-dots').offsetWidth;
+    dots[this.newsAt]?.classList.add('on');
+    this.startNews();
+  },
+  startNews() {
+    this.stopNews();
+    if (this.news.length < 2 || activeScreen !== 'home' || document.hidden) return;
+    this.newsTimer = setTimeout(() => this.showNews(this.newsAt + 1), NEWS_SLIDE_MS);
+  },
+  stopNews() { clearTimeout(this.newsTimer); this.newsTimer = null; },
+  // How each feature opens. Survival's slide stays until a run is started
+  // (markTried in js/survival.js); one to look at is tried by opening it.
+  openNew(f) {
+    if (!f) return;
+    this.stopNews();
+    if (f.triedOnOpen) markTried(f.id);
+    if (f.id === 'survival') openPuzzleMode('survival');
+    else if (f.id === 'activity') {
+      showScreen('profile');
+      // Profile draws itself after it opens: wait for the card, then bring it up.
+      const go = (tries = 0) => {
+        const el = $('profile-activity');
+        if (el && !el.classList.contains('hidden')) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        else if (tries < 20) setTimeout(() => go(tries + 1), 150);
+      };
+      go();
+    }
   },
 
   // ── "Tu entrenamiento": homework, book, game ──
@@ -1753,6 +1839,7 @@ export function showScreen(name) {
   // on a hidden board and the run "finished" while the player was elsewhere.
   if (name !== 'rush') Rush.stop();
   if (name !== 'survival') Survival.stop();
+  if (name !== 'home') Home.stopNews();
   // The same for a Coordinates run in Learn: its clock does not outlive the screen.
   if (name !== 'endgame') CoordUI.stop();
   // The same for a Pulso board. The match itself goes on without this phone:
@@ -9252,6 +9339,8 @@ async function main() {
     setTimeout(() => Avatars.catchUpCelebrations(), 2500);
     // A run that missed one day: offer a restore (js/rescue.js), once a day.
     setTimeout(() => Rescue.offer().catch(e => console.error('[rescue]', e)), 2000);
+    // A message the team left on this account (js/account-notice.js), once.
+    setTimeout(() => showAccountNotice().catch(e => console.error('[notice]', e)), 1500);
   };
   Auth.onChange(afterAuth);
   // The account can be pulled in before boot gets here (a fast connection, a

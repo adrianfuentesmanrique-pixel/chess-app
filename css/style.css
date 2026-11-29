@@ -185,6 +185,18 @@ button { font-family: inherit; }
   pointer-events: none;
 }
 body.mode-light .watermark { filter: none; }
+/* v263: one logo behind every tab, fixed to the screen, at the size and place
+   Play's intro had it (62% of the column, its right edge a little past the
+   column's). The copies inside the screens are hidden so it never shows twice. */
+.app-watermark {
+  position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none;
+  --wm-w: min(calc(100vw - 20px), 560px);
+}
+.app-watermark .watermark {
+  top: calc(64px + 8vh); right: calc((100vw - var(--wm-w)) / 2 - var(--wm-w) * .08);
+  width: calc(var(--wm-w) * .62); z-index: auto;
+}
+.screen .watermark { display: none; }
 #play-setup, #trainer-setup, #rush-intro, #survival-intro, #blind-start, #base-list-view, #endgame-sections-view, #read-shelf {
   position: relative; isolation: isolate; overflow: hidden;
 }
@@ -1051,6 +1063,63 @@ label.theme-pick-row:first-of-type { font-weight: 700; }
 .home-kael-bubble .kael-quote-cta { display: block; margin-top: 6px; text-align: right; color: var(--gold); font-size: 12px; font-weight: 700; }
 .home-kael-bubble .kael-quote-author { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; text-align: right; }
 .home-kael-bubble.actionable { box-shadow: inset 0 0 0 1px var(--gold); cursor: pointer; }
+/* "¡Nuevo!": one new feature until it is tried (js/new-features.js). The whole
+   card is the button; the gold pill and the gold edge say "new". */
+.home-new {
+  border: 1px solid var(--gold); margin: 0 0 12px; padding-bottom: 10px;
+  background: linear-gradient(135deg, var(--gold-bg), var(--panel) 70%);
+}
+.home-new-pill {
+  display: inline-block; background: var(--gold); color: #102a43; font-weight: 800; font-size: 11px;
+  letter-spacing: .08em; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px;
+}
+/* The slides sit side by side in the track and the track slides; the arrows
+   are small round buttons over the card's two edges. */
+.home-new-stage { position: relative; }
+.home-new-viewport { overflow: hidden; margin: 0 22px; }
+.home-new-track { display: flex; transition: transform .45s ease; }
+.home-new-slide {
+  flex: 0 0 100%; min-width: 0; display: block; text-align: left; font: inherit; color: var(--text);
+  background: none; border: 0; padding: 0 4px; cursor: pointer;
+}
+.home-new-row { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.home-new-icon { font-size: 34px; line-height: 1; flex: 0 0 auto; }
+.home-new-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.home-new-text b { font-size: 16px; }
+.home-new-btn { display: block; width: 100%; margin-top: 10px; text-align: center; }
+.home-new-arrow {
+  position: absolute; top: 32px; transform: translateY(-50%);
+  width: 26px; height: 26px; border-radius: 50%; padding: 0;
+  border: 1px solid var(--gold); background: var(--panel); color: var(--gold);
+  font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer;
+  display: grid; place-items: center;
+}
+.home-new-arrow.prev { left: -6px; }
+.home-new-arrow.next { right: -6px; }
+.home-new.single .home-new-arrow { display: none; }
+.home-new.single .home-new-viewport { margin: 0; }
+/* A dot per slide; the one showing is a longer pill that fills up as its time
+   runs out — the timer. */
+.home-new-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.home-new-dots:empty { display: none; }
+.home-new-dot {
+  width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: color-mix(in srgb, var(--muted) 45%, transparent); overflow: hidden; position: relative;
+  transition: width .3s ease;
+}
+.home-new-dot.on { width: 26px; }
+.home-new-dot i { position: absolute; inset: 0; width: 0; background: var(--gold); border-radius: inherit; }
+.home-new-dot.on i { animation: home-new-fill 6s linear forwards; }
+@keyframes home-new-fill { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .home-new-track { transition: none; }
+  .home-new-dot.on i { animation: none; width: 100%; }
+}
+/* A message the team left on the account (js/account-notice.js). */
+.notice-box { text-align: center; }
+.notice-icon { font-size: 40px; line-height: 1; margin: 4px 0 6px; }
+.notice-text { line-height: 1.5; margin: 6px 0 14px; text-align: left; }
+.notice-box .btn { width: 100%; }
 /* The "Hoy" card: a .profile-card with a gold border. */
 .home-today { border: 1px solid var(--gold); margin-top: 0; }
 .home-today-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }

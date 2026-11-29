@@ -324,6 +324,9 @@
 </div>
 
 <main>
+  <!-- The CTC logo behind every tab, where Play always had it (v263). The
+       per-screen copies inside the screens are hidden by the CSS. -->
+  <div class="app-watermark" aria-hidden="true"><img src="icons/logo-mark.png" class="watermark" alt=""></div>
   <!-- ══════════ HOME ("Inicio") ══════════
        The screen the app opens on, drawn by `Home` in js/app.js; which
        sentence Kael says is chosen in js/home.js. The two rows inside
@@ -336,6 +339,18 @@
            (Home.say in js/app.js): he never speaks from the corner here. -->
       <div id="home-kael-line" class="home-kael-bubble" aria-live="polite"></div>
     </div>
+    <!-- "¡Nuevo!": a carousel of the new features not tried yet
+         (js/new-features.js, drawn by Home.drawNew). The slides turn on a
+         timer; the arrows and the dots move by hand. Hidden when nothing is new. -->
+    <section id="home-new" class="profile-card home-new hidden" aria-roledescription="carousel">
+      <span class="home-new-pill" data-i18n="home_new"></span>
+      <div class="home-new-stage">
+        <div class="home-new-viewport"><div id="home-new-track" class="home-new-track"></div></div>
+        <button id="home-new-prev" class="home-new-arrow prev" type="button" data-i18n-aria="home_new_prev">‹</button>
+        <button id="home-new-next" class="home-new-arrow next" type="button" data-i18n-aria="home_new_next">›</button>
+      </div>
+      <div id="home-new-dots" class="home-new-dots"></div>
+    </section>
     <div id="home-today" class="profile-card home-today">
       <div class="home-today-head">
         <h3 data-i18n="home_today"></h3>

@@ -9,6 +9,19 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v263: "¡NUEVO!" CAROUSEL, ONE LOGO BEHIND EVERY TAB, ACCOUNT NOTICES (2026-11-29).**
+  Home: `#home-new` under Kael — one slide per feature not tried yet
+  (js/new-features.js `NEW_FEATURES`, `listNew`, `markTried`; kv `featuresTried`,
+  synced). Turns every `SLIDE_MS` (6 s) while Home is in view, the active dot
+  fills as the timer; ‹ › and the dots move by hand. `Home.drawNew/showNews/
+  openNew` in js/app.js. Survival leaves once a run starts (survival.js start →
+  markTried); "Tu actividad" leaves when opened (`triedOnOpen`). A NEW FEATURE =
+  an entry at the end of NEW_FEATURES + its i18n keys + a line in Home.openNew.
+  Logo: one `.app-watermark` fixed behind `<main>`; the per-screen
+  `.screen .watermark` copies are hidden. Account notice (js/account-notice.js):
+  the team writes `accountNotice: '<id>'` on users/{uid}; the app shows
+  NOTICES[id] once (seen ids in synced `accountNoticeSeen`). First use:
+  'elo-adjust-2026-11' on the two accounts corrected in v262.
 - **v262: A PUZZLE PAYS RATING ONCE (2026-11-26).** Two accounts reached ~3000 on
   mate-in-1 alone: at 2400+ a phone loads only the top two rating files (29
   mate-in-1 puzzles); once all were solved, `Puzzles.nextPuzzle` served them again
