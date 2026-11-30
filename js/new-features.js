@@ -8,14 +8,13 @@
 // To add one: an entry in NEWS (newest first), its picture at
 // icons/news/<id>.webp (a real screen, 640x360, also listed in sw.js ASSETS),
 // its i18n keys news_<id>_title / _text / _btn, and how it opens in
-// Home.openNew. `kind`: 'feature' or 'update' (sets the label). `hue`: the
-// label's colour. `teacherOnly`: shown only to a teacher. `sample`: the picture
-// uses example names, and says so.
+// Home.openNew. `tag`: the label's i18n key (an update uses news_tag_update
+// with hue 'purple'). `hue`: the label's colour. `teacherOnly`: shown only to
+// a teacher. `sample`: the picture uses example names, and says so.
+// The "Un ELO más justo" update card (v262) was taken out in v265 (Adrian).
 export const SLIDE_MS = 6000;   // how long each card stays before the next
 
 export const NEWS = [
-  // v262: a puzzle pays rating once.
-  { id: 'fairelo', tag: 'news_tag_update', hue: 'purple' },
   // v259: Survival.
   { id: 'survival', tag: 'news_tag_puzzles', hue: 'blue' },
   // v259/v260: the activity history in Profile.

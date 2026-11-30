@@ -1597,7 +1597,6 @@ export const Home = {
       go();
     };
     if (f.id === 'survival') openPuzzleMode('survival');
-    else if (f.id === 'fairelo') showScreen('puzzles');
     else if (f.id === 'activity') toProfile('profile-activity');
     else if (f.id === 'wall') Wall.open();
     else if (f.id === 'restore') toProfile('profile-streak-ladder');

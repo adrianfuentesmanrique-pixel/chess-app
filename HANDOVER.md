@@ -9,6 +9,9 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v265: "UN ELO MÁS JUSTO" CARD TAKEN OUT OF THE CAROUSEL (2026-11-30).** Adrian
+  asked. Its entry, picture, i18n keys and openNew line are gone; the
+  `news_tag_update` label and the purple hue stay for future update cards.
 - **v264: THE NEWS CAROUSEL REDESIGNED, AND ITS CARDS STAY (2026-11-29).** Cards
   like a blog carousel on a navy wave band (inline SVG `.home-new-band`): a real
   screen on top (icons/news/<id>.webp, 640x360, in sw.js ASSETS), a coloured
