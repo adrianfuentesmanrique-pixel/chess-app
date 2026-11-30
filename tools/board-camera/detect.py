@@ -72,7 +72,16 @@ def grow(qs, seed, H, tol=0.18, ctol=0.2):
         if not changed and len(used) >= 2: break
     return H, used
 
+def brighten(img):
+    """A photo taken with the lights off: lift it to a normal exposure so the
+    cream squares read as cream (the colour test is tuned to daylight)."""
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    m = float(np.percentile(g, 90))
+    if m >= 150: return img
+    return cv2.convertScaleAbs(img, alpha=min(8.0, 210.0 / max(m, 1)), beta=0)
+
 def find_board(img, debug=None):
+    img = brighten(img)
     # Strict first; a looser fit only when the strict one finds too little.
     res = None
     for tol, ctol in ((0.18, 0.2), (0.12, 0.13), (0.08, 0.1)):

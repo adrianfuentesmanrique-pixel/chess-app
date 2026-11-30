@@ -13,12 +13,13 @@ scratch instead (--scratch) it scored 74% vs 82% on the first 12 photos.
 
 Needs: opencv-python, torch, torchvision (installed with pip --user).
 """
-import cv2, numpy as np, json, sys, time
+import cv2, numpy as np, json, sys, time, os
 import torch, torch.nn as nn, torch.nn.functional as F, torchvision
 from common import photos, path, out, grid, position, CLS
 from crops import square_crops
 
 SCRATCH = '--scratch' in sys.argv
+VIDEOS = '--videos' in sys.argv   # add every video's squares to each training set
 torch.manual_seed(0); np.random.seed(0)
 dev = 'cuda' if torch.cuda.is_available() else 'cpu'
 
@@ -32,7 +33,17 @@ for f in photos():
     for i in range(8):
         for j in range(8): X.append(c[i, j]); Y.append(CLS.index(g[i][j])); G.append(f)
 X, Y, G = np.array(X), np.array(Y), np.array(G)
-P = np.array([position(g) for g in G])   # the arrangement each square comes from
+# the arrangement each square comes from; 5 is p4 set again at night, held out with it
+P = np.array([4 if position(g) == 5 else position(g) for g in G])
+VX, VY = np.zeros((0,) + X.shape[1:], np.uint8), np.zeros(0, int)
+if VIDEOS:
+    import glob
+    files = sorted(glob.glob(out('video_v*.npz')))
+    parts = [np.load(p) for p in files]
+    VX = np.concatenate([p['X'] for p in parts]); VY = np.concatenate([p['Y'] for p in parts]).astype(int)
+    # which video each square came from: v01 is p1's arrangement (the start)
+    VV = np.concatenate([[os.path.basename(f)[6:9]] * len(p['Y']) for f, p in zip(files, parts)])
+    print(f'video squares: {len(VY)} from {len(parts)} videos', flush=True)
 
 # ── the model ──
 def net():
@@ -86,7 +97,8 @@ def predict(m, x):
 rows = []
 for pos in sorted(set(P)):
     tr = P != pos
-    t0 = time.time(); m = fit(X[tr], Y[tr])
+    vk = (VV != 'v01') if (VIDEOS and pos == 1) else np.ones(len(VY), bool)   # never the tested arrangement
+    t0 = time.time(); m = fit(np.concatenate([X[tr], VX[vk]]), np.concatenate([Y[tr], VY[vk]]), epochs=12 if VIDEOS else 60)
     print(f'position {pos} held out: trained in {time.time() - t0:.0f}s on {tr.sum() // 64} photos', flush=True)
     for ph in sorted(set(G[P == pos])):
         te = G == ph

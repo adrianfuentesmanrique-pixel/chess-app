@@ -2,12 +2,11 @@
 import cv2, numpy as np, json
 from detect import to_img
 
-def camera(H, w, h):
-    """Rotation, translation and focal length from the board homography,
-    principal point at the photo centre."""
+def focal_estimate(H, w, h):
+    """The focal length one board view implies (principal point at the centre),
+    or None. Noisy on a single view: take the median over many (a video)."""
     cx, cy = w / 2, h / 2
-    T = np.array([[1, 0, -cx], [0, 1, -cy], [0, 0, 1]])
-    G = T @ H
+    G = np.array([[1, 0, -cx], [0, 1, -cy], [0, 0, 1]]) @ H
     h1, h2 = G[:, 0], G[:, 1]
     fs = []
     d = h1[2] * h2[2]
@@ -19,10 +18,15 @@ def camera(H, w, h):
         v = -(h1[0] ** 2 + h1[1] ** 2 - h2[0] ** 2 - h2[1] ** 2) / d
         if v > 0: fs.append(np.sqrt(v))
     fs = [f for f in fs if 0.3 * max(w, h) < f < 3 * max(w, h)]
-    f = float(np.median(fs)) if fs else 0.8 * max(w, h)
-    # One phone, one lens in this test: the board alone pins the focal length
-    # badly (p3-2 came out at 2x), so it is fixed at the value the clear shots agree on.
-    f = 0.4 * max(w, h)
+    return float(np.median(fs)) if fs else None
+
+def camera(H, w, h, f_fixed=None):
+    """Rotation and translation from the board homography, for a focal length.
+    The photos: one phone, one lens, and the board alone pins the focal length
+    badly (p3-2 came out at 2x), so it defaults to the value the clear shots
+    agree on. A video passes the median over its frames."""
+    cx, cy = w / 2, h / 2
+    f = f_fixed if f_fixed else 0.4 * max(w, h)
     K = np.array([[f, 0, cx], [0, f, cy], [0, 0, 1]])
     M = np.linalg.inv(K) @ H
     lam = 1 / np.linalg.norm(M[:, 0])
@@ -43,9 +47,9 @@ def project(K, R, t, P):
 TALL = 1.9   # piece box height, in square widths (this set's king is ~1.8)
 CW, CH = 48, 96
 
-def square_crops(img, H):
+def square_crops(img, H, f=None):
     h, w = img.shape[:2]
-    K, R, t, f = camera(H, w, h)
+    K, R, t, f = camera(H, w, h, f)
     out = np.zeros((8, 8, CH, CW, 3), np.uint8)
     for i in range(8):
         for j in range(8):
