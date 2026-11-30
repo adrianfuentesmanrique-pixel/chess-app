@@ -9,6 +9,11 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v267: CAROUSEL IN ADRIAN'S DESIGN "C" (2026-11-30).** Full width of Home,
+  ~300px tall (was ~430): picture across the width (170px) with the ¡NUEVO!
+  pill and the arrows inside it on a dark fade, then a strip with label + call
+  to act, title and the short explanation (2 lines). Kael's signature, the
+  colour line and the navy wave band are gone. Dots below, gold for the one on.
 - **v266: THE CTC LOGO NOW SHOWS BEHIND EVERY TAB (2026-11-30).** v263's fixed
   `.app-watermark` (z-index -1) was painted under body's own background (html and
   body both have one, so body's is not the canvas's): invisible everywhere.

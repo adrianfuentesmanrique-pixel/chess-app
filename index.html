@@ -339,23 +339,10 @@
            (Home.say in js/app.js): he never speaks from the corner here. -->
       <div id="home-kael-line" class="home-kael-bubble" aria-live="polite"></div>
     </div>
-    <!-- "¡Nuevo!": a carousel of the new features not tried yet
-         (js/new-features.js, drawn by Home.drawNew). The slides turn on a
-         timer; the arrows and the dots move by hand. Hidden when nothing is new. -->
+    <!-- "¡Nuevo!": a full-width carousel of our news (js/new-features.js,
+         drawn by Home.drawNew). The slides turn on a timer; the arrows and
+         the dots move by hand. Hidden when there is no news. -->
     <section id="home-new" class="home-new hidden" aria-roledescription="carousel">
-      <!-- The band behind the cards: navy with a gold glow, wavy top and foot. -->
-      <svg class="home-new-band" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="news-band-g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#1d4e89"/><stop offset=".55" stop-color="#102a43"/><stop offset="1" stop-color="#0b1c30"/>
-          </linearGradient>
-          <radialGradient id="news-band-glow" cx=".85" cy=".1" r=".6">
-            <stop offset="0" stop-color="#f4c15d" stop-opacity=".45"/><stop offset="1" stop-color="#f4c15d" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <path d="M0 10 C 70 0, 140 24, 210 12 S 330 0, 400 8 L 400 272 C 330 300, 260 254, 190 278 S 60 300, 0 264 Z" fill="url(#news-band-g)"/>
-        <path d="M0 10 C 70 0, 140 24, 210 12 S 330 0, 400 8 L 400 272 C 330 300, 260 254, 190 278 S 60 300, 0 264 Z" fill="url(#news-band-glow)"/>
-      </svg>
       <div class="home-new-head">
         <span class="home-new-pill" data-i18n="home_new"></span>
         <b class="home-new-heading" data-i18n="news_heading"></b>

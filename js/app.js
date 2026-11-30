@@ -1547,11 +1547,9 @@ export const Home = {
         `<span class="news-img"><img src="icons/news/${f.id}.webp" alt="" decoding="async">` +
         (f.sample ? `<span class="news-sample">${esc(t('news_sample'))}</span>` : '') + `</span>` +
         `<span class="news-body"><span class="news-tag hue-${f.hue}">${esc(t(f.tag))}</span>` +
+        `<span class="news-cta hue-${f.hue}">${esc(t(`news_${f.id}_btn`))} →</span>` +
         `<b class="news-title">${esc(t(`news_${f.id}_title`))}</b>` +
-        `<span class="news-text">${esc(t(`news_${f.id}_text`))}</span>` +
-        `<span class="news-line hue-${f.hue}"></span>` +
-        `<span class="news-foot"><img class="news-kael" src="icons/kael/kael-bust.png" alt=""><span class="news-by">Kael<small>Chess Training Center</small></span>` +
-        `<span class="news-cta hue-${f.hue}">${esc(t(`news_${f.id}_btn`))} →</span></span></span>` +
+        `<span class="news-text">${esc(t(`news_${f.id}_text`))}</span></span>` +
         `<span class="news-timer"><i class="hue-${f.hue}"></i></span></button>`).join('');
       $('home-new-dots').innerHTML = list.map((f, i) =>
         `<button class="home-new-dot" type="button" data-i="${i}" aria-label="${esc(t(`news_${f.id}_title`))}"></button>`).join('');
