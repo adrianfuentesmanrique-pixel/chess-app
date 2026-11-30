@@ -446,7 +446,9 @@
          the Stop following / Go live control has to be reachable from here too.
          Masterclass.renderLive() fills both from the same state. -->
     <div id="ana-mc-live" class="mc-live-bar hidden"></div>
-    <div class="row" style="justify-content:flex-end; gap:6px; margin:0 0 6px;">
+    <div class="row" style="justify-content:flex-end; align-items:center; gap:6px; margin:0 0 6px;">
+      <!-- A game from a base: its players, result, event and date (Analysis.updateBaseNav). -->
+      <div id="ana-game-head" class="ana-game-head hidden"></div>
       <button id="ana-undo-btn" class="tool-btn" style="flex:0 0 auto; width:auto; padding:8px 14px;" data-i18n-aria="undo_annotation">↩️</button>
       <button id="ana-new-game-btn" class="tool-btn" style="flex:0 0 auto; width:auto; padding:8px 14px;" data-i18n-aria="new_game">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">

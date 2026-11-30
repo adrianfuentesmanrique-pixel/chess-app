@@ -9,6 +9,12 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v268: BASES — THE BOARD'S SIDE IS REMEMBERED, GAMES OPEN AT THE START (2026-11-30).**
+  Flipping the board on a base game stores it (`Analysis.baseOrientation`, kv
+  `baseOrientation`, local only); every base game then opens that way, even after
+  closing the app. `openSavedGame` opens at the start position unless `at` (a
+  game tapped in the search results). `#ana-game-head` beside the 3 buttons over
+  the board: players (2 lines), result · event · date; only for a base game.
 - **v267: CAROUSEL IN ADRIAN'S DESIGN "C" (2026-11-30).** Full width of Home,
   ~300px tall (was ~430): picture across the width (170px) with the ¡NUEVO!
   pill and the arrows inside it on a dark fade, then a strip with label + call

@@ -2409,7 +2409,13 @@ export const Analysis = {
     $('ana-prev').onclick = () => { this.tree.prev(); this.refresh(); };
     $('ana-next').onclick = () => { this.tree.next(); this.refresh(); };
     $('ana-last').onclick = () => { this.tree.toEnd(); this.refresh(); };
-    $('ana-flip').onclick = () => this.board.flip();
+    // A board flipped on a game from a base is remembered (Adrian, 2026-11-30):
+    // the next game from a base opens facing the same way.
+    $('ana-flip').onclick = () => {
+      this.board.flip();
+      if (this.ctx.baseId) { this.baseOrientation = this.board.orientation; db.kvSet('baseOrientation', this.baseOrientation); }
+    };
+    db.kvGet('baseOrientation', null).then(v => { if (v === 'w' || v === 'b') this.baseOrientation ??= v; });
     $('ana-engine-toggle').onclick = () => this.toggleEngine();
     $('ana-lines-minus').onclick = () => this.changeLines(-1);
     $('ana-lines-plus').onclick = () => this.changeLines(1);
@@ -2557,13 +2563,16 @@ export const Analysis = {
     this.updateBaseNav();
   },
 
-  // A game from a base opens facing the way it was saved. A record saved
-  // before orientation was stored has none and opens with White at the bottom,
-  // rather than inheriting whichever way the last board happened to face.
+  // A game from a base opens facing the way the player last flipped a base
+  // game (Analysis.baseOrientation, kv 'baseOrientation'); until they ever
+  // have, the way it was saved, and a record with no orientation has White at
+  // the bottom. It opens at the start of the game (Adrian, 2026-11-30) —
+  // except a game tapped in the search results, which opens on `at`.
   openSavedGame(full, at = null) {
     const tree = parsePgn(full.pgn);   // first, so a bad PGN leaves the board alone
-    this.board.setOrientation(full.orientation === 'b' ? 'b' : 'w');
+    this.board.setOrientation(this.baseOrientation ?? (full.orientation === 'b' ? 'b' : 'w'));
     this.loadTree(tree, { baseId: full.baseId, gameId: full.id }, at);
+    if (!at) { this.tree.toStart(); this.refresh(); }
   },
 
   // Opening a game from a database keeps the player oriented in the Bases
@@ -2581,6 +2590,11 @@ export const Analysis = {
       $('ana-base-prev').disabled = idx <= 0;
       $('ana-base-next').disabled = idx === -1 || idx >= list.length - 1;
     }
+    // The game's particulars beside the board's buttons, as its row in the list.
+    const head = inBase && (Base.visibleGames().find(g => g.id === this.ctx.gameId) ?? Base.gamesCache?.find(g => g.id === this.ctx.gameId));
+    $('ana-game-head').innerHTML = head ? `<b>${esc(head.white)} – ${esc(head.black)}</b><span class="sub">` +
+      [`<span class="result">${esc(head.result ?? '*')}</span>`, ...[head.event, head.date].filter(x => x && x !== '?').map(esc)].join(' · ') + '</span>' : '';
+    $('ana-game-head').classList.toggle('hidden', !head);
     $('ana-gr-nav').classList.toggle('hidden', !this.ctx.fromGameReview);
 
     // A Masterclass chapter is deliberately opened with baseId: null — it is
