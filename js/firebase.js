@@ -69,9 +69,8 @@ const SYNCED_KEYS = [
   'blindfoldAttemptCount', 'blindfoldSeconds',
   // Blindfold puzzles already solved: each pays rating once (v262).
   'blindfoldSolved',
-  // Home's "¡Nuevo!" card: the features tried (js/new-features.js). A message
-  // the team leaves on one account, and the ones it has seen (js/account-notice.js).
-  'featuresTried', 'accountNotice', 'accountNoticeSeen',
+  // A message the team leaves on one account, and the ones it has seen (js/account-notice.js).
+  'accountNotice', 'accountNoticeSeen',
   // Sealed Moves: its own rating. The keys say calc, like every id of the mode.
   // calcElo is also published (PUBLIC_ALWAYS_KEYS); the other three are not.
   'calcElo', 'calcEloHistory', 'calcAttemptCount', 'calcSolved',

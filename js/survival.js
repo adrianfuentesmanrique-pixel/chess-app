@@ -12,7 +12,6 @@ import { REPLY_MS } from './move-feel.js';
 import { ensureForRating } from './puzzles.js';
 import * as db from './db.js';
 import { logActivity } from './activity-log.js';
-import { markTried } from './new-features.js';
 // Circular by design — js/app.js imports this module too. Only touched inside
 // functions, never at module top level.
 import { $, toast, showScreen, Rush, PuzzleLog, KaelQuotes, Streak, STREAK_MIN_RUSH_SOLVED, shareStatCard } from './app.js';
@@ -85,8 +84,6 @@ export const Survival = {
       $('survival-start').disabled = false;
     }
     KaelQuotes.hide();
-    // Home's "¡Nuevo!" card is done with once a run has started.
-    markTried('survival');
     g.usedIds = new Set();
     g.score = 0;
     g.countingIn = false;

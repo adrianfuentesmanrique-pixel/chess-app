@@ -1063,57 +1063,88 @@ label.theme-pick-row:first-of-type { font-weight: 700; }
 .home-kael-bubble .kael-quote-cta { display: block; margin-top: 6px; text-align: right; color: var(--gold); font-size: 12px; font-weight: 700; }
 .home-kael-bubble .kael-quote-author { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; text-align: right; }
 .home-kael-bubble.actionable { box-shadow: inset 0 0 0 1px var(--gold); cursor: pointer; }
-/* "¡Nuevo!": one new feature until it is tried (js/new-features.js). The whole
-   card is the button; the gold pill and the gold edge say "new". */
-.home-new {
-  border: 1px solid var(--gold); margin: 0 0 12px; padding-bottom: 10px;
-  background: linear-gradient(135deg, var(--gold-bg), var(--panel) 70%);
-}
+/* "¡Nuevo!" (v263, redesigned v264): a carousel of cards on a navy band with
+   wavy edges (the inline SVG .home-new-band). Each card: a real screen of the
+   feature on top, a coloured category label, the title, one line, a thin line
+   in the label's colour and a foot with Kael and the call to act. The arrows
+   are white tiles outside the card; the dots sit in a white pill below. The
+   card showing has a timer bar along its foot (the 6 s of SLIDE_MS). Cards
+   stay until we take them out of NEWS (js/new-features.js). */
+.home-new { position: relative; isolation: isolate; margin: 2px -10px 12px; padding: 30px 0 8px; }
+.home-new-band { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.home-new-head { display: flex; align-items: center; gap: 8px; margin: 2px 18px 10px; }
 .home-new-pill {
   display: inline-block; background: var(--gold); color: #102a43; font-weight: 800; font-size: 11px;
-  letter-spacing: .08em; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px;
+  letter-spacing: .08em; border-radius: 999px; padding: 3px 10px;
 }
-/* The slides sit side by side in the track and the track slides; the arrows
-   are small round buttons over the card's two edges. */
+.home-new-heading { color: #fff; font-size: 15px; letter-spacing: .01em; }
 .home-new-stage { position: relative; }
-.home-new-viewport { overflow: hidden; margin: 0 22px; }
-.home-new-track { display: flex; transition: transform .45s ease; }
-.home-new-slide {
-  flex: 0 0 100%; min-width: 0; display: block; text-align: left; font: inherit; color: var(--text);
-  background: none; border: 0; padding: 0 4px; cursor: pointer;
+.home-new-viewport { overflow: hidden; margin: 0 46px; border-radius: 16px; }
+.home-new-track { display: flex; transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
+.news-card {
+  flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; position: relative;
+  text-align: left; font: inherit; color: var(--text); background: var(--panel);
+  border: 0; border-radius: 16px; padding: 0; overflow: hidden; cursor: pointer;
 }
-.home-new-row { display: flex; align-items: center; gap: 12px; min-height: 64px; }
-.home-new-icon { font-size: 34px; line-height: 1; flex: 0 0 auto; }
-.home-new-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.home-new-text b { font-size: 16px; }
-.home-new-btn { display: block; width: 100%; margin-top: 10px; text-align: center; }
+.news-img { position: relative; display: block; aspect-ratio: 16 / 9; background: #0e131a; }
+.news-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.news-sample {
+  position: absolute; right: 8px; bottom: 8px; background: rgba(0, 0, 0, .65); color: #fff;
+  font-size: 10px; font-weight: 600; border-radius: 6px; padding: 2px 6px;
+}
+.news-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 12px; }
+.news-tag {
+  align-self: flex-start; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .08em;
+  border-radius: 999px; padding: 3px 10px;
+}
+.news-title { font-size: 18px; line-height: 1.2; font-weight: 800; }
+.news-text { font-size: 13px; line-height: 1.4; color: var(--muted); min-height: 2.8em; }
+.news-line { height: 2px; border-radius: 2px; margin: 4px 0 2px; opacity: .9; }
+.news-foot { display: flex; align-items: center; gap: 8px; }
+.news-kael { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #f2eee6; border: 1.5px solid var(--gold); }
+.news-by { display: flex; flex-direction: column; font-size: 12px; font-weight: 700; line-height: 1.15; min-width: 0; }
+.news-by small { color: var(--muted); font-weight: 500; font-size: 11px; }
+.news-cta { margin-left: auto; font-size: 13px; font-weight: 800; white-space: nowrap; background: none !important; }
+.news-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: transparent; }
+.news-timer i { display: block; height: 100%; width: 0; }
+.news-card.on .news-timer i { animation: news-time 6s linear forwards; }
+@keyframes news-time { to { width: 100%; } }
+/* The category colours: background on the label, line and timer; text on the call. */
+.hue-blue { background: #4a7dff; } .news-cta.hue-blue { color: #4a7dff; }
+.hue-gold { background: #d9a43b; } .news-cta.hue-gold { color: #c08a1c; }
+.hue-orange { background: #f07b2a; } .news-cta.hue-orange { color: #e06a1a; }
+.hue-green { background: #1fa774; } .news-cta.hue-green { color: #1a9467; }
+.hue-purple { background: #8b5cf6; } .news-cta.hue-purple { color: #7c3aed; }
+.news-line.hue-blue { background: linear-gradient(90deg, #4a7dff, transparent); }
+.news-line.hue-gold { background: linear-gradient(90deg, #d9a43b, transparent); }
+.news-line.hue-orange { background: linear-gradient(90deg, #f07b2a, transparent); }
+.news-line.hue-green { background: linear-gradient(90deg, #1fa774, transparent); }
+.news-line.hue-purple { background: linear-gradient(90deg, #8b5cf6, transparent); }
+body:not(.mode-light) .news-cta.hue-gold { color: var(--gold); }
+body:not(.mode-light) .news-cta.hue-blue { color: #84a8ff; }
+body:not(.mode-light) .news-cta.hue-orange { color: #ff9a55; }
+body:not(.mode-light) .news-cta.hue-green { color: #4fd1a0; }
+body:not(.mode-light) .news-cta.hue-purple { color: #b39dff; }
 .home-new-arrow {
-  position: absolute; top: 32px; transform: translateY(-50%);
-  width: 26px; height: 26px; border-radius: 50%; padding: 0;
-  border: 1px solid var(--gold); background: var(--panel); color: var(--gold);
-  font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer;
-  display: grid; place-items: center;
+  position: absolute; top: 34%; transform: translateY(-50%); z-index: 1;
+  width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px; cursor: pointer;
+  background: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); display: grid; place-items: center;
 }
-.home-new-arrow.prev { left: -6px; }
-.home-new-arrow.next { right: -6px; }
-.home-new.single .home-new-arrow { display: none; }
-.home-new.single .home-new-viewport { margin: 0; }
-/* A dot per slide; the one showing is a longer pill that fills up as its time
-   runs out — the timer. */
-.home-new-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
-.home-new-dots:empty { display: none; }
-.home-new-dot {
-  width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
-  background: color-mix(in srgb, var(--muted) 45%, transparent); overflow: hidden; position: relative;
-  transition: width .3s ease;
+.home-new-arrow svg { width: 18px; height: 18px; fill: none; stroke: #102a43; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.home-new-arrow:active { transform: translateY(-50%) scale(.92); }
+.home-new-arrow.prev { left: 6px; }
+.home-new-arrow.next { right: 6px; }
+.home-new-dotbox { display: flex; justify-content: center; margin: 12px 0 4px; }
+.home-new-dots {
+  display: flex; gap: 8px; background: #fff; border-radius: 999px; padding: 6px 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .3);
 }
-.home-new-dot.on { width: 26px; }
-.home-new-dot i { position: absolute; inset: 0; width: 0; background: var(--gold); border-radius: inherit; }
-.home-new-dot.on i { animation: home-new-fill 6s linear forwards; }
-@keyframes home-new-fill { to { width: 100%; } }
+.home-new-dot { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1.5px solid #102a43; background: transparent; cursor: pointer; }
+.home-new-dot.on { background: #102a43; }
+.home-new.single .home-new-arrow, .home-new.single .home-new-dotbox { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .home-new-track { transition: none; }
-  .home-new-dot.on i { animation: none; width: 100%; }
+  .news-card.on .news-timer i { animation: none; }
 }
 /* A message the team left on the account (js/account-notice.js). */
 .notice-box { text-align: center; }

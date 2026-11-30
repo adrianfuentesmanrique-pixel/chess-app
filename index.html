@@ -342,14 +342,32 @@
     <!-- "¡Nuevo!": a carousel of the new features not tried yet
          (js/new-features.js, drawn by Home.drawNew). The slides turn on a
          timer; the arrows and the dots move by hand. Hidden when nothing is new. -->
-    <section id="home-new" class="profile-card home-new hidden" aria-roledescription="carousel">
-      <span class="home-new-pill" data-i18n="home_new"></span>
+    <section id="home-new" class="home-new hidden" aria-roledescription="carousel">
+      <!-- The band behind the cards: navy with a gold glow, wavy top and foot. -->
+      <svg class="home-new-band" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="news-band-g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#1d4e89"/><stop offset=".55" stop-color="#102a43"/><stop offset="1" stop-color="#0b1c30"/>
+          </linearGradient>
+          <radialGradient id="news-band-glow" cx=".85" cy=".1" r=".6">
+            <stop offset="0" stop-color="#f4c15d" stop-opacity=".45"/><stop offset="1" stop-color="#f4c15d" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path d="M0 10 C 70 0, 140 24, 210 12 S 330 0, 400 8 L 400 272 C 330 300, 260 254, 190 278 S 60 300, 0 264 Z" fill="url(#news-band-g)"/>
+        <path d="M0 10 C 70 0, 140 24, 210 12 S 330 0, 400 8 L 400 272 C 330 300, 260 254, 190 278 S 60 300, 0 264 Z" fill="url(#news-band-glow)"/>
+      </svg>
+      <div class="home-new-head">
+        <span class="home-new-pill" data-i18n="home_new"></span>
+        <b class="home-new-heading" data-i18n="news_heading"></b>
+      </div>
       <div class="home-new-stage">
         <div class="home-new-viewport"><div id="home-new-track" class="home-new-track"></div></div>
-        <button id="home-new-prev" class="home-new-arrow prev" type="button" data-i18n-aria="home_new_prev">‹</button>
-        <button id="home-new-next" class="home-new-arrow next" type="button" data-i18n-aria="home_new_next">›</button>
+        <button id="home-new-prev" class="home-new-arrow prev" type="button" data-i18n-aria="home_new_prev">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button id="home-new-next" class="home-new-arrow next" type="button" data-i18n-aria="home_new_next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <div id="home-new-dots" class="home-new-dots"></div>
+      <div class="home-new-dotbox"><div id="home-new-dots" class="home-new-dots"></div></div>
     </section>
     <div id="home-today" class="profile-card home-today">
       <div class="home-today-head">

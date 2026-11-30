@@ -1,43 +1,36 @@
-// The "¡Nuevo!" carousel on Home (v263): one slide per new feature, each
-// staying until the player has tried it. The slides turn by themselves on a
-// timer, with a dot per slide and an arrow on each side (Home.drawNew in
-// js/app.js).
+// The "¡Nuevo!" carousel on Home (v263, redesigned v264): our news — new
+// features and updates — one card each, turning by themselves on a timer, with
+// a dot per card and an arrow on each side (Home.drawNew in js/app.js).
 //
-// For the next feature: add an entry at the END of NEW_FEATURES (its i18n keys
-// and icon), say how it opens in Home.openNew (js/app.js), and call
-// markTried(id) where the feature is first really used — or set triedOnOpen
-// when opening it is already trying it (something to look at).
+// A card stays until WE take it out of NEWS (Adrian, 2026-11-29): trying the
+// feature does not remove it.
 //
-// kv 'featuresTried' (synced): ids tried. `doneKey`: a feature used before the
-// carousel existed counts as tried when that key holds something truthy.
-import * as db from './db.js';
+// To add one: an entry in NEWS (newest first), its picture at
+// icons/news/<id>.webp (a real screen, 640x360, also listed in sw.js ASSETS),
+// its i18n keys news_<id>_title / _text / _btn, and how it opens in
+// Home.openNew. `kind`: 'feature' or 'update' (sets the label). `hue`: the
+// label's colour. `teacherOnly`: shown only to a teacher. `sample`: the picture
+// uses example names, and says so.
+export const SLIDE_MS = 6000;   // how long each card stays before the next
 
-export const TRIED_KEY = 'featuresTried';
-export const SLIDE_MS = 6000;   // how long each slide stays before the next
-
-export const NEW_FEATURES = [
-  // Survival (v259). Tried = a run started (Survival.start).
-  { id: 'survival', icon: '🛡️', title: 'new_survival_title', text: 'new_survival_text', btn: 'new_survival_btn', doneKey: 'survivalBest' },
-  // The activity history in Profile (v259/v260): looking at it is trying it.
-  { id: 'activity', icon: '📈', title: 'new_activity_title', text: 'new_activity_text', btn: 'new_activity_btn', triedOnOpen: true },
+export const NEWS = [
+  // v262: a puzzle pays rating once.
+  { id: 'fairelo', tag: 'news_tag_update', hue: 'purple' },
+  // v259: Survival.
+  { id: 'survival', tag: 'news_tag_puzzles', hue: 'blue' },
+  // v259/v260: the activity history in Profile.
+  { id: 'activity', tag: 'news_tag_profile', hue: 'gold' },
+  // v258: two streak restores a month.
+  { id: 'restore', tag: 'news_tag_streak', hue: 'orange' },
+  // v253-v256: the Wall of Flames and the icons won with the streak and the missions.
+  { id: 'wall', tag: 'news_tag_streak', hue: 'orange' },
+  // v248: learn from your mistakes.
+  { id: 'review', tag: 'news_tag_puzzles', hue: 'blue' },
+  // v243-v245: class groups for teachers.
+  { id: 'teachers', tag: 'news_tag_teachers', hue: 'green', teacherOnly: true, sample: true },
 ];
 
-// Pure: the features still to invite to, oldest first. `tried` is the list of
-// ids, `done` maps a doneKey to its stored value.
-export function pickNew(features, tried, done = {}) {
-  return features.filter(f => !tried.includes(f.id) && !(f.doneKey && done[f.doneKey]));
-}
-
-export async function listNew() {
-  const tried = await db.kvGet(TRIED_KEY, []);
-  const done = {};
-  for (const f of NEW_FEATURES) if (f.doneKey) done[f.doneKey] = await db.kvGet(f.doneKey, null);
-  return pickNew(NEW_FEATURES, Array.isArray(tried) ? tried : [], done);
-}
-
-export async function markTried(id) {
-  const tried = await db.kvGet(TRIED_KEY, []);
-  const list = Array.isArray(tried) ? tried : [];
-  if (list.includes(id)) return;
-  await db.kvSet(TRIED_KEY, [...list, id]);
+// Pure: the cards this player sees, in order.
+export function pickNews(news, { teacher = false } = {}) {
+  return news.filter(n => !n.teacherOnly || teacher);
 }

@@ -9,6 +9,16 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v264: THE NEWS CAROUSEL REDESIGNED, AND ITS CARDS STAY (2026-11-29).** Cards
+  like a blog carousel on a navy wave band (inline SVG `.home-new-band`): a real
+  screen on top (icons/news/<id>.webp, 640x360, in sw.js ASSETS), a coloured
+  label (`hue`), title, line, Kael foot + call to act; white arrow tiles; dots in
+  a white pill; a timer bar on the card's foot. Adrian: a card STAYS until we
+  take it out of `NEWS` in js/new-features.js — the "tried" logic of v263
+  (featuresTried, markTried) is gone. Cards now: fairelo (update, v262),
+  survival, activity, restore, wall, review, teachers (teacherOnly, picture with
+  example names, labelled). To add one: see the header of js/new-features.js.
+  The camera card waits for the camera feature.
 - **v263: "¡NUEVO!" CAROUSEL, ONE LOGO BEHIND EVERY TAB, ACCOUNT NOTICES (2026-11-29).**
   Home: `#home-new` under Kael — one slide per feature not tried yet
   (js/new-features.js `NEW_FEATURES`, `listNew`, `markTried`; kv `featuresTried`,

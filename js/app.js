@@ -50,7 +50,7 @@ import { Students } from './students.js';
 import { SimulUI } from './simul-ui.js';
 import { Activity } from './activity.js';
 import { Survival } from './survival.js';
-import { listNew, markTried, SLIDE_MS as NEWS_SLIDE_MS } from './new-features.js';
+import { NEWS, pickNews, SLIDE_MS as NEWS_SLIDE_MS } from './new-features.js';
 import { showAccountNotice } from './account-notice.js';
 import { logActivity, ActivityFeed } from './activity-log.js';
 import { Notifications } from './notifications.js';
@@ -1430,7 +1430,7 @@ export const Home = {
     $('home-discover-btn').onclick = () => this.goDiscover();
     $('home-discover-board').onclick = () => this.goDiscover();
     $('home-new-track').onclick = e => {
-      const s = e.target.closest('.home-new-slide');
+      const s = e.target.closest('.news-card');
       if (s) this.openNew(this.news[+s.dataset.i]);
     };
     $('home-new-prev').onclick = () => this.showNews(this.newsAt - 1);
@@ -1449,7 +1449,8 @@ export const Home = {
       if (row) this.goNext(this.nextRows[+row.dataset.i]);
     };
     // A homework arrives, is seen, or goes with the account (Students.paintDot).
-    Students.onHomework = () => { if (activeScreen === 'home') this.drawNext(); };
+    // The same signal brings the teachers' news slide once the lists are in.
+    Students.onHomework = () => { if (activeScreen === 'home') { this.drawNext(); this.drawNew(); } };
     // His bubble takes a tap only while it holds a message that goes somewhere.
     $('home-kael-line').onclick = () => {
       const act = this.onTap;
@@ -1530,7 +1531,9 @@ export const Home = {
   newsAt: 0,
   newsTimer: null,
   async drawNew() {
-    const list = await listNew();
+    // A teacher is anyone with a class group or a student (js/students.js).
+    const teacher = !!(Students.asTeacher?.length || Students.groups?.length);
+    const list = pickNews(NEWS, { teacher });
     const ids = list.map(f => f.id).join();
     const card = $('home-new');
     card.classList.toggle('hidden', !list.length);
@@ -1540,12 +1543,18 @@ export const Home = {
       this.news = list;
       this.newsAt = Math.min(this.newsAt, list.length - 1);
       $('home-new-track').innerHTML = list.map((f, i) =>
-        `<button class="home-new-slide" type="button" data-i="${i}" role="group" aria-label="${i + 1} / ${list.length}">` +
-        `<span class="home-new-row"><span class="home-new-icon" aria-hidden="true">${f.icon}</span>` +
-        `<span class="home-new-text"><b>${esc(t(f.title))}</b><span class="home-sub">${esc(t(f.text))}</span></span></span>` +
-        `<span class="btn primary home-new-btn">${esc(t(f.btn))}</span></button>`).join('');
-      $('home-new-dots').innerHTML = list.length < 2 ? '' : list.map((f, i) =>
-        `<button class="home-new-dot" type="button" data-i="${i}" aria-label="${esc(t(f.title))}"><i></i></button>`).join('');
+        `<button class="news-card" type="button" data-i="${i}" role="group" aria-label="${i + 1} / ${list.length}: ${esc(t(`news_${f.id}_title`))}">` +
+        `<span class="news-img"><img src="icons/news/${f.id}.webp" alt="" decoding="async">` +
+        (f.sample ? `<span class="news-sample">${esc(t('news_sample'))}</span>` : '') + `</span>` +
+        `<span class="news-body"><span class="news-tag hue-${f.hue}">${esc(t(f.tag))}</span>` +
+        `<b class="news-title">${esc(t(`news_${f.id}_title`))}</b>` +
+        `<span class="news-text">${esc(t(`news_${f.id}_text`))}</span>` +
+        `<span class="news-line hue-${f.hue}"></span>` +
+        `<span class="news-foot"><img class="news-kael" src="icons/kael/kael-bust.png" alt=""><span class="news-by">Kael<small>Chess Training Center</small></span>` +
+        `<span class="news-cta hue-${f.hue}">${esc(t(`news_${f.id}_btn`))} →</span></span></span>` +
+        `<span class="news-timer"><i class="hue-${f.hue}"></i></span></button>`).join('');
+      $('home-new-dots').innerHTML = list.map((f, i) =>
+        `<button class="home-new-dot" type="button" data-i="${i}" aria-label="${esc(t(`news_${f.id}_title`))}"></button>`).join('');
       card.classList.toggle('single', list.length < 2);
     }
     this.showNews(this.newsAt);
@@ -1555,15 +1564,16 @@ export const Home = {
     if (!n) return;
     this.newsAt = (i + n) % n;
     $('home-new-track').style.transform = `translateX(-${this.newsAt * 100}%)`;
-    $('home-new-track').querySelectorAll('.home-new-slide').forEach((s, k) => {
+    const cards = $('home-new-track').querySelectorAll('.news-card');
+    cards.forEach((s, k) => {
       s.setAttribute('aria-hidden', String(k !== this.newsAt));
       s.tabIndex = k === this.newsAt ? 0 : -1;
+      s.classList.remove('on');
     });
-    // The fill restarts on the new dot: the class comes off, a frame, back on.
-    const dots = $('home-new-dots').querySelectorAll('.home-new-dot');
-    dots.forEach(d => d.classList.remove('on'));
-    void $('home-new-dots').offsetWidth;
-    dots[this.newsAt]?.classList.add('on');
+    $('home-new-dots').querySelectorAll('.home-new-dot').forEach((d, k) => d.classList.toggle('on', k === this.newsAt));
+    // The timer bar restarts on the card now showing: off, a frame, back on.
+    void $('home-new-track').offsetWidth;
+    if (n > 1) cards[this.newsAt]?.classList.add('on');
     this.startNews();
   },
   startNews() {
@@ -1572,23 +1582,31 @@ export const Home = {
     this.newsTimer = setTimeout(() => this.showNews(this.newsAt + 1), NEWS_SLIDE_MS);
   },
   stopNews() { clearTimeout(this.newsTimer); this.newsTimer = null; },
-  // How each feature opens. Survival's slide stays until a run is started
-  // (markTried in js/survival.js); one to look at is tried by opening it.
+  // Where each card leads. The cards stay whatever the player does there.
   openNew(f) {
     if (!f) return;
     this.stopNews();
-    if (f.triedOnOpen) markTried(f.id);
-    if (f.id === 'survival') openPuzzleMode('survival');
-    else if (f.id === 'activity') {
+    // Profile draws itself after it opens: wait for the card, then bring it up.
+    const toProfile = id => {
       showScreen('profile');
-      // Profile draws itself after it opens: wait for the card, then bring it up.
       const go = (tries = 0) => {
-        const el = $('profile-activity');
-        if (el && !el.classList.contains('hidden')) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        const el = $(id);
+        if (el && !el.classList.contains('hidden') && el.offsetHeight) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
         else if (tries < 20) setTimeout(() => go(tries + 1), 150);
       };
       go();
+    };
+    if (f.id === 'survival') openPuzzleMode('survival');
+    else if (f.id === 'fairelo') showScreen('puzzles');
+    else if (f.id === 'activity') toProfile('profile-activity');
+    else if (f.id === 'wall') Wall.open();
+    else if (f.id === 'restore') toProfile('profile-streak-ladder');
+    else if (f.id === 'review') {
+      // Nothing missed yet: show where the button lives instead of an empty review.
+      // Nothing missed yet: to Puzzles, saying a miss will be kept to replay.
+      db.kvGet('puzzleMistakes', []).then(m => { if (m?.length) Puzzles.startReview(); else { showScreen('puzzles'); toast(t('news_review_none'), 4000); } });
     }
+    else if (f.id === 'teachers') showScreen('students');
   },
 
   // ── "Tu entrenamiento": homework, book, game ──
