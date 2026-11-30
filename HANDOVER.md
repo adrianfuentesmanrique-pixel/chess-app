@@ -9,6 +9,10 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v266: THE CTC LOGO NOW SHOWS BEHIND EVERY TAB (2026-11-30).** v263's fixed
+  `.app-watermark` (z-index -1) was painted under body's own background (html and
+  body both have one, so body's is not the canvas's): invisible everywhere.
+  Fix: `body { isolation: isolate; }`. Checked on 20 screens, light and dark.
 - **v265: "UN ELO MÁS JUSTO" CARD TAKEN OUT OF THE CAROUSEL (2026-11-30).** Adrian
   asked. Its entry, picture, i18n keys and openNew line are gone; the
   `news_tag_update` label and the purple hue stay for future update cards.

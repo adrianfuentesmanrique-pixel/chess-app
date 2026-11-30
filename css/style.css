@@ -188,6 +188,10 @@ body.mode-light .watermark { filter: none; }
 /* v263: one logo behind every tab, fixed to the screen, at the size and place
    Play's intro had it (62% of the column, its right edge a little past the
    column's). The copies inside the screens are hidden so it never shows twice. */
+/* v266: html and body both have a background, so body's is not the canvas's:
+   it is painted after the root's negative-z layer and hid the logo. Body as
+   its own stacking context puts the logo above its background, under content. */
+body { isolation: isolate; }
 .app-watermark {
   position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none;
   --wm-w: min(calc(100vw - 20px), 560px);
