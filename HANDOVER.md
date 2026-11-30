@@ -9,6 +9,20 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **CAMERA, BLENDER RENDERS (2026-11-30, tools only).** Blender 5.3 installed
+  (C:\Program Files\Blender Foundation\Blender 5.3). tools/board-camera/render/
+  scene.py draws Adrian's set (lathe-profile pieces, maple/walnut board, mahogany
+  frame) with puzzle-file positions (the 5 test FENs excluded), random light,
+  clutter and phone camera; 4000 renders in BoardPhotos/out/render (EEVEE, ~1 s
+  each). renders.py -> out/render_squares.npz (135k squares). train_render.py:
+  A renders only, B + fine-tune on the other positions' photos. focal_pick.py
+  picks each photo's focal length by the model's confidence (the photos have no
+  EXIF and some are crops; fixed 0.4*max broke the top-down shots).
+  Results on the 20 photos: A 70.2% -> 76.4% with picked focal; B 80.3% -> 85.3%
+  (baseline without renders 77%). 0/20 whole positions; the best shots (from
+  White's side, ~45 deg) miss 1-3 squares, low side shots (p3-2, p3-4, p2-5,
+  p1-4) 15-27. Next if continued: per-photo pose done properly (focal +
+  principal point), more low-angle renders, and a semi-automatic flow.
 - **v268: BASES — THE BOARD'S SIDE IS REMEMBERED, GAMES OPEN AT THE START (2026-11-30).**
   Flipping the board on a base game stores it (`Analysis.baseOrientation`, kv
   `baseOrientation`, local only); every base game then opens that way, even after
