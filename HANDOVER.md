@@ -9,6 +9,12 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v269: NEW CAROUSEL ART, AND THE CAROUSEL UNDER TODAY (2026-11-30).** Home order:
+  Kael, Today (puzzle + missions), carousel, Tu entrenamiento, Descubre. The card
+  pictures are drawn, not screenshots: tools/news-art/art.html (one scene per
+  news id, app pieces/streak art/avatars, no words), shot at 1200x600 into
+  icons/news/<id>.webp. Picture 190px tall. Teachers' art has no names, so its
+  "example names" label is off.
 - **CAMERA, BLENDER RENDERS (2026-11-30, tools only).** Blender 5.3 installed
   (C:\Program Files\Blender Foundation\Blender 5.3). tools/board-camera/render/
   scene.py draws Adrian's set (lathe-profile pieces, maple/walnut board, mahogany

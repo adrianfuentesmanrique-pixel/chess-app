@@ -6,7 +6,8 @@
 // feature does not remove it.
 //
 // To add one: an entry in NEWS (newest first), its picture at
-// icons/news/<id>.webp (a real screen, 640x360, also listed in sw.js ASSETS),
+// icons/news/<id>.webp (1200x600, drawn as a scene in tools/news-art/art.html
+// from the app's own pieces and icons, no words — v269; also in sw.js ASSETS),
 // its i18n keys news_<id>_title / _text / _btn, and how it opens in
 // Home.openNew. `tag`: the label's i18n key (an update uses news_tag_update
 // with hue 'purple'). `hue`: the label's colour. `teacherOnly`: shown only to
@@ -26,7 +27,7 @@ export const NEWS = [
   // v248: learn from your mistakes.
   { id: 'review', tag: 'news_tag_puzzles', hue: 'blue' },
   // v243-v245: class groups for teachers.
-  { id: 'teachers', tag: 'news_tag_teachers', hue: 'green', teacherOnly: true, sample: true },
+  { id: 'teachers', tag: 'news_tag_teachers', hue: 'green', teacherOnly: true },
 ];
 
 // Pure: the cards this player sees, in order.
