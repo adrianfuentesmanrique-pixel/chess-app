@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- The 10 positions Adrian sets up for the second round of camera photos
+     (positions 6-15, FEN in common.py). Shown as diagrams with every piece
+     listed by square, in Spanish. ?from=6&to=10 picks which ones. -->
+<html><head><meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 18px; background: #f6f7fb; font-family: "Segoe UI", system-ui, sans-serif; color: #102a43; width: 760px; }
+  .pos { display: flex; gap: 18px; background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+  h2 { margin: 0 0 6px; font-size: 22px; } h2 span { color: #c08a1c; }
+  .wrap { position: relative; padding: 0 0 18px 18px; align-self: flex-start; }
+  .board { display: grid; grid-template-columns: repeat(8, 40px); border: 2px solid #102a43; }
+  .board i { width: 40px; height: 40px; background: #ecd9b4; position: relative; }
+  .board i.d { background: #b58863; }
+  .board img { position: absolute; inset: 2px; width: 36px; }
+  .files, .ranks { position: absolute; font-size: 12px; font-weight: 700; color: #52606d; }
+  .files { left: 18px; bottom: 0; display: grid; grid-template-columns: repeat(8, 40px); text-align: center; }
+  .ranks { left: 0; top: 0; display: grid; grid-template-rows: repeat(8, 40px); align-items: center; }
+  .list { font-size: 15px; line-height: 1.5; }
+  .list b { display: block; margin-top: 6px; }
+  .tip { font-size: 13px; color: #52606d; margin-top: 8px; }
+</style></head><body>
+<div id="out"></div>
+<script>
+  const POS = {
+    6: ['Siciliana', 'r1bqkb1r/pp2pppp/2np1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R'],
+    7: ['Gambito de dama', 'r1bq1rk1/pp1nbppp/2p1pn2/3p2B1/2PP4/2NBPN2/PP3PPP/R2QK2R'],
+    8: ['India de rey', 'r1bq1rk1/pppnn1bp/3p2p1/3Ppp2/2P1P3/2N2P2/PP2BBPP/R2QNRK1'],
+    9: ['Najdorf', 'r2q1rk1/1b2bppp/p2ppn2/1p6/3NP3/1BN1B3/PPP2PPP/R2Q1RK1'],
+    10: ['Final de torres', '8/5pk1/6p1/1R5p/r6P/6P1/5PK1/8'],
+    11: ['Final de alfiles', '8/2k5/1p1b2p1/p1p2p2/P1P2P2/1P2B1P1/4K3/8'],
+    12: ['Caballo contra alfil', '8/pp3k2/2n1p1p1/3pPp2/3P1P2/2PB4/PP3K2/8'],
+    13: ['Enroques opuestos', '2kr3r/ppp1qpp1/2n1b2p/4p3/4P1n1/2NP1N2/PPPQBPPP/2KR3R'],
+    14: ['Peones a punto de coronar', '1r6/1P3k2/8/3K4/8/8/5p2/5R2'],
+    15: ['Ataque inglés', 'r3k2r/1bq1bppp/p1nppn2/1p6/3NP3/1BN1BP2/PPPQ2PP/2KR3R'],
+  };
+  const NAME = { k: 'Rey', q: 'Dama', r: 'Torres', b: 'Alfiles', n: 'Caballos', p: 'Peones' };
+  const ORDER = 'kqrbnp';
+  const IMG = c => `../../pieces/${c === c.toUpperCase() ? 'w' : 'b'}${c.toUpperCase()}.svg`;
+  const q = new URLSearchParams(location.search), from = +(q.get('from') || 6), to = +(q.get('to') || 15);
+  let html = '';
+  for (let n = from; n <= to; n++) {
+    const [title, fen] = POS[n];
+    const sq = {}; let cells = '';
+    fen.split('/').forEach((row, r) => { let f = 0;
+      for (const ch of row) {
+        if (/\d/.test(ch)) { for (let k = 0; k < +ch; k++, f++) cells += `<i class="${(r + f) % 2 ? 'd' : ''}"></i>`; }
+        else { cells += `<i class="${(r + f) % 2 ? 'd' : ''}"><img src="${IMG(ch)}"></i>`; (sq[ch] ??= []).push('abcdefgh'[f] + (8 - r)); f++; }
+      } });
+    const side = white => ORDER.split('').map(p => { const c = white ? p.toUpperCase() : p; return sq[c] ? `${NAME[p]}: ${sq[c].sort().join(', ')}` : null; }).filter(Boolean).join('<br>');
+    html += `<div class="pos"><div class="wrap"><div class="board">${cells}</div>
+      <div class="ranks">${[8,7,6,5,4,3,2,1].map(x => `<span>${x}</span>`).join('')}</div>
+      <div class="files">${'abcdefgh'.split('').map(x => `<span>${x}</span>`).join('')}</div></div>
+      <div class="list"><h2>Posición <span>${n}</span></h2><div style="color:#52606d">${title}</div>
+      <b>Blancas</b>${side(true)}<b>Negras</b>${side(false)}
+      <div class="tip">Fotos: p${n}-1.jpg … p${n}-5.jpg</div></div></div>`;
+  }
+  document.getElementById('out').innerHTML = html;
+</script>
+</body></html>
