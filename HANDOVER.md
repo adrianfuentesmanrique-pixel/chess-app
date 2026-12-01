@@ -9,6 +9,10 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v272: COMPACT ROSTER ROWS (2026-11-30).** `studentCard` is one row: face, name,
+  line 🔥 streak · ⏱ week minutes · 📘 done/total homework, puzzle rating + week
+  change on the right; the 4 ratings stay on the student's page. No tabs inside a
+  group (they would repeat its two buttons).
 - **v271: THE STUDENTS TAB IS NOW "CLASE" (ADRIAN'S DESIGN A, 2026-11-30).** Screen id
   stays `students` (labels only changed: tab_students = Clase/Class). Top switch
   Aprendo / Enseño (`#cls-seg`, Students.side, kv `classSide`; no choice yet → a

@@ -1299,42 +1299,26 @@ export const Students = {
   // Ratings, minutes this week; homework joins in stage 4. Tapping the card
   // opens the student page; ⋯ keeps Remove.
   studentCard(p) {
+    // v272: one compact row — face, name, a line of streak · practice ·
+    // homework, and the puzzle rating with its week change on the right. The
+    // four ratings and the rest are on the student's page (openPage).
     const r = this.reports[p.uid];
     const card = document.createElement('div');
-    card.className = 'fr-row stu-card';
-    const num = v => (typeof v === 'number' ? String(Math.round(v)) : '—');
-    let body;
+    card.className = 'fr-row stu-card stu-row';
+    let sub, right = '';
     if (!r) {
-      body = `<p class="stu-card-foot">${esc(t('stu_no_summary'))}</p>`;
+      sub = t('stu_no_summary');
     } else {
+      const bits = [`🔥 ${r.streakCount || 0}`, `⏱ ${this.fmtMin(sumActive(r.activeTime, 7).total)}`];
+      if (r.hwOpen || r.hwDone) bits.push(`📘 ${r.hwDone || 0}/${(r.hwOpen || 0) + (r.hwDone || 0)}`);
+      sub = bits.join(' · ');
       const d = this.weekChange(r.puzzleEloHistory, r.puzzleElo);
       const delta = d == null || d === 0 ? ''
-        : `<span class="stu-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>`;
-      const cell = (key, v, extra = '') =>
-        `<div class="stu-stat"><span>${esc(t(key))}</span><b>${num(v)}${extra}</b></div>`;
-      body =
-        `<div class="stu-stats">` +
-        cell('stu_r_puzzles', r.puzzleElo, delta) +
-        cell('stu_r_openings', r.openingEloAvg) +
-        cell('stu_r_endgames', r.endgameEloAvg) +
-        cell('stu_r_blind', r.blindfoldElo) +
-        `</div>` +
-        `<p class="stu-card-foot">${esc(t('stu_card_foot')
-          .replace('{s}', r.streakCount || 0)
-          .replace('{p}', (r.puzzlesSolvedCount || 0).toLocaleString())
-          .replace('{u}', this.ago(tsMs(r.updatedAt))))}</p>` +
-        `<p class="stu-card-foot stu-card-min">⏱ ${esc(t('stu_min_week').replace('{m}', this.fmtMin(sumActive(r.activeTime, 7).total)))}</p>`;
-      // hwOpen/hwDone count homework from ALL the student's teachers — the
-      // summary is one document for all of them. "new" = finished since I
-      // last opened this student's page.
-      if (r.hwOpen || r.hwDone) {
-        const fresh = this.newDone().includes(p.uid)
-          ? ` <span class="hw-new">${esc(t('hw_card_new'))}</span>` : '';
-        body += `<p class="stu-card-foot stu-card-min">${esc(t('hw_card')
-          .replace('{o}', r.hwOpen || 0).replace('{d}', r.hwDone || 0))}${fresh}</p>`;
-      }
+        : `<small class="stu-delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</small>`;
+      const fresh = this.newDone().includes(p.uid) ? `<span class="hw-new">${esc(t('hw_card_new'))}</span>` : '';
+      right = `<span class="stu-row-elo">${fresh}<b>${typeof r.puzzleElo === 'number' ? Math.round(r.puzzleElo) : '—'}</b>${delta}</span>`;
     }
-    card.innerHTML = this.nameHtml(p) + `<button class="fr-more" aria-label="⋯">⋯</button>` + body;
+    card.innerHTML = this.nameHtml(p, sub) + right + `<button class="fr-more" aria-label="⋯">⋯</button>`;
     card.querySelector('.fr-more').onclick = e => {
       e.stopPropagation();
       sheet([{ label: t('stu_remove'), danger: true, action: () => this.remove(p) }]);
