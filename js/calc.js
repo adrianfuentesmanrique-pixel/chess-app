@@ -36,13 +36,16 @@ export function calcMainLine(puzzle) {
     if (!node) return null;
     nodes.push(node);
   }
-  const [lead, ...rest] = nodes;
+  // A teacher's own problem (v273, `noLead`) starts on the player's move:
+  // no opponent's move before it, `lead` is null.
+  const [lead, ...rest] = puzzle.noLead ? [null, ...nodes] : nodes;
   if (rest.length % 2 === 0) rest.pop();
-  if (!lead || !rest.length) return null;
+  if ((!lead && !puzzle.noLead) || !rest.length) return null;
+  const fen = lead ? lead.fen : puzzle.fen;
   return {
-    fen: lead.fen,
-    turn: lead.fen.split(' ')[1],
-    lead: { from: lead.from, to: lead.to, san: lead.san },
+    fen,
+    turn: fen.split(' ')[1],
+    lead: lead ? { from: lead.from, to: lead.to, san: lead.san } : null,
     line: rest.map(n => ({ san: n.san, from: n.from, to: n.to, fen: n.fen })),
   };
 }

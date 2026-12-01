@@ -2610,6 +2610,15 @@ body.read-spread #read-reader {
 .stu-delta.down { color: var(--danger); }
 .stu-card-foot { margin: 0; font-size: 12px; color: var(--muted); }
 .stu-card .stu-card-min { margin-top: -4px; }
+/* v273: a teacher's own problems in the homework sheet — tick, board, name. */
+.hw-cu-rows { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; margin: 4px 0 10px; }
+.hw-cu-row {
+  display: grid; grid-template-columns: auto 64px minmax(0, 1fr); align-items: center; gap: 10px;
+  background: var(--panel2); border-radius: 12px; padding: 6px 10px; cursor: pointer;
+}
+.hw-cu-row input { width: 20px; height: 20px; accent-color: var(--gold); margin: 0; }
+.hw-cu-board { width: 64px; height: 64px; display: block; }
+.hw-cu-row .fr-name { min-width: 0; }
 /* v272: the compact roster row — face · name and a line · rating · ⋯. */
 .stu-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
 .stu-row .fr-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -49,7 +49,9 @@ import { uciLineToSan } from './engine.js';
 import { calcMainLine, calcNewTree, calcIsMine, calcEnter, calcGrade, calcVerdict, calcAddReply, calcRows, calcSideOk, calcToJudge,
   calcStartElo, calcPay, calcFresh, calcAnalysisTree } from './calc.js';
 import { logActivity } from './activity-log.js';
-import { $, toast, modal, esc, showScreen, activeScreen, Puzzles, PuzzleLog, Streak, Analysis, recordEloHistory, eloDeltaText, openEloHistoryModal } from './app.js';
+import { isCustom } from './custom-puzzles.js';
+import { Students } from './students.js';
+import { $, toast, modal, esc, showScreen, activeScreen, Puzzles, PuzzleLog, Streak, Analysis, recordEloHistory, eloDeltaText, openEloHistoryModal, paintHwBar } from './app.js';
 
 // The engine's time on one search. A judged move takes two at most: the
 // position it was played in, then the position after it.
@@ -132,6 +134,7 @@ export const CalcUI = {
     $('calc-rating').onclick = () => this.openProgress();
     $('calc-submit').onclick = () => this.submit();
     $('calc-next').onclick = () => this.next();
+    $('calc-hw-exit').onclick = () => this.exitHomework();
   },
 
   open() { showScreen('calc'); },
@@ -188,6 +191,29 @@ export const CalcUI = {
   // attempt is counted once.
   pay(verdict) {
     const p = this.current;
+    // v273: a teacher's own problem is never rated; a homework's problem is
+    // reported to the teacher (and a solve counted) at its first verdict.
+    if (isCustom(p) || this.homework) {
+      const won = verdict !== 'failed';
+      if (!this.paid) {
+        this.paid = { elo: this.elo, n: this.attemptCount };
+        logActivity('calc', won ? { ok: true } : { miss: true });
+        this.delta = 0;
+        this.logEntry = PuzzleLog.add('calc', p, won, 0, { icon: '📘', text: t('custom_no_elo') });
+        if (won) Streak.recordActivity();
+        const hw = this.homework;
+        if (hw && hw.list.some(x => x.id === p.id) && !hw.doneIds.includes(p.id)) {
+          Students.hwResult(p, won && !this.hinted);
+          if (won && !this.hinted) {
+            Students.hwSolved(p.id);
+            hw.doneIds.push(p.id);
+            hw.done = Math.min(hw.count, hw.done + 1);
+            this.paintHomework();
+          }
+        }
+      }
+      return;
+    }
     const first = !this.paid;
     if (first) {
       this.paid = { elo: this.elo, n: this.attemptCount };
@@ -273,6 +299,17 @@ export const CalcUI = {
     clearTimeout(this.autoTimer);
     await this.loadPrefs();
     if (!this.rated) await this.readStats();
+    // v273: a homework of the teacher's own problems — its list, in order.
+    if (this.homework) {
+      const hw = this.homework;
+      const left = hw.list.filter(p => !hw.doneIds.includes(p.id));
+      if (!left.length) { this.exitHomework(); return; }
+      const at = this.current ? left.findIndex(p => p.id === this.current.id) : -1;
+      for (let i = 1; i <= left.length; i++) if (this.load({ ...left[(at + i) % left.length], noLead: isCustom(left[(at + i) % left.length]) })) return;
+      this.say = { key: 'calc_none' };
+      this.render();
+      return;
+    }
     const target = this.targetRating();
     try { await ensureForRating(target); } catch { /* play what is already loaded */ }
     if (mine !== this.token) return;
@@ -293,6 +330,25 @@ export const CalcUI = {
     this.say = { key: 'calc_none' };
     this.render();
   },
+
+  // ── v273: a homework of the teacher's own problems, played sealed ──
+  homework: null,
+  async startHomework(hw) {
+    this.homework = hw;
+    this.current = null;
+    this.paintHomework();
+    showScreen('calc');   // onEnter() → next(), which takes the homework's first problem
+  },
+  exitHomework() {
+    if (!this.homework) return;
+    const finished = this.homework.done >= this.homework.count;
+    this.homework = null;
+    Students.hwStop();
+    this.paintHomework();
+    if (finished) toast(t('hw_all_done'));
+    this.next();
+  },
+  paintHomework() { paintHwBar('calc-hw', this.homework); },
 
   // ── the mode's own theme, difficulty and auto-next ──
 
@@ -354,6 +410,8 @@ export const CalcUI = {
     this.setPick(null);
     this.board.setOrientation(main.turn);
     this.board.setPosition(puzzle.fen);
+    // A teacher's own problem has no opponent's move: ready at once.
+    if (!main.lead) { this.ready = true; this.render(); return true; }
     // The opponent's move is seen being played, then stays highlighted.
     this.leadTimer = setTimeout(() => {
       this.board.setPosition(main.fen, main.lead);

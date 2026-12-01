@@ -47,6 +47,9 @@ import { eloAfter } from './elo.js';
 import { freshState } from './endgame-fresh.js';
 import { Masterclass } from './masterclass.js';
 import { Students } from './students.js';
+// A teacher's own problems in a homework (v273): no rating, no opening move,
+// and the engine's answers when the teacher allows another good line.
+import { isCustom, judgeMove } from './custom-puzzles.js';
 import { SimulUI } from './simul-ui.js';
 import { Activity } from './activity.js';
 import { Survival } from './survival.js';
@@ -5410,6 +5413,18 @@ const DIFFICULTY_LEVELS = [
   { v: 500, key: 'diff_harder' },
 ];
 
+// The homework bar over a puzzle board (Puzzles has its own; Blindfold and
+// Sealed Moves share this one, v273): title, n/count and a filling bar.
+export function paintHwBar(id, hw) {
+  const bar = $(id);
+  if (!bar) return;
+  bar.classList.toggle('hidden', !hw);
+  if (!hw) return;
+  bar.querySelector('.puzzle-hw-title').textContent = hw.title;
+  bar.querySelector('.puzzle-hw-count').textContent = t('hw_progress').replace('{d}', hw.done).replace('{n}', hw.count);
+  bar.querySelector('.puzzle-hw-fill').style.width = `${Math.min(100, Math.round(hw.done / hw.count * 100))}%`;
+}
+
 export const Puzzles = {
   board: null,
   current: null,       // puzzle object
@@ -5841,6 +5856,14 @@ export const Puzzles = {
     // Home paid again (2026-10-24). Kept on this device only, so no rules
     // change; only today's daily entry is kept.
     if (this.review) { this.recordReview(win); return; }
+    // A teacher's own problem (v273) never moves the rating.
+    if (isCustom(this.current)) {
+      this.lastDelta = 0;
+      this.showEloDelta(0);
+      if (!this.customSaid) { this.customSaid = true; toast(t('custom_no_elo')); }
+      if (win) Streak.recordActivity();
+      return;
+    }
     // A puzzle already solved pays nothing and costs nothing (v262). Once a
     // theme's loaded puzzles were all solved, the picker served them again and
     // each known answer paid in full: two accounts climbed past 2900 on the
@@ -6077,10 +6100,19 @@ export const Puzzles = {
     this.updateProgress();
     this.armCheckin();
     this.startTimer();
-    // the first move in the list is the opponent's move — play it
-    const playerColor = this.chess.turn() === 'w' ? 'b' : 'w';
+    this.offBook = null;
+    // the first move in the list is the opponent's move — play it. A
+    // teacher's own problem (v273) starts on the student's move instead.
+    const custom = isCustom(puzzle);
+    const playerColor = custom ? this.chess.turn() : this.chess.turn() === 'w' ? 'b' : 'w';
     this.board.setOrientation(playerColor);
     this.place(this.chess.fen());
+    if (custom) {
+      clearTimeout(this.openTimer);
+      this.setLiveInteractive(true);
+      this.setStatus(`${t(playerColor === 'w' ? 'white' : 'black')} ${t('to_move_find')}`);
+      return;
+    }
     this.setLiveInteractive(false);
     // Armed from the instant the puzzle is on screen: the opponent's opening
     // move is a wait like any other, and a tap made during it must not be lost.
@@ -6108,6 +6140,7 @@ export const Puzzles = {
   setDone(on) { $('puzzle-status').classList.toggle('done', on); },
 
   async userMove(mv) {
+    if (this.offBook) return this.offBookMove(mv);
     if (!this.current || this.moveIdx >= this.current.moves.length) return;
     const expected = this.current.moves[this.moveIdx];
     const tryUci = mv.from + mv.to + (mv.promotion ?? '');
@@ -6115,49 +6148,11 @@ export const Puzzles = {
     let m;
     try { m = this.chess.move(mv); } catch { return; }
     const isMate = this.chess.isCheckmate();
-    if (tryUci === expected || (isMate && this.moveIdx === this.current.moves.length - 1)) {
+    if (tryUci === expected || (isMate && (this.moveIdx === this.current.moves.length - 1 || isCustom(this.current)))) {
       this.moveIdx++;
       this.place(this.chess.fen(), { from: m.from, to: m.to });
       if (this.moveIdx >= this.current.moves.length || isMate) {
-        this.disarmCheckin();
-        this.stopTimer();
-        Sound.play('puzzle-correct');
-        KaelQuotes.chatter(pickKael(KAEL_PRAISE));
-        this.setStatus(t('solved'));
-        const clean = !this.failedThis;
-        if (clean) {
-          // Store the themes, not just a flag. The library is split across
-          // rating bands now, so a later lookup by id would miss any puzzle
-          // whose band isn't loaded — and the theme-mastery badges would
-          // quietly under-count. Old records saved as `true` still work.
-          this.solved[this.current.id] = this.current.themes ?? true;
-          db.kvSet('puzzlesSolved', this.solved);
-        }
-        // Students homework (plan 3.2): counted HERE, at the moment of a
-        // first-try solve, because puzzlesSolved has no date or rating and
-        // cannot tell "since assigned". Only in homework mode, only a match.
-        // Decided BEFORE log(): log() writes this attempt into the homework's
-        // results (stage 6), and for a list hwMatches() turns false once the
-        // puzzle is counted. Counted AFTER log(), so the finishing save
-        // carries the last result with it.
-        const hwHit = clean && this.homework && this.hwMatches(this.current);
-        this.recordResult(clean);
-        this.log(clean);
-        if (hwHit) Students.hwSolved(this.current.id);
-        this.updateProgress();
-        $('puzzle-analyze').classList.remove('hidden');
-        this.setDone(true);
-        this.setLiveInteractive(false);
-        this.board.clearPremove();
-        // Long enough to see the final move land and hear the sound, short
-        // enough that a session keeps its rhythm. The identity check stops a
-        // queued jump from firing after the player already moved on by hand.
-        if (this.autoNext) {
-          const solvedPuzzle = this.current;
-          setTimeout(() => {
-            if (activeScreen === 'puzzles' && this.current === solvedPuzzle) this.nextPuzzle();
-          }, 1100);
-        }
+        this.solvedNow();
         return;
       }
       this.setStatus(t('correct'));
@@ -6175,16 +6170,114 @@ export const Puzzles = {
       // wrong answer costs a mistake exactly like a move made by hand.
       this.board.firePremove();
     } else {
-      // wrong — undo, shake
-      const firstMistake = !this.failedThis;
-      this.chess.undo();
-      this.markFailed();
-      Sound.play('puzzle-wrong');
-      if (firstMistake) KaelQuotes.chatter(pickKael(KAEL_MISTAKE));
-      this.board.setPosition(this.chess.fen());
-      this.setStatus(t('wrong_try'));
-      $('puzzle-board').classList.add('shake');
-      setTimeout(() => $('puzzle-board').classList.remove('shake'), 500);
+      // A teacher's own problem whose homework allows the engine (v273):
+      // another good move is answered by the engine instead of refused.
+      if (this.engineMoves() && await this.engineAccepts(m)) return;
+      this.wrongMove();
+    }
+  },
+
+  // How many moves the engine may answer for, here: a teacher's own problem
+  // in a homework that set it, else 0.
+  engineMoves() {
+    return isCustom(this.current) && this.homework && this.homework.engine > 0 ? this.homework.engine : 0;
+  },
+
+  // The move `m` (already on this.chess) is not the answer's. The engine
+  // decides: a good one starts (or continues) the engine's line — it answers,
+  // `left` times in all, and the next good move after the last answer solves
+  // the problem. → true when the move was taken.
+  async engineAccepts(m) {
+    const token = this.token;
+    const fenAfter = this.chess.fen();
+    this.chess.undo();
+    const fenBefore = this.chess.fen();
+    this.chess.move(m.san);
+    this.setLiveInteractive(false);
+    this.place(fenAfter, { from: m.from, to: m.to });
+    this.setStatus(t('custom_engine_checking'));
+    let v = null;
+    try { v = await judgeMove(engine, fenBefore, fenAfter); } catch { v = null; }
+    if (token !== this.token) return true;   // Next or the solution got in first
+    this.setLiveInteractive(true);
+    if (!v || !v.ok) return false;
+    this.offBook ||= { left: this.engineMoves() };
+    if (this.offBook.left <= 0 || !v.reply) { this.solvedNow(); return true; }
+    this.setStatus(t('correct'));
+    this.setLiveInteractive(false);
+    await sleep(REPLY_MS.puzzleReply);
+    if (token !== this.token) return true;
+    const r = this.applyUci(v.reply);
+    this.offBook.left--;
+    this.place(this.chess.fen(), r ? { from: r.from, to: r.to } : null);
+    this.setLiveInteractive(true);
+    this.setStatus(t('custom_engine_your_move'));
+    return true;
+  },
+
+  // A move once the engine's line has started: every move is the engine's to judge.
+  async offBookMove(mv) {
+    let m;
+    try { m = this.chess.move(mv); } catch { return; }
+    if (this.chess.isCheckmate()) { this.place(this.chess.fen(), { from: m.from, to: m.to }); this.solvedNow(); return; }
+    if (await this.engineAccepts(m)) return;
+    this.wrongMove();
+  },
+
+  // A wrong move (still on this.chess): undo, charge it, shake.
+  wrongMove() {
+    const firstMistake = !this.failedThis;
+    this.chess.undo();
+    this.markFailed();
+    Sound.play('puzzle-wrong');
+    if (firstMistake) KaelQuotes.chatter(pickKael(KAEL_MISTAKE));
+    this.board.setPosition(this.chess.fen());
+    this.setStatus(t('wrong_try'));
+    $('puzzle-board').classList.add('shake');
+    setTimeout(() => $('puzzle-board').classList.remove('shake'), 500);
+  },
+
+  // The answer is complete (or the engine's line ran out): solved.
+  solvedNow() {
+    this.offBook = null;
+    this.disarmCheckin();
+    this.stopTimer();
+    Sound.play('puzzle-correct');
+    KaelQuotes.chatter(pickKael(KAEL_PRAISE));
+    this.setStatus(t('solved'));
+    const clean = !this.failedThis;
+    if (clean && !isCustom(this.current)) {
+      // Store the themes, not just a flag. The library is split across
+      // rating bands now, so a later lookup by id would miss any puzzle
+      // whose band isn't loaded — and the theme-mastery badges would
+      // quietly under-count. Old records saved as `true` still work.
+      this.solved[this.current.id] = this.current.themes ?? true;
+      db.kvSet('puzzlesSolved', this.solved);
+    }
+    // Students homework (plan 3.2): counted HERE, at the moment of a
+    // first-try solve, because puzzlesSolved has no date or rating and
+    // cannot tell "since assigned". Only in homework mode, only a match.
+    // Decided BEFORE log(): log() writes this attempt into the homework's
+    // results (stage 6), and for a list hwMatches() turns false once the
+    // puzzle is counted. Counted AFTER log(), so the finishing save
+    // carries the last result with it.
+    const hwHit = clean && this.homework && this.hwMatches(this.current);
+    this.recordResult(clean);
+    this.log(clean);
+    if (hwHit) Students.hwSolved(this.current.id);
+    this.updateProgress();
+    $('puzzle-analyze').classList.remove('hidden');
+    this.setDone(true);
+    this.setLiveInteractive(false);
+    this.board.clearPremove();
+    // Long enough to see the final move land and hear the sound, short
+    // enough that a session keeps its rhythm. The identity check stops a
+    // queued jump from firing after the player already moved on by hand.
+    if (this.autoNext) {
+      const solvedPuzzle = this.current;
+      setTimeout(() => {
+        if (activeScreen === 'puzzles' && this.current === solvedPuzzle) this.nextPuzzle();
+      }, 1100);
     }
   },
 
@@ -6200,7 +6293,7 @@ export const Puzzles = {
   },
 
   hint() {
-    if (!this.current || this.moveIdx >= this.current.moves.length) return;
+    if (!this.current || this.offBook || this.moveIdx >= this.current.moves.length) return;
     this.markFailed();
     const u = this.current.moves[this.moveIdx];
     const sq = this.board.squares[u.slice(0, 2)];
@@ -6214,6 +6307,8 @@ export const Puzzles = {
     this.markFailed();
     this.log(false);
     clearTimeout(this.openTimer);   // the loop below plays the opening move itself
+    // Off the answer on the engine's line (v273): the answer is shown from the start.
+    if (this.offBook) { this.offBook = null; this.chess = new Chess(this.current.fen); this.moveIdx = 0; }
     this.board.clearPremove();
     this.setLiveInteractive(false);
     // A new token takes over from a reply that was about to land, and from an
@@ -6617,10 +6712,16 @@ export const Blind = {
   difficulty: 0,          // ELO offset applied when picking the next puzzle (kv blindfoldDifficulty)
   autoNext: false,        // kv blindfoldAutoNext
   listOnDone: null,       // set while the list is on screen: what to do when it closes
+  // v273: a homework of the teacher's own problems played blindfold —
+  // {id, title, list, doneIds, count, done, engine}. Its problems only, in
+  // order, never rated. `offBook`: on the engine's line ({left}).
+  homework: null,
+  offBook: null,
   hintWarningSeen: false,
   greetedThisOpen: false,
 
   init() {
+    $('blind-hw-exit').onclick = () => this.exitHomework();
     this.board = new Board($('blind-board'), { onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
     const range = $('blind-time-range');
     // The time is chosen on the start panel or between puzzles. While a puzzle
@@ -6804,10 +6905,11 @@ export const Blind = {
     if (this.eloRecorded || !this.current) return;
     this.eloRecorded = true;
     logActivity('blind', win ? { ok: true } : { miss: true });
-    // Rated once, as in Puzzles: a puzzle solved here before pays and costs nothing.
-    if (this.wasSolved) {
+    // Rated once, as in Puzzles: a puzzle solved here before pays and costs
+    // nothing. A teacher's own problem (v273) is never rated.
+    if (this.wasSolved || isCustom(this.current)) {
       this.lastDelta = 0;
-      this.paidLine = t('puzzle_rated_once');
+      this.paidLine = t(isCustom(this.current) ? 'custom_no_elo' : 'puzzle_rated_once');
       this.timeLocked = false;
       this.updateTimeControl();
       this.updateBonus();
@@ -6866,6 +6968,14 @@ export const Blind = {
     this.cleanup();
     this.setDone(false);
     $('blind-share').classList.add('hidden');
+    if (this.homework) {
+      const hw = this.homework;
+      const left = hw.list.filter(p => !hw.doneIds.includes(p.id));
+      if (!left.length) { this.exitHomework(); return; }
+      const at = this.current ? left.findIndex(p => p.id === this.current.id) : -1;
+      this.loadPicked(left[(at + 1) % left.length]);
+      return;
+    }
     const target = this.targetRating();
     try { await ensureForRating(target); } catch { /* play what is already loaded */ }
     if (!PUZZLES.length) return;
@@ -6881,7 +6991,13 @@ export const Blind = {
     // Ones not solved here before come first; a solved one moves nothing (v262).
     const fresh = pick.list.filter(p => !this.solved[p.id]);
     const list = fresh.length ? fresh : pick.list;
-    this.current = list[Math.floor(Math.random() * list.length)];
+    this.loadPicked(list[Math.floor(Math.random() * list.length)]);
+  },
+
+  // Puts one puzzle on the board for its memorising look (or its list).
+  loadPicked(puzzle) {
+    this.current = puzzle;
+    this.offBook = null;
     this.wasSolved = !!this.solved[this.current.id];
     this.chess = new Chess(this.current.fen);
     this.moveIdx = 0;
@@ -6895,7 +7011,9 @@ export const Blind = {
     this.timeLocked = true;
     this.updateTimeControl();
     this.updateBonus();
-    const playerColor = this.chess.turn() === 'w' ? 'b' : 'w';
+    // A teacher's own problem (v273) has no opening move: the student moves first.
+    const custom = isCustom(this.current);
+    const playerColor = custom ? this.chess.turn() : this.chess.turn() === 'w' ? 'b' : 'w';
     this.board.setOrientation(playerColor);
     const listMode = this.mode === 'list';
     // List mode: the pieces are hidden before the position is set, so it is
@@ -6903,7 +7021,7 @@ export const Blind = {
     // the list is of the position the player has to solve.
     this.board.setPiecesHidden(listMode);
     let first = null;
-    if (listMode) { first = this.applyUci(this.current.moves[0]); this.moveIdx = 1; }
+    if (listMode && !custom) { first = this.applyUci(this.current.moves[0]); this.moveIdx = 1; }
     this.board.setPosition(this.chess.fen(), first ? { from: first.from, to: first.to } : null);
     this.board.interactive = false;
     this.memorising = true;
@@ -6922,6 +7040,10 @@ export const Blind = {
     // Two quick taps on Next used to leave two of these pending, and so two
     // countdowns — one of which then hid the pieces every second, for good.
     clearTimeout(this.startTimer);
+    if (custom) {
+      this.startCountdown(this.secondsThis, () => this.hidePieces());
+      return;
+    }
     this.startTimer = setTimeout(() => {
       const m = this.applyUci(this.current.moves[0]);
       this.moveIdx = 1;
@@ -7064,34 +7186,18 @@ export const Blind = {
   },
 
   async userMove(mv) {
+    if (this.offBook) return this.offBookMove(mv);
     if (!this.current || this.moveIdx >= this.current.moves.length) return;
     const expected = this.current.moves[this.moveIdx];
     const tryUci = mv.from + mv.to + (mv.promotion ?? '');
     let m;
     try { m = this.chess.move(mv); } catch { return; }
     const isMate = this.chess.isCheckmate();
-    if (tryUci === expected || (isMate && this.moveIdx === this.current.moves.length - 1)) {
+    if (tryUci === expected || (isMate && (this.moveIdx === this.current.moves.length - 1 || isCustom(this.current)))) {
       this.moveIdx++;
       this.board.setPosition(this.chess.fen(), { from: m.from, to: m.to });
       if (this.moveIdx >= this.current.moves.length || isMate) {
-        clearTimeout(this.peekTimer);
-        this.board.clearPremove();
-        this.board.setPiecesHidden(false);
-        Sound.play('puzzle-correct');
-        KaelQuotes.chatter(pickKael(KAEL_PRAISE));
-        this.setStatus(t('solved'));
-        this.recordResult(true);
-        this.log(!this.failedThis);
-        this.setDone(true);
-        this.updatePeekBtn();
-        $('blind-share').classList.remove('hidden');
-        Streak.recordActivity();
-        if (this.autoNext) {
-          const solvedPuzzle = this.current;
-          setTimeout(() => {
-            if (activeScreen === 'blind' && this.current === solvedPuzzle) this.nextPuzzle();
-          }, 1400);   // a beat longer than Puzzles: the pieces reappear first
-        }
+        this.solvedNow();
         return;
       }
       this.setStatus(t('correct'));
@@ -7100,27 +7206,96 @@ export const Blind = {
       const token = this.token;
       await sleep(REPLY_MS.blindReply);
       if (token !== this.token) return;   // Next or Show solution got in first
-      const r = this.applyUci(this.current.moves[this.moveIdx]);
+      this.playReply(this.current.moves[this.moveIdx]);
       this.moveIdx++;
-      this.board.setPosition(this.chess.fen(), r ? { from: r.from, to: r.to } : null);
-      // A peek started inside the wait has the pieces on show; its own timer
-      // hides them and hands the board back. The same for a list peek, whose
-      // list is brought up to date with the reply.
-      this.board.interactive = this.board.piecesHidden && !this.listOnDone;
-      if (this.listOnDone) this.fillList();
-      this.updateTurnIndicator();
       // Back through userMove, so a wrong pre-move is charged like a hand move.
       this.board.firePremove();
     } else {
-      const firstMistake = !this.failedThis;
-      this.markFailed();
-      this.chess.undo();
-      this.board.setPosition(this.chess.fen());
-      Sound.play('puzzle-wrong');
-      if (firstMistake) KaelQuotes.chatter(pickKael(KAEL_MISTAKE));
-      this.setStatus(t('wrong_try'));
-      $('blind-board').classList.add('shake');
-      setTimeout(() => $('blind-board').classList.remove('shake'), 500);
+      if (this.engineMoves() && await this.engineAccepts(m)) return;
+      this.wrongMove();
+    }
+  },
+
+  // An answer on the board, the way the opponent's moves always land: a peek
+  // started inside the wait has the pieces on show and its own timer hides
+  // them; a list on screen is brought up to date.
+  playReply(uci) {
+    const r = this.applyUci(uci);
+    this.board.setPosition(this.chess.fen(), r ? { from: r.from, to: r.to } : null);
+    this.board.interactive = this.board.piecesHidden && !this.listOnDone;
+    if (this.listOnDone) this.fillList();
+    this.updateTurnIndicator();
+  },
+
+  // v273, as in Puzzles: a teacher's own problem whose homework allows it.
+  engineMoves() {
+    return isCustom(this.current) && this.homework && this.homework.engine > 0 ? this.homework.engine : 0;
+  },
+  async engineAccepts(m) {
+    const token = this.token;
+    const fenAfter = this.chess.fen();
+    this.chess.undo();
+    const fenBefore = this.chess.fen();
+    this.chess.move(m.san);
+    this.board.setPosition(fenAfter, { from: m.from, to: m.to });
+    const was = this.board.interactive;
+    this.board.interactive = false;
+    this.setStatus(t('custom_engine_checking'));
+    let v = null;
+    try { v = await judgeMove(engine, fenBefore, fenAfter); } catch { v = null; }
+    if (token !== this.token) return true;
+    this.board.interactive = was;
+    if (!v || !v.ok) return false;
+    this.offBook ||= { left: this.engineMoves() };
+    if (this.offBook.left <= 0 || !v.reply) { this.solvedNow(); return true; }
+    this.setStatus(t('correct'));
+    this.board.interactive = false;
+    await sleep(REPLY_MS.blindReply);
+    if (token !== this.token) return true;
+    this.offBook.left--;
+    this.playReply(v.reply);
+    this.setStatus(t('custom_engine_your_move'));
+    return true;
+  },
+  async offBookMove(mv) {
+    let m;
+    try { m = this.chess.move(mv); } catch { return; }
+    if (this.chess.isCheckmate()) { this.board.setPosition(this.chess.fen(), { from: m.from, to: m.to }); this.solvedNow(); return; }
+    if (await this.engineAccepts(m)) return;
+    this.wrongMove();
+  },
+
+  wrongMove() {
+    const firstMistake = !this.failedThis;
+    this.markFailed();
+    this.chess.undo();
+    this.board.setPosition(this.chess.fen());
+    Sound.play('puzzle-wrong');
+    if (firstMistake) KaelQuotes.chatter(pickKael(KAEL_MISTAKE));
+    this.setStatus(t('wrong_try'));
+    $('blind-board').classList.add('shake');
+    setTimeout(() => $('blind-board').classList.remove('shake'), 500);
+  },
+
+  solvedNow() {
+    this.offBook = null;
+    clearTimeout(this.peekTimer);
+    this.board.clearPremove();
+    this.board.setPiecesHidden(false);
+    Sound.play('puzzle-correct');
+    KaelQuotes.chatter(pickKael(KAEL_PRAISE));
+    this.setStatus(t('solved'));
+    this.recordResult(true);
+    this.log(!this.failedThis);
+    this.setDone(true);
+    this.updatePeekBtn();
+    $('blind-share').classList.remove('hidden');
+    Streak.recordActivity();
+    if (this.autoNext) {
+      const solvedPuzzle = this.current;
+      setTimeout(() => {
+        if (activeScreen === 'blind' && this.current === solvedPuzzle) this.nextPuzzle();
+      }, 1400);   // a beat longer than Puzzles: the pieces reappear first
     }
   },
 
@@ -7135,6 +7310,18 @@ export const Blind = {
   log(solved) {
     if (this.logged || !this.current) return;
     this.logged = true;
+    // A homework's problem: the teacher sees the attempt, and a first-try
+    // solve counts (Students.hwSolved keeps the list's doneIds).
+    const hw = this.homework;
+    if (hw && hw.list.some(p => p.id === this.current.id) && !hw.doneIds.includes(this.current.id)) {
+      Students.hwResult(this.current, solved);
+      if (solved) {
+        Students.hwSolved(this.current.id);
+        if (!hw.doneIds.includes(this.current.id)) hw.doneIds.push(this.current.id);
+        hw.done = Math.min(hw.count, hw.done + 1);
+        this.paintHomework();
+      }
+    }
     PuzzleLog.add('blind', this.current, solved, this.lastDelta,
       this.mode === 'list' ? { icon: '📋', text: t('blind_log_list') } : null);
   },
@@ -7144,6 +7331,8 @@ export const Blind = {
     // Stops the memorising countdown and a peek as well — either would hide
     // the pieces again in the middle of the solution.
     this.cleanup();
+    // Off the answer on the engine's line (v273): shown from the start.
+    if (this.offBook) { this.offBook = null; this.chess = new Chess(this.current.fen); this.moveIdx = 0; }
     const token = this.token;
     this.markFailed();
     this.log(false);
@@ -7160,6 +7349,25 @@ export const Blind = {
     }
     this.setStatus(t('solved'));
   },
+
+  // ── v273: a homework of the teacher's own problems, played blindfold ──
+  async startHomework(hw) {
+    this.homework = hw;
+    this.current = null;
+    await this.open();
+    this.paintHomework();
+  },
+  exitHomework() {
+    if (!this.homework) return;
+    if (this.current && !this.logged && this.failedThis) this.log(false);
+    const finished = this.homework.done >= this.homework.count;
+    this.homework = null;
+    Students.hwStop();
+    this.paintHomework();
+    if (finished) toast(t('hw_all_done'));
+    this.showStart();
+  },
+  paintHomework() { paintHwBar('blind-hw', this.homework); },
 
   share() {
     if (!this.current) return;

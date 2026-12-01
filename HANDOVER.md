@@ -9,6 +9,19 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v273: TEACHERS' OWN PROBLEMS AS HOMEWORK (2026-12-01). NEEDS `npm.cmd run rules:deploy`
+  BEFORE THE PUSH.** js/custom-puzzles.js: a game in one of the teacher's Bases is a
+  problem (start FEN + main line, the student moves first) → packed like any puzzle
+  with id `c_…`, rating 0, no themes (gameToPuzzle). Homework sheet: third Puzzles
+  mode "Mis problemas" (base select, ticked problems ≤20 with mini boards, mode
+  normal/blind/sealed, "Añadir cálculo del motor" 1–10). Stored as kind 'list' with
+  params {puzzles, mode, engine}; firestore.rules hwParamsOk allows the two optional
+  keys (tests in tests/rules/homework.test.js). Student: Students.hwStart sends it
+  to Puzzles / Blind.startHomework / CalcUI.startHomework. isCustom() → no opening
+  move, never rated (Puzzles, Blind, Sealed), not stored in puzzlesSolved. Engine:
+  another move judged by judgeMove (calcSideOk); the engine answers `engine` times,
+  then the next good move solves (Puzzles.engineAccepts/offBookMove; same in Blind).
+  Sealed has no engine option (it already judges side lines at hand-in).
 - **v272: COMPACT ROSTER ROWS (2026-11-30).** `studentCard` is one row: face, name,
   line 🔥 streak · ⏱ week minutes · 📘 done/total homework, puzzle rating + week
   change on the right; the 4 ratings stay on the student's page. No tabs inside a

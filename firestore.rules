@@ -1057,9 +1057,15 @@ service cloud.firestore {
             // below, where a '/' would change which document is looked up.
             && d.params.mcId is string && d.params.mcId.matches('[A-Za-z0-9_-]{1,128}')
             && d.params.chapterId is string && d.params.chapterId.matches('[A-Za-z0-9_-]{1,128}'))
+        // v273: a list may say how it is played (`mode`) and how many moves
+        // the engine may answer for another good line (`engine`, 0-10). Both
+        // optional: a list without them is played as before.
         || (d.kind == 'list' && d.params is map
-            && d.params.keys().hasOnly(['puzzles'])
-            && hwListOk(d.params.puzzles))
+            && d.params.keys().hasOnly(['puzzles', 'mode', 'engine'])
+            && hwListOk(d.params.puzzles)
+            && (!('mode' in d.params) || d.params.mode in ['normal', 'blind', 'sealed'])
+            && (!('engine' in d.params)
+                || (d.params.engine is int && d.params.engine >= 0 && d.params.engine <= 10)))
         // The id is only ever looked up in the app's own list (never a path),
         // and an id the app does not have shows as "no longer available".
         || (d.kind == 'endgame' && d.params is map

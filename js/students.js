@@ -37,8 +37,12 @@ import {
 import {
   $, esc, toast, modal, sheet, askConfirm, showScreen, activeScreen, shareCanvas,
   paintCapCounter, openAuthModal, openEloHistoryModal, segInit, segValue, buildLevelSeg,
-  Puzzles, PuzzleLog, Endgame, Play, Setup,
+  Puzzles, PuzzleLog, Endgame, Play, Setup, Blind,
 } from './app.js';
+// v273: a teacher's own problems — from a base, played normal / blind /
+// sealed, never rated, the engine allowed to answer another good line.
+import { gameToPuzzle, isCustom, HW_MODES, MAX_ENGINE_MOVES } from './custom-puzzles.js';
+import { CalcUI } from './calc-ui.js';
 import { miniBoardHtml } from './board.js';
 // An endgame homework names ONE study of the Learn tab by its id.
 import { ENDGAMES, ENDGAME_CATEGORIES } from './endgames-data.js';
@@ -1040,7 +1044,7 @@ export const Students = {
       status(t('grp_hw_sending').replace('{d}', d).replace('{n}', n)));
     failed.push(...res.failed);
     if (res.sent.length) {
-      if (task.kind === 'list') { delete this.hwDraft[key]; this.writeCache(); }
+      if (task.kind === 'list' && !task.mine) { delete this.hwDraft[key]; this.writeCache(); }
       if (task.kind === 'position') delete this.hwPos[key];
     }
     const head = t('grp_hw_result').replace('{s}', res.sent.length).replace('{n}', uids.length);
@@ -1625,12 +1629,18 @@ export const Students = {
     this.hwBegin(h);
     if (h.kind === 'list') {
       // Hand-picked: the puzzles themselves, in the teacher's order, minus the
-      // ones already solved. No rating bands to load.
-      Puzzles.startHomework({
+      // ones already solved. No rating bands to load. v273: in the mode the
+      // teacher chose, with the engine's moves they allowed.
+      const p = h.params || {};
+      const run = {
         id: h.id, title: h.title, list: this.hwList(h),
         doneIds: Array.isArray(h.doneIds) ? [...h.doneIds] : [],
         count: this.hwTarget(h), done: h.done || 0,
-      });
+        engine: Number.isInteger(p.engine) ? Math.max(0, Math.min(MAX_ENGINE_MOVES, p.engine)) : 0,
+      };
+      if (p.mode === 'blind') Blind.startHomework(run);
+      else if (p.mode === 'sealed') CalcUI.startHomework(run);
+      else Puzzles.startHomework(run);
       return;
     }
     const p = h.params || {};
@@ -1659,6 +1669,8 @@ export const Students = {
   // Whatever is running, stopped the way it started.
   hwEnd() {
     if (Puzzles.homework) Puzzles.exitHomework();   // → hwStop()
+    else if (Blind.homework) Blind.exitHomework();
+    else if (CalcUI.homework) CalcUI.exitHomework();
     else this.hwStop();
   },
 
@@ -1674,7 +1686,8 @@ export const Students = {
       const ctx = Masterclass.chapterCtx();
       return activeScreen === 'analysis' && !!ctx && ctx.mcId === run.mcId && ctx.chapterId === run.chapterId;
     }
-    return activeScreen === 'puzzles' && !!Puzzles.homework;
+    return (activeScreen === 'puzzles' && !!Puzzles.homework) || (activeScreen === 'blind' && !!Blind.homework)
+      || (activeScreen === 'calc' && !!CalcUI.homework);
   },
 
   hwTick() {
@@ -1684,7 +1697,8 @@ export const Students = {
       if (!Activity.current()) return;
       run.addSec++;
       // The same practising second, also on the puzzle on the board (stage 6).
-      const id = Puzzles.current ? Puzzles.current.id : null;
+      const cur = activeScreen === 'blind' ? Blind.current : activeScreen === 'calc' ? CalcUI.current : Puzzles.current;
+      const id = cur ? cur.id : null;
       if (id !== run.pzId) { run.pzId = id; run.pzSec = 0; }
       run.pzSec++;
     } else if (run.addDone || run.addSec || run.addResults.length || run.addTries) {
@@ -2068,7 +2082,7 @@ export const Students = {
           if (res === 'failed') { toast(t('stu_try_again')); return; }
         }
         await assignHomework(p.uid, task);
-        if (task.kind === 'list') {
+        if (task.kind === 'list' && !task.mine) {
           delete this.hwDraft[p.uid];
           this.writeCache();
           paintSend();
@@ -2118,6 +2132,7 @@ export const Students = {
     const top0 = kind0 === 'list' ? 'puzzles' : kind0;
     const lang = getLang();
     let mode = kind0 === 'list' ? 'list' : 'puzzles';
+    const ENGINE_DEFAULT = 3;
     return modal((box, close) => {
       box.classList.add('hw-sheet');
       box.innerHTML =
@@ -2127,7 +2142,7 @@ export const Students = {
           `<button data-v="${k}"${k === top0 ? ' class="on"' : ''}>${esc(t('hw_kind_' + k))}</button>`).join('') +
         `</div>` +
         `<div class="seg hw-mode">` +
-        [['puzzles', 'hw_mode_theme'], ['list', 'hw_mode_list']].map(([k, key]) =>
+        [['puzzles', 'hw_mode_theme'], ['list', 'hw_mode_list'], ['mine', 'hw_mode_mine']].map(([k, key]) =>
           `<button data-v="${k}"${k === mode ? ' class="on"' : ''}>${esc(t(key))}</button>`).join('') +
         `</div>` +
         `<div class="hw-ch hidden">` +
@@ -2158,6 +2173,20 @@ export const Students = {
         `</select></label>` +
         `</div></div>` +
         `<div class="hw-ls hidden"><div class="hw-label hw-ls-head"></div><div class="hw-ls-rows"></div></div>` +
+        // v273: my own problems — a base, its problems to tick, how they are
+        // played, and the engine's moves.
+        `<div class="hw-cu hidden">` +
+        `<label class="hw-label">${esc(t('hw_cu_base'))}<select class="input hw-cu-base"></select></label>` +
+        `<p class="hint hw-cu-note"></p>` +
+        `<div class="hw-label hw-cu-head"></div><div class="hw-cu-rows"></div>` +
+        `<div class="hw-label">${esc(t('hw_cu_mode'))}<div class="seg hw-cu-mode">` +
+        HW_MODES.map((m, i) => `<button type="button" data-v="${m}"${i ? '' : ' class="on"'}>${esc(t('hw_cu_mode_' + m))}</button>`).join('') +
+        `</div></div>` +
+        `<label class="trainer-one hw-cu-eng-tick"><input type="checkbox" class="hw-cu-eng"><span>${esc(t('hw_cu_engine'))}</span></label>` +
+        `<label class="hw-label hw-cu-eng-n hidden">${esc(t('hw_cu_engine_n'))}` +
+        `<input class="input hw-cu-n" type="number" inputmode="numeric" min="1" max="${MAX_ENGINE_MOVES}" value="${ENGINE_DEFAULT}"></label>` +
+        `<p class="hint hw-cu-eng-hint"></p>` +
+        `</div>` +
         `<div class="hw-pz">` +
         `<label class="hw-label">${esc(t('hw_f_count'))}<input class="input hw-count" type="number" inputmode="numeric" min="1" max="100" value="10"></label>` +
         `<div class="hw-label">${esc(t('hw_f_band'))}<div class="hw-band">` +
@@ -2174,13 +2203,15 @@ export const Students = {
       let kind = kind0;
       const showKind = v => {
         kind = v;
-        const inPuzzles = v === 'puzzles' || v === 'list';
+        const inPuzzles = v === 'puzzles' || v === 'list' || v === 'mine';
         if (inPuzzles) mode = v;
         $$('.hw-mode').classList.toggle('hidden', !inPuzzles);
         $$('.hw-pz').classList.toggle('hidden', v !== 'puzzles');
         $$('.hw-ch').classList.toggle('hidden', v !== 'chapter');
         $$('.hw-eg').classList.toggle('hidden', v !== 'endgame');
         $$('.hw-ls').classList.toggle('hidden', v !== 'list');
+        $$('.hw-cu').classList.toggle('hidden', v !== 'mine');
+        if (v === 'mine') loadBases();
         $$('.hw-ps').classList.toggle('hidden', v !== 'position');
         if (v === 'chapter') loadClasses();
         if (v === 'list') drawList();
@@ -2315,6 +2346,68 @@ export const Students = {
         });
       };
 
+      // ── My problems (v273): the games of one of my bases, each a problem.
+      // Up to MAX_LIST_PUZZLES ticked, in the order ticked.
+      let bases = null, problems = [];
+      const chosen = [];
+      const cuSel = $$('.hw-cu-base'), cuRows = $$('.hw-cu-rows'), cuNote = $$('.hw-cu-note');
+      const cuHead = () => { $$('.hw-cu-head').textContent = t('hw_list_n').replace('{n}', chosen.length).replace('{m}', MAX_LIST_PUZZLES); };
+      const drawProblems = () => {
+        cuHead();
+        cuRows.innerHTML = problems.length ? '' : `<p class="hint">${esc(t('hw_cu_none'))}</p>`;
+        problems.forEach(({ pz, name }) => {
+          const turn = pz.fen.split(' ')[1];
+          const row = document.createElement('label');
+          row.className = 'hw-cu-row';
+          row.innerHTML = `<input type="checkbox"${chosen.some(c => c.id === pz.id) ? ' checked' : ''}>` +
+            `<span class="mini-board hw-cu-board">${miniBoardHtml(pz.fen.split(' ')[0], { flipped: turn === 'b' })}</span>` +
+            `<span class="fr-name">${esc(name)}<span class="fr-sub">${esc(t(turn === 'w' ? 'white' : 'black'))} · ${esc(t('hw_cu_moves').replace('{n}', Math.ceil(pz.moves.length / 2)))}</span></span>`;
+          const tick = row.querySelector('input');
+          tick.onchange = () => {
+            const at = chosen.findIndex(c => c.id === pz.id);
+            if (tick.checked && at < 0) {
+              if (chosen.length >= MAX_LIST_PUZZLES) { tick.checked = false; toast(t('hw_cu_max').replace('{n}', MAX_LIST_PUZZLES)); return; }
+              chosen.push(pz);
+            } else if (!tick.checked && at >= 0) chosen.splice(at, 1);
+            cuHead();
+          };
+          cuRows.appendChild(row);
+        });
+      };
+      const fillProblems = async () => {
+        const want = cuSel.value;
+        const base = (bases || []).find(b => String(b.id) === want);
+        problems = [];
+        cuRows.innerHTML = `<p class="hint">${esc(t('loading'))}</p>`;
+        let games = [];
+        try { games = base ? (await db.listGameSummaries(base.id)).slice(0, 200) : []; } catch { games = []; }
+        for (const g of games) {
+          const full = await db.getGame(g.id).catch(() => null);
+          const pz = full && full.pgn ? gameToPuzzle(full.pgn) : null;
+          if (pz) problems.push({ pz, name: [g.white, g.black].filter(x => x && x !== '?').join(' – ') || g.event || t('hw_cu_problem') });
+        }
+        if (cuSel.value !== want) return;
+        drawProblems();
+      };
+      cuSel.onchange = fillProblems;
+      const loadBases = async () => {
+        if (bases) return;
+        bases = await db.listBases().catch(() => []);
+        cuSel.innerHTML = bases.map(b => `<option value="${esc(String(b.id))}">${esc(b.name)}</option>`).join('');
+        cuNote.textContent = t(bases.length ? 'hw_cu_hint' : 'hw_cu_no_bases');
+        if (bases.length) fillProblems(); else drawProblems();
+      };
+      const cuMode = $$('.hw-cu-mode'), cuEng = $$('.hw-cu-eng');
+      const paintEngine = () => {
+        const sealed = segValue(cuMode) === 'sealed';
+        $$('.hw-cu-eng-tick').classList.toggle('hidden', sealed);
+        $$('.hw-cu-eng-n').classList.toggle('hidden', sealed || !cuEng.checked);
+        $$('.hw-cu-eng-hint').textContent = t(sealed ? 'hw_cu_engine_sealed' : 'hw_cu_engine_hint');
+      };
+      segInit(cuMode, paintEngine);
+      cuEng.onchange = paintEngine;
+      paintEngine();
+
       const picked = new Set();
       const chips = $$('.hw-chips');
       const drawChips = n => {
@@ -2385,6 +2478,21 @@ export const Students = {
           if (!posFen || !color) { toast(t('hw_pos_none')); return; }
           close({ kind, title: title || t('hw_auto_title_position'), note, dueDate,
             params: { fen: posFen, color, level } });
+          return;
+        }
+        if (kind === 'mine') {
+          if (!chosen.length) { toast(t('hw_cu_pick')); return; }
+          const puzzles = chosen.map(pz => packPuzzle(pz)).filter(Boolean);
+          if (puzzles.length !== chosen.length) { toast(t('hw_cu_bad')); return; }
+          const pmode = segValue(cuMode) || 'normal';
+          let engineN = 0;
+          if (pmode !== 'sealed' && cuEng.checked) {
+            engineN = Number($$('.hw-cu-n').value);
+            if (!Number.isInteger(engineN) || engineN < 1 || engineN > MAX_ENGINE_MOVES) { toast(t('hw_cu_engine_bad').replace('{n}', MAX_ENGINE_MOVES)); return; }
+          }
+          const base = (bases || []).find(b => String(b.id) === cuSel.value);
+          close({ kind: 'list', mine: true, title: (title || t('hw_cu_title').replace('{n}', puzzles.length).replace('{b}', base ? base.name : '')).slice(0, 80),
+            note, dueDate, params: { puzzles, mode: pmode, engine: engineN } });
           return;
         }
         if (kind === 'list') {

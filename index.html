@@ -1122,6 +1122,13 @@
   <!-- ══════════ BLINDFOLD PUZZLES ══════════ -->
   <section id="screen-blind" class="screen hidden">
     <h2 class="sr-only" data-i18n="blind_title"></h2>
+    <!-- v273: a homework of the teacher's own problems (paintHwBar). -->
+    <div id="blind-hw" class="puzzle-hw hidden" role="status">
+      <span class="puzzle-hw-ico" aria-hidden="true">📘</span>
+      <span class="puzzle-hw-text"><b class="puzzle-hw-title"></b><span class="puzzle-hw-count"></span></span>
+      <button id="blind-hw-exit" class="btn small" data-i18n="hw_exit"></button>
+      <i class="puzzle-hw-bar"><b class="puzzle-hw-fill"></b></i>
+    </div>
     <div class="seg puzzle-modes" data-mode="blind">
       <button data-v="puzzles" data-i18n="mode_puzzles"></button>
       <button data-v="blind" class="on" data-i18n="mode_blind"></button>
@@ -1203,6 +1210,13 @@
        becomes a chip in #calc-tree, and nothing is checked until Hand in. -->
   <section id="screen-calc" class="screen hidden">
     <h2 class="sr-only" data-i18n="calc_title"></h2>
+    <!-- v273: a homework of the teacher's own problems (paintHwBar). -->
+    <div id="calc-hw" class="puzzle-hw hidden" role="status">
+      <span class="puzzle-hw-ico" aria-hidden="true">📘</span>
+      <span class="puzzle-hw-text"><b class="puzzle-hw-title"></b><span class="puzzle-hw-count"></span></span>
+      <button id="calc-hw-exit" class="btn small" data-i18n="hw_exit"></button>
+      <i class="puzzle-hw-bar"><b class="puzzle-hw-fill"></b></i>
+    </div>
     <div class="seg puzzle-modes" data-mode="calc">
       <button data-v="puzzles" data-i18n="mode_puzzles"></button>
       <button data-v="blind" data-i18n="mode_blind"></button>

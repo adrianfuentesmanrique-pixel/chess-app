@@ -594,6 +594,36 @@ describe('/homework — a hand-picked puzzle list (stage 5)', () => {
 // flag + seconds.
 const res = (i, ok = 1, secs = 12, extra = {}) => `${pz(i, extra)}|${ok}|${secs}`;
 
+describe('/homework — the teacher own problems: mode and engine (v273)', () => {
+  // A custom problem: id c_…, rating 0, no themes, the student moves first.
+  const mine = (n = 20, params = {}) => listTask(n, {
+    params: { puzzles: Array.from({ length: n }, (_, i) => pack({ id: `c_${i}x`, rating: 0, themes: [] })), ...params },
+  });
+
+  it('CAN send 20 custom problems in each mode, with 0–10 engine moves', async () => {
+    await active();
+    await assertSucceeds(setDoc(doc(asTeacher(), 'homework/a'), mine(20, { mode: 'normal', engine: 10 })));
+    await assertSucceeds(setDoc(doc(asTeacher(), 'homework/b'), mine(20, { mode: 'blind', engine: 1 })));
+    await assertSucceeds(setDoc(doc(asTeacher(), 'homework/c'), mine(20, { mode: 'sealed', engine: 0 })));
+    await assertSucceeds(setDoc(doc(asTeacher(), 'homework/d'), mine(3, { mode: 'normal' })));
+  });
+
+  it('CANNOT use an unknown mode, or engine moves outside 0–10 or not whole', async () => {
+    await active();
+    await assertFails(setDoc(doc(asTeacher(), 'homework/a'), mine(2, { mode: 'rush' })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/b'), mine(2, { mode: 'normal', engine: 11 })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/c'), mine(2, { mode: 'normal', engine: -1 })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/d'), mine(2, { mode: 'normal', engine: 2.5 })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/e'), mine(2, { mode: 'normal', engine: '3' })));
+  });
+
+  it('still no other params key, and mode/engine only on a list', async () => {
+    await active();
+    await assertFails(setDoc(doc(asTeacher(), 'homework/a'), mine(2, { mode: 'normal', depth: 3 })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/b'), puzzlesTask({}, { mode: 'blind' })));
+  });
+});
+
 describe('/homework — per-puzzle results (stage 6)', () => {
   it('the student records right and wrong attempts with arrayUnion (puzzles kind)', async () => {
     await active();
