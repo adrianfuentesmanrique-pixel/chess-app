@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v269';
+const CACHE = 'chess-training-center-v270';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -221,8 +221,11 @@ self.addEventListener('install', e => {
   // installed with an empty cache and then failed at runtime.
   e.waitUntil(
     Promise.all([
+      // cache: 'reload' skips the browser's own HTTP cache (GitHub Pages
+      // serves max-age=600), so a file changed under the same name — a news
+      // picture, v269 — cannot slip into the new version still old.
       caches.open(CACHE).then(c => Promise.all(ASSETS.map(url =>
-        c.add(url).catch(err => console.warn('[sw] skipped', url, err))))),
+        c.add(new Request(url, { cache: 'reload' })).catch(err => console.warn('[sw] skipped', url, err))))),
       stockArt().catch(err => console.warn('[sw] art', err)),
     ]).then(() => self.skipWaiting())
   );

@@ -9,6 +9,10 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v270: AN UPDATE DOWNLOADS ITS FILES FRESH (2026-11-30).** sw.js install now
+  adds ASSETS with `cache: 'reload'`, so a file changed under the same name (the
+  v269 news pictures) never enters the new version from the browser's 10-minute
+  HTTP cache.
 - **v269: NEW CAROUSEL ART, AND THE CAROUSEL UNDER TODAY (2026-11-30).** Home order:
   Kael, Today (puzzle + missions), carousel, Tu entrenamiento, Descubre. The card
   pictures are drawn, not screenshots: tools/news-art/art.html (one scene per
