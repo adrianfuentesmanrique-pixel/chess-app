@@ -159,11 +159,11 @@ export const Masterclass = {
     $('mc-new').onclick = () => this.newClass();
     $('mc-add-chapter').onclick = () => this.addChapterMenu();
     $('mc-add-member').onclick = () => this.invite();
-    // Back goes to the Bases tab, which is where the section lives.
-    // showScreen('base') calls Base.refresh(), which redraws the list.
+    // Back goes to the Clase tab, where the list lives since v271;
+    // showScreen('students') runs Students.onEnter(), which redraws it.
     // Leaving the class ends the broadcast and drops the listener — closing a
     // lesson is exactly when a teacher expects to stop being watched.
-    $('mc-back').onclick = () => { this.closeLive(); showScreen('base'); };
+    $('mc-back').onclick = () => { this.closeLive(); showScreen('students'); };
     $('mc-menu').onclick = () => this.menu();
     // Signing in or out changes whose classes these are, so the list is
     // invalidated — never fetched here. Loading at boot would cost reads for
@@ -176,7 +176,7 @@ export const Masterclass = {
       this.classes = [];
       this.classesLoaded = false;
       this.loadFailed = false;
-      if (activeScreen === 'base') this.load();
+      if (activeScreen === 'students') this.load();
       else this.renderList();
     });
     // The connection coming and going changes what both screens can honestly
@@ -188,7 +188,7 @@ export const Masterclass = {
     // false by itself.
     for (const ev of ['online', 'offline']) {
       window.addEventListener(ev, () => {
-        if (ev === 'online' && activeScreen === 'base') this.load();
+        if (ev === 'online' && activeScreen === 'students') this.load();
         else this.renderList();
         this.renderLive();
       });
@@ -235,6 +235,7 @@ export const Masterclass = {
   renderList() {
     const el = $('mc-list');
     if (!el) return;
+    if (Students.uid) Students.renderStats();   // the Clase tab's Masterclass number
     // The count is only real once the query has come back for a signed-in user
     // on a live connection; otherwise show nothing rather than a false 0/5.
     const known = Auth.user && this.classesLoaded && !this.loadFailed && navigator.onLine;
@@ -439,17 +440,18 @@ export const Masterclass = {
   },
 
   backFromChapter() {
-    if (!this.current) { showScreen('base'); return; }
+    if (!this.current) { showScreen('students'); return; }
     showScreen('masterclass');
     this.lightBasesTab();
     this.render();
   },
 
-  // The user came from the Bases tab, so that is the tab that stays lit —
-  // same trick Analysis.updateBaseNav() uses for a game opened from a base.
+  // The user came from the Clase tab (v271; Bases before), so that is the
+  // tab that stays lit — same trick Analysis.updateBaseNav() uses for a game
+  // opened from a base.
   lightBasesTab() {
     document.querySelectorAll('#tabbar button').forEach(b =>
-      b.classList.toggle('on', b.dataset.screen === 'base'));
+      b.classList.toggle('on', b.dataset.screen === 'students'));
     // Keep the menu button's label in step with the tab we just lit.
     updateTabMenu();
   },
@@ -890,8 +892,8 @@ export const Masterclass = {
       return;
     }
     // The screen is showing a class I am no longer in, and I can no longer
-    // read it, so it has to go. showScreen('base') runs Base.refresh() →
-    // showList() → openList(), which refetches the list without it.
+    // read it, so it has to go. showScreen('students') runs Students.onEnter()
+    // → Masterclass.openList(), which refetches the list without it.
     this.current = null;
     this.chapters = [];
     this.chaptersLoaded = false;
@@ -899,7 +901,7 @@ export const Masterclass = {
     this.members = [];
     this.membersLoaded = false;
     this.membersFailed = false;
-    showScreen('base');
+    showScreen('students');
   },
 
   // ── The live board ──────────────────────────────────────────────────────
@@ -1294,14 +1296,14 @@ export const Masterclass = {
       return;
     }
     // The screen showing a class that no longer exists has to go. showScreen
-    // ('base') runs Base.refresh() → showList() → openList(), which refetches
+    // ('students') runs Students.onEnter() → openList(), which refetches
     // the list, so nothing else has to be invalidated by hand.
     this.current = null;
     this.chapters = [];
     this.chaptersLoaded = false;
     this.chaptersFailed = false;
     this.members = [];
-    showScreen('base');
+    showScreen('students');
   },
 
   // ── Adding a chapter ────────────────────────────────────────────────────

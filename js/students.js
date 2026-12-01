@@ -167,8 +167,14 @@ export const Students = {
   init() {
     $('stu-invite').onclick = () => this.invite();
     $('stu-join').onclick = () => this.joinSheet();
-    // The Masterclass list lives on the Bases tab; Base.refresh() redraws it.
-    $('stu-mc').onclick = () => showScreen('base');
+    // v271 (design A): the Aprendo / Enseño switch, a roster's way back, and
+    // the Masterclass list that moved here from Bases (Bases keeps a link).
+    for (const b of document.querySelectorAll('#cls-seg button')) b.onclick = () => this.setSide(b.dataset.side);
+    db.kvGet('classSide', null).then(v => { if (v === 'learn' || v === 'teach') this.side ??= v; });
+    $('cls-back').onclick = () => { this.view = 'home'; this.render(); $('cls-teach').scrollIntoView?.({ block: 'start' }); };
+    $('cls-invite').onclick = () => this.invite();
+    $('cls-mc-go').onclick = () => $('cls-mc').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('base-mc-go').onclick = () => { showScreen('students'); $('cls-mc').scrollIntoView({ block: 'start' }); };
     $('stu-signin').onclick = () => openAuthModal();
     $('stu-refresh').onclick = () => this.load();
     Auth.onChange(() => this.onAuth());
@@ -188,10 +194,45 @@ export const Students = {
     window.addEventListener('pagehide', () => this.hwSave());
   },
 
-  // Called by showScreen('students').
+  // Called by showScreen('students'). The Masterclass list lives here since
+  // v271, so it is fetched here (it used to be on entering Bases).
   onEnter() {
     this.render();
     this.load();
+    Masterclass.openList();
+  },
+
+  // ── v271: the two sides of the Clase tab ──
+  // `side` is the player's choice (kv classSide), null until they make one;
+  // then a teacher (students, groups or a class of their own) starts on
+  // Enseño, everybody else on Aprendo. `view` is Enseño's page: 'home' (the
+  // panel) or 'roster' (one group, or Individual).
+  side: null,
+  view: 'home',
+  sideNow() {
+    if (this.side) return this.side;
+    const teaches = this.asTeacher.length || this.groups.length || Masterclass.owned?.().length;
+    return teaches ? 'teach' : 'learn';
+  },
+  setSide(side) {
+    this.side = side;
+    db.kvSet('classSide', side);
+    this.render();
+  },
+  openRoster(code) {
+    this.view = 'roster';
+    if (code !== this.groupSel) this.selectGroup(code); else this.render();
+    $('screen-students').scrollIntoView?.({ block: 'start' });
+  },
+
+  // The teacher's numbers: what is waiting to be reviewed, the groups, and
+  // the Masterclasses I own (blank until their list has come back).
+  renderStats() {
+    const mc = Masterclass.classesLoaded && !Masterclass.loadFailed ? Masterclass.owned().length : null;
+    const tile = (n, key, alert = false) =>
+      `<div class="cls-stat${alert ? ' alert' : ''}"><b>${n == null ? '—' : n}</b><span>${esc(t(key))}</span></div>`;
+    $('cls-stats').innerHTML = tile(this.finNew.length, 'cls_stat_review', this.finNew.length > 0) +
+      tile(this.groups.length, 'cls_stat_groups') + tile(mc, 'cls_stat_mc');
   },
 
   // A different account (or none) means none of the lists in memory are ours.
@@ -565,6 +606,19 @@ export const Students = {
     note.textContent = noteText;
     note.classList.toggle('hidden', !noteText);
     if (!signedIn) { paintCapCounter('stu-count', null, MAX_STUDENTS); return; }
+    const side = this.sideNow();
+    for (const b of document.querySelectorAll('#cls-seg button')) {
+      const on = b.dataset.side === side;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
+    }
+    $('cls-learn').classList.toggle('hidden', side !== 'learn');
+    $('cls-teach').classList.toggle('hidden', side !== 'teach');
+    $('cls-home').classList.toggle('hidden', this.view !== 'home');
+    $('cls-roster').classList.toggle('hidden', this.view !== 'roster');
+    // One Masterclass list, shown on whichever side is open.
+    const slot = $(side === 'learn' ? 'cls-mc-learn' : 'cls-mc-teach');
+    if ($('cls-mc').parentElement !== slot) slot.appendChild($('cls-mc'));
+    this.renderStats();
     this.renderFinished();
     this.renderHard();
     this.renderTeachers();
@@ -833,6 +887,8 @@ export const Students = {
     const live = this.asTeacher.filter(l => l.status !== 'declined');
     const g = this.groups.find(x => x.id === this.groupSel) || null;
     paintCapCounter('stu-count', this.loaded ? live.length : null, g ? MAX_GROUP_STUDENTS : MAX_STUDENTS);
+    $('cls-roster-title').textContent = g ? g.name : t('grp_individual');
+    $('cls-invite').classList.toggle('hidden', !!g);
     this.renderGroups(g);
     const active = this.asTeacher.filter(l => l.status === 'active')
       .map(l => this.who(l.studentUid))
@@ -860,26 +916,29 @@ export const Students = {
   // Picking one loads ONLY that roster. A group shows its class code big,
   // with Copy, Close/Open and ⋯ (Rename, Delete).
   renderGroups(g) {
+    // v271: one card per roster (Individual, each group, ＋ New group); a card
+    // opens that roster's page. The selected group's code card is drawn below
+    // for its page.
     const bar = $('stu-groups');
     bar.innerHTML = '';
-    const chip = (label, on, fn, extra = '') => {
+    const HUES = ['navy', 'green', 'purple', 'orange', 'blue'];
+    const addCard = (cls, html, fn) => {
       const b = document.createElement('button');
-      b.className = 'stu-chip' + (on ? ' on' : '') + extra;
-      b.textContent = label;
-      b.setAttribute('aria-pressed', String(on));
-      b.onclick = fn;
+      b.type = 'button'; b.className = 'cls-grp ' + cls; b.innerHTML = html; b.onclick = fn;
       bar.appendChild(b);
     };
-    chip(t('grp_individual'), !g, () => this.selectGroup(''));
-    for (const x of this.groups) chip(x.name + (x.open ? '' : ' 🔒'), !!g && g.id === x.id, () => this.selectGroup(x.id));
-    if (this.groups.length < MAX_GROUPS) chip(t('grp_new'), false, () => this.newGroup(), ' add');
-    $('stu-invite').classList.toggle('hidden', !!g);
+    addCard('indiv', `<span class="cls-grp-ic">🙋</span><span class="cls-grp-txt"><b>${esc(t('grp_individual'))}</b>` +
+      `<small>${esc(t('cls_individual_sub'))}</small></span><span class="cls-grp-go">›</span>`, () => this.openRoster(''));
+    this.groups.forEach((x, i) => addCard('hue-' + HUES[i % HUES.length],
+      `<b class="cls-grp-name">${esc(x.name)}</b><small>${esc(x.school || '')}${x.open ? '' : (x.school ? ' · ' : '') + '🔒 ' + esc(t('cls_closed'))}</small>` +
+      `<span class="cls-grp-code">${esc(x.id.slice(0, 3) + ' ' + x.id.slice(3))}</span>`, () => this.openRoster(x.id)));
+    if (this.groups.length < MAX_GROUPS) addCard('add', esc(t('grp_new')), () => this.newGroup());
     const card = $('stu-group-card');
     card.classList.toggle('hidden', !g);
     if (!g) return;
     const spaced = g.id.slice(0, 3) + ' ' + g.id.slice(3);
     card.innerHTML =
-      `<div class="stu-gc-head"><span class="fr-name">${esc(g.name)}` +
+      `<div class="stu-gc-head"><span class="fr-name">${esc(t('cls_code_title'))}` +
       `<span class="fr-sub">${esc(g.school || '')}</span></span>` +
       `<button class="fr-more" aria-label="${esc(t('grp_more'))}">⋯</button></div>` +
       `<div class="stu-gc-code${g.open ? '' : ' closed'}" aria-label="${esc(t('grp_code_aria').replace('{c}', [...g.id].join(' ')))}">${esc(spaced)}</div>` +
@@ -1156,7 +1215,7 @@ export const Students = {
       await db.kvSet('groupSchoolLast', a.school);
       this.groups = [...this.groups, plain(g)].sort((x, y) => x.name.localeCompare(y.name));
       toast(t('grp_created').replace('{c}', g.id), 3500);
-      this.selectGroup(g.id);
+      this.openRoster(g.id);   // straight to its page, with its code
     } catch (e) {
       console.error('Creating a group failed', e);
       toast(t('stu_try_again'));
@@ -1181,6 +1240,7 @@ export const Students = {
     const n = this.asTeacher.filter(l => l.groupId === g.id).length;
     if (!await askConfirm(t('grp_delete_confirm').replace('{g}', esc(g.name)).replace('{n}', n))) return;
     this.groupSel = '';
+    this.view = 'home';
     await this.run(() => deleteGroup(g.id));
   },
 

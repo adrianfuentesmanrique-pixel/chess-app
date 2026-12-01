@@ -556,22 +556,9 @@
         <span id="base-count" class="cap-counter" aria-live="polite"></span>
       </div>
       <input type="file" id="pgn-file-new" accept=".pgn,.txt,application/x-chess-pgn,text/plain" hidden>
-      <!-- Masterclass sits ABOVE the local base list and is a separate thing:
-           bases are offline and yours, a Masterclass is online and shared.
-           Everything below this block is untouched. -->
-      <div class="mc-section">
-        <div class="mc-section-head">
-          <div class="head-with-count">
-            <h3 data-i18n="mc_section"></h3>
-            <!-- Live "used/cap" for owned Masterclasses (blank while signed out
-                 or offline, where the count is unknown). Painted by
-                 Masterclass.renderList() in js/masterclass.js. -->
-            <span id="mc-count" class="cap-counter" aria-live="polite"></span>
-          </div>
-          <button id="mc-new" class="btn small" data-i18n="mc_new"></button>
-        </div>
-        <div id="mc-list" class="list"></div>
-      </div>
+      <!-- v271: Masterclass moved to the Clase tab (Adrian chose design A);
+           this small link stays so current teachers find it. -->
+      <button id="base-mc-go" class="base-mc-go" type="button"><span data-i18n="base_mc_moved"></span> →</button>
       <input type="text" id="base-search" class="input" data-i18n-ph="search">
       <div id="base-list" class="list"></div>
       <p class="hint" data-i18n="cbh_note"></p>
@@ -1662,68 +1649,111 @@
       <button id="stu-signin" class="btn primary btn-wide" data-i18n="sign_in_or_up"></button>
     </div>
     <div id="stu-body">
+      <!-- v271, Adrian's design A: one "Clase" tab with two sides. Aprendo is
+           what my teachers gave me; Enseño is my groups and students. The side
+           is remembered (kv classSide); with no choice yet, a teacher lands on
+           Enseño. Students.render() shows one pane. -->
+      <div id="cls-seg" class="cls-seg" role="tablist">
+        <button type="button" role="tab" data-side="learn" data-i18n="cls_learn"></button>
+        <button type="button" role="tab" data-side="teach" data-i18n="cls_teach"></button>
+      </div>
       <!-- What a ?simul= link that led nowhere has to say (js/simul-ui.js). -->
       <p id="stu-simul-note" class="stu-note hidden" role="status"></p>
-      <!-- Students stage 6 (teacher): homework a student finished that I have
-           not opened yet. A line opens how it went. -->
-      <div id="stu-fin" class="mc-section stu-fin hidden">
-        <div class="mc-section-head">
-          <h3 class="group-head" data-i18n="hwr_strip"></h3>
-          <button id="stu-fin-clear" class="btn small" data-i18n="hwr_clear"></button>
+
+      <div id="cls-learn" class="cls-pane">
+        <!-- Homework my teachers gave me (Students stage 4): open cards with
+             Start / Mark done, finished ones folded underneath. -->
+        <div id="stu-hw" class="mc-section hidden">
+          <h3 class="group-head" data-i18n="hw_my_homework"></h3>
+          <div id="stu-hw-list" class="list"></div>
         </div>
-        <div id="stu-fin-list" class="list"></div>
+        <!-- A simul a teacher invited me to: Join / Not now, waiting, started
+             (js/simul-ui.js). The banner says the same on every other screen. -->
+        <div id="stu-simul" class="mc-section hidden">
+          <h3 class="group-head" data-i18n="simul_title"></h3>
+          <!-- Kael explains a simul once, here, above the first invitation;
+               "How does it work?" stays under the cards after that. -->
+          <div id="stu-simul-kael"></div>
+          <div id="stu-simul-list" class="list"></div>
+          <button id="stu-simul-how" class="simul-link" data-i18n="simul_how"></button>
+        </div>
+        <div id="stu-teachers" class="mc-section hidden">
+          <h3 class="group-head" data-i18n="stu_my_teachers"></h3>
+          <div id="stu-teacher-list" class="list"></div>
+        </div>
+        <!-- School pilot: a student types their class code (js/students.js
+             joinSheet). Always here, so a child with no teacher yet finds it. -->
+        <button id="stu-join" class="cls-join" type="button">
+          <b data-i18n="cls_join_title"></b><span data-i18n="cls_join_sub"></span>
+        </button>
+        <div id="cls-mc-learn" class="cls-mc-slot"></div>
       </div>
-      <!-- Teacher: the puzzle themes that are a weak spot for the most students,
-           from the per-theme ratings their summaries carry. -->
-      <div id="stu-hard" class="mc-section hidden">
-        <h3 class="group-head" data-i18n="stu_hard_title"></h3>
-        <div id="stu-hard-list" class="stu-hard-list"></div>
-        <p id="stu-hard-note" class="hint stu-hard-note"></p>
-      </div>
-      <div id="stu-teachers" class="mc-section hidden">
-        <h3 class="group-head" data-i18n="stu_my_teachers"></h3>
-        <div id="stu-teacher-list" class="list"></div>
-      </div>
-      <!-- School pilot: a student types their class code (js/students.js
-           joinSheet). Always here, so a child with no teacher yet finds it. -->
-      <button id="stu-join" class="btn btn-wide stu-join" data-i18n="grp_join_btn_main"></button>
-      <!-- A simul a teacher invited me to: Join / Not now, waiting, started
-           (js/simul-ui.js). The banner says the same on every other screen. -->
-      <div id="stu-simul" class="mc-section hidden">
-        <h3 class="group-head" data-i18n="simul_title"></h3>
-        <!-- Kael explains a simul once, here, above the first invitation;
-             "How does it work?" stays under the cards after that. -->
-        <div id="stu-simul-kael"></div>
-        <div id="stu-simul-list" class="list"></div>
-        <button id="stu-simul-how" class="simul-link" data-i18n="simul_how"></button>
-      </div>
-      <!-- Homework my teachers gave me (Students stage 4): open cards with
-           Start / Mark done, finished ones folded underneath. -->
-      <div id="stu-hw" class="mc-section hidden">
-        <h3 class="group-head" data-i18n="hw_my_homework"></h3>
-        <div id="stu-hw-list" class="list"></div>
-      </div>
-      <div class="mc-section">
-        <div class="mc-section-head">
-          <div class="head-with-count">
-            <h3 data-i18n="stu_my_students"></h3>
+
+      <div id="cls-teach" class="cls-pane hidden">
+        <!-- The teacher's home: the numbers, what to review, the groups, the
+             quick actions, the weak themes and the Masterclasses. -->
+        <div id="cls-home">
+          <div id="cls-stats" class="cls-stats"></div>
+          <!-- Students stage 6 (teacher): homework a student finished that I
+               have not opened yet. A line opens how it went. -->
+          <div id="stu-fin" class="mc-section stu-fin hidden">
+            <div class="mc-section-head">
+              <h3 class="group-head" data-i18n="hwr_strip"></h3>
+              <button id="stu-fin-clear" class="btn small" data-i18n="hwr_clear"></button>
+            </div>
+            <div id="stu-fin-list" class="list"></div>
+          </div>
+          <div class="cls-head">
+            <h3 class="group-head" data-i18n="cls_groups"></h3>
+            <button id="stu-refresh" class="fr-more" data-i18n-aria="stu_refresh">⟳</button>
+          </div>
+          <!-- One card per roster: Individual (friends I invited), each group,
+               and ＋ New group. A card opens that roster (Students.openRoster). -->
+          <div id="stu-groups" class="cls-groups"></div>
+          <h3 class="group-head" data-i18n="cls_quick"></h3>
+          <div class="cls-acts">
+            <button id="stu-invite" class="cls-act" type="button"><i>➕</i><span data-i18n="cls_act_invite"></span></button>
+            <button id="cls-mc-go" class="cls-act" type="button"><i>🎬</i><span data-i18n="mc_section"></span></button>
+            <!-- Only for a teacher with at least one student who accepted. -->
+            <button id="stu-simul-open" class="cls-act hidden" type="button"><i>♟</i><span data-i18n="cls_act_simul"></span></button>
+          </div>
+          <!-- Teacher: the puzzle themes that are a weak spot for the most
+               students, from the per-theme ratings their summaries carry. -->
+          <div id="stu-hard" class="mc-section hidden">
+            <h3 class="group-head" data-i18n="stu_hard_title"></h3>
+            <div id="stu-hard-list" class="stu-hard-list"></div>
+            <p id="stu-hard-note" class="hint stu-hard-note"></p>
+          </div>
+          <div id="cls-mc-teach" class="cls-mc-slot">
+            <!-- The Masterclass list (js/masterclass.js renderList), moved here
+                 from Bases in v271. Students.render() moves this block to
+                 whichever side is showing. -->
+            <div id="cls-mc" class="mc-section">
+              <div class="mc-section-head">
+                <div class="head-with-count">
+                  <h3 data-i18n="mc_section"></h3>
+                  <!-- Live "used/cap" for owned Masterclasses (blank while signed
+                       out or offline, where the count is unknown). -->
+                  <span id="mc-count" class="cap-counter" aria-live="polite"></span>
+                </div>
+                <button id="mc-new" class="btn small" data-i18n="mc_new"></button>
+              </div>
+              <div id="mc-list" class="list"></div>
+            </div>
+          </div>
+        </div>
+        <!-- One roster: a group (its code card) or Individual. -->
+        <div id="cls-roster" class="hidden">
+          <div class="cls-roster-head">
+            <button id="cls-back" class="btn small" type="button">← <span data-i18n="cls_groups"></span></button>
             <span id="stu-count" class="cap-counter" aria-live="polite"></span>
           </div>
-          <!-- Reloads the whole tab; it sat beside the old "Students" title. -->
-          <button id="stu-refresh" class="fr-more" data-i18n-aria="stu_refresh">⟳</button>
+          <h2 id="cls-roster-title" class="cls-roster-title"></h2>
+          <div id="stu-group-card" class="stu-group-card hidden"></div>
+          <button id="cls-invite" class="btn primary btn-wide hidden" type="button" data-i18n="stu_invite_btn_main"></button>
+          <div id="stu-list" class="list"></div>
+          <p id="stu-empty" class="hint empty-note hidden" data-i18n="stu_no_students"></p>
         </div>
-        <div class="stu-buttons">
-          <button id="stu-invite" class="btn primary" data-i18n="stu_invite_btn_main"></button>
-          <button id="stu-mc" class="btn" data-i18n="stu_my_mc"></button>
-          <!-- Only for a teacher with at least one student who accepted. -->
-          <button id="stu-simul-open" class="btn hidden" data-i18n="simul_entry"></button>
-        </div>
-        <!-- School pilot: Individual + one chip per group + New group. Only the
-             chosen roster is loaded (a group can be hundreds of students). -->
-        <div id="stu-groups" class="stu-groups"></div>
-        <div id="stu-group-card" class="stu-group-card hidden"></div>
-        <div id="stu-list" class="list"></div>
-        <p id="stu-empty" class="hint empty-note hidden" data-i18n="stu_no_students"></p>
       </div>
       <p id="stu-foot" class="hint hidden" data-i18n="stu_foot"></p>
     </div>

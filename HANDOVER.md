@@ -9,6 +9,18 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v271: THE STUDENTS TAB IS NOW "CLASE" (ADRIAN'S DESIGN A, 2026-11-30).** Screen id
+  stays `students` (labels only changed: tab_students = Clase/Class). Top switch
+  Aprendo / Enseño (`#cls-seg`, Students.side, kv `classSide`; no choice yet → a
+  teacher starts on Enseño). Aprendo: homework, simul invites, my teachers, a
+  gold join card (#stu-join). Enseño home: 3 numbers (#cls-stats: to review,
+  groups, Masterclasses owned), finished homework, one card per roster
+  (Individual + each group + New group, `renderGroups` → `openRoster`),
+  shortcuts (Invite, Masterclass, Simul), weak themes, the Masterclass list.
+  A roster opens its own page (#cls-roster: back, title, navy code card,
+  students). The Masterclass list (#cls-mc with mc-list/mc-count/mc-new) moved
+  from Bases; render() moves it to the side showing; Students.onEnter fetches
+  it; mc-back/leave/delete go to `students`. Bases keeps #base-mc-go, a link.
 - **v270: AN UPDATE DOWNLOADS ITS FILES FRESH (2026-11-30).** sw.js install now
   adds ASSETS with `cache: 'reload'`, so a file changed under the same name (the
   v269 news pictures) never enters the new version from the browser's 10-minute

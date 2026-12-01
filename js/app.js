@@ -1931,7 +1931,7 @@ const MENU_AREA = {
   home: 'home',
   analysis: 'analysis', setup: 'analysis',
   endgame: 'endgame',
-  base: 'base', masterclass: 'base',
+  base: 'base', masterclass: 'students',
   trainer: 'trainer',
   puzzles: 'puzzles', rush: 'puzzles', survival: 'puzzles', blind: 'puzzles', pulso: 'puzzles', calc: 'puzzles',
   play: 'play',
@@ -2600,15 +2600,16 @@ export const Analysis = {
     // A Masterclass chapter is deliberately opened with baseId: null — it is
     // not a local game, so none of the base nav applies and 💾 Save to database
     // asks which base to put a COPY in rather than writing anywhere by itself.
-    // But the player still came from the Bases tab, so that tab stays lit and
+    // But the player still came from the Clase tab, so that tab stays lit and
     // they get their own way back to the class.
     const inMc = !!this.ctx.fromMasterclass;
     $('ana-mc-nav').classList.toggle('hidden', !inMc);
+    // v271: Masterclass lives in the Clase tab now, so that tab stays lit.
     // Owner-only, and only on a chapter board. A follower is looking at a
     // chapter too, so `inMc` alone is not the question — canSaveChapter() is.
     $('ana-mc-save').classList.toggle('hidden', !Masterclass.canSaveChapter());
     if (inMc) {
-      document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.screen === 'base'));
+      document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.screen === 'students'));
     }
     // #ana-mc-live is the second copy of the live bar, so the Stop following /
     // Go live control is reachable from the board you are actually looking at.
@@ -3597,8 +3598,8 @@ const Base = {
     $('base-games-view').classList.add('hidden');
     this.basesCache = await db.listBases();
     this.renderBases();
-    // The Masterclass section lives above the base list on this same screen.
-    Masterclass.openList();
+    // The Masterclass list moved to the Clase tab in v271 (Students.onEnter
+    // fetches it); Bases keeps only a link to it (#base-mc-go).
   },
 
   renderBases() {
