@@ -584,7 +584,7 @@ h2 { margin: 4px 0 10px; font-size: 20px; }
    "✉️ Jugadas selladas" (4 / 3 / 5). */
 /* The leaderboards' five boards: the three ELO boards on top, the two points
    (Rush) boards below — six columns, two each on top and three below. */
-.seg.puzzle-modes, .seg.lb-modes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.seg.lb-modes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .seg.puzzle-modes { grid-template-columns: repeat(12, 1fr); }
 .seg.puzzle-modes button, .seg.lb-modes button { grid-column: span 2; min-width: 0; min-height: 40px; padding: 8px 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seg.puzzle-modes button { grid-column: span 4; }
@@ -3236,3 +3236,96 @@ body.mode-light .stage-st .off, body.mode-light .stage-stars .off, body.mode-lig
   .stage-stars .pop { animation: none; }
   .stage-goal { transition: none; }
 }
+
+/* ── v274: the Puzzles tab's home (js/puzzle-hub.js) and the "← Modes" bar
+   over each mode screen, which replaces the two rows of mode buttons. ── */
+.seg.puzzle-modes { display: none; }
+.pz-backbar { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.pz-back {
+  border: 0; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--text);
+  background: var(--panel2); border-radius: 999px; padding: 6px 12px;
+}
+.pz-mode-name { font-size: 16px; }
+.pzh-hero {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 16px; color: #fff;
+  background: radial-gradient(120% 140% at 90% 0%, rgba(244, 193, 93, .35), transparent 55%), linear-gradient(135deg, #1d4e89, #102a43 60%, #0a1a2c);
+  box-shadow: 0 8px 22px rgba(16, 42, 67, .3);
+}
+.pzh-hero small { font-size: 12px; opacity: .85; }
+.pzh-num { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pzh-big { font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.pzh-week { font-size: 14px; font-weight: 800; }
+.pzh-week.up { color: #5fe3a8; }
+.pzh-week.down { color: #ff9a9a; }
+.pzh-acts { display: flex; gap: 8px; margin-top: 12px; }
+.pzh-btn {
+  border: 0; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; border-radius: 12px;
+  padding: 12px 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.pzh-btn.gold { flex: 1; background: var(--gold); color: #102a43; }
+.pzh-btn.ghost { background: rgba(255, 255, 255, .14); color: #fff; }
+.pzh-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pzh-mode {
+  position: relative; overflow: hidden; min-height: 108px; text-align: left; border: 0; cursor: pointer;
+  font: inherit; color: var(--text); background: var(--panel); border-radius: 16px; padding: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .07); display: flex; flex-direction: column; align-items: flex-start;
+}
+.pzh-mode:active { transform: scale(.98); }
+.pzh-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; margin-bottom: 8px; background: var(--tint); }
+body:not(.mode-light) .pzh-ic { background: rgba(255, 255, 255, .08); }
+.pzh-mode b { font-size: 15px; }
+.pzh-sub { font-size: 12px; color: var(--muted); padding-right: 22px; }
+.pzh-mode i { position: absolute; right: -4px; bottom: -10px; font-size: 56px; font-style: normal; opacity: .13; pointer-events: none; }
+.pzh-pill {
+  position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 800; border-radius: 999px;
+  padding: 2px 8px; background: var(--panel2); color: var(--text); font-variant-numeric: tabular-nums;
+}
+.pzh-review { display: flex; align-items: center; gap: 10px; background: var(--panel); border-radius: 14px; padding: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .06); }
+.pzh-review-ic { font-size: 22px; }
+.pzh-review-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.pzh-review-txt b { font-size: 14px; }
+.pzh-review-txt span { font-size: 12px; color: var(--muted); }
+
+/* ── v274: Play, design audit "A" — colour cards with their king, clock
+   pills, the robots in one sliding row, the last games, and the start
+   button fixed at the foot saying what it starts. ── */
+#play-color { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#play-color button {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 14px; padding: 10px 6px;
+  background: var(--panel); box-shadow: 0 1px 4px rgba(0, 0, 0, .08); font-weight: 700; color: var(--text);
+}
+#play-color button.on { background: var(--gold-bg); color: var(--text); box-shadow: inset 0 0 0 2px var(--gold); }
+.play-king { width: 40px; height: 40px; }
+.play-kings { display: flex; height: 40px; align-items: center; }
+.play-kings img { width: 28px; height: 28px; }
+#play-setup .seg.play-tc { display: flex; flex-wrap: wrap; gap: 6px; }
+#play-setup .seg.play-tc button { flex: 0 0 auto; padding: 8px 13px; background: var(--panel); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+#play-setup .seg.play-tc button.on { background: var(--accent); color: var(--btn-text); }
+#play-setup .lvgrid {
+  display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 2px 2px 6px; margin: 0 -2px;
+}
+#play-setup .lvgrid::-webkit-scrollbar { display: none; }
+#play-setup .lvgrid button { flex: 0 0 104px; scroll-snap-align: start; background: var(--panel); box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+#play-setup .lvgrid button img { width: 56px; height: 56px; }
+.play-recent-head { display: flex; align-items: center; justify-content: space-between; }
+.play-link { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent2); cursor: pointer; padding: 4px 0; }
+.play-recent { display: flex; flex-direction: column; gap: 6px; }
+.play-game {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%;
+  border: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer;
+  background: var(--panel); border-radius: 14px; padding: 10px 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+}
+.play-res { min-width: 34px; height: 30px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #fff; background: #8a94a6; }
+.play-res.win { background: #1fa774; }
+.play-res.loss { background: #e04848; }
+.play-res.draw { background: #8a94a6; }
+.play-game-txt { display: flex; flex-direction: column; min-width: 0; }
+.play-game-txt b, .play-game-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.play-game-txt small { color: var(--muted); font-size: 12px; }
+.play-game-go { font-size: 12px; font-weight: 700; background: var(--panel2); border-radius: 10px; padding: 7px 10px; }
+#play-setup .play-start {
+  position: sticky; bottom: 10px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: var(--gold); color: #102a43; box-shadow: 0 6px 18px rgba(192, 138, 28, .35);
+}
+#play-setup .play-start small { font-size: 12px; font-weight: 600; opacity: .8; }

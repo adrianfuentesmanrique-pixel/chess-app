@@ -9,6 +9,21 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v274: DESIGN AUDIT ROUND 1 — PUZZLES HOME AND PLAY (Adrian chose A + A, 2026-12-01).**
+  The Puzzles tab button opens a new screen `pzhub` (js/puzzle-hub.js PzHub): hero
+  with the puzzle rating and its 7-day change, "Seguir resolviendo" (→ puzzles) and
+  "Del día" (DailyMissions.goPuzzle), the six modes as cards with their rating/best
+  (kv puzzleElo, blindfoldElo, rushBest180/300, survivalBest, calcElo), and "Aprende
+  de tus errores" when puzzleMistakes is not empty. Every mode screen keeps its id;
+  its two rows of buttons are hidden (.seg.puzzle-modes) and a "← Modos" bar with
+  the mode's name sits there (installBackBars). showScreen('puzzles') still goes
+  straight to the board (Home, homework, daily). MENU_AREA maps the modes to pzhub;
+  the tour and the duel dot point at the new tab button.
+  Play setup: colour cards with their king, clock pills, the robots in one sliding
+  row, "Últimas partidas" (3 newest, Repasar → History.openGame, "Ver todas" → the
+  history), and a gold sticky "¡A jugar!" with colour · clock · level under it.
+  Next rounds (audit 2026-12-01): 2 Learn + Openings, 3 Bases/Analysis/Read,
+  4 Profile + Clasificación + Muro (Volver/titles inconsistent there).
 - **v273: TEACHERS' OWN PROBLEMS AS HOMEWORK (2026-12-01). NEEDS `npm.cmd run rules:deploy`
   BEFORE THE PUSH.** js/custom-puzzles.js: a game in one of the teacher's Bases is a
   problem (start FEN + main line, the student moves first) → packed like any puzzle

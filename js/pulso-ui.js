@@ -525,7 +525,7 @@ export const PulsoUI = {
     this.bannerKey = key;
     const dot = !!m && !show && !onResult;
     $('tabmenu-btn')?.classList.toggle('pulso-dot', dot);
-    document.querySelector('#tabbar button[data-screen="puzzles"]')?.classList.toggle('pulso-dot', dot);
+    document.querySelector('#tabbar button[data-screen="pzhub"]')?.classList.toggle('pulso-dot', dot);
     $('pulso-banner').classList.toggle('hidden', !show);
     if (!show) return;
     $('pulso-banner-who').innerHTML = avatarHtml(this.person(m.host)?.avatarId, 32) +

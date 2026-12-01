@@ -87,9 +87,9 @@ export const STEPS = [
   // ── Puzzles ───────────────────────────────────────────────────────────
   {
     key: 'puzTab', screen: 'trainer', t: 'tour_puz_tab_t', b: 'tour_puz_tab_b',
-    target: '#tabbar button[data-screen="puzzles"]', action: 'tap', waitFor: '#screen-puzzles',
+    target: '#tabbar button[data-screen="pzhub"]', action: 'tap', waitFor: '#screen-pzhub',
   },
-  { key: 'puzModes', screen: 'puzzles', t: 'tour_puz_modes_t', b: 'tour_puz_modes_b', target: '#screen-puzzles .puzzle-modes' },
+  { key: 'puzModes', screen: 'pzhub', t: 'tour_puz_modes_t', b: 'tour_puz_modes_b', target: '#pzh-modes' },
   { key: 'puzTheme', screen: 'puzzles', t: 'tour_puz_theme_t', b: 'tour_puz_theme_b', target: '#puzzle-theme-btn' },
   { key: 'puzMore', screen: 'puzzles', t: 'tour_puz_more_t', b: 'tour_puz_more_b', target: '#puzzle-actions', style: 'frame' },
 

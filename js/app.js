@@ -40,6 +40,7 @@ import { Friends } from './friends.js';
 import { PulsoUI } from './pulso-ui.js';
 import { PulsoMatch } from './pulso-match.js';
 import { CalcUI } from './calc-ui.js';
+import { PzHub } from './puzzle-hub.js';
 import { CoordUI } from './coord-ui.js';
 import { StagesUI } from './stages-ui.js';
 import { OpeningLib } from './opening-lib-ui.js';
@@ -1804,7 +1805,7 @@ export async function recordEloHistory(key, value) {
 
 // ═════════════════════ tabs ═════════════════════
 
-const SCREENS = ['home', 'analysis', 'base', 'play', 'read', 'trainer', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
+const SCREENS = ['home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
 // Starts as Home (HOME_SCREEN below), the base of the Back stack, so the
 // showScreen('home') that ends main() adds no history entry of its own.
 export let activeScreen = 'home';
@@ -1846,6 +1847,8 @@ export function showScreen(name) {
   if (name === 'read') Read.onEnter(); else Read.closeBook(true);
   if (name === 'trainer') { Trainer.refreshBases(); OpeningLib.onEnter(); }
   if (name === 'puzzles') Puzzles.ensureLoaded();
+  if (name === 'pzhub') PzHub.render();
+  if (name === 'play') Play.drawRecent?.();
   if (name === 'endgame') Endgame.ensureLoaded();
   if (name === 'profile') Profile.refresh();
   if (name === 'students') Students.onEnter();
@@ -1936,7 +1939,7 @@ const MENU_AREA = {
   endgame: 'endgame',
   base: 'base', masterclass: 'students',
   trainer: 'trainer',
-  puzzles: 'puzzles', rush: 'puzzles', survival: 'puzzles', blind: 'puzzles', pulso: 'puzzles', calc: 'puzzles',
+  pzhub: 'pzhub', puzzles: 'pzhub', rush: 'pzhub', survival: 'pzhub', blind: 'pzhub', pulso: 'pzhub', calc: 'pzhub',
   play: 'play',
   read: 'read',
   students: 'students', simul: 'students',
@@ -2258,7 +2261,7 @@ function syncPuzzleModeSeg(mode) {
     seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === mode)));
 }
 
-function openPuzzleMode(mode) {
+export function openPuzzleMode(mode) {
   if (mode === 'blind') Blind.open();
   else if (mode === 'rush') Rush.openIntro();
   else if (mode === 'survival') Survival.open();
@@ -4053,18 +4056,52 @@ export const Play = {
   // The id of the 'position' homework this game is (js/students.js), or null.
   // Such a game has no clock and no taking back, and its end is reported.
   hwId: null,
+  recent: [],
+
+  // v274: what the fixed start button will start — colour · clock · level.
+  paintStartSum() {
+    const c = segValue($('play-color')), lv = +(segValue($('play-level')) ?? 2);
+    const tc = controlById(segValue($('play-tc')));
+    $('play-start-sum').textContent = [t(c === 'b' ? 'black' : c === 'r' ? 'random' : 'white'),
+      tc ? controlLabel(tc) : t('play_no_clock'), t('level_names')[lv]].join(' · ');
+  },
+
+  // v274: the last three games, newest first, under the setup.
+  async drawRecent() {
+    const page = await db.pageHistory({ count: 3 }).catch(() => ({ items: [] }));
+    this.recent = page.items || [];
+    const el = $('play-recent');
+    el.closest('.play-recent-group').classList.toggle('hidden', !this.recent.length);
+    el.innerHTML = this.recent.map((rec, i) => {
+      const { white, black } = History.namesFor(rec);
+      const foe = rec.playerColor === 'w' ? black : white;
+      const sub = [rec.opening, t('play_moves_n').replace('{n}', rec.moveCount || 0), History.formatWhen(rec.playedAt)].filter(Boolean).join(' · ');
+      return `<button type="button" class="play-game" data-i="${i}"><span class="play-res ${esc(rec.outcome || '')}">${esc(History.displayResult(rec))}</span>` +
+        `<span class="play-game-txt"><b>${esc(t('play_vs').replace('{n}', foe))}</b><small>${esc(sub)}</small></span>` +
+        `<span class="play-game-go">${esc(t('play_review'))}</span></button>`;
+    }).join('');
+  },
 
   init() {
     buildLevelSeg($('play-level'), 2, true);
-    segInit($('play-color'));
-    segInit($('play-level'));
+    // v274: the colours as three cards with their king.
+    for (const b of $('play-color').querySelectorAll('button')) {
+      const k = b.dataset.v === 'b' ? 'bK' : 'wK';
+      b.insertAdjacentHTML('afterbegin', b.dataset.v === 'r'
+        ? '<span class="play-kings" aria-hidden="true"><img src="pieces/wK.svg" alt=""><img src="pieces/bK.svg" alt=""></span>'
+        : `<img class="play-king" src="pieces/${k}.svg" alt="" aria-hidden="true">`);
+    }
+    const sum = () => this.paintStartSum();
+    segInit($('play-color'), sum);
+    segInit($('play-level'), sum);
     for (const c of TIME_CONTROLS) {
       const b = document.createElement('button');
       b.dataset.v = c.id;
       b.textContent = controlLabel(c);
       $('play-tc').appendChild(b);
     }
-    segInit($('play-tc'));
+    segInit($('play-tc'), sum);
+    this.paintStartSum();
     // A browser in the background ticks slowly or not at all. The clock is
     // read off real time, so coming back shows the true reading at once, and
     // a flag that fell meanwhile ends the game there and then.
@@ -4077,6 +4114,11 @@ export const Play = {
       this.begin(c, START_FEN, controlById(segValue($('play-tc'))));
     };
     $('play-history-btn').onclick = () => History.open();
+    $('play-recent').addEventListener('click', e => {
+      const b = e.target.closest('[data-i]');
+      const rec = b && this.recent[+b.dataset.i];
+      if (rec) History.openGame(rec);
+    });
     $('play-resign').onclick = async () => {
       if (this.over) return;
       if (await askConfirm(t('resign') + '?')) this.finish(t('you_resigned'));
@@ -9507,6 +9549,7 @@ async function main() {
   Friends.init();
   PulsoUI.init();
   CalcUI.init(engine);
+  PzHub.init();
   CoordUI.init();
   StagesUI.init();
   Masterclass.init();

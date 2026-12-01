@@ -334,6 +334,12 @@ const DICT = {
   cbh_note: { es: 'Los archivos .cbh de ChessBase no se pueden leer directamente. En ChessBase: Archivo → Exportar → Partidas a PGN, y luego importa ese PGN aquí.', en: 'ChessBase .cbh files cannot be read directly. In ChessBase: File → Export → Games to PGN, then import that PGN here.' },
   search: { es: 'Buscar…', en: 'Search...' },
   // Play
+  // v274: Play's last games (design audit "A").
+  play_recent: { es: 'Últimas partidas', en: 'Recent games' },
+  play_see_all: { es: 'Ver todas', en: 'See all' },
+  play_moves_n: { es: '{n} jugadas', en: '{n} moves' },
+  play_vs: { es: 'Contra {n}', en: 'Against {n}' },
+  play_review: { es: 'Repasar', en: 'Review' },
   start_game: { es: '¡A jugar!', en: 'Start game' },
   thinking: { es: 'Pensando…', en: 'Thinking...' },
   your_turn: { es: 'Te toca', en: 'Your move' },
@@ -452,6 +458,23 @@ const DICT = {
   // Sharing one string made the button truncate now that it sits beside the
   // icon actions on a 375px phone.
   select_theme_short: { es: '🎯 Temas', en: '🎯 Themes' },
+  // v274: the Puzzles tab's home (js/puzzle-hub.js).
+  pzh_rating: { es: 'Tu ELO de puzzles', en: 'Your puzzle rating' },
+  pzh_this_week: { es: 'esta semana', en: 'this week' },
+  pzh_go: { es: 'Seguir resolviendo', en: 'Keep solving' },
+  pzh_daily: { es: 'Del día', en: 'Daily' },
+  pzh_modes: { es: 'Modos', en: 'Modes' },
+  pzh_modes_back: { es: 'Modos', en: 'Modes' },
+  pzh_sub_puzzles: { es: 'A tu nivel, por temas', en: 'At your level, by theme' },
+  pzh_sub_blind: { es: 'Memoriza y resuelve', en: 'Memorise and solve' },
+  pzh_sub_rush: { es: '3 o 5 minutos', en: '3 or 5 minutes' },
+  pzh_sub_survival: { es: 'Hasta tu primer fallo', en: 'Until your first miss' },
+  pzh_sub_pulso: { es: 'Contra un amigo', en: 'Against a friend' },
+  pzh_sub_calc: { es: 'Calcula sin mover', en: 'Calculate without moving' },
+  pzh_for_you: { es: 'Para ti', en: 'For you' },
+  pzh_review: { es: 'Aprende de tus errores', en: 'Learn from your mistakes' },
+  pzh_review_sub: { es: '{n} puzzles fallados esperan', en: '{n} missed puzzles are waiting' },
+  pzh_review_btn: { es: 'Repasar', en: 'Review' },
   mode_puzzles: { es: '🧩 Puzzles', en: '🧩 Puzzles' },
   mode_blind: { es: '🙈 A ciegas', en: '🙈 Blindfold' },
   mode_rush: { es: '⚡ Puzzle Rush', en: '⚡ Puzzle Rush' },
