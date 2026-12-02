@@ -264,12 +264,13 @@ test('opening-lib: "Continues with" is the next named lines, by moves', () => {
 test('opening-lib: the remembered view is saved under a key that is not synced', () => {
   const ui = fs.readFileSync(new URL('../../js/opening-lib-ui.js', import.meta.url), 'utf8');
   const keys = [...ui.matchAll(/kv(?:Get|Set)\('([^']+)'/g)].map(m => m[1]);
-  // ... and so is a study game left half-way ('libStudy'): nothing new is synced.
-  assert.deepEqual([...new Set(keys)].sort(), ['libStudy', 'trainerView']);
+  // ... and so is a study game left half-way ('libStudy') and, since v284,
+  // the spaced review of opening lines ('openingReview'): nothing new is synced.
+  assert.deepEqual([...new Set(keys)].sort(), ['libStudy', 'openingReview', 'trainerView']);
   const fb = fs.readFileSync(new URL('../../js/firebase.js', import.meta.url), 'utf8');
   const synced = fb.slice(fb.indexOf('const SYNCED_KEYS = ['), fb.indexOf('];', fb.indexOf('const SYNCED_KEYS = [')));
   assert.ok(synced.includes("'openingElo'"), 'the SYNCED_KEYS list was found');
-  assert.ok(!synced.includes('trainerView') && !synced.includes('libStudy'));
+  assert.ok(!synced.includes('trainerView') && !synced.includes('libStudy') && !synced.includes('openingReview'));
 });
 
 test('opening-lib: the module is pure - it imports nothing', () => {
