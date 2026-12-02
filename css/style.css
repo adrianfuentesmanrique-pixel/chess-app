@@ -3777,3 +3777,39 @@ body.mode-light .pl-why { color: #a8740f; }
 .gm-end span, .gm-end small { display: block; color: var(--muted); font-size: 13px; }
 .gm-pct { display: block; font-size: 34px; color: var(--gold); } .gm-grade { display: block; font-size: 17px; margin-top: 4px; }
 .gm-end .row { justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+/* v292 UX audit (Adrian, 2026-12-02): bigger tap targets and clearer small
+   text in the new screens; the labels' colours dark enough for white text. */
+.home-new-dots { gap: 0; }
+.home-new-dot { box-sizing: content-box; padding: 9px 4px; background-clip: content-box; }
+.news-tag { font-size: 11px; }
+.news-tag.hue-blue, .news-timer .hue-blue { background: #2f62e0; }
+.news-tag.hue-gold { background: #a8740f; }
+.news-tag.hue-orange { background: #c2540e; }
+.news-tag.hue-green { background: #13805a; }
+.news-tag.hue-purple { background: #6d3fe0; }
+body.mode-light .news-cta.hue-blue { color: #2f62e0; }
+body.mode-light .news-cta.hue-gold { color: #8f640c; }
+body.mode-light .news-cta.hue-orange { color: #b54d0b; }
+body.mode-light .news-cta.hue-green { color: #127550; }
+body.mode-light .news-cta.hue-purple { color: #6d28d9; }
+body.mode-light .mrun-text small { color: #8f640c; }
+.pl-chip { min-height: 40px; }
+.rp-link { min-height: 34px; padding: 6px 14px; font-size: 13px; font-weight: 700; }
+.pl-strip div { font-size: 12px; }
+.rp-ring small { font-size: 11px; }
+.rp-phase div { font-size: 12px; }
+.tree-nav .tool-btn { min-width: 42px; min-height: 42px; }
+.tr-tag { font-size: 11px; }
+.tr-legend { font-size: 12px; }
+.kx-x { width: 40px; height: 40px; font-size: 16px; }
+body.mode-light .kx-sec b { color: #8a5d08; }
+body.mode-light .gm-side { color: #8f640c !important; }
+.gm-story { font-size: 13px; }
+/* The tree's signs keep their colours (red, orange, yellow, green), a shade
+   darker on a light card so a "?" reads clearly. */
+body.mode-light .s-bl .tr-sign { color: #c93636; }
+body.mode-light .s-mi .tr-sign, body.mode-light .tr-status.s-mi { color: #c85a12; }
+body.mode-light .s-in .tr-sign, body.mode-light .tr-status.s-in { color: #9a7400; }
+body.mode-light .s-gd .tr-sign { color: #13805a; }
+.rp-n { text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }

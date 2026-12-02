@@ -3213,7 +3213,7 @@ export const Analysis = {
         if (best) {
           const san = uciLineToSan(fen, [best.uci])[0];
           const pv = (best.pv || []).slice(0, 5).map(loc).join(' ');
-          html += sec(t('kx_best').replace('{m}', loc(san)), [...describe(explainMove(fen, san), lang, loc), ...(pv ? [t('kx_line').replace('{l}', pv)] : [])]);
+          html += sec(t('kx_best').replace('{m}', loc(san)), [...describe(explainMove(fen, san), lang, loc), ...(pv && (best.pv || []).length > 1 ? [t('kx_line').replace('{l}', pv)] : [])]);
         } else html += sec(t('kx_best_none'), [t('kx_best_none_text')]);
         const d = dangers(fen);
         if (d.length) html += sec(t('kx_watch'), describe(d, lang, loc));

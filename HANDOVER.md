@@ -9,6 +9,14 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v292: UX AUDIT OF v284–v291 (Adrian: clear, intuitive, not overloaded).** Screens checked
+  at 375px es/en light/dark with a scan for tap targets < 36px, unnamed buttons, text < 12px and
+  contrast. Fixed: opening-name tails now Spanish too (openingNameEs: "Classical" → "variante
+  clásica", "X Variation" → "variante X", "with Bd3" → "con Ad3"; tests/unit/opening-names-es.test.js);
+  carousel dots get a 15×25 hit area; news tags 11px on darker hue backgrounds, darker light-mode
+  call colours; plan chips 40px, "Cambiar" 34px; tree ⏮/◀ 42px, legend 12px, signs a shade darker
+  in light; Kael's sheet close 40px, no "Línea" repeating a one-move line; Guess lead shorter and
+  "Haz tu jugada en el tablero". Analysis tab untouched (Adrian: keep its design).
 - **v291: CAROUSEL NEWS FOR THE PREMIUM LIST (Adrian, 2026-12-02).** js/new-features.js, newest
   first: guess, plan, tree, report, explain, spaced (replaces the v248 'review' card — its webp
   removed; Home.openNew still accepts 'review'), silence, myproblems (teacherOnly, v273). Art drawn

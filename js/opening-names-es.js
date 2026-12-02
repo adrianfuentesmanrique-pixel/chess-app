@@ -80,12 +80,38 @@ const ES = {
   'Zukertort Opening': 'Apertura Zukertort',
 };
 
+// The words after the name ("Classical", "Exchange Variation", "with Bd3"),
+// v292: the report and the tree showed "Gambito de dama rehusado, Classical".
+// Only the usual words; a player's or a place's name stays as it is.
+const TAIL = {
+  'Classical': 'clásica', 'Closed': 'cerrada', 'Open': 'abierta', 'Exchange': 'del cambio',
+  'Modern': 'moderna', 'Normal': 'normal', 'Advance': 'del avance', 'Main': 'principal',
+  'Old': 'antigua', 'Accelerated': 'acelerada', 'Fianchetto': 'del fianchetto', 'Symmetrical': 'simétrica',
+  'Countergambit': 'contragambito', 'Accepted': 'aceptado', 'Declined': 'rehusado', 'Refused': 'rehusado',
+};
+const KIND = { Variation: 'variante', Attack: 'ataque', Gambit: 'gambito', Defense: 'defensa', System: 'sistema', Line: 'línea', Countergambit: 'contragambito' };
+const PIECE = { N: 'C', B: 'A', R: 'T', Q: 'D', K: 'R' };
+function tailEs(part) {
+  const p = part.trim();
+  if (!p) return part;
+  if (TAIL[p]) return part.replace(p, `variante ${TAIL[p]}`.replace('variante aceptado', 'aceptado').replace('variante rehusado', 'rehusado').replace('variante contragambito', 'contragambito'));
+  if (p === 'Main Line') return part.replace(p, 'línea principal');
+  let out = p.replace(/^with /, 'con ').replace(/\b([NBRQK])([a-h]?[1-8]?x?[a-h][1-8])/g, (_, a, b) => PIECE[a] + b);
+  const m = /^(.+?) (Variation|Attack|Gambit|Defense|System|Line|Countergambit)$/.exec(out);
+  if (m) { const w = m[1].split(' ').map(x => TAIL[x] || x).join(' '); out = `${KIND[m[2]]} ${w}`; }
+  return part.replace(p, out);
+}
+
 // "Sicilian Defense" → "Defensa Siciliana"; "London System, with Bd3" and
-// "French Defense: Winawer" keep their tail after the translated name.
+// "French Defense: Winawer" keep their tail after the translated name, its
+// usual words in Spanish too ("Queen's Gambit Declined, Classical" →
+// "Gambito de dama rehusado, variante clásica").
 export function openingNameEs(name) {
   if (typeof name !== 'string') return name;
   const m = /^([^:,]+)([:,].*)?$/.exec(name);
   if (!m) return name;
   const es = ES[m[1].trim()];
-  return es ? es + (m[2] || '') : name;
+  if (!es) return name;
+  const tail = (m[2] || '').replace(/([:,])([^:,]*)/g, (_, sep, part) => sep + tailEs(part));
+  return es + tail;
 }
