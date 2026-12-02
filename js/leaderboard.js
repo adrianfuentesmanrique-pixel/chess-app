@@ -110,13 +110,34 @@ export const Leaderboard = {
     if (q && !list.length) { $('leaderboard-status').textContent = t('leaderboard_no_match'); return; }
     const board = LEADERBOARD_FIELDS[this.field];
     const field = this.sortField();
+    const me = Auth.user ? Auth.user.uid : null;
+    // v277: the top three on a podium (second, first, third), when the whole
+    // board is shown; the list goes on from fourth.
+    let from = 0;
+    if (!q && list.length >= 3) {
+      from = 3;
+      const pod = document.createElement('div');
+      pod.className = 'lb-podium';
+      for (const i of [1, 0, 2]) {
+        const e = list[i];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `lb-pod p${i + 1}`;
+        b.innerHTML = `${avatarHtml(e.avatarId, i === 0 ? 56 : 48)}<span class="lb-pod-name">${esc(e.profileName || '?')}</span>`
+          + `<span class="lb-pod-bar">${i + 1}º<br>${lbValue(e[field] ?? board.fallback)}</span>`;
+        b.onclick = () => PublicProfile.open(e);
+        pod.appendChild(b);
+      }
+      el.appendChild(pod);
+    }
     list.forEach((e, i) => {
+      if (i < from) return;
       const rank = i + 1;
       const value = lbValue(e[field] ?? board.fallback);
       const item = document.createElement('button');
       // The metric is already named by the selected tab above the list, so the
       // row shows only what differs between players: who, and how much.
-      item.className = 'lb-row ' + rankTier(rank);
+      item.className = 'lb-row ' + rankTier(rank) + (me && e.uid === me ? ' lb-me-global' : '');
       item.innerHTML =
         `<span class="lb-rank">${rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : rank}</span>` +
         `${avatarHtml(e.avatarId, 36)}` +

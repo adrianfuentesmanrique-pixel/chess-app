@@ -486,6 +486,12 @@ const DICT = {
   read_step2: { es: 'Mantén pulsado un diagrama para pasarlo al tablero', en: 'Press and hold a diagram to put it on the board' },
   read_step3: { es: 'Vuelve y sigue en la misma página', en: 'Come back and carry on at the same page' },
   read_empty_local: { es: 'Se guarda solo en este teléfono.', en: 'It is kept on this phone only.' },
+  // v277: Profile tabs (design audit round 4).
+  ptab_sum: { es: 'Resumen', en: 'Summary' },
+  ptab_streak: { es: 'Racha', en: 'Streak' },
+  ptab_trophy: { es: 'Logros', en: 'Trophies' },
+  ptab_stats: { es: 'Estadísticas', en: 'Stats' },
+  ptab_wall_sub: { es: 'Las rachas más largas', en: 'The longest streaks' },
   pzh_rating: { es: 'Tu ELO de puzzles', en: 'Your puzzle rating' },
   pzh_this_week: { es: 'esta semana', en: 'this week' },
   pzh_go: { es: 'Seguir resolviendo', en: 'Keep solving' },

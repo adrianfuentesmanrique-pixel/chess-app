@@ -9,6 +9,18 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v277: DESIGN AUDIT ROUND 4 — PROFILE IN TABS, PODIUM, ONE KIND OF HEAD (Adrian: A, 2026-12-01).**
+  #profile-account is a navy card holding the four rating tiles. Under it
+  #profile-tabs (Profile.setTab): Resumen = missions row, Actividad, Clasificación +
+  Amigos, a Muro de Fuego tile; Racha = the streak card (ladder, share, Wall, reminder);
+  Logros = the trophy case; Estadísticas = the four charts (+ review button). Every
+  id the page had is kept (checked against git); Profile.reveal(el) opens the tab
+  holding an element (Home's news links, the badge card → Logros); the tour's radar
+  step taps the Estadísticas tab. Leaderboard.render puts the top 3 on a podium
+  (.lb-podium) when not searching, my own row gold (.lb-me-global). Ranking, Wall,
+  Friends, public profile: "← Volver" pill and the title together.
+  Audit rounds done: 1 Puzzles+Play, 2 Learn+Openings, 3 Bases+Read (Analysis kept),
+  4 Profile. Ids removed since v264: stu-mc and the carousel's wave gradients only (on purpose).
 - **v276: DESIGN AUDIT ROUND 3 — BASES AND READ (Adrian, 2026-12-01; Analysis left as it
   is — he did not like either option).** Bases list: two big tiles (Nueva base /
   Importar PGN, same ids), each base a coloured book with a sign (Base.lookOf: the

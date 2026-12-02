@@ -1595,6 +1595,7 @@ export const Home = {
       showScreen('profile');
       const go = (tries = 0) => {
         const el = $(id);
+        Profile.reveal(el);
         if (el && !el.classList.contains('hidden') && el.offsetHeight) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
         else if (tries < 20) setTimeout(() => go(tries + 1), 150);
       };
@@ -9028,7 +9029,29 @@ export const RADAR_MIN = 800, RADAR_MAX = 2200;
 export const Profile = {
   charts: {},
 
+  // ── v277: the four tabs under the card (design audit round 4 "A") ──
+  // Resumen (missions, activity, ranking, friends, the Wall), Racha (the
+  // ladder), Logros (the trophy case) and Estadísticas (the four charts).
+  tab: 'sum',
+  setTab(name) {
+    this.tab = name;
+    for (const b of document.querySelectorAll('#profile-tabs button')) {
+      const on = b.dataset.t === name;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
+    }
+    for (const p of document.querySelectorAll('#screen-profile .ptab-pane')) p.classList.toggle('hidden', p.dataset.ptab !== name);
+    // A chart drawn while its tab was hidden has no size: let them measure again.
+    if (name === 'stats') requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  },
+  // Whatever sends the player to a part of the profile opens its tab first.
+  reveal(el) {
+    const pane = el && el.closest('.ptab-pane');
+    if (pane && pane.classList.contains('hidden')) this.setTab(pane.dataset.ptab);
+  },
+
   init() {
+    for (const b of document.querySelectorAll('#profile-tabs button')) b.onclick = () => this.setTab(b.dataset.t);
+    $('profile-wall-tile').onclick = () => $('profile-wall-btn').click();
     $('radar-pick').onclick = () => openRadarPicker();
     $('profile-review-btn').onclick = () => Puzzles.startReview();
     $('profile-edit-btn').onclick = () => this.openEditModal();
@@ -9651,6 +9674,7 @@ async function main() {
     open: () => {
       showScreen('profile');
       // Profile.refresh() redraws the page first; scroll once it has.
+      Profile.setTab('trophy');
       setTimeout(() => $('trophy-case')?.scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' }), 400);
     },
   });

@@ -1509,16 +1509,10 @@
 
   <!-- ══════════ PROFILE ══════════ -->
   <section id="screen-profile" class="screen hidden">
-    <!-- Two-up, half width each, straight under the top bar (which already
-         says "Profile"). The
-         label sits in a child span because data-i18n overwrites textContent
-         and would eat the count badge. -->
-    <div class="btn-duo">
-      <button id="profile-leaderboard-btn" class="btn primary"><span data-i18n="leaderboard_btn"></span></button>
-      <button id="profile-friends-btn" class="btn primary"><span data-i18n="friends_btn"></span><span id="profile-friends-count" class="count-pill hidden"></span></button>
-    </div>
-
-    <div id="profile-account" class="profile-card">
+    <!-- v277, design audit round 4 "A": who you are on top, then four tabs.
+         Every part the page had is still here, only sorted into a tab
+         (Profile.setTab; js/app.js). -->
+    <div id="profile-account" class="profile-card profile-hero">
       <div class="row" style="align-items:center; gap:12px;">
         <span class="avatar-edit-wrap">
           <span id="profile-avatar-wrap"></span>
@@ -1536,11 +1530,23 @@
 
         </div>
       </div>
+      <!-- v277: the four ratings live in the card on top. -->
+      <div class="row wrap profile-elo-row">
+      <button class="elo-card" id="profile-elo-puzzle-card"><span data-i18n="puzzle_elo"></span><b id="profile-elo-puzzle"></b></button>
+      <button class="elo-card" id="profile-elo-opening-card"><span data-i18n="opening_elo"></span><b id="profile-elo-opening"></b></button>
+      <button class="elo-card" id="profile-elo-endgame-card"><span data-i18n="endgame_elo"></span><b id="profile-elo-endgame"></b></button>
+      <button class="elo-card" id="profile-elo-blindfold-card"><span data-i18n="blindfold_elo"></span><b id="profile-elo-blindfold"></b></button>
+      </div>
+
     </div>
 
-    <!-- What was trained each day, newest first (js/activity-log.js). -->
-    <div id="profile-activity" class="profile-card act-card hidden"></div>
-
+    <div id="profile-tabs" class="ptabs" role="tablist">
+      <button type="button" role="tab" data-t="sum" class="on" data-i18n="ptab_sum"></button>
+      <button type="button" role="tab" data-t="streak" data-i18n="ptab_streak"></button>
+      <button type="button" role="tab" data-t="trophy" data-i18n="ptab_trophy"></button>
+      <button type="button" role="tab" data-t="stats" data-i18n="ptab_stats"></button>
+    </div>
+    <div class="ptab-pane" data-ptab="sum">
     <!-- The missions live on Home; this row says how many are done and opens
          it. #daily-missions-streak is the missions' own counter (🔥 n). -->
     <button id="profile-missions-row" class="profile-card profile-missions-row" type="button">
@@ -1549,6 +1555,26 @@
       <span class="daily-mission-arrow" aria-hidden="true">›</span>
     </button>
 
+    <!-- What was trained each day, newest first (js/activity-log.js). -->
+    <div id="profile-activity" class="profile-card act-card hidden"></div>
+
+    <!-- Two-up, half width each, straight under the top bar (which already
+         says "Profile"). The
+         label sits in a child span because data-i18n overwrites textContent
+         and would eat the count badge. -->
+    <div class="btn-duo">
+      <button id="profile-leaderboard-btn" class="btn primary"><span data-i18n="leaderboard_btn"></span></button>
+      <button id="profile-friends-btn" class="btn primary"><span data-i18n="friends_btn"></span><span id="profile-friends-count" class="count-pill hidden"></span></button>
+    </div>
+
+      <!-- The Wall of Flames from the summary too (its own button is in Racha). -->
+      <button id="profile-wall-tile" class="wall-btn" type="button">
+        <img src="streaks/flame1.png" alt="">
+        <span class="wb-txt"><b data-i18n="wall_title"></b><small data-i18n="ptab_wall_sub"></small></span>
+        <span class="wb-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+    <div class="ptab-pane hidden" data-ptab="streak">
     <div class="profile-card">
       <div class="row" style="justify-content:space-between; margin:0 0 8px; align-items:center;">
         <h3 style="margin:0" data-i18n="streak_progress"></h3>
@@ -1564,13 +1590,8 @@
       <button id="profile-remind-row" class="btn small hidden" style="width:100%; margin-top:10px;"></button>
     </div>
 
-    <div class="row wrap profile-elo-row">
-      <button class="elo-card" id="profile-elo-puzzle-card"><span data-i18n="puzzle_elo"></span><b id="profile-elo-puzzle"></b></button>
-      <button class="elo-card" id="profile-elo-opening-card"><span data-i18n="opening_elo"></span><b id="profile-elo-opening"></b></button>
-      <button class="elo-card" id="profile-elo-endgame-card"><span data-i18n="endgame_elo"></span><b id="profile-elo-endgame"></b></button>
-      <button class="elo-card" id="profile-elo-blindfold-card"><span data-i18n="blindfold_elo"></span><b id="profile-elo-blindfold"></b></button>
     </div>
-
+    <div class="ptab-pane hidden" data-ptab="trophy">
     <div class="profile-card">
       <div class="row" style="justify-content:space-between; margin:0 0 8px;">
         <h3 style="margin:0" data-i18n="trophy_case"></h3>
@@ -1579,6 +1600,8 @@
       <div id="trophy-case" class="trophy-grid"></div>
     </div>
 
+    </div>
+    <div class="ptab-pane hidden" data-ptab="stats">
     <div class="profile-card">
       <h3 data-i18n="radar_overall"></h3>
       <div class="radar-wrap"><canvas id="chart-overall"></canvas></div>
@@ -1600,6 +1623,7 @@
     <div class="profile-card">
       <h3 data-i18n="radar_endgame"></h3>
       <div class="radar-wrap"><canvas id="chart-endgame"></canvas></div>
+    </div>
     </div>
   </section>
 

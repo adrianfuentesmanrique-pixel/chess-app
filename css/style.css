@@ -3446,3 +3446,47 @@ body:not(.mode-light) .bases-act i { background: rgba(255, 255, 255, .1); color:
 .read-bar-prog { display: block; height: 5px; border-radius: 4px; background: var(--panel2); margin-top: 6px; overflow: hidden; }
 .read-bar-prog b { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
 #read-add { background: var(--gold); color: #102a43; }
+
+/* ── v277: Profile, design audit round 4 "A" — the account card on top as a
+   navy card with the four ratings, then four tabs. And the same "← Back"
+   pill + title at the head of the screens reached from Profile. ── */
+#profile-account.profile-hero {
+  color: #fff; border-radius: 18px; padding: 16px; margin-top: 0;
+  background: radial-gradient(120% 140% at 90% 0%, rgba(244, 193, 93, .35), transparent 55%), linear-gradient(135deg, #1d4e89, #102a43 60%, #0a1a2c);
+  box-shadow: 0 8px 22px rgba(16, 42, 67, .3);
+}
+#profile-account.profile-hero #profile-display-name { font-size: 19px; }
+#profile-account.profile-hero #profile-auth-btn { background: rgba(255, 255, 255, .16); color: #fff; }
+#profile-account .profile-elo-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+#profile-account .elo-card { background: rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .85); font-size: 10px; padding: 7px 2px; border-radius: 10px; min-width: 0; }
+#profile-account .elo-card span { line-height: 1.2; overflow-wrap: anywhere; }
+#profile-account .elo-card b { color: #fff; font-size: 16px; font-variant-numeric: tabular-nums; }
+.ptabs { display: flex; gap: 4px; background: var(--panel2); border-radius: 999px; padding: 4px; margin: 12px 0 4px; }
+.ptabs button {
+  flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700; color: var(--muted);
+  padding: 8px 2px; border-radius: 999px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ptabs button.on { background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+body:not(.mode-light) .ptabs button.on { background: var(--gold); color: #102a43; }
+.ptab-pane.hidden { display: none; }
+.ptab-pane[data-ptab="sum"] .btn-duo { margin-top: 10px; }
+#profile-wall-tile { margin-top: 0; }
+/* The screens reached from Profile: "← Back" and the title side by side. */
+#screen-leaderboard .screen-head, #screen-wall .screen-head, #screen-friends .screen-head,
+#screen-friends-blocked .screen-head, #screen-friends-leaderboard .screen-head, #screen-public-profile .screen-head { justify-content: flex-start; }
+#leaderboard-back, #wall-back, #screen-friends .screen-head > .btn:first-child, #screen-friends-blocked .screen-head > .btn:first-child,
+#screen-friends-leaderboard .screen-head > .btn:first-child, #screen-public-profile .screen-head > .btn:first-child {
+  border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; background: var(--panel2); color: var(--text); margin: 0;
+}
+#leaderboard-back::before, #wall-back::before, #screen-friends .screen-head > .btn:first-child::before, #screen-friends-blocked .screen-head > .btn:first-child::before,
+#screen-friends-leaderboard .screen-head > .btn:first-child::before, #screen-public-profile .screen-head > .btn:first-child::before { content: '← '; }
+#screen-leaderboard .screen-head h2, #screen-wall .screen-head h2 { font-size: 18px; margin: 0; }
+/* The ranking's top three on a podium (Leaderboard.render). */
+.lb-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 6px; align-items: end; margin: 8px 0 12px; }
+.lb-pod { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; min-width: 0; padding: 0; }
+.lb-pod .lb-pod-name { font-size: 12px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-pod .lb-pod-bar { width: 100%; border-radius: 12px 12px 0 0; color: #fff; font-weight: 800; padding: 8px 0; text-align: center; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.lb-pod.p1 .lb-pod-bar { background: var(--gold); color: #102a43; min-height: 74px; }
+.lb-pod.p2 .lb-pod-bar { background: #a9b2c2; min-height: 54px; }
+.lb-pod.p3 .lb-pod-bar { background: #c4541a; min-height: 40px; }
+.lb-row.lb-me-global { box-shadow: inset 0 0 0 2px var(--gold); background: var(--gold-bg); }
