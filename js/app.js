@@ -1850,6 +1850,8 @@ export async function recordEloHistory(key, value) {
 
 // ═════════════════════ tabs ═════════════════════
 
+// v294: the label of Analysis's way back, by the screen it was opened from.
+const BACK_LABEL = { puzzles: 'ana_back_puzzle', play: 'ana_back_play', trainer: 'ana_back_trainer', calc: 'ana_back_calc', guess: 'ana_back_guess' };
 const SCREENS = ['guess', 'plan', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
 // Starts as Home (HOME_SCREEN below), the base of the Back stack, so the
 // showScreen('home') that ends main() adds no history entry of its own.
@@ -2563,6 +2565,8 @@ export const Analysis = {
       if (!this._holdXY) return;
       if (Math.abs(e.clientX - this._holdXY.x) > 10 || Math.abs(e.clientY - this._holdXY.y) > 10) cancelHold();
     });
+    // ± swaps the row of move signs for the position signs, and back.
+    $('ana-nag-switch').onclick = () => this.nagSwitch(!$('ana-nag-bar').classList.contains('ev'));
     $('ana-nag-bar').addEventListener('click', e => {
       const btn = e.target.closest('button[data-nag]');
       if (!btn || !this.tree.current.san) return;
@@ -2617,6 +2621,9 @@ export const Analysis = {
   loadTree(tree, ctx = { baseId: null, gameId: null }, at = null) {
     this.stopPractice(false);
     this.tree = tree;
+    // v294: opened from another screen with a way back (a puzzle, a game, …):
+    // remember that screen, so "← Volver al puzzle" really goes back to it.
+    if (ctx.fromGameReview && !ctx.backScreen && activeScreen !== 'analysis') ctx = { ...ctx, backScreen: activeScreen };
     this.ctx = ctx;
     this.undoStack = [];
     // A newly opened game starts on its moves. That also parks the live
@@ -2667,7 +2674,12 @@ export const Analysis = {
     $('ana-game-head').innerHTML = head ? `<b>${esc(head.white)} – ${esc(head.black)}</b><span class="sub">` +
       [`<span class="result">${esc(head.result ?? '*')}</span>`, ...[head.event, head.date].filter(x => x && x !== '?').map(esc)].join(' · ') + '</span>' : '';
     $('ana-game-head').classList.toggle('hidden', !head);
+    $('ana-game-card').classList.toggle('hidden', !head);
     $('ana-gr-nav').classList.toggle('hidden', !this.ctx.fromGameReview);
+    if (this.ctx.fromGameReview) {
+      const key = BACK_LABEL[this.ctx.backScreen];
+      $('ana-gr-exit').textContent = '← ' + t(key || 'ana_back');
+    }
 
     // A Masterclass chapter is deliberately opened with baseId: null — it is
     // not a local game, so none of the base nav applies and 💾 Save to database
@@ -2735,9 +2747,12 @@ export const Analysis = {
   // Leaves the "just analyzed this played game" context without discarding
   // the position on screen — same idea as exitBase() but for games that
   // arrived here via Game Review's "Analyze the game" button.
+  // v294: back to the screen it came from (before, this only hid the bar).
   exitGameReview() {
+    const back = this.ctx.backScreen;
     this.ctx = { baseId: null, gameId: null, historyId: null };
     this.updateBaseNav();
+    if (back && SCREENS.includes(back)) showScreen(back);
   },
 
   async gotoAdjacentGame(dir) {
@@ -2790,19 +2805,29 @@ export const Analysis = {
     $('ana-nag-bar').querySelectorAll('button[data-nag]').forEach(b => {
       b.classList.toggle('on', nags.includes(+b.dataset.nag));
     });
+    // A sign set in the row that is not showing: a dot on the switch.
+    const ev = $('ana-nag-bar').classList.contains('ev');
+    $('ana-nag-switch').classList.toggle('has', !!$('ana-nag-bar').querySelector(ev ? '.nag-q .on' : '.nag-e .on'));
+  },
+  nagSwitch(ev) {
+    $('ana-nag-bar').classList.toggle('ev', ev);
+    $('ana-nag-switch').textContent = ev ? '!?' : '±';
+    $('ana-nag-switch').setAttribute('aria-label', t(ev ? 'nag_switch_moves' : 'nag_switch_eval'));
+    this.updateNagBar();
   },
 
   // --- explore (find games matching the current position) ------------
   showMovesTab() {
     $('ana-moves').classList.remove('hidden');
-    $('ana-nag-bar').classList.remove('hidden');
+    $('ana-nag-bar').classList.remove('off');
     $('ana-games-view').classList.add('hidden');
     $('ana-view-tab').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === 'moves'));
   },
 
   showGamesTab() {
     $('ana-moves').classList.add('hidden');
-    $('ana-nag-bar').classList.add('hidden');
+    // Greyed, not hidden: it sits above the tabs, and they must not jump.
+    $('ana-nag-bar').classList.add('off');
     $('ana-games-view').classList.remove('hidden');
     $('ana-view-tab').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === 'games'));
   },

@@ -9,6 +9,15 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v294: ANALYSIS LAYOUT "C" (Adrian chose it after mock-ups, 2026-12-02).** No button removed.
+  Top: the way-back rows share one style (.ana-way, gold .way-back button); the game's details on
+  #ana-game-card above the board (only when a base game is open). Under the board: toolbar, then
+  #ana-nag-bar moved up: .nag-q (!! ! !? ?! ? ??, coloured) + #ana-nag-switch (± ↔ !?, a dot when
+  the hidden row has a sign set) + .nag-e (the 9 position signs); greyed (.off), not hidden, on
+  the Games tab. Undo / new / set-up beside the Moves/Games tabs (.ana-list-head). The "Salir de
+  la partida" bar now goes BACK: loadTree stores ctx.backScreen (activeScreen) when fromGameReview;
+  exitGameReview shows it; label by BACK_LABEL (puzzle, play, trainer, calc, guess; else "Volver").
+  Guess's "Ver en Análisis" passes fromGameReview too.
 - **v293: CAROUSEL TRIMMED TO 7 (Adrian).** NEWS keeps guess, plan, tree, report, explain,
   spaced, silence (+ myproblems for teachers). survival/activity/restore/wall/teachers out of NEWS
   and sw ASSETS; their webps and Home.openNew branches kept so one can return in a line.

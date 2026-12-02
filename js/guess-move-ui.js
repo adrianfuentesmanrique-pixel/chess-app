@@ -189,7 +189,7 @@ export const Guess = {
     $('guess-other').onclick = () => { el.classList.add('hidden'); this.list(); };
     $('guess-ana').onclick = () => {
       const pgn = `[Event "${L(g.event)}"]\n[Date "${g.year}.??.??"]\n[White "${g.white}"]\n[Black "${g.black}"]\n[Result "${g.result}"]\n\n${g.moves} ${g.result}`;
-      Analysis.loadTree(parsePgn(pgn), { baseId: null, gameId: null });
+      Analysis.loadTree(parsePgn(pgn), { baseId: null, gameId: null, fromGameReview: true });
     };
   },
 };
