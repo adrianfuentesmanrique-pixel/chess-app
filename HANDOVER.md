@@ -9,6 +9,12 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v279: TOUR TEXTS UP TO DATE (2026-12-01).** Every tour step's target checked headless
+  after the redesigns (all exist; the ones not visible at once sit behind a tap step,
+  as before). Texts: "Seis modos" lists all six; the charts step says to tap
+  Estadísticas. Not redesigned yet: Settings (one long sheet), the menu drawer, the
+  mode start panels (Rush/Survival/Blind/Duel/Sealed beyond the "← Modos" bar),
+  Friends/public profile (header only), Analysis (Adrian: keep).
 - **v278: PLAY'S HISTORY BUTTON ALWAYS THERE (2026-12-01).** An inventory of every visible
   control per screen, v270 vs now (headless, all Profile tabs), found one loss: with
   no games yet the "Últimas partidas" block hid, and with it "Ver todas" (#play-history-btn),

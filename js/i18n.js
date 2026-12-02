@@ -1873,8 +1873,8 @@ const DICT = {
 
   tour_puz_tab_t: { es: 'Puzzles', en: 'Puzzles' },
   tour_puz_tab_b: { es: 'Toca Puzzles. Aquí es donde se afina el ojo.', en: 'Tap Puzzles. This is where you sharpen your eye.' },
-  tour_puz_modes_t: { es: 'Tres modos', en: 'Three modes' },
-  tour_puz_modes_b: { es: 'Puzzles normales, a ciegas o Puzzle Rush contrarreloj. Cada uno entrena algo distinto.', en: 'Normal puzzles, Blindfold, or a timed Puzzle Rush. Each one trains something different.' },
+  tour_puz_modes_t: { es: 'Seis modos', en: 'Six modes' },
+  tour_puz_modes_b: { es: 'Puzzles a tu nivel, a ciegas, Puzzle Rush contrarreloj, Supervivencia, Duelo con un amigo y Jugadas selladas. Cada uno entrena algo distinto.', en: 'Puzzles at your level, Blindfold, a timed Puzzle Rush, Survival, a Duel with a friend and Sealed Moves. Each one trains something different.' },
   tour_puz_theme_t: { es: 'Elige el tema', en: 'Pick a theme' },
   tour_puz_theme_b: { es: '¿Quieres practicar clavadas u horquillas en concreto? Se elige aquí.', en: 'Want to drill pins or forks specifically? Choose it here.' },
   tour_puz_more_t: { es: 'Y aquí hay más', en: "There's more here" },
@@ -1897,7 +1897,7 @@ const DICT = {
   tour_prof_lb_t: { es: 'Clasificación', en: 'Leaderboard' },
   tour_prof_lb_b: { es: 'Si te motiva competir, aquí te comparas con el resto de jugadores.', en: 'If competing motivates you, this is where you measure up against other players.' },
   tour_prof_radar_t: { es: 'Tus gráficos', en: 'Your charts' },
-  tour_prof_radar_b: { es: 'Estos gráficos muestran dónde eres fuerte y qué conviene trabajar. Vuelve a mirarlos cada pocas semanas.', en: "These charts show where you're strong and what is worth working on. Come back to them every few weeks." },
+  tour_prof_radar_b: { es: 'Toca «Estadísticas»: sus gráficos muestran dónde eres fuerte y qué conviene trabajar. Vuelve a mirarlos cada pocas semanas.', en: "Tap \"Stats\": its charts show where you're strong and what is worth working on. Come back to them every few weeks." },
 
   tour_settings_t: { es: 'Ajustes', en: 'Settings' },
   tour_settings_b: { es: 'Al final del menú. Tema, sonido, idioma y más: deja la aplicación a tu gusto para entrenar cómodo. Desde aquí también puedes repetir este tour.', en: 'At the foot of the menu. Theme, sound, language, and more: set the app up however you train best. You can also replay this tour from here.' },
