@@ -2748,3 +2748,15 @@ onAuthStateChanged(auth, async (user) => {
   Auth.settled = true;
   Auth._notify();
 });
+
+// v285: why someone is deleting their account (the second of the three steps,
+// js/app.js Profile.deleteAccountFlow). Sent just before the deletion, with no
+// uid: a reason from this list, an optional note, the language. The rules
+// (/deletionFeedback) let nobody read it back from the app.
+export const DELETION_REASONS = ['not_using', 'other_app', 'problems', 'privacy', 'notifications', 'other'];
+export async function sendDeletionFeedback({ reason, note = '', lang = 'es' } = {}) {
+  if (!auth.currentUser || !DELETION_REASONS.includes(reason)) return;
+  const data = { reason, lang: lang === 'en' ? 'en' : 'es', createdAt: serverTimestamp() };
+  if (note) data.note = String(note).slice(0, 500);
+  await addDoc(collection(firestore, 'deletionFeedback'), data);
+}

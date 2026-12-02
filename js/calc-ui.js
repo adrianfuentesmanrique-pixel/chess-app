@@ -152,7 +152,8 @@ export const CalcUI = {
   intro() {
     let seen = true;
     try { seen = !!localStorage.getItem('calcIntroDone'); } catch { /* no storage: say nothing */ }
-    if (seen || this.introOpen) return;
+    // v285: in silence mode Kael does not introduce the mode.
+    if (seen || this.introOpen || document.body.classList.contains('kael-silent')) return;
     this.introOpen = true;
     modal((box, close) => {
       box.innerHTML = `<div class="kael-modal-head"><img src="icons/kael/kael-thinking.png" class="kael-portrait" alt="Kael" style="width:90px;"></div>

@@ -16,7 +16,7 @@ import { blindPick, BLIND_PICK_MIN } from './blind-pick.js';
 import { QUOTES, KAEL_LINES, KAEL_PRAISE, KAEL_MISTAKE, KAEL_CHECKIN, KAEL_BLINDFOLD, KAEL_HINT_WARNING, KAEL_GAME_REVIEW, KAEL_ALT_MOVE } from './quotes-data.js';
 import { Auth, authErrorMessage, fetchLeaderboard,
          MAX_MASTERCLASSES, MAX_CHAPTERS, MAX_CHAPTER_BYTES, MAX_MEMBERS,
-         MAX_STUDENTS, MAX_TEACHERS } from './firebase.js';
+         MAX_STUDENTS, MAX_TEACHERS, sendDeletionFeedback } from './firebase.js';
 import { LEGAL_TERMS, LEGAL_PRIVACY } from './legal-data.js';
 import { classifyOpening, VALID_OPENING_NAMES } from './openings-eco.js';
 import * as History from './history.js';
@@ -626,7 +626,23 @@ export const KaelQuotes = {
   // which is what every caller except the daily-mission reminder wants.
   onTap: null,
 
+  // v285, "Modo silencio" (Settings, kv kaelSilent, this device): no Kael in
+  // the corner, no bubble, no chatter, no invitation, no check-in, no mode
+  // introduction; a lesson's own text still shows, without his picture
+  // (body.kael-silent in css/style.css).
+  silent: false,
+  async loadSilent() {
+    this.setSilent(!!(await db.kvGet('kaelSilent', false)), false);
+  },
+  setSilent(on, save = true) {
+    this.silent = on;
+    document.body.classList.toggle('kael-silent', on);
+    if (on) this.hide();
+    if (save) db.kvSet('kaelSilent', on);
+  },
+
   init() {
+    this.loadSilent();
     // Tapping Kael is a toggle: shut him up if he is talking, summon him if he
     // is not. Re-rolling the quote out from under a half-read bubble is what
     // people complained about.
@@ -687,6 +703,7 @@ export const KaelQuotes = {
   },
 
   show(item, duration = 6000, asked = false) {
+    if (this.silent) return;
     if (!asked && (Rush.running || PulsoMatch.id)) return;
     // On Home Kael is at the top of the page, and that is where he speaks:
     // the corner never appears there (Adrian, 2026-10-12).
@@ -1140,6 +1157,7 @@ export const RemindInvite = {
   // streak celebration or a badge card has had its turn. A move on a live
   // board is not a pause.
   owe(midGame) {
+    if (KaelQuotes.silent) return;   // v285: silence mode, no invitation
     this.owed = true;
     if (!midGame) for (const ms of [1800, 7000, 15000]) this.soon(ms);
   },
@@ -6519,6 +6537,7 @@ export const Puzzles = {
   },
 
   showCheckin() {
+    if (KaelQuotes.silent) return;   // v285: silence mode
     if (!this.current || activeScreen !== 'puzzles') return;
     const msg = KAEL_CHECKIN[getLang()];
     modal((box, close) => {
@@ -8972,12 +8991,17 @@ function openSettings() {
       const outBtn = document.createElement('button'); outBtn.className = 'btn'; outBtn.style.width = '100%'; outBtn.style.marginBottom = '8px';
       outBtn.textContent = t('sign_out');
       outBtn.onclick = () => { close(null); setTimeout(() => Auth.signOut(), 120); };
-      const delBtn = document.createElement('button'); delBtn.className = 'btn danger'; delBtn.style.width = '100%';
+      // v285: deleting the account sits folded away under "More account
+      // options", as a quiet link, not a red button.
+      const more = document.createElement('details'); more.className = 'set-more';
+      more.innerHTML = `<summary>${esc(t('account_more'))}</summary>`;
+      const delBtn = document.createElement('button'); delBtn.className = 'set-del-link'; delBtn.type = 'button';
       delBtn.textContent = t('delete_account_btn');
-      // Close this sheet first: deleteAccountFlow opens its own confirm + reauth
+      // Close this sheet first: deleteAccountFlow opens its own steps + reauth
       // dialogs, which must not stack on top of the settings modal.
       delBtn.onclick = () => { close(null); setTimeout(() => Profile.deleteAccountFlow(), 120); };
-      accountEls.push(lAccount, outBtn, delBtn);
+      more.appendChild(delBtn);
+      accountEls.push(lAccount, outBtn, more);
     }
 
     const about = document.createElement('p'); about.className = 'hint'; about.textContent = t('about');
@@ -9030,7 +9054,9 @@ function openSettings() {
       card('🧩', '#e6f0ff', t('set_game'),
         row(t('sound_setting'), sw(Sound.enabled, v => Sound.setEnabled(v))),
         row(t('skip_setting'), sw(skipOn, v => db.kvSet('puzzleSkipConfirm', v))),
-        row(t('engine_lines'), seg2)),
+        row(t('engine_lines'), seg2),
+        row(t('kael_silent'), sw(KaelQuotes.silent, v => KaelQuotes.setSilent(v))),
+        (() => { const h = document.createElement('p'); h.className = 'hint'; h.textContent = t('kael_silent_hint'); return h; })()),
       card('🔒', '#e8f7f0', t('set_account'),
         row(t('set_public'), sw(curVis !== 'private', async v => {
           await db.kvSet('profileVisibility', v ? 'public' : 'private');
@@ -9231,8 +9257,62 @@ export const Profile = {
   // this is that promise kept. Reauth is handled inline since Firebase
   // requires a "recent" login for this specific operation and a long-lived
   // session usually isn't recent enough.
+  // v285: three steps before anything is deleted — what you would lose (with
+  // keeping the account as the main button), why you are leaving (the answer
+  // is sent to us without your name, js/firebase.js sendDeletionFeedback), and
+  // typing the word to confirm. Then the deletion as before.
+  async deleteAccountStepsOk() {
+    const step = build => modal((box, close) => { box.classList.add('del-step'); build(box, close); });
+    const buttons = (box, close, mainKey, nextKey, next) => {
+      const row = document.createElement('div'); row.className = 'del-actions';
+      const keep = document.createElement('button'); keep.className = 'btn primary'; keep.textContent = t(mainKey); keep.onclick = () => close(null);
+      const go = document.createElement('button'); go.className = 'btn'; go.textContent = t(nextKey); go.onclick = () => next(go);
+      row.append(keep, go); box.appendChild(row);
+      return go;
+    };
+    // 1. what goes
+    const s1 = await step((box, close) => {
+      box.innerHTML = `<h3>${esc(t('del1_title'))}</h3><p>${esc(t('del1_text'))}</p><ul class="del-list">`
+        + ['del1_l1', 'del1_l2', 'del1_l3', 'del1_l4'].map(k => `<li>${esc(t(k))}</li>`).join('') + '</ul>';
+      buttons(box, close, 'del_keep', 'del_continue', () => close(true));
+    });
+    if (!s1) return null;
+    // 2. why
+    const reason = await step((box, close) => {
+      const R = ['not_using', 'other_app', 'problems', 'privacy', 'notifications', 'other'];
+      box.innerHTML = `<h3>${esc(t('del2_title'))}</h3><p class="hint">${esc(t('del2_text'))}</p><div class="del-reasons">`
+        + R.map(r => `<label class="del-reason"><input type="radio" name="delr" value="${r}"><span>${esc(t('del2_' + r))}</span></label>`).join('')
+        + `</div><textarea class="input del-note" maxlength="500" rows="3" placeholder="${esc(t('del2_note'))}"></textarea>`;
+      const go = buttons(box, close, 'del_keep', 'del_continue', () => {
+        const r = box.querySelector('input[name="delr"]:checked');
+        if (!r) { toast(t('del2_pick')); return; }
+        close({ reason: r.value, note: box.querySelector('.del-note').value.trim().slice(0, 500) });
+      });
+      go.disabled = true;
+      box.querySelectorAll('input[name="delr"]').forEach(i => i.onchange = () => { go.disabled = false; });
+    });
+    if (!reason) return null;
+    // 3. type the word
+    const word = t('del3_word');
+    const s3 = await step((box, close) => {
+      box.innerHTML = `<h3>${esc(t('del3_title'))}</h3><p>${esc(t('del3_text').replace('{w}', word))}</p>`
+        + `<input class="input del-word" autocomplete="off" autocapitalize="characters" spellcheck="false">`;
+      const row = document.createElement('div'); row.className = 'del-actions';
+      const keep = document.createElement('button'); keep.className = 'btn primary'; keep.textContent = t('del_keep'); keep.onclick = () => close(null);
+      const kill = document.createElement('button'); kill.className = 'btn danger'; kill.textContent = t('del3_go'); kill.disabled = true;
+      const inp = box.querySelector('.del-word');
+      inp.oninput = () => { kill.disabled = inp.value.trim().toUpperCase() !== word; };
+      kill.onclick = () => close(true);
+      row.append(keep, kill); box.appendChild(row);
+    });
+    return s3 ? reason : null;
+  },
+
   async deleteAccountFlow() {
-    if (!await askConfirm(t('delete_account_confirm'))) return;
+    const why = await this.deleteAccountStepsOk();
+    if (!why) return;
+    // Sent first, while still signed in; never in the way of the deletion.
+    await sendDeletionFeedback({ ...why, lang: getLang() }).catch(() => {});
     try {
       await Auth.deleteAccount();
     } catch (e) {

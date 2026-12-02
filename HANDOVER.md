@@ -9,6 +9,16 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v285: SILENCE MODE AND LEAVING IN THREE STEPS (Adrian, 2026-12-02).** Settings › Juego ›
+  "Modo silencio" (kv kaelSilent, this device; KaelQuotes.setSilent → body.kael-silent):
+  no #kael-corner, KaelQuotes.show returns, no reminder invitation (RemindInvite.owe),
+  no puzzle check-in, no Sealed/Coordinates introduction; Kael's picture is hidden in
+  any window that still opens (a lesson's own text stays). Settings: "Eliminar cuenta"
+  is a small link inside "Más opciones de la cuenta". Profile.deleteAccountStepsOk: 1 what
+  you lose (main button = keep), 2 why (6 reasons + note), 3 type ELIMINAR/DELETE; then
+  firebase.js sendDeletionFeedback writes /deletionFeedback {reason, note?, lang,
+  createdAt} with NO uid — rules allow create only (tests/rules/deletion-feedback.test.js),
+  deployed 2026-12-02; Adrian reads them in the Firebase console. Then the deletion as before.
 - **v284: SPACED REVIEW (premium list item 1, Adrian 2026-12-02).** js/review-schedule.js
   (pure, tested): 1, 3, 7, 21 days; scheduleMiss → step 0 due tomorrow; scheduleSolve
   moves a DUE item on, the last step = learned (removed); items saved before v284 count

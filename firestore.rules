@@ -1585,5 +1585,20 @@ service cloud.firestore {
         && (resource.data.t == me() || resource.data.s == me())
         && resource.data.status != 'live';
     }
+    // v285: why someone deleted their account. Written once, just before the
+    // deletion, by the person leaving: a reason from a fixed list, an optional
+    // note, the app's language and the server's time — no uid, nothing that
+    // says who. No client can read, change or delete one; Adrian reads them
+    // in the Firebase console.
+    match /deletionFeedback/{id} {
+      allow read, update, delete: if false;
+      allow create: if signedIn()
+        && after().keys().hasOnly(['reason', 'note', 'lang', 'createdAt'])
+        && after().keys().hasAll(['reason', 'lang', 'createdAt'])
+        && after().reason in ['not_using', 'other_app', 'problems', 'privacy', 'notifications', 'other']
+        && after().lang in ['es', 'en']
+        && (!('note' in after()) || (after().note is string && after().note.size() <= 500))
+        && after().createdAt == request.time;
+    }
   }
 }
