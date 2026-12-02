@@ -33,17 +33,10 @@ export const NEWS = [
   { id: 'silence', tag: 'news_tag_update', hue: 'purple' },
   // v273: teachers' own problems as homework.
   { id: 'myproblems', tag: 'news_tag_teachers', hue: 'green', teacherOnly: true },
-  // v259: Survival.
-  { id: 'survival', tag: 'news_tag_puzzles', hue: 'blue' },
-  // v259/v260: the activity history in Profile.
-  { id: 'activity', tag: 'news_tag_profile', hue: 'gold' },
-  // v258: two streak restores a month.
-  { id: 'restore', tag: 'news_tag_streak', hue: 'orange' },
-  // v253-v256: the Wall of Flames and the icons won with the streak and the missions.
-  { id: 'wall', tag: 'news_tag_streak', hue: 'orange' },
-  // v248's "learn from your mistakes" card became 'spaced' in v291.
-  // v243-v245: class groups for teachers.
-  { id: 'teachers', tag: 'news_tag_teachers', hue: 'green', teacherOnly: true },
+  // v293 (Adrian, 2026-12-02): only this month's 7 cards; the older ones
+  // (survival, activity, restore, wall, teachers) were taken out. Their
+  // pictures stay in icons/news/ and Home.openNew still knows them, so one
+  // can come back with a single line here (and its webp in sw.js ASSETS).
 ];
 
 // Pure: the cards this player sees, in order.

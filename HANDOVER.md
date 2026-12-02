@@ -9,6 +9,9 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v293: CAROUSEL TRIMMED TO 7 (Adrian).** NEWS keeps guess, plan, tree, report, explain,
+  spaced, silence (+ myproblems for teachers). survival/activity/restore/wall/teachers out of NEWS
+  and sw ASSETS; their webps and Home.openNew branches kept so one can return in a line.
 - **v292: UX AUDIT OF v284–v291 (Adrian: clear, intuitive, not overloaded).** Screens checked
   at 375px es/en light/dark with a scan for tap targets < 36px, unnamed buttons, text < 12px and
   contrast. Fixed: opening-name tails now Spanish too (openingNameEs: "Classical" → "variante
