@@ -1634,8 +1634,15 @@ export const Home = {
     else if (f.id === 'activity') toProfile('profile-activity');
     else if (f.id === 'wall') Wall.open();
     else if (f.id === 'restore') toProfile('profile-streak-ladder');
-    else if (f.id === 'review') {
-      // Nothing missed yet: show where the button lives instead of an empty review.
+    else if (f.id === 'guess') Guess.open();
+    else if (f.id === 'plan') WeekPlan.open();
+    // The tab restores the last view as it opens: make that view "My tree".
+    else if (f.id === 'tree') db.kvSet('trainerView', 'tree').then(() => { showScreen('trainer'); OpeningLib.setView('tree'); });
+    else if (f.id === 'report') Report.openPlay('home');
+    else if (f.id === 'explain') { showScreen('analysis'); toast(t('news_explain_how'), 4500); }
+    else if (f.id === 'silence') openSettings();
+    else if (f.id === 'myproblems') showScreen('students');
+    else if (f.id === 'review' || f.id === 'spaced') {
       // Nothing missed yet: to Puzzles, saying a miss will be kept to replay.
       db.kvGet('puzzleMistakes', []).then(m => { if (m?.length) Puzzles.startReview(); else { showScreen('puzzles'); toast(t('news_review_none'), 4000); } });
     }

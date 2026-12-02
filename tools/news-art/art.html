@@ -110,6 +110,79 @@
   <div id="class" style="position:absolute; left:46px; top:34px; display:grid; grid-template-columns:repeat(2, 246px); gap:12px 16px"></div>
 </div>
 
+<!-- v290 Guess the move: a classic game's board, the master's move in green, +3. -->
+<div class="scene" id="guess">
+  <div class="board" style="--n:6; width:230px; left:70px; top:34px; transform:rotate(-3deg)" data-fen="r1k3/pp1q2/2n3/1B4/4Q1/2KR2" data-hl="3,5"></div>
+  <svg style="position:absolute; left:70px; top:34px; transform:rotate(-3deg)" width="230" height="230" viewBox="0 0 6 6">
+    <defs><marker id="gg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1fa774"/></marker></defs>
+    <line x1="3.5" y1="5.5" x2="3.5" y2="1.2" stroke="#1fa774" stroke-width=".2" stroke-linecap="round" marker-end="url(#gg)"/>
+  </svg>
+  <span style="position:absolute; left:340px; top:40px; width:96px; height:96px; border-radius:50%; background:#f4c15d; display:grid; place-items:center; font-size:62px; font-weight:900; color:#102a43; box-shadow:0 10px 24px rgba(0,0,0,.45)">?</span>
+  <span class="chip" style="position:absolute; left:456px; top:70px; font-size:26px; padding:8px 16px">+3</span>
+  <span style="position:absolute; left:350px; top:168px; background:#102a43; color:#f4c15d; font-weight:900; font-size:30px; border-radius:14px; padding:8px 18px; box-shadow:0 0 0 2px #f4c15d, 0 10px 24px rgba(0,0,0,.45)">1858</span>
+</div>
+
+<!-- v289 Weekly plan: the week strip and today's tasks ticking. -->
+<div class="scene" id="plan">
+  <div class="card" style="left:40px; top:30px; width:520px; height:84px; padding:14px 18px; background:#102a43; box-shadow:0 0 0 2px #f4c15d, 0 14px 34px rgba(0,0,0,.45)">
+    <div id="weekstrip" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:10px; height:100%; align-items:center"></div>
+  </div>
+  <div id="tasks" style="position:absolute; left:40px; top:132px; width:520px; display:grid; gap:10px"></div>
+</div>
+
+<!-- v288 My tree: a move, the replies with their bars; a weak spot in red, "?" and "!". -->
+<div class="scene" id="tree">
+  <span class="chip" style="position:absolute; left:52px; top:120px; font-size:24px; padding:10px 18px; background:#f4c15d; color:#102a43">e4</span>
+  <svg style="position:absolute; left:120px; top:40px" width="110" height="220" viewBox="0 0 110 220"><g fill="none" stroke="#f4c15d" stroke-width="3" stroke-linecap="round">
+    <path d="M6 104 C60 104 50 30 104 30"/><path d="M6 104 L104 104"/><path d="M6 104 C60 104 50 180 104 180"/></g></svg>
+  <div id="treerows" style="position:absolute; left:230px; top:40px; width:330px; display:grid; gap:14px"></div>
+</div>
+
+<!-- v287 Games report: the score ring, results and accuracy. -->
+<div class="scene" id="report">
+  <div style="position:absolute; left:60px; top:44px; width:190px; height:190px; border-radius:50%; background:conic-gradient(#1fa774 0 52%, #a9b2c2 52% 64%, #e04848 64% 100%); display:grid; place-items:center; box-shadow:0 14px 34px rgba(0,0,0,.45)">
+    <span style="width:140px; height:140px; border-radius:50%; background:#102a43; display:grid; place-items:center; color:#fff; font-size:44px; font-weight:900">52%</span></div>
+  <div class="card" style="left:290px; top:44px; width:270px; height:190px; padding:18px; display:grid; gap:14px; align-content:center">
+    <div style="display:flex; height:16px; border-radius:8px; overflow:hidden"><i style="width:62%; background:#1fa774"></i><i style="width:13%; background:#a9b2c2"></i><i style="width:25%; background:#e04848"></i></div>
+    <div style="display:flex; height:16px; border-radius:8px; overflow:hidden"><i style="width:33%; background:#1fa774"></i><i style="width:67%; background:#e04848"></i></div>
+    <div style="display:flex; align-items:center; justify-content:space-between"><b style="font-size:40px; color:#c08a1c">84%</b>
+      <span style="display:flex; gap:8px"><span class="chip r">2 ??</span><span class="chip" style="background:#f07b2a">3 ?</span></span></div>
+  </div>
+</div>
+
+<!-- v286 Kael explains: the board, the glowing bulb and Kael with his notes. -->
+<div class="scene" id="explain">
+  <div class="board" style="--n:6; width:220px; left:56px; top:40px" data-fen="r1bk2/ppp1p1/2n3/4Q1/2B3/6" data-hl="4,3"></div>
+  <span style="position:absolute; left:226px; top:204px; width:76px; height:76px; border-radius:18px; background:#f4c15d; display:grid; place-items:center; font-size:44px; box-shadow:0 0 0 10px rgba(244,193,93,.25), 0 10px 24px rgba(0,0,0,.45)">💡</span>
+  <div class="card" style="left:330px; top:50px; width:230px; height:190px; padding:16px">
+    <img src="../../icons/kael/kael-idea.png" style="width:64px; height:64px; border-radius:50%; border:3px solid #d9a43b; background:#f2eee6; object-fit:cover">
+    <div style="margin-top:12px; display:grid; gap:10px">
+      <span style="display:block; height:12px; border-radius:6px; background:#e04848; width:88%"></span>
+      <span style="display:block; height:12px; border-radius:6px; background:#1fa774; width:70%"></span>
+      <span style="display:block; height:12px; border-radius:6px; background:#e8ebf2; width:80%"></span></div>
+  </div>
+</div>
+
+<!-- v284 Spaced review: what you missed comes back after 1, 3, 7 and 21 days. -->
+<div class="scene" id="spaced">
+  <div id="spacedrow" style="position:absolute; left:40px; top:84px; width:520px; display:flex; justify-content:space-between; align-items:center"></div>
+  <svg style="position:absolute; left:40px; top:60px" width="520" height="40" viewBox="0 0 520 40"><path d="M40 34 Q110 0 180 34 Q250 0 320 34 Q400 0 480 34" fill="none" stroke="#f4c15d" stroke-width="3" stroke-dasharray="6 7"/></svg>
+</div>
+
+<!-- v285 Silence mode: Kael, quiet. -->
+<div class="scene" id="silence">
+  <div class="glow" style="left:200px; top:50px; width:200px; height:200px; background:rgba(139,92,246,.45)"></div>
+  <img src="../../icons/kael/kael-wink.png" style="position:absolute; left:210px; top:40px; width:180px; height:180px; border-radius:50%; border:5px solid #d9a43b; background:#f2eee6; object-fit:cover; box-shadow:0 14px 34px rgba(0,0,0,.45)">
+  <span style="position:absolute; left:370px; top:170px; width:84px; height:84px; border-radius:50%; background:#8b5cf6; display:grid; place-items:center; box-shadow:0 10px 24px rgba(0,0,0,.45)">
+    <svg width="46" height="46" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+</div>
+
+<!-- v273 Teachers' own problems as homework, in three modes. -->
+<div class="scene" id="myproblems">
+  <div class="board" style="--n:5; width:190px; left:60px; top:50px; transform:rotate(-4deg)" data-fen="2k2/1pp2/5/1Q3/K2R1"></div>
+  <div id="hwmodes" style="position:absolute; left:290px; top:46px; width:270px; display:grid; gap:12px"></div>
+</div>
+
 <script>
   const P = { k: 'bK', q: 'bQ', r: 'bR', b: 'bB', n: 'bN', p: 'bP', K: 'wK', Q: 'wQ', R: 'wR', B: 'wB', N: 'wN', P: 'wP' };
   for (const b of document.querySelectorAll('.board')) {
@@ -137,6 +210,29 @@
     <img src="../../avatars/${a}.png" style="width:52px; height:52px; border-radius:50%; border:2px solid #d9a43b; background:#f2eee6; object-fit:cover">
     <span style="flex:1"><span style="display:block; height:9px; border-radius:5px; background:#e8ebf2"><span style="display:block; height:100%; width:${w}%; border-radius:5px; background:#1fa774"></span></span></span>
     <b style="font-size:19px; color:#102a43">${r}</b></div>`).join('');
+
+  // plan: the week (done, today, rest, to come) and today's tasks
+  const wk = [['ok','✓'],['ok','✓'],['rest','·'],['now','3'],['rest','·'],['', '3'],['', '3']];
+  document.getElementById('weekstrip').innerHTML = wk.map(([c, m]) => `<span style="width:46px; height:46px; margin:auto; border-radius:50%; display:grid; place-items:center; font-weight:900; font-size:20px; color:#fff;
+    background:${c === 'ok' ? '#1fa774' : c === 'rest' ? 'transparent' : 'rgba(255,255,255,.16)'}; ${c === 'now' ? 'box-shadow:0 0 0 3px #f4c15d;' : ''} ${c === 'rest' ? 'opacity:.5' : ''}">${m}</span>`).join('');
+  document.getElementById('tasks').innerHTML = [[true, 58], [true, 72], [false, 64]].map(([d, w]) => `<div style="display:flex; align-items:center; gap:14px; background:#fff; border-radius:14px; padding:12px 16px; box-shadow:0 8px 20px rgba(0,0,0,.35)">
+    <span style="width:32px; height:32px; border-radius:50%; ${d ? 'background:#1fa774;' : 'border:3px solid #c9d2df;'} display:grid; place-items:center; color:#fff; font-weight:900">${d ? '✓' : ''}</span>
+    <span style="flex:1; height:12px; border-radius:6px; background:${d ? '#c9d2df' : '#102a43'}; max-width:${w}%"></span>
+    <span style="width:60px; height:30px; border-radius:9px; background:${d ? 'transparent' : '#102a43'}"></span></div>`).join('');
+  // tree: the replies, one a weak spot; my move signed
+  const tr = [['c5', [22, 11, 67], true, ''], ['e5', [57, 29, 14], false, ''], ['d5', [50, 25, 25], false, '']];
+  document.getElementById('treerows').innerHTML = tr.map(([m, [w, d, l], weak]) => `<div style="display:flex; align-items:center; gap:12px; background:#fff; border-radius:14px; padding:10px 14px; box-shadow:${weak ? 'inset 0 0 0 3px #e04848, ' : ''}0 8px 20px rgba(0,0,0,.35)">
+    <b style="font-size:22px; color:#102a43; width:44px">${m}</b>
+    <span style="flex:1; display:flex; height:14px; border-radius:7px; overflow:hidden"><i style="width:${w}%; background:#1fa774"></i><i style="width:${d}%; background:#a9b2c2"></i><i style="width:${l}%; background:#e04848"></i></span>
+    <b style="font-size:20px; color:${weak ? '#e04848' : '#1a9467'}">${weak ? '28%' : Math.round(w + d / 2) + '%'}</b></div>`).join('');
+  // spaced: four review days
+  document.getElementById('spacedrow').innerHTML = [1, 3, 7, 21].map((n, i) => `<span style="width:${80 + i * 8}px; height:${80 + i * 8}px; border-radius:22px; background:#fff; display:grid; place-items:center; box-shadow:${i === 3 ? '0 0 0 4px #1fa774, ' : '0 0 0 3px #f4c15d, '}0 10px 24px rgba(0,0,0,.4)">
+    <span style="text-align:center; line-height:1"><b style="display:block; font-size:${34 + i * 4}px; color:#102a43">${n}</b>${i === 3 ? '<b style="color:#1fa774; font-size:22px">✓</b>' : ''}</span></span>`).join('');
+  // teachers' problems: three modes, each a homework row
+  document.getElementById('hwmodes').innerHTML = [['🧩', '#4a7dff'], ['🙈', '#8b5cf6'], ['✉️', '#1fa774']].map(([e, c], i) => `<div style="display:flex; align-items:center; gap:12px; background:#fff; border-radius:14px; padding:10px 14px; box-shadow:0 8px 20px rgba(0,0,0,.35)">
+    <span style="width:46px; height:46px; border-radius:12px; background:${c}; display:grid; place-items:center; font-size:26px">${e}</span>
+    <span style="flex:1; height:12px; border-radius:6px; background:#e8ebf2"><span style="display:block; height:100%; width:${[80, 45, 60][i]}%; border-radius:6px; background:${c}"></span></span>
+    <b style="font-size:20px; color:#102a43">${['8/10', '4/10', '6/10'][i]}</b></div>`).join('');
   for (const sc of document.querySelectorAll('.scene')) {
     const w = document.createElement('div'); w.className = 'inner';
     while (sc.firstChild) w.appendChild(sc.firstChild);

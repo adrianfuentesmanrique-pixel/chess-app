@@ -242,7 +242,12 @@ export const WeekPlan = {
     }
     if (x.kind === 'blind') { openPuzzleMode('blind'); return; }
     if (x.kind === 'endgame') { showScreen('endgame'); return; }
-    if (x.kind === 'opening' || x.kind === 'tree') { showScreen('trainer'); OpeningLib.setView(x.kind === 'tree' ? 'tree' : 'library'); return; }
+    if (x.kind === 'opening' || x.kind === 'tree') {
+      // The tab restores the last view as it opens: make that view the one wanted.
+      const v = x.kind === 'tree' ? 'tree' : 'library';
+      await db.kvSet('trainerView', v);
+      showScreen('trainer'); OpeningLib.setView(v); return;
+    }
     showScreen('play');
   },
 };

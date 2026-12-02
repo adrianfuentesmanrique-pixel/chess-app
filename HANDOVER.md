@@ -9,6 +9,13 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v291: CAROUSEL NEWS FOR THE PREMIUM LIST (Adrian, 2026-12-02).** js/new-features.js, newest
+  first: guess, plan, tree, report, explain, spaced (replaces the v248 'review' card — its webp
+  removed; Home.openNew still accepts 'review'), silence, myproblems (teacherOnly, v273). Art drawn
+  in tools/news-art/art.html (scenes #guess … #myproblems, no words) rendered 1200×600 webp into
+  icons/news/ (in sw.js ASSETS). New tags news_tag_training/openings/analysis. Home.openNew: each
+  card to its screen; 'tree' writes kv trainerView='tree' first (Openings restores the saved view
+  on entry — the same fix in WeekPlan.go for opening/tree tasks).
 - **v290: ADIVINA LA JUGADA (premium item 6, last of the list).** Screen `guess` (js/guess-move-ui.js),
   rules js/guess-move.js, games js/classic-games.js (8 public-domain classics 1750–1925, each checked
   legal to the end in tests/unit/guess-move.test.js; names may be {es,en}). Way in: Puzzles hub,
