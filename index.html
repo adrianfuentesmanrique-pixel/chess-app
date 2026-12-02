@@ -583,6 +583,7 @@
       <div class="row wrap" id="base-actions">
         <button id="base-import" class="btn" data-i18n="import_pgn"></button>
         <button id="base-newgame" class="btn" data-i18n="new_game"></button>
+        <button id="base-report" class="btn" data-i18n="report_base_btn"></button>
         <button id="base-share" class="btn" data-i18n="export_base"></button>
         <button id="base-rename" class="btn" data-i18n="rename"></button>
         <button id="base-delete" class="btn danger" data-i18n="delete_base"></button>
@@ -624,7 +625,8 @@
       <!-- v274 (design audit "A"): the last games, each to look back at. -->
       <div class="option-group play-recent-group">
         <div class="play-recent-head"><label data-i18n="play_recent"></label>
-          <button id="play-history-btn" class="play-link" type="button" data-i18n="play_see_all"></button></div>
+          <span class="play-links"><button id="play-report" class="play-link" type="button" data-i18n="report_open_short"></button>
+          <button id="play-history-btn" class="play-link" type="button" data-i18n="play_see_all"></button></span></div>
         <div id="play-recent" class="play-recent"></div>
       </div>
       <!-- Fixed at the foot of the screen, saying what it starts. -->
@@ -1615,6 +1617,8 @@
 
     </div>
     <div class="ptab-pane hidden" data-ptab="stats">
+    <!-- v287: the way into "Informe de tus partidas". -->
+    <button id="profile-report" class="rp-entry" type="button"><span class="rp-ic">📊</span><span><b data-i18n="report_title"></b><small data-i18n="report_entry_sub"></small></span><span class="rp-arrow">›</span></button>
     <div class="profile-card">
       <h3 data-i18n="radar_overall"></h3>
       <div class="radar-wrap"><canvas id="chart-overall"></canvas></div>
@@ -1940,6 +1944,15 @@
        so both draw their empty state. #mc-live-bar is in the markup now, and
        stays hidden until commit 6, so the layout is judged with the space it
        will occupy. -->
+  <!-- v287: "Informe de tus partidas" (js/report-ui.js). -->
+  <section id="screen-report" class="screen hidden">
+    <div class="row screen-head">
+      <button id="report-back" class="btn" data-i18n="back"></button>
+      <h2 data-i18n="report_title"></h2>
+    </div>
+    <div id="report-body"></div>
+  </section>
+
   <section id="screen-masterclass" class="screen hidden">
     <div class="row screen-head">
       <button id="mc-back" class="btn" data-i18n="back"></button>

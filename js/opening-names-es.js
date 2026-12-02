@@ -51,6 +51,7 @@ const ES = {
   'Nimzo-Larsen Attack': 'Ataque Nimzo-Larsen',
   'Nimzowitsch Defense': 'Defensa Nimzowitsch',
   'Old Indian Defense': 'Defensa India Antigua',
+  'Open Game': 'Partida abierta',
   'Owen Defense': 'Defensa Owen',
   "Petrov's Defense": 'Defensa Petrov',
   'Philidor Defense': 'Defensa Philidor',

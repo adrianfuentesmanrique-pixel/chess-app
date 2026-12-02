@@ -9,6 +9,22 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v287: INFORME DE TUS PARTIDAS (premium item 2; Adrian 2026-12-02: also for his own
+  tournament games, from Bases; deep engine analysis; mistakes into puzzles — all agreed).**
+  Screen `report` (js/report-ui.js; rules in js/game-report.js, tested). Ways in: Profile ›
+  Estadísticas card (#profile-report), Play › recent "Ver informe" (#play-report), and
+  "📊 Informe" in an open base (#base-report). Play: the last 25 games of the history (read
+  whole with db.getHistoryGame; pageHistory has no pgn), compared with the 25 before; fewer
+  than 5 → "play more". Base: "¿Quién eres?" (playerNames, names merged without accents/case;
+  kv reportNames, this phone) then "¿Qué partidas?" (tournament by Event / since a date / all /
+  ticked). Report: score ring + W/D/L + White/Black, openings (Spanish names), mistakes found by
+  the v286 rules (hangs by phase, mates allowed, losses on time), "Entrena esto" (Report.go:
+  puzzles by theme, the opening in the library, Play). Deep analysis: the shared engine
+  (exported from app.js), 120 ms a position, up to 20 games; accuracy (Game Review formula),
+  ??/?/?!, worst 5 moves (Ver jugada → Analysis at that position), "Convertir mis errores en
+  puzzles": ids c_my_*, one move, due today, in puzzleMistakes (spaced review);
+  Puzzles.ownGamePuzzle() lets another engine-approved move solve them. Top bar follows where
+  the report was opened from (setMenuArea). Next: 4 Árbol de aperturas.
 - **v286: KAEL EXPLICA (premium item 3; Adrian chose design B, 2026-12-02).** 💡 (#ana-explain)
   among the Analysis tools — the rest of Analysis unchanged. Only on a tap: a panel from
   below (.kx-sheet) with "Lo que hizo {move}", "La mejor jugada: {move}" (+ the engine's

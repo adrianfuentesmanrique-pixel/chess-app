@@ -6,6 +6,8 @@ import { Board, parsePlacement, setPieceSet, getPieceSet, miniBoardHtml } from '
 import { Engine, uciToMove, pvWithNumbers, LEVELS, uciLineToSan } from './engine.js';
 // v286, "Kael explica": what a move does, in chess words (rules, no engine).
 import { explainMove, dangers, isSlip, describe } from './move-explain.js';
+// v287: "Informe de tus partidas" (Profile, Play, and each base).
+import { Report } from './report-ui.js';
 import * as db from './db.js';
 import { PUZZLES, PUZZLE_THEMES, PUZZLE_PATTERNS, TRACKED_THEMES,
          BANDS as PUZZLE_BANDS, bandOf, loadBand, ensureForRating,
@@ -118,6 +120,7 @@ function openingFlavorMsg(name) {
 
 export const $ = id => document.getElementById(id);
 const engine = new Engine();
+export { engine };   // v287: the report's deep analysis uses the same engine
 
 // The engine is a 7 MB WebAssembly download. When it fails — nearly always a
 // dropped connection on mobile — the raw abort text ("Aborted(NetworkError:
@@ -1836,7 +1839,7 @@ export async function recordEloHistory(key, value) {
 
 // ═════════════════════ tabs ═════════════════════
 
-const SCREENS = ['home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
+const SCREENS = ['report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
 // Starts as Home (HOME_SCREEN below), the base of the Back stack, so the
 // showScreen('home') that ends main() adds no history entry of its own.
 export let activeScreen = 'home';
@@ -1977,7 +1980,10 @@ const MENU_AREA = {
   students: 'students', simul: 'students',
   profile: 'profile', leaderboard: 'profile', wall: 'profile', 'public-profile': 'profile',
   friends: 'profile', 'friends-leaderboard': 'profile', 'friends-blocked': 'profile',
+  report: 'profile',
 };
+// v287: the report belongs to where it was opened from (Profile, Play, Bases).
+export function setMenuArea(screen, area) { MENU_AREA[screen] = area; }
 
 // Paints the top bar's title: the icon and name of the current tab.
 export function updateTabMenu() {
@@ -3494,6 +3500,7 @@ const Base = {
       await this.importFile(file);
     });
     $('bases-empty-import').onclick = () => $('base-import-new').click();
+    $('base-report').onclick = () => Report.openBase(this.currentBaseId);
     $('bases-cbh').onclick = () => modal((box, close) => {
       box.innerHTML = `<p>${esc(t('cbh_note'))}</p>`;
       const ok = document.createElement('button'); ok.className = 'btn primary'; ok.textContent = t('ok'); ok.onclick = () => close(null);
@@ -6432,7 +6439,7 @@ export const Puzzles = {
     } else {
       // A teacher's own problem whose homework allows the engine (v273):
       // another good move is answered by the engine instead of refused.
-      if (this.engineMoves() && await this.engineAccepts(m)) return;
+      if ((this.engineMoves() || this.ownGamePuzzle()) && await this.engineAccepts(m)) return;
       this.wrongMove();
     }
   },
@@ -6442,6 +6449,9 @@ export const Puzzles = {
   engineMoves() {
     return isCustom(this.current) && this.homework && this.homework.engine > 0 ? this.homework.engine : 0;
   },
+  // v287: a mistake from my own games (the report's "into puzzles"): another
+  // move the engine finds as good solves it too (the engine does not answer).
+  ownGamePuzzle() { return String(this.current?.id || '').startsWith('c_my_'); },
 
   // The move `m` (already on this.chess) is not the answer's. The engine
   // decides: a good one starts (or continues) the engine's line — it answers,
@@ -9940,6 +9950,7 @@ async function main() {
   PulsoUI.init();
   CalcUI.init(engine);
   PzHub.init();
+  Report.init();
   CoordUI.init();
   StagesUI.init();
   Masterclass.init();
