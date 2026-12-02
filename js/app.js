@@ -3347,6 +3347,10 @@ function gameFilename(H) {
 
 // ═════════════════════ DATABASE ═════════════════════
 
+// v276: the colours and signs a base's book can wear (Base.customise).
+const BASE_COLORS = ['#1d4e89', '#1fa774', '#8b5cf6', '#f07b2a', '#e04848', '#0e9f9a', '#c08a1c', '#475569'];
+const BASE_SIGNS = ['♞', '♜', '♛', '♚', '♝', '♟', '★', '🏆', '🔥', '🧩', '🎓', '⚔'];
+
 const Base = {
   currentBaseId: null,
   gamesCache: [],
@@ -3383,6 +3387,12 @@ const Base = {
       const id = await db.createBase(file.name.replace(/\.[^.]+$/, '') || t('my_games'));
       await this.openBase(id);
       await this.importFile(file);
+    });
+    $('bases-empty-import').onclick = () => $('base-import-new').click();
+    $('bases-cbh').onclick = () => modal((box, close) => {
+      box.innerHTML = `<p>${esc(t('cbh_note'))}</p>`;
+      const ok = document.createElement('button'); ok.className = 'btn primary'; ok.textContent = t('ok'); ok.onclick = () => close(null);
+      box.appendChild(ok);
     });
     $('base-newgame').onclick = () => {
       const tree = new GameTree();
@@ -3605,11 +3615,16 @@ const Base = {
     $('base-list-view').classList.remove('hidden');
     $('base-games-view').classList.add('hidden');
     this.basesCache = await db.listBases();
+    this.looks = await db.kvGet('baseLooks', {}) || {};
     this.renderBases();
     // The Masterclass list moved to the Clase tab in v271 (Students.onEnter
     // fetches it); Bases keeps only a link to it (#base-mc-go).
   },
 
+  // v276 (design audit "A"): each base a coloured book with a small sign on
+  // its cover, both the user's to choose (kv baseLooks {id: {c, i}}, this
+  // phone only), its games, and ⋯ for "Customise". Kael's three steps while
+  // there is no game in any base yet.
   renderBases() {
     const q = normalizeSearch($('base-search').value);
     const el = $('base-list');
@@ -3617,14 +3632,75 @@ const Base = {
     // Count every base I own, not the search-narrowed view — the cap is on how
     // many exist, not how many match the box.
     paintCapCounter('base-count', this.basesCache.length, MAX_DATABASES);
+    $('bases-empty').classList.toggle('hidden', this.basesCache.some(b => b.count > 0));
     const bases = this.basesCache.filter(b => !q || normalizeSearch(b.name).includes(q));
-    for (const b of bases) {
-      const item = document.createElement('button');
-      item.className = 'list-item';
-      item.innerHTML = `<b>📚 ${esc(b.name)}</b><span class="sub">${b.count} ${tn('games', b.count)}</span>`;
+    bases.forEach(b => {
+      const look = this.lookOf(b);
+      const item = document.createElement('div');
+      item.className = 'list-item base-card';
+      item.tabIndex = 0;
+      item.setAttribute('role', 'button');
+      item.innerHTML = `<span class="base-cover" style="--c:${look.c}" aria-hidden="true">${esc(look.i)}</span>`
+        + `<span class="base-txt"><b>${esc(b.name)}</b><span class="sub">${b.count} ${tn('games', b.count)}</span></span>`
+        + `<button class="fr-more base-more" type="button" aria-label="${esc(t('base_customise'))}">⋯</button>`;
       item.onclick = () => this.openBase(b.id);
+      item.onkeydown = e => { if (e.key === 'Enter' && e.target === item) this.openBase(b.id); };
+      item.querySelector('.base-more').onclick = e => {
+        e.stopPropagation();
+        sheet([
+          { label: '🎨 ' + t('base_customise'), action: () => this.customise(b) },
+          { label: '📂 ' + t('base_open'), action: () => this.openBase(b.id) },
+        ]);
+      };
       el.appendChild(item);
-    }
+    });
+  },
+
+  looks: {},
+  // A base's cover: the user's choice, else a colour and sign of its own from
+  // its id, so two new bases are not the same navy book.
+  lookOf(b) {
+    const k = String(b.id), mine = this.looks[k] || {};
+    const n = Math.abs([...k].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7));
+    return { c: BASE_COLORS.includes(mine.c) ? mine.c : BASE_COLORS[n % BASE_COLORS.length],
+      i: BASE_SIGNS.includes(mine.i) ? mine.i : BASE_SIGNS[n % 6] };
+  },
+
+  customise(b) {
+    const look = this.lookOf(b);
+    let c = look.c, i = look.i;
+    return modal((box, close) => {
+      box.innerHTML = `<h3>${esc(t('base_customise'))}</h3>`
+        + `<div class="base-cz-preview"><span class="base-cover big" style="--c:${c}">${esc(i)}</span><b>${esc(b.name)}</b></div>`
+        + `<label class="hw-label">${esc(t('base_color'))}</label><div class="base-cz-colors">`
+        + BASE_COLORS.map(x => `<button type="button" class="base-sw${x === c ? ' on' : ''}" data-c="${x}" style="--c:${x}" aria-label="${x}"></button>`).join('') + `</div>`
+        + `<label class="hw-label">${esc(t('base_sign'))}</label><div class="base-cz-signs">`
+        + BASE_SIGNS.map(x => `<button type="button" class="base-sg${x === i ? ' on' : ''}" data-i="${esc(x)}">${esc(x)}</button>`).join('') + `</div>`;
+      const cover = box.querySelector('.base-cover');
+      box.querySelectorAll('.base-sw').forEach(sw => sw.onclick = () => {
+        c = sw.dataset.c; cover.style.setProperty('--c', c);
+        box.querySelectorAll('.base-sw').forEach(x => x.classList.toggle('on', x === sw));
+      });
+      box.querySelectorAll('.base-sg').forEach(sg => sg.onclick = () => {
+        i = sg.dataset.i; cover.textContent = i;
+        box.querySelectorAll('.base-sg').forEach(x => x.classList.toggle('on', x === sg));
+      });
+      const row = document.createElement('div');
+      row.className = 'row';
+      const ok = document.createElement('button');
+      ok.className = 'btn primary'; ok.textContent = t('save');
+      ok.onclick = async () => {
+        this.looks[String(b.id)] = { c, i };
+        await db.kvSet('baseLooks', this.looks);
+        close(true);
+        this.renderBases();
+      };
+      const ca = document.createElement('button');
+      ca.className = 'btn'; ca.textContent = t('cancel');
+      ca.onclick = () => close(null);
+      row.append(ok, ca);
+      box.appendChild(row);
+    });
   },
 
   async openBase(id) {

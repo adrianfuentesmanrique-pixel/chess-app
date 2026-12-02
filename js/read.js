@@ -147,6 +147,13 @@ function bookCard(b) {
   sub.className = 'read-card-sub';
   sub.textContent = t('read_page_of').replace('{p}', b.page || 1).replace('{n}', b.pageCount || '?');
   meta.append(title, sub);
+  // v276: how far through the book, as a bar.
+  if (b.pageCount) {
+    const bar = document.createElement('i');
+    bar.className = 'read-bar-prog';
+    bar.innerHTML = `<b style="width:${Math.min(100, Math.round((b.page || 1) / b.pageCount * 100))}%"></b>`;
+    meta.appendChild(bar);
+  }
 
   const menu = document.createElement('button');
   menu.className = 'read-card-menu';
@@ -1346,6 +1353,8 @@ function openInSetup(fen, confident) {
 // ── init ────────────────────────────────────────────────────────────────────
 export function init() {
   $('read-add').onclick = importBook;
+  // v276: the empty shelf's own button does the same.
+  $('read-empty-add').onclick = () => $('read-add').click();
   $('read-back').onclick = () => { closeBook(); refresh(); };
   $('read-page-ind').onclick = jumpToPage;
   // Immersive reading: hide the app header + tab bar so the page fills the screen.

@@ -9,6 +9,15 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v276: DESIGN AUDIT ROUND 3 — BASES AND READ (Adrian, 2026-12-01; Analysis left as it
+  is — he did not like either option).** Bases list: two big tiles (Nueva base /
+  Importar PGN, same ids), each base a coloured book with a sign (Base.lookOf: the
+  user's kv `baseLooks` {id: {c, i}} on this phone, else one from the id), ⋯ →
+  Personalizar (Base.customise: 8 colours, 12 signs, preview) / Abrir. Kael's card
+  with 3 steps (#bases-empty) while no base has a game; the ChessBase note is a
+  "Cómo pasarlos" link. Read: the empty shelf is a Kael card with 3 steps and a gold
+  add button; two book columns; each book has a reading bar (page/pageCount).
+  Next: round 4 Profile + Clasificación + Muro.
 - **v275: DESIGN AUDIT ROUND 2 — LEARN AS A PATH, OPENINGS CLEANED UP (Adrian: A + A, 2026-12-01).**
   Learn (Endgame.renderSections): #learn-hero "Continúa donde lo dejaste / Empieza
   aquí" → StagesUI.continueNext() (first unfinished stage course, its next stage;

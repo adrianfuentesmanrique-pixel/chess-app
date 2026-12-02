@@ -546,22 +546,32 @@
       <img src="icons/logo-mark.png" class="watermark" alt="" loading="lazy">
       <!-- No title here: the top bar already says "Bases". Both ways to make a
            base share the row, with the counter at the right edge. -->
-      <div class="row wrap screen-head tab-head">
-        <div class="row wrap tab-head-btns">
-          <button id="base-new" class="btn primary" data-i18n="new_base"></button>
-          <button id="base-import-new" class="btn" data-i18n="import_pgn"></button>
-        </div>
-        <!-- Live "used/cap" so the 10-database limit is watched, not hit blind.
-             Painted by Base.renderBases() in js/app.js. -->
-        <span id="base-count" class="cap-counter" aria-live="polite"></span>
+      <!-- v276 (design audit "A"): the two ways to make a base as big tiles. -->
+      <div class="bases-acts tab-lead">
+        <button id="base-new" class="bases-act" type="button"><i style="--tint:#fff4dc">＋</i><b data-i18n="new_base"></b><span data-i18n="bases_new_sub"></span></button>
+        <button id="base-import-new" class="bases-act" type="button"><i style="--tint:#e6f0ff">⬇</i><b data-i18n="import_pgn"></b><span data-i18n="bases_import_sub"></span></button>
       </div>
       <input type="file" id="pgn-file-new" accept=".pgn,.txt,application/x-chess-pgn,text/plain" hidden>
       <!-- v271: Masterclass moved to the Clase tab (Adrian chose design A);
            this small link stays so current teachers find it. -->
       <button id="base-mc-go" class="base-mc-go" type="button"><span data-i18n="base_mc_moved"></span> →</button>
+      <!-- Nothing in any base yet: Kael says what to do, in three steps. -->
+      <div id="bases-empty" class="kael-empty hidden">
+        <img src="icons/kael/kael-idea.png" alt="Kael">
+        <b data-i18n="bases_empty_title"></b>
+        <p data-i18n="bases_empty_text"></p>
+        <ol class="kael-steps"><li data-i18n="bases_step1"></li><li data-i18n="bases_step2"></li><li data-i18n="bases_step3"></li></ol>
+        <button id="bases-empty-import" class="pzh-btn gold" type="button">⬇ <span data-i18n="import_pgn"></span></button>
+      </div>
+      <div class="bases-head">
+        <h3 class="group-head" data-i18n="bases_yours"></h3>
+        <!-- Live "used/cap" so the 10-database limit is watched, not hit blind.
+             Painted by Base.renderBases() in js/app.js. -->
+        <span id="base-count" class="cap-counter" aria-live="polite"></span>
+      </div>
       <input type="text" id="base-search" class="input" data-i18n-ph="search">
-      <div id="base-list" class="list"></div>
-      <p class="hint" data-i18n="cbh_note"></p>
+      <div id="base-list" class="list bases-list"></div>
+      <p class="bases-cbh"><span data-i18n="bases_cbh_q"></span> <button id="bases-cbh" class="play-link" type="button" data-i18n="bases_cbh_link"></button></p>
     </div>
     <div id="base-games-view" class="hidden">
       <div class="row screen-head">
@@ -684,9 +694,14 @@
       </div>
       <p id="read-persist-warn" class="hint read-persist-warn hidden" data-i18n="read_persist_warn"></p>
       <div id="read-grid" class="read-grid"></div>
-      <div id="read-empty" class="empty-note hidden">
-        <img src="icons/logo-mark.png" class="watermark" alt="" loading="lazy">
-        <p class="hint" data-i18n="read_empty"></p>
+      <!-- v276 (design audit): no book yet — Kael says what Read is for. -->
+      <div id="read-empty" class="kael-empty hidden">
+        <img src="icons/kael/kael-happy.png" alt="Kael">
+        <b data-i18n="read_empty_title"></b>
+        <p data-i18n="read_empty_text"></p>
+        <ol class="kael-steps"><li data-i18n="read_step1"></li><li data-i18n="read_step2"></li><li data-i18n="read_step3"></li></ol>
+        <button id="read-empty-add" class="pzh-btn gold" type="button"><span data-i18n="read_add"></span></button>
+        <p class="hint" data-i18n="read_empty_local"></p>
       </div>
     </div>
     <!-- Reader: continuous vertical scroll. #read-stage is a native scroller
