@@ -9,6 +9,18 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v280: DESIGN AUDIT ROUND 5 — SETTINGS IN CARDS, THE MENU, MODE START SCREENS (Adrian:
+  Settings A, 2026-12-01).** openSettings builds the same controls, laid out in six
+  .set-card (Apariencia, Tablero, Juego, Cuenta y privacidad, Recordatorio, Ayuda y
+  legal); sound / ask-before-skip / public profile are switches (.set-switch) calling
+  the same setters; board and variation colours as swatches. Menu (#tabbar): #menu-me
+  (a div, NOT a button — '#tabbar button' must stay the nine) with face, name, streak,
+  puzzle rating → Profile (paintMenuMe on open); the nine in three .menu-sec groups
+  (new order = swipe order: home, pzhub, endgame, trainer | play, analysis, base, read |
+  students); icons in squares. Rush / Survival / Blind starts: .mode-hero + number
+  tiles (paintModeStats in js/puzzle-hub.js: rush bests, survival best, blind rating /
+  time / solved); the old single tile is hidden (.mode-old-stat, still painted); gold
+  start buttons. Duel's hero restyled; Sealed has no start panel (Kael's intro).
 - **v279: TOUR TEXTS UP TO DATE (2026-12-01).** Every tour step's target checked headless
   after the redesigns (all exist; the ones not visible at once sit behind a tap step,
   as before). Texts: "Seis modos" lists all six; the charts step says to tap

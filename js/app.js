@@ -40,7 +40,7 @@ import { Friends } from './friends.js';
 import { PulsoUI } from './pulso-ui.js';
 import { PulsoMatch } from './pulso-match.js';
 import { CalcUI } from './calc-ui.js';
-import { PzHub } from './puzzle-hub.js';
+import { PzHub, paintModeStats } from './puzzle-hub.js';
 import { CoordUI } from './coord-ui.js';
 import { StagesUI } from './stages-ui.js';
 // A course's text in the app's language (the stage data carries {es, en}).
@@ -1851,6 +1851,7 @@ export function showScreen(name) {
   if (name === 'trainer') { Trainer.refreshBases(); OpeningLib.onEnter(); }
   if (name === 'puzzles') Puzzles.ensureLoaded();
   if (name === 'pzhub') PzHub.render();
+  if (name === 'rush' || name === 'survival' || name === 'blind') paintModeStats(name);
   if (name === 'play') Play.drawRecent?.();
   if (name === 'endgame') Endgame.ensureLoaded();
   if (name === 'profile') Profile.refresh();
@@ -1979,12 +1980,21 @@ export function updateTabMenu() {
 }
 const PROFILE_ICO = '<svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5"/></svg>';
 
+// v280: the card on top of the menu — face, name, streak and puzzle rating.
+async function paintMenuMe() {
+  const [name, elo, avatar] = await Promise.all([db.kvGet('profileName', ''), db.kvGet('puzzleElo', 1200), db.kvGet('avatarId', null)]);
+  $('menu-me-av').innerHTML = avatarHtml(avatar, 44);
+  $('menu-me-name').textContent = name || t('your_name');
+  $('menu-me-sub').textContent = `🔥 ${Streak.count || 0} · ${t('puzzle_elo')} ${Math.round(elo)}`;
+}
+
 function openMenu(push = true) {
   if (menuOpen) return;
   menuOpen = true;
   menuPushed = false;
   document.body.classList.add('menu-open');
   $('tabmenu-btn')?.setAttribute('aria-expanded', 'true');
+  paintMenuMe();
   // Mirror the history entry only once it really exists (as pushTabHistory does).
   if (push) { try { history.pushState({ menu: true }, ''); menuPushed = true; } catch {} }
 }
@@ -2297,6 +2307,12 @@ for (const [id, open] of [['menu-limits', () => openLimitsSheet()], ['menu-setti
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
   });
 }
+
+// The card on top of the menu goes to Profile too (v280).
+for (const ev of ['click', 'keydown']) $('menu-me')?.addEventListener(ev, e => {
+  if (ev === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+  closeMenu(false); showScreen('profile');
+});
 
 // The avatar in the top bar is the way to Profile, from any screen.
 $('btn-profile')?.addEventListener('click', () => { closeMenu(false); showScreen('profile'); });
@@ -6940,6 +6956,7 @@ export const Blind = {
   // time Blindfold opens, and again from "Change time".
   showStart() {
     this.cleanup();
+    paintModeStats('blind');   // v280: the start screen's number tiles
     this.timeLocked = false;
     this.changeArmed = false;
     $('blind-pays').before($('blind-time-range').closest('.blind-time'));
@@ -8781,7 +8798,6 @@ function openSettings() {
       seg0.appendChild(b);
     }
     segInit(seg0, v => ColorMode.set(v));
-    box.append(l0, seg0);
     // sound
     const lSound = document.createElement('label'); lSound.className = 'fld-label'; lSound.textContent = t('sound_setting');
     const segSound = document.createElement('div'); segSound.className = 'seg';
@@ -8792,7 +8808,6 @@ function openSettings() {
       segSound.appendChild(b);
     }
     segInit(segSound, v => Sound.setEnabled(v === 'on'));
-    box.append(lSound, segSound);
     // ask before skipping an unsolved puzzle (Puzzles.askSkip)
     const lSkip = document.createElement('label'); lSkip.className = 'fld-label'; lSkip.textContent = t('skip_setting');
     const segSkip = document.createElement('div'); segSkip.className = 'seg'; segSkip.id = 'set-skip-confirm';
@@ -8804,7 +8819,6 @@ function openSettings() {
       segSkip.appendChild(b);
     }
     segInit(segSkip, v => db.kvSet('puzzleSkipConfirm', v === 'on'));
-    box.append(lSkip, segSkip);
     // language
     const l1 = document.createElement('label'); l1.className = 'fld-label'; l1.textContent = t('language');
     const seg = document.createElement('div'); seg.className = 'seg';
@@ -8892,7 +8906,7 @@ function openSettings() {
 
     // Lichess link — optional, only the Analysis tab's Internet search uses it.
     const lLi = document.createElement('label'); lLi.className = 'fld-label'; lLi.textContent = 'Lichess';
-    const liBtn = document.createElement('button'); liBtn.className = 'btn'; liBtn.style.width = '100%';
+    const liBtn = document.createElement('button'); liBtn.className = 'btn small';
     const liLabel = () => { liBtn.textContent = t(Lichess.token() ? 'lichess_disconnect' : 'lichess_connect'); };
     liLabel();
     liBtn.onclick = async () => {
@@ -8928,7 +8942,62 @@ function openSettings() {
     const about = document.createElement('p'); about.className = 'hint'; about.textContent = t('about');
     const ok = document.createElement('button'); ok.className = 'btn primary'; ok.textContent = t('close');
     ok.onclick = () => close(null);
-    box.append(l1, seg, l2, seg2, l3, seg3, lVar, segVar, l4, seg4, lPriv, segPriv, privHint, ...remindEls, lTour, tourBtn, lLi, liBtn, lLegal, legalRow, ...accountEls, about, ok);
+
+    // ── v280, design audit round 5 "A": the same controls, in six cards ──
+    // Two-way choices become switches (sound, asking before a skip, a public
+    // profile); the board and variation colours show their colour.
+    const sw = (on, onChange) => {
+      const l = document.createElement('label'); l.className = 'set-switch';
+      l.innerHTML = '<input type="checkbox"><i aria-hidden="true"></i>';
+      const inp = l.querySelector('input'); inp.checked = on;
+      inp.onchange = () => onChange(inp.checked);
+      return l;
+    };
+    const SWATCH = { wood: ['#ecd9b4', '#b58863'], green: ['#eeeed2', '#769656'], blue: ['#dee3e6', '#8ca2ad'] };
+    for (const b of seg3.querySelectorAll('button')) {
+      const [a, c] = SWATCH[b.dataset.v]; b.setAttribute('aria-label', b.textContent); b.title = b.textContent;
+      b.innerHTML = `<i class="set-sw" style="background:linear-gradient(135deg, ${a} 50%, ${c} 50%)"></i>`;
+    }
+    const VAR = { grey: '#8a94a6', blue: '#4a7dff', gold: '#d9a43b' };
+    for (const b of segVar.querySelectorAll('button')) {
+      b.setAttribute('aria-label', b.textContent); b.title = b.textContent;
+      b.innerHTML = `<i class="set-sw" style="background:${VAR[b.dataset.v]}"></i>`;
+    }
+    seg3.classList.add('set-swatches'); segVar.classList.add('set-swatches');
+    const row = (label, ctl) => {
+      const r = document.createElement('div'); r.className = 'set-row';
+      const s = document.createElement('span'); s.textContent = label;
+      r.append(s, ctl);
+      return r;
+    };
+    const card = (icon, tint, title, ...els) => {
+      const c = document.createElement('div'); c.className = 'set-card';
+      const h = document.createElement('div'); h.className = 'set-card-head';
+      h.innerHTML = `<i style="--tint:${tint}" aria-hidden="true">${icon}</i><b>${esc(title)}</b>`;
+      c.append(h, ...els.filter(Boolean));
+      return c;
+    };
+    const head = document.createElement('div'); head.className = 'set-head';
+    head.innerHTML = `<h3>⚙️ ${esc(t('settings'))}</h3>`;
+    const x = document.createElement('button'); x.className = 'btn small'; x.textContent = t('close'); x.onclick = () => close(null);
+    head.appendChild(x);
+    box.innerHTML = '';
+    box.classList.add('set-sheet');
+    box.append(head,
+      card('🎨', '#efe9ff', t('appearance'), row(t('set_theme'), seg0), row(t('language'), seg)),
+      card('♟', '#fff4dc', t('set_board'), row(t('board_theme'), seg3), row(t('piece_style'), seg4), row(t('var_color'), segVar)),
+      card('🧩', '#e6f0ff', t('set_game'),
+        row(t('sound_setting'), sw(Sound.enabled, v => Sound.setEnabled(v))),
+        row(t('skip_setting'), sw(skipOn, v => db.kvSet('puzzleSkipConfirm', v))),
+        row(t('engine_lines'), seg2)),
+      card('🔒', '#e8f7f0', t('set_account'),
+        row(t('set_public'), sw(curVis !== 'private', async v => {
+          await db.kvSet('profileVisibility', v ? 'public' : 'private');
+          toast(t(v ? 'privacy_now_public' : 'privacy_now_private'));
+        })), privHint, row('Lichess', liBtn), ...accountEls),
+      card('⏰', '#fdecec', t('remind_section'), ...remindEls.filter(e => e.id !== 'remind-label')),
+      card('❓', '#f1f3f7', t('set_help'), tourBtn, legalRow, about),
+      ok);
   });
 }
 

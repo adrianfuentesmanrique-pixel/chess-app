@@ -3490,3 +3490,68 @@ body:not(.mode-light) .ptabs button.on { background: var(--gold); color: #102a43
 .lb-pod.p2 .lb-pod-bar { background: #a9b2c2; min-height: 54px; }
 .lb-pod.p3 .lb-pod-bar { background: #c4541a; min-height: 40px; }
 .lb-row.lb-me-global { box-shadow: inset 0 0 0 2px var(--gold); background: var(--gold-bg); }
+
+/* ── v280: design audit round 5 — the menu (your card on top, the tabs in
+   three groups, each icon in a small square) and Settings in six cards. ── */
+.menu-me {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 12px; border-radius: 16px; cursor: pointer; color: #fff;
+  background: radial-gradient(120% 140% at 90% 0%, rgba(244, 193, 93, .3), transparent 55%), linear-gradient(135deg, #1d4e89, #102a43);
+}
+.menu-me-av .avatar, .menu-me-av img { border-radius: 50%; box-shadow: 0 0 0 2px var(--gold); }
+.menu-me-txt { display: flex; flex-direction: column; min-width: 0; }
+.menu-me-txt b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-me-txt small { font-size: 12px; opacity: .85; }
+.menu-sec { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 8px 2px; }
+#tabbar button .tab-ico, #tabbar .sheet-link .tab-ico {
+  width: 32px; height: 32px; padding: 6px; border-radius: 10px; background: var(--panel2); flex: 0 0 32px; box-sizing: border-box;
+}
+#tabbar button.on .tab-ico { background: var(--gold); color: #102a43; }
+#tabbar button { padding: 8px 10px; }
+.set-sheet { padding-top: 12px; }
+.set-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.set-head h3 { margin: 0; font-size: 20px; }
+.set-card { background: var(--panel2); border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; }
+body.mode-light .set-card { background: #f6f7fb; }
+.set-card-head { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 6px; }
+.set-card-head i { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-style: normal; font-size: 15px; background: var(--tint); }
+body:not(.mode-light) .set-card-head i { background: rgba(255, 255, 255, .08); }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(127, 127, 127, .15); font-size: 14px; }
+.set-card-head + .set-row { border-top: 0; }
+.set-row > span { flex: 1 1 auto; min-width: 0; }
+.set-row .seg { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.set-row .seg button { padding: 6px 10px; font-size: 12px; }
+.set-swatches button { padding: 3px !important; background: none !important; border-radius: 8px; }
+.set-swatches button.on { box-shadow: 0 0 0 2px var(--gold); }
+.set-sw { display: block; width: 26px; height: 26px; border-radius: 6px; }
+.set-switch { position: relative; display: inline-block; width: 44px; height: 26px; flex: 0 0 44px; cursor: pointer; }
+.set-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.set-switch i { position: absolute; inset: 0; border-radius: 999px; background: #b8c0cd; transition: background .2s; }
+.set-switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.set-switch input:checked + i { background: #1fa774; }
+.set-switch input:checked + i::after { transform: translateX(18px); }
+.set-switch input:focus-visible + i { outline: 2px solid var(--gold); outline-offset: 2px; }
+.set-card .hint { margin: 2px 0 6px; font-size: 12px; }
+.set-card > .btn { width: 100%; margin-top: 6px; }
+.set-card .row.wrap { gap: 6px; margin-top: 6px; }
+.set-card .fld-label { margin-top: 6px; }
+/* The mode start screens (v280): a navy header with the mode's sign and
+   line, then your numbers as tiles; the old single tile is folded away
+   (its id is still painted by the mode, the tiles say the same). */
+.mode-hero {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin: 4px 0 10px;
+  padding: 16px 14px; border-radius: 18px; color: #fff;
+  background: radial-gradient(120% 140% at 90% 0%, rgba(244, 193, 93, .3), transparent 55%), linear-gradient(135deg, #1d4e89, #102a43 60%, #0a1a2c);
+  box-shadow: 0 8px 22px rgba(16, 42, 67, .28);
+}
+.mode-hero .mode-hero-ic { font-size: 42px; line-height: 1; width: auto; height: auto; background: none; border: 0; }
+.mode-hero b { font-size: 19px; }
+.mode-hero p, .mode-hero .hint { margin: 0; color: rgba(255, 255, 255, .85) !important; font-size: 13px; line-height: 1.4; }
+.sv-hero.mode-hero { flex-direction: column; }
+.pulso-hero.mode-hero .pulso-title { color: var(--gold); }
+.mode-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.mode-stats:empty { display: none; }
+.mode-stat { background: var(--panel); border-radius: 14px; padding: 10px 6px; text-align: center; box-shadow: 0 1px 4px rgba(0, 0, 0, .06); min-width: 0; }
+.mode-stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.mode-stat span { font-size: 11px; color: var(--muted); }
+.mode-old-stat { display: none !important; }
+#rush-start, #survival-start, #blind-go { background: var(--gold); color: #102a43; }

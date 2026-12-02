@@ -12,6 +12,7 @@ import { REPLY_MS } from './move-feel.js';
 import { ensureForRating } from './puzzles.js';
 import * as db from './db.js';
 import { logActivity } from './activity-log.js';
+import { paintModeStats } from './puzzle-hub.js';
 // Circular by design — js/app.js imports this module too. Only touched inside
 // functions, never at module top level.
 import { $, toast, showScreen, Rush, PuzzleLog, KaelQuotes, Streak, STREAK_MIN_RUSH_SOLVED, shareStatCard } from './app.js';
@@ -70,6 +71,7 @@ export const Survival = {
 
   pane(name) {
     for (const p of ['intro', 'game', 'result']) $('survival-' + p).classList.toggle('hidden', p !== name);
+    if (name === 'intro') paintModeStats('survival');   // a new best shows at once (v280)
   },
 
   async start() {

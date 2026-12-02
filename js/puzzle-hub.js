@@ -34,6 +34,24 @@ export function weekChange(hist, now) {
 
 const fmt = n => String(Math.round(n));   // as ratings read everywhere else in the app
 
+// v280: your numbers on a mode's start screen, as tiles — only what the
+// phone keeps (no rank: that needs the server).
+export async function paintModeStats(mode) {
+  const tile = (n, key) => `<div class="mode-stat"><b>${esc(String(n))}</b><span>${esc(t(key))}</span></div>`;
+  if (mode === 'rush') {
+    const [a, b] = await Promise.all([db.kvGet('rushBest180', 0), db.kvGet('rushBest300', 0)]);
+    $('rush-stats').innerHTML = tile(a || 0, 'mode_stat_rush3') + tile(b || 0, 'mode_stat_rush5');
+  } else if (mode === 'survival') {
+    const best = await db.kvGet('survivalBest', 0);
+    $('survival-stats').innerHTML = tile(best || 0, 'mode_stat_survival');
+  } else if (mode === 'blind') {
+    const [elo, secs, solved] = await Promise.all([db.kvGet('blindfoldElo', 1200), db.kvGet('blindfoldSeconds', null), db.kvGet('blindfoldSolved', {})]);
+    $('blind-stats').innerHTML = tile(Math.round(elo), 'blindfold_elo')
+      + (typeof secs === 'number' ? tile(secs + ' s', 'mode_stat_blind_secs') : '')
+      + tile(Object.keys(solved || {}).length, 'mode_stat_solved');
+  }
+}
+
 export const PzHub = {
   init() {
     $('pzh-go').onclick = () => showScreen('puzzles');
