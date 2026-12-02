@@ -1289,7 +1289,17 @@
   <section id="screen-endgame" class="screen hidden">
     <div id="endgame-sections-view">
       <img src="icons/logo-mark.png" class="watermark" alt="" loading="lazy">
-      <div id="endgame-section-list" class="list tab-lead"></div>
+      <!-- v275 (design audit "A"): continue where you left off. -->
+      <div id="learn-hero" class="learn-hero hidden">
+        <small id="learn-hero-kicker"></small>
+        <b id="learn-hero-title" class="learn-hero-title"></b>
+        <i class="lp-bar learn-hero-track"><b id="learn-hero-bar"></b></i>
+        <button id="learn-hero-go" class="pzh-btn gold learn-hero-go" type="button">▶ <span data-i18n="learn_continue_btn"></span></button>
+      </div>
+      <h3 class="group-head lp-head" data-i18n="learn_path"></h3>
+      <div id="endgame-section-list" class="list tab-lead lp-path"></div>
+      <!-- Endings and Coordinates: practice, not lessons (Endgame.renderSections). -->
+      <div id="learn-practise" class="list lp-practise-list"></div>
     </div>
 
     <!-- ── Coordinates (js/coord-ui.js, rules in js/coord.js): a trainer, not a

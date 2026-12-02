@@ -19,6 +19,9 @@ const L = o => o[getLang()] || o.es;
 const starRow = (n, of = 3) => `${'★'.repeat(n)}<span class="off">${'★'.repeat(of - n)}</span>`;
 const kaelImg = mood => `icons/kael/kael-${mood}.png`;
 
+// The badge each course shows on the Learn path (v275).
+const SECTION_ART = { fundamentals: 'icons/badges/puz_10.png', tactics: 'icons/badges/puz_50.png', openings: 'icons/badges/opening_1.png' };
+
 export const StagesUI = {
   board: null,
   progress: {},
@@ -64,22 +67,41 @@ export const StagesUI = {
   },
 
   // ── the row on the Learn tab (Endgame.renderSections puts it in) ──
+  // v275 (design audit "A"): a card on the path — its badge, title, line,
+  // stars and a bar. Its place on the path (the dot) is drawn by renderSections.
   sectionItems() {
     return STAGE_SECTIONS.map(section => {
       const s = sectionSummary(this.progress, section);
       const pct = s.max ? s.got / s.max : 0;
-      const r = 15, c = 2 * Math.PI * r;
       const item = document.createElement('button');
-      item.className = 'list-item stage-row';
+      item.className = 'list-item lp-card stage-row';
       item.dataset.section = section.id;
-      item.innerHTML = `<svg class="stage-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" class="stage-ring-bg"/>`
-        + `<circle cx="18" cy="18" r="${r}" class="stage-ring-fg" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/>`
-        + `<text x="18" y="22" text-anchor="middle">${Math.round(pct * 100)}%</text></svg>`
+      item.dataset.state = pct >= 1 ? 'done' : s.got ? 'now' : 'todo';
+      item.innerHTML = `<img class="lp-ic" src="${SECTION_ART[section.id] || SECTION_ART.fundamentals}" alt="" aria-hidden="true">`
         + `<span class="stage-txt"><b>${esc(L(section.title))}${s.got ? '' : `<span class="stage-new">${esc(t('stage_new'))}</span>`}</b>`
-        + `<span class="sub">${esc(L(section.blurb))} · ★ ${s.got}/${s.max}</span></span>`;
+        + `<span class="sub">${esc(L(section.blurb))} · ★ ${s.got}/${s.max}</span>`
+        + `<i class="lp-bar${pct >= 1 ? ' full' : ''}"><b style="width:${Math.round(pct * 100)}%"></b></i></span>`;
       item.onclick = () => this.openSection(section);
       return item;
     });
+  },
+
+  // Where "Continue where you left off" goes: the first section not finished,
+  // and its next stage. → { section, stage, pct } or null when all are done.
+  nextUp() {
+    for (const section of STAGE_SECTIONS) {
+      const i = nextStageIdx(this.progress, section);
+      if (i < 0) continue;
+      const s = sectionSummary(this.progress, section);
+      return { section, stage: section.stages[i], pct: s.max ? s.got / s.max : 0, started: s.got > 0 };
+    }
+    return null;
+  },
+  continueNext() {
+    const n = this.nextUp();
+    if (!n) return;
+    this.openSection(n.section);
+    this.openStage(n.stage);
   },
 
   // ── a section: its stages, done / next / to come ──

@@ -9,6 +9,18 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v275: DESIGN AUDIT ROUND 2 — LEARN AS A PATH, OPENINGS CLEANED UP (Adrian: A + A, 2026-12-01).**
+  Learn (Endgame.renderSections): #learn-hero "Continúa donde lo dejaste / Empieza
+  aquí" → StagesUI.continueNext() (first unfinished stage course, its next stage;
+  StagesUI.nextUp()); the courses as .lp-card on a line with numbered dots (green
+  done, gold now) — Rules, Basic checkmates (no stored progress), then the stage
+  courses with bars (StagesUI.sectionItems, badge art SECTION_ART); "Practica"
+  (#learn-practise): Endings and Coordinates. The tour's nth-child(2) = Basic mates.
+  Openings: the saved study game (#lib-resume) is a navy card with a gold button;
+  library cards bolder, side as a pill. js/opening-names-es.js: Spanish names of
+  ~75 well-known openings, display only (search, data and PGN stay English);
+  there is NO per-opening practice progress stored, so no bar was added.
+  Next: round 3 Bases/Analysis/Read, round 4 Profile/Clasificación/Muro.
 - **v274: DESIGN AUDIT ROUND 1 — PUZZLES HOME AND PLAY (Adrian chose A + A, 2026-12-01).**
   The Puzzles tab button opens a new screen `pzhub` (js/puzzle-hub.js PzHub): hero
   with the puzzle rating and its 7-day change, "Seguir resolviendo" (→ puzzles) and

@@ -3329,3 +3329,65 @@ body:not(.mode-light) .pzh-ic { background: rgba(255, 255, 255, .08); }
   background: var(--gold); color: #102a43; box-shadow: 0 6px 18px rgba(192, 138, 28, .35);
 }
 #play-setup .play-start small { font-size: 12px; font-weight: 600; opacity: .8; }
+
+/* ── v275: Learn as a path (design audit "A"): "continue" on top, the courses
+   as cards along a line with a numbered dot each, then Practise. ── */
+.learn-hero {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 16px; color: #fff; margin: 0 0 4px;
+  display: flex; flex-direction: column; gap: 4px;
+  background: radial-gradient(120% 140% at 90% 0%, rgba(244, 193, 93, .35), transparent 55%), linear-gradient(135deg, #1d4e89, #102a43 60%, #0a1a2c);
+  box-shadow: 0 8px 22px rgba(16, 42, 67, .3);
+}
+.learn-hero small { font-size: 12px; opacity: .85; }
+.learn-hero-title { font-size: 19px; line-height: 1.25; }
+.learn-hero-track { background: rgba(255, 255, 255, .2) !important; margin: 6px 0 8px; }
+.learn-hero-go { width: 100%; }
+.lp-head { margin-top: 14px; }
+.lp-path { position: relative; padding-left: 36px; gap: 10px; }
+.lp-path::before {
+  content: ''; position: absolute; left: 15px; top: 22px; bottom: 22px; width: 3px; border-radius: 2px;
+  background: linear-gradient(var(--gold), rgba(127, 127, 127, .25) 70%);
+}
+.lp-card {
+  position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; text-align: left;
+  background: var(--panel); border-radius: 16px; padding: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, .07);
+}
+.lp-card.lp-now { box-shadow: inset 0 0 0 2px var(--gold), 0 4px 12px rgba(192, 138, 28, .22); }
+.lp-dot {
+  position: absolute; left: -33px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; background: #a9b2c2;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.lp-dot.done { background: #1fa774; }
+.lp-dot.now { background: var(--gold); color: #102a43; }
+.lp-ic { width: 48px; height: 48px; flex: 0 0 48px; object-fit: contain; }
+.lp-glyph { display: grid; place-items: center; border-radius: 14px; font-size: 26px; background: var(--gold-bg); }
+.lp-bar { display: block; height: 6px; border-radius: 4px; background: var(--panel2); margin-top: 4px; overflow: hidden; }
+.lp-bar b { display: block; height: 100%; border-radius: 4px; background: var(--gold); }
+.lp-bar.full b { background: #1fa774; }
+.lp-practise-list { gap: 10px; }
+
+/* ── v275: Openings, design audit "A" — the game to come back to as a navy
+   card with a gold button, and the library as cleaner cards: a bigger board,
+   the side as a pill, the name in bold. ── */
+.filter-chip.lib-resume {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 12px; border-radius: 16px; border: 0;
+  background: radial-gradient(120% 140% at 90% 0%, rgba(244, 193, 93, .3), transparent 55%), linear-gradient(135deg, #1d4e89, #102a43 60%, #0a1a2c);
+  box-shadow: 0 8px 22px rgba(16, 42, 67, .28);
+}
+.filter-chip.lib-resume.hidden { display: none; }
+.filter-chip.lib-resume #lib-resume-go {
+  flex: 1; min-width: 0; text-align: left; border: 0; border-radius: 12px; padding: 12px 14px; cursor: pointer;
+  background: var(--gold); color: #102a43; font: inherit; font-weight: 800; font-size: 14px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.filter-chip.lib-resume #lib-resume-go::before { content: '▶ '; }
+.filter-chip.lib-resume #lib-resume-drop { background: rgba(255, 255, 255, .14); color: #fff; border: 0; border-radius: 10px; width: 40px; cursor: pointer; }
+.list-item.lib-card { border-radius: 16px; padding: 10px; gap: 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, .07); }
+.list-item.lib-card .lib-mini { border-radius: 8px; }
+.lib-card-name { font-weight: 800; font-size: 15px; }
+.lib-card-text > .sub:nth-child(2) {
+  align-self: flex-start; display: inline-flex; align-items: center; font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .04em; background: var(--panel2); color: var(--text); border-radius: 999px; padding: 2px 9px 2px 3px;
+}
+.lib-card-text > .sub:nth-child(2) .lib-side-ico { margin-right: 4px; }

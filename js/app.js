@@ -43,6 +43,8 @@ import { CalcUI } from './calc-ui.js';
 import { PzHub } from './puzzle-hub.js';
 import { CoordUI } from './coord-ui.js';
 import { StagesUI } from './stages-ui.js';
+// A course's text in the app's language (the stage data carries {es, en}).
+const StagesL = o => (o && (o[getLang()] || o.es)) || '';
 import { OpeningLib } from './opening-lib-ui.js';
 import { eloAfter } from './elo.js';
 import { freshState } from './endgame-fresh.js';
@@ -7752,31 +7754,65 @@ export const Endgame = {
     this.renderSections();
   },
 
+  // v275 (design audit "A"): "continue where you left off" on top, then the
+  // courses as a path — Rules, Basic checkmates, then the stage courses with
+  // their bars — and "Practise": Endings and Coordinates. The rows keep
+  // .list-item (the tour taps the second one: Basic checkmates).
   renderSections() {
+    const next = StagesUI.nextUp();
+    const hero = $('learn-hero');
+    hero.classList.toggle('hidden', !next);
+    if (next) {
+      $('learn-hero-kicker').textContent = t(next.started ? 'learn_continue' : 'learn_start_here');
+      $('learn-hero-title').textContent = `${StagesL(next.section.title)} · ${StagesL(next.stage.title)}`;
+      $('learn-hero-bar').style.width = `${Math.round(next.pct * 100)}%`;
+      $('learn-hero-go').onclick = () => StagesUI.continueNext();
+    }
     const el = $('endgame-section-list');
     el.innerHTML = '';
+    const ART = { rules: '♟', mates: '♚' };
+    const cards = [];
     for (const cat of LEARNING_CATEGORIES) {
       const item = document.createElement('button');
-      item.className = 'list-item';
-      item.innerHTML = `<b>${esc(cat.title[getLang()])}</b><span class="sub">${cat.lessons.length} ${tn('lessons_count', cat.lessons.length)}</span>`;
+      item.className = 'list-item lp-card';
+      item.dataset.state = 'lesson';
+      item.innerHTML = `<span class="lp-ic lp-glyph" aria-hidden="true">${ART[cat.id] || '♞'}</span>`
+        + `<span class="stage-txt"><b>${esc(cat.title[getLang()])}</b><span class="sub">${cat.lessons.length} ${tn('lessons_count', cat.lessons.length)}</span></span>`;
       item.onclick = () => this.Lessons.openCategory(cat);
-      el.appendChild(item);
+      cards.push(item);
       // Fundamentos and the later stage sections (js/stages-ui.js) follow
       // Basic Checkmates. Their progress is on the phone and never rated.
-      if (cat.id === 'mates') el.append(...StagesUI.sectionItems());
+      if (cat.id === 'mates') cards.push(...StagesUI.sectionItems());
     }
+    // The path: a numbered dot beside each card, gold on the one to do now.
+    const nowId = next ? next.section.id : null;
+    cards.forEach((c, i) => {
+      const done = c.dataset.state === 'done';
+      const now = c.dataset.section && c.dataset.section === nowId;
+      c.classList.toggle('lp-now', !!now);
+      c.insertAdjacentHTML('afterbegin', `<span class="lp-dot${done ? ' done' : now ? ' now' : ''}" aria-hidden="true">${done ? '✓' : i + 1}</span>`);
+      el.appendChild(c);
+    });
+    const head = document.createElement('h3');
+    head.className = 'group-head lp-head';
+    head.textContent = t('learn_practise');
+    const pr = $('learn-practise');
+    pr.innerHTML = '';
+    pr.appendChild(head);
     const endings = document.createElement('button');
-    endings.className = 'list-item';
-    endings.innerHTML = `<b>${t('sec_endings')}</b><span class="sub">${ENDGAMES.length} ${tn('games', ENDGAMES.length)}</span>`;
+    endings.className = 'list-item lp-card lp-practise';
+    endings.innerHTML = `<img class="lp-ic" src="icons/badges/endgame_rook.png" alt="" aria-hidden="true">`
+      + `<span class="stage-txt"><b>${t('sec_endings')}</b><span class="sub">${ENDGAMES.length} ${tn('games', ENDGAMES.length)}</span></span>`;
     endings.onclick = () => this.showCategories();
-    el.appendChild(endings);
+    pr.appendChild(endings);
     // Coordinates (js/coord-ui.js): a trainer, not lessons. No rating behind it.
     const coord = document.createElement('button');
-    coord.className = 'list-item';
+    coord.className = 'list-item lp-card lp-practise';
     coord.id = 'learn-coord-item';
-    coord.innerHTML = `<b>${esc(t('coord_title'))}</b><span class="sub">${esc(t('coord_sub'))}</span>`;
+    coord.innerHTML = `<span class="lp-ic lp-glyph" aria-hidden="true">🎯</span>`
+      + `<span class="stage-txt"><b>${esc(t('coord_title'))}</b><span class="sub">${esc(t('coord_sub'))}</span></span>`;
     coord.onclick = () => CoordUI.open();
-    el.appendChild(coord);
+    pr.appendChild(coord);
   },
 
   // Re-render whichever list is on screen after a language change or a sign-in

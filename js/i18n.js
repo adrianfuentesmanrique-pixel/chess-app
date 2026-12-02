@@ -459,6 +459,12 @@ const DICT = {
   // icon actions on a 375px phone.
   select_theme_short: { es: '🎯 Temas', en: '🎯 Themes' },
   // v274: the Puzzles tab's home (js/puzzle-hub.js).
+  // v275: the Learn tab as a path (design audit "A").
+  learn_continue: { es: 'Continúa donde lo dejaste', en: 'Continue where you left off' },
+  learn_start_here: { es: 'Empieza aquí', en: 'Start here' },
+  learn_continue_btn: { es: 'Continuar', en: 'Continue' },
+  learn_path: { es: 'Tu camino', en: 'Your path' },
+  learn_practise: { es: 'Practica', en: 'Practise' },
   pzh_rating: { es: 'Tu ELO de puzzles', en: 'Your puzzle rating' },
   pzh_this_week: { es: 'esta semana', en: 'this week' },
   pzh_go: { es: 'Seguir resolviendo', en: 'Keep solving' },

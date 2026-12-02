@@ -27,6 +27,9 @@ import * as db from './db.js';
 import { fold, numbered, fullName, buildCards, filterCards, buildSearchIndex, searchLines, openingRows,
   buildNameIndex, nameAt, numberedFrom, continuations, buildBook } from './opening-lib.js';
 import { GameTree } from './tree.js';
+import { openingNameEs } from './opening-names-es.js';
+// What the screen shows of an opening's name: Spanish where it has a settled one (v275).
+const shown = n => (getLang() === 'es' ? openingNameEs(n) : n);
 import { fenKey } from './explore-index.js';
 import Tour from './tour.js';
 import { $, esc, segInit, segValue, buildLevelSeg, modal, Trainer, Analysis, showScreen } from './app.js';
@@ -236,7 +239,7 @@ export const OpeningLib = {
     if (searching) {
       paged(el, items, e => {
         const line = this.lib[e.o].lines[e.l];
-        return this.rowEl(e.o, e.l, fullName(this.lib[e.o], line), line[2]);
+        return this.rowEl(e.o, e.l, shown(fullName(this.lib[e.o], line)), line[2]);
       }, ROW_PAGE);
     } else paged(el, items, c => this.cardEl(c), CARD_PAGE);
   },
@@ -247,7 +250,7 @@ export const OpeningLib = {
     b.className = 'list-item lib-card';
     b.dataset.o = c.index;
     b.innerHTML = `<span class="mini-board lib-mini">${miniBoardHtml(placementAfter(c.moves))}</span>`
-      + `<span class="lib-card-text"><span class="lib-card-name">${esc(c.name)}</span>`
+      + `<span class="lib-card-text"><span class="lib-card-name">${esc(shown(c.name))}</span>`
       + `<span class="sub">${sideHtml(c.side)}</span>`
       + `<span class="sub moves">${esc(numbered(c.moves))}</span>`
       + `<span class="sub">${esc(tn('lib_variations', c.count))}</span></span>`;
@@ -274,7 +277,7 @@ export const OpeningLib = {
 
   renderOpening() {
     const opening = this.lib[this.opening];
-    $('lib-opening-name').textContent = opening.name;
+    $('lib-opening-name').textContent = shown(opening.name);
     $('lib-opening-sub').innerHTML = `${sideHtml(opening.side)} · ${esc(tn('lib_variations', opening.lines.length))}`;
     // A one-line opening has nothing to filter.
     $('lib-filter').classList.toggle('hidden', opening.lines.length < 8);
@@ -285,7 +288,7 @@ export const OpeningLib = {
     const el = $('lib-rows');
     const rows = openingRows(this.lib[this.opening], $('lib-filter').value);
     if (!rows.length) { el._io?.disconnect(); el.innerHTML = `<p class="hint">${esc(t('lib_none'))}</p>`; return; }
-    paged(el, rows, r => this.rowEl(this.opening, r.l, r.name, r.moves), ROW_PAGE);
+    paged(el, rows, r => this.rowEl(this.opening, r.l, shown(r.name), r.moves), ROW_PAGE);
   },
 
   // The preview: the line on a board that cannot be moved on, at its last move.
@@ -311,7 +314,7 @@ export const OpeningLib = {
     this.board.setPosition(L.fens[L.ply], L.ply ? L.lasts[L.ply - 1] : null);
     // The deepest name these moves have earned: it changes on the move that earns it.
     const hit = nameAt(this.byMoves, L.moves, L.ply);
-    $('lib-name-opening').textContent = hit ? this.lib[hit.o].name : t('start_position');
+    $('lib-name-opening').textContent = hit ? shown(this.lib[hit.o].name) : t('start_position');
     $('lib-name-variation').textContent = hit ? this.lib[hit.o].lines[hit.l][1] : '';
     // The moves as one running text: a line of theory has no variations and no
     // comments, and a row for each pair (js/movelist.js) would push the list off
@@ -354,7 +357,7 @@ export const OpeningLib = {
     paged(el, next, c => {
       const opening = this.lib[c.o], line = opening.lines[c.l];
       // Inside the opening on screen the variation says it all.
-      const name = hit && hit.o === c.o && line[1] ? line[1] : fullName(opening, line);
+      const name = hit && hit.o === c.o && line[1] ? line[1] : shown(fullName(opening, line));
       const b = this.rowEl(c.o, c.l, name, '');
       b.querySelector('.sub.moves').textContent = numberedFrom(line[2].split(' ').slice(L.ply), L.ply);
       if (c.more) b.insertAdjacentHTML('beforeend', `<span class="sub">${esc(tn('lib_variations', c.more))}</span>`);
@@ -380,7 +383,7 @@ export const OpeningLib = {
     const made = this.bookFor(line);
     const choice = await modal((box, close) => {
       box.classList.add('lib-study-sheet');
-      box.innerHTML = `<h3>${esc(t('lib_study'))}</h3><p class="hint">${esc(fullName(opening, opening.lines[L.l]))}</p>`
+      box.innerHTML = `<h3>${esc(t('lib_study'))}</h3><p class="hint">${esc(shown(fullName(opening, opening.lines[L.l])))}</p>`
         + `<div class="option-group"><label>${esc(t('color'))}</label><div class="seg" id="lib-study-color">`
         + ['w', 'b'].map(c => `<button data-v="${c}"${c === opening.side ? ' class="on"' : ''}>${esc(t(c === 'w' ? 'white' : 'black'))}</button>`).join('')
         + `</div></div><div class="option-group"><label>${esc(t('level'))}</label><div class="seg wrap" id="lib-study-level"></div></div>`
@@ -458,7 +461,7 @@ export const OpeningLib = {
     $('lib-resume').classList.toggle('hidden', !hit);
     if (!hit) return;
     $('lib-resume-go').textContent = t('lib_resume')
-      .replace('{name}', fullName(this.lib[hit.o], this.lib[hit.o].lines[hit.l]))
+      .replace('{name}', shown(fullName(this.lib[hit.o], this.lib[hit.o].lines[hit.l])))
       .replace('{n}', Math.floor(s.sans.length / 2) + 1);
   },
 
