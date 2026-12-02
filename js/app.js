@@ -8,6 +8,8 @@ import { Engine, uciToMove, pvWithNumbers, LEVELS, uciLineToSan } from './engine
 import { explainMove, dangers, isSlip, describe } from './move-explain.js';
 // v287: "Informe de tus partidas" (Profile, Play, and each base).
 import { Report } from './report-ui.js';
+// v289: the weekly plan; WeekPlan.note() ticks its tasks from each mode.
+import { WeekPlan } from './week-plan-ui.js';
 import * as db from './db.js';
 import { PUZZLES, PUZZLE_THEMES, PUZZLE_PATTERNS, TRACKED_THEMES,
          BANDS as PUZZLE_BANDS, bandOf, loadBand, ensureForRating,
@@ -1839,7 +1841,7 @@ export async function recordEloHistory(key, value) {
 
 // ═════════════════════ tabs ═════════════════════
 
-const SCREENS = ['report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
+const SCREENS = ['plan', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
 // Starts as Home (HOME_SCREEN below), the base of the Back stack, so the
 // showScreen('home') that ends main() adds no history entry of its own.
 export let activeScreen = 'home';
@@ -1882,6 +1884,7 @@ export function showScreen(name) {
   if (name === 'trainer') { Trainer.refreshBases(); OpeningLib.onEnter(); }
   if (name === 'puzzles') Puzzles.ensureLoaded();
   if (name === 'pzhub') PzHub.render();
+  if (name === 'home') WeekPlan.paintHome();
   if (name === 'rush' || name === 'survival' || name === 'blind') paintModeStats(name);
   if (name === 'play') Play.drawRecent?.();
   if (name === 'endgame') Endgame.ensureLoaded();
@@ -1980,7 +1983,7 @@ const MENU_AREA = {
   students: 'students', simul: 'students',
   profile: 'profile', leaderboard: 'profile', wall: 'profile', 'public-profile': 'profile',
   friends: 'profile', 'friends-leaderboard': 'profile', 'friends-blocked': 'profile',
-  report: 'profile',
+  report: 'profile', plan: 'home',
 };
 // v287: the report belongs to where it was opened from (Profile, Play, Bases).
 export function setMenuArea(screen, area) { MENU_AREA[screen] = area; }
@@ -4601,7 +4604,7 @@ export const Play = {
     clearInterval(this.clockTimer);
     if (this.clock) { stopClock(this.clock, Date.now()); this.renderClocks(); }
     const hist = this.chess.history();
-    if (hist.length >= 2) DailyMissions.complete('play');
+    if (hist.length >= 2) { DailyMissions.complete('play'); WeekPlan.note('play'); }
     if (hist.length >= 4) {
       const names = t('level_names');
       const me = getLang() === 'es' ? 'Yo' : 'Me';
@@ -5479,6 +5482,7 @@ export const Trainer = {
     if (!openingName) {
       KaelQuotes.show({ text: t('not_an_opening_msg'), author: null, mood: 'thinking' }, 5500);
       DailyMissions.complete('opening');
+      WeekPlan.note('opening');
       return;
     }
     const elo = await db.kvGet('openingElo', {});
@@ -5491,6 +5495,7 @@ export const Trainer = {
     const avg = names.reduce((s, k) => s + elo[k], 0) / names.length;
     await recordEloHistory('openingEloHistory', avg);
     DailyMissions.complete('opening');
+    WeekPlan.note('opening');
     Badges.checkNew();
   },
 
@@ -6114,6 +6119,7 @@ export const Puzzles = {
     if (this.eloRecorded || !this.current) return;
     this.eloRecorded = true;
     logActivity('puzzle', win ? { ok: true } : { miss: true });
+    if (win) WeekPlan.note(this.review ? 'review' : 'puzzles', { themes: this.current.themes || [] });
     // Inside a homework a puzzle is rated once: its first win or first miss.
     // Replaying it in the same homework (a list brings a missed one back, a
     // student can reopen the homework) shows ±0 and moves nothing (Adrian,
@@ -7563,6 +7569,7 @@ export const Blind = {
     this.updatePeekBtn();
     $('blind-share').classList.remove('hidden');
     Streak.recordActivity();
+    WeekPlan.note('blind');
     if (this.autoNext) {
       const solvedPuzzle = this.current;
       setTimeout(() => {
@@ -7882,6 +7889,7 @@ function createWalker(cfg) {
       $(c.ids.nav).classList.add('hidden');
       c.onFinish();
       Streak.recordActivity();
+      WeekPlan.note('blind');
     },
   };
 }
@@ -8394,7 +8402,7 @@ export const Endgame = {
     recordEloHistory('endgameEloHistory', avg);
     // Converted only — the ELO still moves either way, but a failed practice
     // no longer banks the day.
-    if (success) Streak.recordActivity();
+    if (success) { Streak.recordActivity(); WeekPlan.note('endgame'); }
     if (success) this.recordConversion(cat);
     if (success) this.recordSolved(this.current.id);
     // An endgame given as homework is done here and nowhere else, so the
@@ -8650,7 +8658,7 @@ Endgame.Lessons = {
       statusEl.classList.add('good');
       // Lessons never counted for the streak before. Only the ones that carry
       // a practice section can — a demo-only lesson has nothing to finish.
-      Streak.recordActivity();
+      Streak.recordActivity(); WeekPlan.note('endgame');
     } else {
       Sound.play('puzzle-wrong');
       this.board.setPosition(this.practiceFen);
@@ -8676,7 +8684,7 @@ Endgame.Lessons = {
       Sound.play('puzzle-correct');
       statusEl.textContent = t('learn_correct');
       statusEl.classList.add('good');
-      Streak.recordActivity();
+      Streak.recordActivity(); WeekPlan.note('endgame');
       return;
     }
     if (this.chess.isDraw() || this.chess.isStalemate()) {
@@ -9951,6 +9959,7 @@ async function main() {
   CalcUI.init(engine);
   PzHub.init();
   Report.init();
+  WeekPlan.init();
   CoordUI.init();
   StagesUI.init();
   Masterclass.init();

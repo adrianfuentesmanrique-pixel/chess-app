@@ -9,6 +9,18 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v289: PLAN DE ENTRENAMIENTO SEMANAL (premium item 5, design approved 2026-12-02).**
+  js/week-plan.js (pure, tested: weekStart/dayIndex/buildPlan/note/progress) + js/week-plan-ui.js
+  (WeekPlan; screen `plan`; Home card #home-week under the missions). kv weekPlan {settings:{goal,
+  days 0=Mon, minutes}, plan:{week, goal, days, minutes, tasks:{day:[{id,kind,n,min,why,theme?,done}]}}},
+  this phone. Goals elo/tournament/tactics/endgames/repertoire weight the kinds (review, puzzles,
+  endgame, blind, opening, tree, play); "elo" adds weight to the lowest of the 4 ratings; puzzles
+  take the weakest puzzleThemeElo theme; review first when something is due (every other day at
+  10 min); a Mon plan is rebuilt from facts each week, ×0.75 minutes after a week under half done.
+  Made mid-week: from today on. Ticks: WeekPlan.note(kind) in Puzzles.recordResult (review/puzzles
+  with themes), Play finish, opening Trainer results, Blind successes, Endgame practice + lessons,
+  opening review solves, Mi árbol practice end. Today's review task completes itself when nothing
+  is due. Next: 6 Adivina la jugada.
 - **v288: MI ÁRBOL (premium item 4).** Third view of Openings (data-view="tree", kv
   trainerView keeps it): Biblioteca · Mis bases · Mi árbol. js/opening-tree.js (pure, tested:
   buildTree/movesAt/isWeak/practiceLine/signOf) + js/opening-tree-ui.js (OpeningTree;

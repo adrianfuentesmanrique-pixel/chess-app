@@ -362,6 +362,8 @@
     <!-- "¡Nuevo!": a full-width carousel of our news (js/new-features.js,
          drawn by Home.drawNew). The slides turn on a timer; the arrows and
          the dots move by hand. Under Today's puzzle and missions (v269). Hidden when there is no news. -->
+    <!-- v289: the weekly plan (js/week-plan-ui.js). -->
+    <button id="home-week" class="rp-entry home-week" type="button"><span class="rp-ic">🗓️</span><span><b id="home-week-title"></b><small id="home-week-sub"></small></span><span id="home-week-ring" class="hw-ring"></span></button>
     <section id="home-new" class="home-new hidden" aria-roledescription="carousel">
       <div class="home-new-head">
         <span class="home-new-pill" data-i18n="home_new"></span>
@@ -1957,6 +1959,15 @@
        so both draw their empty state. #mc-live-bar is in the markup now, and
        stays hidden until commit 6, so the layout is judged with the space it
        will occupy. -->
+  <!-- v289: "Plan de entrenamiento semanal" (js/week-plan-ui.js). -->
+  <section id="screen-plan" class="screen hidden">
+    <div class="row screen-head">
+      <button id="plan-back" class="btn" data-i18n="back"></button>
+      <h2 data-i18n="plan_title"></h2>
+    </div>
+    <div id="plan-body"></div>
+  </section>
+
   <!-- v287: "Informe de tus partidas" (js/report-ui.js). -->
   <section id="screen-report" class="screen hidden">
     <div class="row screen-head">

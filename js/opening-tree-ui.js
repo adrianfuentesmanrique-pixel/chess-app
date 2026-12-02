@@ -17,6 +17,7 @@ import { buildTree, movesAt, isWeak, practiceLine, signOf, gamesIn } from './ope
 import { uciLineToSan } from './engine.js';
 import { blindSanLocal } from './blind-list.js';
 import { scheduleMiss, dayStr } from './review-schedule.js';
+import { WeekPlan } from './week-plan-ui.js';
 
 const EVAL_MS = 300;        // per position, for the signs
 const SIGNED = 4;           // my moves signed in a position
@@ -288,6 +289,7 @@ export const OpeningTree = {
     const p = this.practice;
     this.board.interactive = false;
     const added = await this.toReview(p.misses);
+    WeekPlan.note('tree');
     $('tree-moves').innerHTML = `<div class="tr-end"><b>${esc(t('tree_practice_end').replace('{ok}', p.ok).replace('{n}', p.total))}</b>`
       + (added ? `<small>${esc(tn('tree_review_added', added))}</small>` : '')
       + `<div class="row"><button class="btn" id="tree-p-back">${esc(t('tree_practice_back'))}</button><button class="btn primary" id="tree-p-again">${esc(t('tree_practice_again'))}</button></div></div>`;

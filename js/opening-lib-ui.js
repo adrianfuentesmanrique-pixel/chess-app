@@ -35,6 +35,7 @@ import { fenKey } from './explore-index.js';
 import Tour from './tour.js';
 // v288: the third view, "Mi árbol".
 import { OpeningTree } from './opening-tree-ui.js';
+import { WeekPlan } from './week-plan-ui.js';
 import { $, esc, segInit, segValue, buildLevelSeg, modal, Trainer, Analysis, showScreen, toast } from './app.js';
 
 const FILES = 'abcdefgh';
@@ -465,6 +466,7 @@ export const OpeningLib = {
     } else if (at >= 0) {
       const next = scheduleSolve(list[at], today);
       if (next === list[at]) return;
+      WeekPlan.note('review');
       if (next) list[at] = next; else { list.splice(at, 1); toast(t('lib_review_learned'), 3500); }
     } else return;
     await db.kvSet('openingReview', list);
