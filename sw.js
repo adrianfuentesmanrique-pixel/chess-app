@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v280';
+const CACHE = 'chess-training-center-v281';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -218,20 +218,38 @@ const ASSETS = [
   'pieces2/bK.svg', 'pieces2/bQ.svg', 'pieces2/bR.svg', 'pieces2/bB.svg', 'pieces2/bN.svg', 'pieces2/bP.svg',
 ];
 
+// Every app file into the new version's cache, each on its own; the ones that
+// failed get two more tries. → the urls still missing.
+async function fillCache() {
+  const c = await caches.open(CACHE);
+  // cache: 'reload' skips the browser's own HTTP cache (GitHub Pages serves
+  // max-age=600), so a file changed under the same name — a news picture,
+  // v269 — cannot slip into the new version still old.
+  let missing = ASSETS;
+  for (let round = 0; round < 3 && missing.length; round++) {
+    const failed = [];
+    await Promise.all(missing.map(url => c.add(new Request(url, { cache: 'reload' })).catch(() => failed.push(url))));
+    missing = failed;
+  }
+  return missing;
+}
+
 self.addEventListener('install', e => {
-  // Cache each asset independently. cache.addAll() rejects the whole install if
-  // a single request fails, which on a flaky mobile connection meant the app
-  // installed with an empty cache and then failed at runtime.
-  e.waitUntil(
-    Promise.all([
-      // cache: 'reload' skips the browser's own HTTP cache (GitHub Pages
-      // serves max-age=600), so a file changed under the same name — a news
-      // picture, v269 — cannot slip into the new version still old.
-      caches.open(CACHE).then(c => Promise.all(ASSETS.map(url =>
-        c.add(new Request(url, { cache: 'reload' })).catch(err => console.warn('[sw] skipped', url, err))))),
-      stockArt().catch(err => console.warn('[sw] art', err)),
-    ]).then(() => self.skipWaiting())
-  );
+  // Each file on its own and retried (cache.addAll() fails the lot on one
+  // bad request). But a version missing ANY app file must not take over: until
+  // v281 the install went ahead regardless, `activate` then deleted the old,
+  // complete cache, and the next launch without a connection found a module
+  // missing and stopped at "The app could not start" (Adrian, 2026-12-02,
+  // after many updates in two days). Now an incomplete install fails: the
+  // browser keeps the working version and tries the update again later.
+  e.waitUntil((async () => {
+    const [missing] = await Promise.all([fillCache(), stockArt().catch(err => console.warn('[sw] art', err))]);
+    if (missing.length) {
+      await caches.delete(CACHE);
+      throw new Error('[sw] update not complete, kept the old version: ' + missing.slice(0, 5).join(', '));
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
@@ -460,7 +478,10 @@ async function networkFirst(e) {
   if (L.cacheOnly) return cached;
 
   const fresh = fetch(e.request, { cache: 'no-store', signal: L.stop.signal }).then(async res => {
-    if (!res.ok) return { res, same: true };   // an error page says nothing about an update; pass it on as before
+    // An error page says nothing about an update — and must not replace a
+    // good copy: the stored file is used (v281; a server hiccup used to
+    // break the start-up even with everything in the cache).
+    if (!res.ok) return { res: cached.clone(), same: true };
     const copy = res.clone();   // synchronously, before the body is read below
     const [a, b] = await Promise.all([res.arrayBuffer(), cached.clone().arrayBuffer()]);
     return { res: copy, same: sameBytes(a, b) };

@@ -9,6 +9,16 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v281: AN UPDATE CANNOT BREAK OFFLINE START ANY MORE (2026-12-02).** Adrian's phone, in
+  airplane mode, stopped at "The app could not start" after the many updates of
+  v264-v280. Cause: `install` cached each file and SKIPPED any that failed, then
+  `activate` deleted the old, complete cache — one missed module and the next offline
+  launch failed. Now `fillCache()` retries failures twice and the install REJECTS if
+  anything is still missing (the browser keeps the old version and retries later).
+  Also networkFirst: an error response (4xx/5xx) no longer replaces a stored copy.
+  Tested headless with the real sw.js: fresh install offline; an update with one file
+  failing is refused and the app still starts offline; the next good update completes.
+  A phone already broken needs ONE launch with a connection to heal.
 - **v280: DESIGN AUDIT ROUND 5 — SETTINGS IN CARDS, THE MENU, MODE START SCREENS (Adrian:
   Settings A, 2026-12-01).** openSettings builds the same controls, laid out in six
   .set-card (Apariencia, Tablero, Juego, Cuenta y privacidad, Recordatorio, Ayuda y
