@@ -502,6 +502,18 @@ const DICT = {
   ptab_wall_sub: { es: 'Las rachas más largas', en: 'The longest streaks' },
   // v280: Settings in cards, the menu's groups, the mode start screens.
   // v285: silence mode, and leaving in three steps.
+  // v286: "Kael explica" in Analysis.
+  kx_title: { es: '¿Por qué esta jugada?', en: 'Why this move?' },
+  kx_thinking: { es: 'Kael está pensando…', en: 'Kael is thinking…' },
+  kx_last: { es: 'Lo que hizo {m}', en: 'What {m} did' },
+  kx_best: { es: 'La mejor jugada: {m}', en: 'The best move: {m}' },
+  kx_line: { es: 'Línea: {l}', en: 'Line: {l}' },
+  kx_watch: { es: 'Ojo con', en: 'Watch out' },
+  kx_over: { es: 'La partida terminó', en: 'The game is over' },
+  kx_over_mate: { es: 'Jaque mate: no quedan jugadas.', en: 'Checkmate: there are no moves left.' },
+  kx_over_draw: { es: 'Tablas: no quedan jugadas.', en: 'A draw: there are no moves left.' },
+  kx_best_none: { es: 'La mejor jugada', en: 'The best move' },
+  kx_best_none_text: { es: 'El motor no respondió a tiempo. Vuelve a intentarlo.', en: 'The engine did not answer in time. Try again.' },
   kael_silent: { es: 'Modo silencio', en: 'Silent mode' },
   kael_silent_hint: { es: 'Kael deja la esquina de la pantalla y no vuelve a aparecer solo.', en: 'Kael leaves the corner of the screen and never pops up on his own.' },
   account_more: { es: 'Más opciones de la cuenta', en: 'More account options' },

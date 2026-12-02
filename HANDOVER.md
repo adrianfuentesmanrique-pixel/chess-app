@@ -9,6 +9,16 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v286: KAEL EXPLICA (premium item 3; Adrian chose design B, 2026-12-02).** 💡 (#ana-explain)
+  among the Analysis tools — the rest of Analysis unchanged. Only on a tap: a panel from
+  below (.kx-sheet) with "Lo que hizo {move}", "La mejor jugada: {move}" (+ the engine's
+  line) and "Ojo con". js/move-explain.js (pure, tested): explainMove(fen, san) → facts
+  (mate, check, capture, promote, castles, fork, attack, pin, threat_mate, escapes,
+  defends, develop, center, hangs, allows_mate; the slip first), dangers(fen), words in
+  es/en with proper terms and Spanish articles; moves shown in each language's
+  notation (blindSanLocal). Best move: the live engine line for this position, else one
+  700 ms search. The 💡 glows (.glow) when the move on the board hangs a piece or
+  allows mate in one (paintExplain in refresh()). Next: 2 informe de partidas.
 - **v285: SILENCE MODE AND LEAVING IN THREE STEPS (Adrian, 2026-12-02).** Settings › Juego ›
   "Modo silencio" (kv kaelSilent, this device; KaelQuotes.setSilent → body.kael-silent):
   no #kael-corner, KaelQuotes.show returns, no reminder invitation (RemindInvite.owe),

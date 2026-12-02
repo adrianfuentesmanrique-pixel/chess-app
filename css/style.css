@@ -3589,3 +3589,20 @@ body.kael-silent .kael-modal-head img, body.kael-silent .kael-portrait { display
 .del-reason { display: flex; align-items: center; gap: 10px; background: var(--panel2); border-radius: 12px; padding: 10px 12px; font-size: 14px; cursor: pointer; }
 .del-reason input { accent-color: var(--gold); width: 18px; height: 18px; margin: 0; }
 .del-word { text-transform: uppercase; letter-spacing: .1em; font-weight: 800; text-align: center; }
+
+/* ── v286: "Kael explica" — the 💡 among the Analysis tools (gold, glowing
+   after a move that gave something away) and Kael's panel from below. ── */
+.tool-btn.kx-btn { background: var(--gold-bg); }
+.tool-btn.kx-btn.glow { background: var(--gold); color: #102a43; animation: kx-glow 1.6s ease-in-out infinite; }
+@keyframes kx-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(244, 193, 93, .7); } 50% { box-shadow: 0 0 0 6px rgba(244, 193, 93, 0); } }
+@media (prefers-reduced-motion: reduce) { .tool-btn.kx-btn.glow { animation: none; } }
+.modal-back:has(.kx-sheet) { align-items: flex-end; }
+.kx-sheet { width: 100%; max-width: 560px; border-radius: 20px 20px 0 0 !important; padding: 14px 16px 20px !important; margin: 0 auto; max-height: 80vh; overflow-y: auto; }
+.kx-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.kx-head img { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--gold); background: #f2eee6; object-fit: cover; }
+.kx-head b { flex: 1; font-size: 17px; }
+.kx-x { border: 0; background: var(--panel2); color: var(--text); border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 14px; }
+.kx-sec { background: var(--panel2); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+.kx-sec b { display: block; font-size: 13px; color: var(--gold); font-weight: 800; margin-bottom: 4px; }
+body.mode-light .kx-sec b { color: #a8740f; }
+.kx-sec p { margin: 2px 0; font-size: 14px; line-height: 1.45; }

@@ -3,7 +3,9 @@ import { Chess, validateFen } from '../vendor/chess.js';
 import { t, tn, getLang, setLang, applyStatic } from './i18n.js';
 import { GameTree, parsePgn, splitPgn, START_FEN } from './tree.js';
 import { Board, parsePlacement, setPieceSet, getPieceSet, miniBoardHtml } from './board.js';
-import { Engine, uciToMove, pvWithNumbers, LEVELS } from './engine.js';
+import { Engine, uciToMove, pvWithNumbers, LEVELS, uciLineToSan } from './engine.js';
+// v286, "Kael explica": what a move does, in chess words (rules, no engine).
+import { explainMove, dangers, isSlip, describe } from './move-explain.js';
 import * as db from './db.js';
 import { PUZZLES, PUZZLE_THEMES, PUZZLE_PATTERNS, TRACKED_THEMES,
          BANDS as PUZZLE_BANDS, bandOf, loadBand, ensureForRating,
@@ -2462,6 +2464,7 @@ export const Analysis = {
     $('ana-last').onclick = () => { this.tree.toEnd(); this.refresh(); };
     // A board flipped on a game from a base is remembered (Adrian, 2026-11-30):
     // the next game from a base opens facing the same way.
+    $('ana-explain').onclick = () => this.explain();
     $('ana-flip').onclick = () => {
       this.board.flip();
       if (this.ctx.baseId) { this.baseOrientation = this.board.orientation; db.kvSet('baseOrientation', this.baseOrientation); }
@@ -2741,6 +2744,7 @@ export const Analysis = {
   refresh() {
     const cur = this.tree.current;
     const last = cur.san ? { from: cur.from, to: cur.to } : null;
+    this.paintExplain();
     this.board.setPosition(this.tree.fen(), last);
     this.board.setShapes(cur.shapes);
     // A Masterclass teacher's arrows, drawn apart from mine; null everywhere else.
@@ -3145,6 +3149,62 @@ export const Analysis = {
   // --- engine ---
   // linesCount is kept in memory (not re-read from the async db on every
   // click) so rapid +/- clicks can't race each other and silently drop a step.
+  // ── v286: "Kael explica" (the 💡 among the tools) ──
+  // Only on a tap. The 💡 glows when the move on the board gave something
+  // away (paintExplain, from refresh()).
+  paintExplain() {
+    const cur = this.tree.current, btn = $('ana-explain');
+    if (!btn) return;
+    let slip = false;
+    try { slip = !!(cur.san && cur.parent && isSlip(explainMove(cur.parent.fen, cur.san))); } catch { slip = false; }
+    btn.classList.toggle('glow', slip);
+  },
+
+  async bestMoveHere(fen) {
+    // The live lines when they are for this position; else one short search
+    // (the engine is off, or has not caught up yet).
+    if (this.engineOn) {
+      for (let i = 0; i < 15 && this._linesFen !== fen; i++) await sleep(100);
+      if (this._linesFen === fen && this._lines?.[0]?.firstUci) return { uci: this._lines[0].firstUci, pv: this._lines[0].pvSan || [] };
+      return null;
+    }
+    try {
+      const r = await engine.evaluateBest(fen, 700);
+      return r.ok && r.best ? { uci: r.best, pv: uciLineToSan(fen, [r.best]) } : null;
+    } catch { return null; }
+  },
+
+  async explain() {
+    const lang = getLang(), loc = san => blindSanLocal(san, lang);
+    const fen = this.tree.fen(), cur = this.tree.current;
+    return modal(async (box, close) => {
+      box.classList.add('kx-sheet');
+      box.innerHTML = `<div class="kx-head"><img src="icons/kael/kael-idea.png" alt="Kael"><b>${esc(t('kx_title'))}</b>`
+        + `<button class="kx-x" aria-label="${esc(t('close'))}">✕</button></div><div class="kx-body"><p class="hint">${esc(t('kx_thinking'))}</p></div>`;
+      box.querySelector('.kx-x').onclick = () => close(null);
+      const sec = (title, lines) => `<div class="kx-sec"><b>${esc(title)}</b>${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
+      let html = '';
+      if (cur.san && cur.parent) {
+        html += sec(t('kx_last').replace('{m}', loc(cur.san)), describe(explainMove(cur.parent.fen, cur.san), lang, loc));
+      }
+      const game = new Chess(fen);
+      if (game.isGameOver()) {
+        html += sec(t('kx_over'), [t(game.isCheckmate() ? 'kx_over_mate' : 'kx_over_draw')]);
+      } else {
+        const best = await this.bestMoveHere(fen);
+        if (best) {
+          const san = uciLineToSan(fen, [best.uci])[0];
+          const pv = (best.pv || []).slice(0, 5).map(loc).join(' ');
+          html += sec(t('kx_best').replace('{m}', loc(san)), [...describe(explainMove(fen, san), lang, loc), ...(pv ? [t('kx_line').replace('{l}', pv)] : [])]);
+        } else html += sec(t('kx_best_none'), [t('kx_best_none_text')]);
+        const d = dangers(fen);
+        if (d.length) html += sec(t('kx_watch'), describe(d, lang, loc));
+      }
+      const body = box.querySelector('.kx-body');
+      if (body) body.innerHTML = html;
+    });
+  },
+
   async toggleEngine() {
     this.engineOn = !this.engineOn;
     $('ana-engine').classList.toggle('hidden', !this.engineOn);
@@ -3219,6 +3279,8 @@ export const Analysis = {
       this._streakEngineDate = todayStr();
       Streak.recordActivity({ midGame: true });
     }
+    // v286: kept for Kael's explanation of this very position.
+    this._lines = lines; this._linesFen = this.tree.fen();
     const el = $('ana-engine-lines');
     el.innerHTML = '';
     for (const ln of lines) {
