@@ -9,6 +9,14 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v290: ADIVINA LA JUGADA (premium item 6, last of the list).** Screen `guess` (js/guess-move-ui.js),
+  rules js/guess-move.js, games js/classic-games.js (8 public-domain classics 1750–1925, each checked
+  legal to the end in tests/unit/guess-move.test.js; names may be {es,en}). Way in: Puzzles hub,
+  "Partidas clásicas" card #pzh-guess. You play the winner; the opening (ply < from) plays itself;
+  master's move 3 pts (1 after 💡 Pista = the moved piece's square), another good move by the
+  engine (judgeMove, 600 ms) 1 pt (0 after a hint), else 0 and the master's move with an arrow;
+  "Ver la jugada" skips. End: %, verdict (gm/master/club/keep), best per game in kv guessBest,
+  Ver en Análisis / Repetir / Otra partida. Counts for the streak.
 - **v289: PLAN DE ENTRENAMIENTO SEMANAL (premium item 5, design approved 2026-12-02).**
   js/week-plan.js (pure, tested: weekStart/dayIndex/buildPlan/note/progress) + js/week-plan-ui.js
   (WeekPlan; screen `plan`; Home card #home-week under the missions). kv weekPlan {settings:{goal,

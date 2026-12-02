@@ -3755,3 +3755,25 @@ body.mode-light .pl-why { color: #a8740f; }
 .pl-task .btn { flex: 0 0 auto; }
 .pl-rest b, .pl-day b { display: block; font-size: 14px; } .pl-rest span, .pl-day span { font-size: 12px; color: var(--muted); }
 .pl-day b::first-letter { text-transform: uppercase; }
+
+/* ── v290: "Adivina la jugada" (js/guess-move-ui.js). ── */
+.pzh-guess { margin-top: 0; }
+.gm-hero { margin-bottom: 10px; } .gm-hero b { display: block; font-size: 17px; } .gm-hero span { display: block; font-size: 13px; opacity: .9; margin-top: 4px; }
+.gm-card { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 0; cursor: pointer; font: inherit; color: var(--text);
+  background: var(--panel); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+.gm-year { flex: 0 0 52px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #102a43; color: var(--gold); font-weight: 800; font-size: 14px; }
+.gm-txt { flex: 1; min-width: 0; } .gm-txt b { display: block; font-size: 14px; } .gm-txt small { display: block; font-size: 12px; color: var(--muted); }
+.gm-side { color: #a8740f !important; font-weight: 700; } body:not(.mode-light) .gm-side { color: var(--gold) !important; }
+.gm-top { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.gm-head b { display: block; font-size: 15px; } .gm-head small { color: var(--muted); font-size: 12px; }
+.gm-score { flex: 0 0 auto; background: var(--gold); color: #102a43; font-weight: 800; border-radius: 999px; padding: 5px 10px; font-size: 13px; }
+.gm-story { font-size: 12px; margin: 4px 0 8px; }
+.gm-board { max-width: 520px; margin: 0 auto; }
+.gm-status { text-align: center; font-size: 15px; font-weight: 700; min-height: 22px; margin: 8px 0 4px; }
+.gm-status.ok { color: #1fa774; } .gm-status.good { color: #2f80ed; } .gm-status.bad { color: #e04848; } .gm-status.hint { color: #c99a00; }
+.gm-tools { justify-content: center; gap: 8px; }
+.gm-moves { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+.gm-end { text-align: center; background: var(--panel); border-radius: 16px; padding: 14px; margin: 8px 0; box-shadow: inset 0 0 0 2px var(--gold); }
+.gm-end span, .gm-end small { display: block; color: var(--muted); font-size: 13px; }
+.gm-pct { display: block; font-size: 34px; color: var(--gold); } .gm-grade { display: block; font-size: 17px; margin-top: 4px; }
+.gm-end .row { justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }

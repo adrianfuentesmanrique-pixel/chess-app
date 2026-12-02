@@ -911,6 +911,9 @@
     </div>
     <h3 class="group-head" data-i18n="pzh_modes"></h3>
     <div id="pzh-modes" class="pzh-modes"></div>
+    <!-- v290: "Adivina la jugada" (js/guess-move-ui.js). -->
+    <h3 class="group-head" data-i18n="guess_head"></h3>
+    <button id="pzh-guess" class="rp-entry pzh-guess" type="button"><span class="rp-ic">🎯</span><span><b data-i18n="guess_title"></b><small data-i18n="guess_entry_sub"></small></span><span class="rp-arrow">›</span></button>
     <div id="pzh-foryou" class="hidden">
       <h3 class="group-head" data-i18n="pzh_for_you"></h3>
       <div class="pzh-review">
@@ -1959,6 +1962,24 @@
        so both draw their empty state. #mc-live-bar is in the markup now, and
        stays hidden until commit 6, so the layout is judged with the space it
        will occupy. -->
+  <!-- v290: "Adivina la jugada" (js/guess-move-ui.js). -->
+  <section id="screen-guess" class="screen hidden">
+    <div class="row screen-head">
+      <button id="guess-back" class="btn" data-i18n="back"></button>
+      <h2 data-i18n="guess_title"></h2>
+    </div>
+    <div id="guess-list"></div>
+    <div id="guess-play" class="hidden">
+      <div class="gm-top"><div id="guess-head" class="gm-head"></div><span id="guess-score" class="gm-score"></span></div>
+      <p id="guess-story" class="hint gm-story"></p>
+      <div id="guess-board" class="board-wrap gm-board"></div>
+      <p id="guess-status" class="gm-status"></p>
+      <div class="row gm-tools"><button id="guess-hint" class="btn" data-i18n="guess_hint"></button><button id="guess-skip" class="btn" data-i18n="guess_skip"></button></div>
+      <div id="guess-end" class="gm-end hidden"></div>
+      <p id="guess-moves" class="gm-moves"></p>
+    </div>
+  </section>
+
   <!-- v289: "Plan de entrenamiento semanal" (js/week-plan-ui.js). -->
   <section id="screen-plan" class="screen hidden">
     <div class="row screen-head">

@@ -10,6 +10,8 @@ import { explainMove, dangers, isSlip, describe } from './move-explain.js';
 import { Report } from './report-ui.js';
 // v289: the weekly plan; WeekPlan.note() ticks its tasks from each mode.
 import { WeekPlan } from './week-plan-ui.js';
+// v290: "Adivina la jugada" with classic games (from Puzzles).
+import { Guess } from './guess-move-ui.js';
 import * as db from './db.js';
 import { PUZZLES, PUZZLE_THEMES, PUZZLE_PATTERNS, TRACKED_THEMES,
          BANDS as PUZZLE_BANDS, bandOf, loadBand, ensureForRating,
@@ -1841,7 +1843,7 @@ export async function recordEloHistory(key, value) {
 
 // ═════════════════════ tabs ═════════════════════
 
-const SCREENS = ['plan', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
+const SCREENS = ['guess', 'plan', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
 // Starts as Home (HOME_SCREEN below), the base of the Back stack, so the
 // showScreen('home') that ends main() adds no history entry of its own.
 export let activeScreen = 'home';
@@ -1983,7 +1985,7 @@ const MENU_AREA = {
   students: 'students', simul: 'students',
   profile: 'profile', leaderboard: 'profile', wall: 'profile', 'public-profile': 'profile',
   friends: 'profile', 'friends-leaderboard': 'profile', 'friends-blocked': 'profile',
-  report: 'profile', plan: 'home',
+  report: 'profile', plan: 'home', guess: 'pzhub',
 };
 // v287: the report belongs to where it was opened from (Profile, Play, Bases).
 export function setMenuArea(screen, area) { MENU_AREA[screen] = area; }
@@ -9960,6 +9962,7 @@ async function main() {
   PzHub.init();
   Report.init();
   WeekPlan.init();
+  Guess.init();
   CoordUI.init();
   StagesUI.init();
   Masterclass.init();
