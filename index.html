@@ -758,6 +758,12 @@
     <div id="trainer-library">
       <div id="lib-list">
         <!-- A study game left half-way, saved on this device (kv libStudy). -->
+        <!-- v284: opening lines to review today (OpeningLib.renderReview). -->
+        <button id="lib-review" class="lib-review hidden" type="button">
+          <span class="lib-review-ic" aria-hidden="true">🔁</span>
+          <span class="lib-review-txt"><b data-i18n="lib_review_title"></b><small id="lib-review-sub"></small></span>
+          <span class="lib-review-go" aria-hidden="true">›</span>
+        </button>
         <div id="lib-resume" class="filter-chip lib-resume hidden">
           <button id="lib-resume-go" type="button"></button>
           <button id="lib-resume-drop" type="button" data-i18n-aria="lib_resume_drop">✕</button>
@@ -890,7 +896,7 @@
       <h3 class="group-head" data-i18n="pzh_for_you"></h3>
       <div class="pzh-review">
         <span class="pzh-review-ic" aria-hidden="true">🔁</span>
-        <span class="pzh-review-txt"><b data-i18n="pzh_review"></b><span id="pzh-review-sub"></span></span>
+        <span class="pzh-review-txt"><b data-i18n="pzh_review"></b><span id="pzh-review-sub"></span><small class="pzh-review-how" data-i18n="pzh_review_how"></small></span>
         <button id="pzh-review" class="btn small" type="button" data-i18n="pzh_review_btn"></button>
       </div>
     </div>

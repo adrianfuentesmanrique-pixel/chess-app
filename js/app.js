@@ -41,6 +41,8 @@ import { PulsoUI } from './pulso-ui.js';
 import { PulsoMatch } from './pulso-match.js';
 import { CalcUI } from './calc-ui.js';
 import { PzHub, paintModeStats } from './puzzle-hub.js';
+// v284: spaced review — what you got wrong comes back after 1, 3, 7, 21 days.
+import { scheduleMiss, scheduleSolve, dueItems, nextDue } from './review-schedule.js';
 import { CoordUI } from './coord-ui.js';
 import { StagesUI } from './stages-ui.js';
 // A course's text in the app's language (the stage data carries {es, en}).
@@ -1787,6 +1789,12 @@ export const Home = {
 // you did. Everything else that needs a date derives from this one function —
 // monthStr() slices it, and the PGN Date header reformats it — so there is a
 // single place where "what day is it" is decided.
+// 'YYYY-MM-DD' → a short local date ("5 dic"), for the review messages (v284).
+function fmtDay(day) {
+  if (!day) return '';
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(getLang() === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short' });
+}
 function todayStr() {
   const d = new Date();
   const p = n => String(n).padStart(2, '0');
@@ -5168,6 +5176,10 @@ export const Trainer = {
   // `played` ({ sans, inBook }) puts a game left half-way back on the board.
   begin({ color, level, host = null, played = null }) {
     this.host = null;   // told nothing while the board is being set up
+    // v284: who hears how the book part went (the opening library's study
+    // game sets it after begin); once per game.
+    this.onBookResult = null;
+    this.bookResultSent = false;
     this.playerColor = color;
     this.level = level;
     this.chess = new Chess();
@@ -5279,6 +5291,19 @@ export const Trainer = {
       // out of book → engine
       const justLeftBook = this.inBook;
       this.inBook = false;
+      // v284, spaced review of opening lines: the moment the game leaves the
+      // book says how the line went. The position before my move had book
+      // moves and mine was not one of them: I forgot the line. My move was a
+      // book move and the book simply ends here: I knew it all.
+      if (justLeftBook && this.onBookResult && !this.bookResultSent) {
+        const prev = this.posHistory[this.posHistory.length - 2];
+        const entry = prev && this.book.get(fenKey(prev.fen));
+        const mine = this.chess.history().at(-1);
+        if (entry && Object.keys(entry).length) {
+          this.bookResultSent = true;
+          this.onBookResult(Object.prototype.hasOwnProperty.call(entry, mine));
+        }
+      }
       this.setStatus(t('thinking'));
       const lv = LEVELS[this.level];
       const chess = this.chess;
@@ -5894,6 +5919,8 @@ export const Puzzles = {
   async startReview() {
     if (!this.loaded) await this.ensureLoaded();
     if (!this.mistakes.length) { toast(t('review_empty')); return; }
+    // v284: only what is due today; the rest waits for its day.
+    if (!this.dueMistakes().length) { toast(t('review_none_today').replace('{d}', fmtDay(nextDue(this.mistakes))), 4000); return; }
     if (this.homework) { this.homework = null; Students.hwStop(); this.paintHomework(); }
     this.review = true;
     this.paintReview();
@@ -5913,18 +5940,31 @@ export const Puzzles = {
     $('puzzle-review').classList.toggle('hidden', !this.review);
     $('puzzle-theme-btn').classList.toggle('hidden', this.review || !!this.homework);
     if (this.review) $('puzzle-review').querySelector('.puzzle-hw-count').textContent =
-      t('review_left').replace('{n}', this.mistakes.length);
+      t('review_left').replace('{n}', this.dueMistakes().length);
   },
+  dueMistakes() { return dueItems(this.mistakes, todayStr()); },
 
   // A rated miss goes on the list (once, newest last, at most MISTAKES_MAX);
   // a clean solve anywhere takes it off.
+  // v284, spaced: a miss (new or again) is due tomorrow from the first step;
+  // a clean solve of a due one moves it on (1, 3, 7, 21 days) and the last
+  // step takes it off — js/review-schedule.js.
   noteMistake(p, missed) {
     const at = this.mistakes.findIndex(x => x.id === p.id);
-    if (missed && at < 0) {
-      this.mistakes.push({ id: p.id, fen: p.fen, moves: p.moves, rating: p.rating, themes: p.themes || [] });
-      if (this.mistakes.length > MISTAKES_MAX) this.mistakes.splice(0, this.mistakes.length - MISTAKES_MAX);
-    } else if (!missed && at >= 0) this.mistakes.splice(at, 1);
-    else return;
+    const today = todayStr();
+    if (missed) {
+      const base = at >= 0 ? this.mistakes[at] : { id: p.id, fen: p.fen, moves: p.moves, rating: p.rating, themes: p.themes || [] };
+      const next = scheduleMiss(base, today);
+      if (at >= 0) this.mistakes[at] = next;
+      else {
+        this.mistakes.push(next);
+        if (this.mistakes.length > MISTAKES_MAX) this.mistakes.splice(0, this.mistakes.length - MISTAKES_MAX);
+      }
+    } else if (at >= 0) {
+      const next = scheduleSolve(this.mistakes[at], today);
+      if (next === this.mistakes[at]) return;   // not due yet: nothing moves
+      if (next) this.mistakes[at] = next; else this.mistakes.splice(at, 1);
+    } else return;
     db.kvSet('puzzleMistakes', this.mistakes);
   },
 
@@ -6068,7 +6108,8 @@ export const Puzzles = {
   // now (theme ratings too), nothing when that is under one point, does not
   // count as a new rated attempt, and takes it off the list.
   recordReview(win) {
-    if (!win) { this.lastDelta = 0; this.showEloDelta(0); return; }
+    // v284: missed again — back to the first step, due tomorrow.
+    if (!win) { this.lastDelta = 0; this.showEloDelta(0); this.noteMistake(this.current, true); this.paintReview(); return; }
     const attemptCount = this.attemptCount, rating = this.current.rating;
     const quarter = elo => {
       const gain = eloAfter({ elo, rating, win: true, attemptCount, factor: REVIEW_FACTOR }) - elo;
@@ -6167,7 +6208,7 @@ export const Puzzles = {
     // Learn from your mistakes: the next one on the list after this puzzle,
     // wrapping round, so one missed again does not come straight back.
     if (this.review) {
-      const list = this.mistakes;
+      const list = this.dueMistakes();   // v284: today's reviews only
       if (!list.length) { toast(t('review_done')); this.exitReview(); return; }
       const at = list.findIndex(p => p.id === this.current?.id);
       this.isDailyPuzzle = false;
@@ -9411,7 +9452,7 @@ export const Profile = {
     $('profile-elo-opening').textContent = openingNames.length ? Math.round(openingAvg) : '—';
     $('profile-elo-endgame').textContent = endgameNames.length ? Math.round(endgameAvg) : '—';
     $('profile-elo-blindfold').textContent = Math.round(blindfoldElo);
-    $('profile-review-count').textContent = (Puzzles.loaded ? Puzzles.mistakes : await db.kvGet('puzzleMistakes', [])).length;
+    $('profile-review-count').textContent = dueItems(Puzzles.loaded ? Puzzles.mistakes : await db.kvGet('puzzleMistakes', []), todayStr()).length;
 
     this.drawRadar('overall',
       [t('radar_axis_opening'), t('radar_axis_puzzle'), t('radar_axis_endgame')],

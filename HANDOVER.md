@@ -9,6 +9,18 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v284: SPACED REVIEW (premium list item 1, Adrian 2026-12-02).** js/review-schedule.js
+  (pure, tested): 1, 3, 7, 21 days; scheduleMiss → step 0 due tomorrow; scheduleSolve
+  moves a DUE item on, the last step = learned (removed); items saved before v284 count
+  as due. Puzzles: kv puzzleMistakes items get {step, due} (Puzzles.noteMistake; a review
+  miss resets), "Aprende de tus errores" plays only today's (dueMistakes), says the next
+  date when none; Puzzles home card "{n} para hoy · {m} en cola". Openings: Trainer
+  reports how the book part went (onBookResult, set by OpeningLib.startStudy for library
+  lines; the move before the book ended: mine was not a book move = forgotten, it was =
+  played through) → kv openingReview {id: color|line, line, color, step, due}; the
+  #lib-review card in the library opens the first due line as a study game.
+  Premium list next: 3 Kael explica (Análisis — show Adrian a design FIRST), 2 informe
+  de partidas, 4 árbol de aperturas, 5 plan semanal, 6 adivina la jugada.
 - **v283: MENU GROUPS (Adrian, 2026-12-02: for a player, training and studying are one).**
   "Entrenar y estudiar": Inicio, Puzzles, Aprender, Aperturas, Leer · "Jugar y analizar":
   Jugar, Análisis, Bases · "Comunidad": Clase. Swipe order follows.

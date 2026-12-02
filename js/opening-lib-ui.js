@@ -28,11 +28,12 @@ import { fold, numbered, fullName, buildCards, filterCards, buildSearchIndex, se
   buildNameIndex, nameAt, numberedFrom, continuations, buildBook } from './opening-lib.js';
 import { GameTree } from './tree.js';
 import { openingNameEs } from './opening-names-es.js';
+import { scheduleMiss, scheduleSolve, dueItems, nextDue, dayStr } from './review-schedule.js';
 // What the screen shows of an opening's name: Spanish where it has a settled one (v275).
 const shown = n => (getLang() === 'es' ? openingNameEs(n) : n);
 import { fenKey } from './explore-index.js';
 import Tour from './tour.js';
-import { $, esc, segInit, segValue, buildLevelSeg, modal, Trainer, Analysis, showScreen } from './app.js';
+import { $, esc, segInit, segValue, buildLevelSeg, modal, Trainer, Analysis, showScreen, toast } from './app.js';
 
 const FILES = 'abcdefgh';
 const CARD_PAGE = 16;   // cards drawn at a time: each carries a board
@@ -115,6 +116,7 @@ export const OpeningLib = {
       if (b) this.openPreview(+b.dataset.o, +b.dataset.l, this.from);
     });
     $('lib-resume-go').onclick = () => this.resume();
+    $('lib-review').onclick = () => this.startReview();
     $('lib-resume-drop').onclick = () => { this.saved = null; db.kvSet('libStudy', null); this.renderResume(); };
     segInit($('trainer-views'), v => this.setView(v));
     segInit($('lib-side'), v => { this.side = v; this.renderList(); });
@@ -229,6 +231,7 @@ export const OpeningLib = {
     if (!this.lib) return;
     this.drawn = getLang() + getPieceSet();
     this.renderResume();
+    this.renderReview();
     const el = $('lib-cards'), count = $('lib-count');
     const filters = { side: this.side, group: this.group };
     const searching = !!fold(this.query).trim();
@@ -435,7 +438,54 @@ export const OpeningLib = {
     $('screen-trainer').dataset.view = 'study';
     document.querySelector('main').scrollTop = 0;
     Trainer.begin({ color, level, host: this.host, played });
+    // v284: a forgotten line joins the spaced review; a line played through
+    // moves on in it. A game put back half-way says nothing new.
+    if (!played) Trainer.onBookResult = ok => this.noteReview({ line, color }, ok);
     this.saveStudy();
+  },
+
+  // ── v284: spaced review of opening lines (kv openingReview, this phone) ──
+  // {id, line, color, step, due}: after 1, 3, 7, 21 days, as the puzzles.
+  reviews: null,
+  async loadReviews() {
+    if (!this.reviews) this.reviews = (await db.kvGet('openingReview', [])) || [];
+    return this.reviews;
+  },
+  async noteReview({ line, color }, ok) {
+    const list = await this.loadReviews(), today = dayStr();
+    const id = color + '|' + line, at = list.findIndex(x => x.id === id);
+    if (!ok) {
+      const next = scheduleMiss(at >= 0 ? list[at] : { id, line, color }, today);
+      if (at >= 0) list[at] = next; else list.push(next);
+      toast(t('lib_review_added'), 3500);
+    } else if (at >= 0) {
+      const next = scheduleSolve(list[at], today);
+      if (next === list[at]) return;
+      if (next) list[at] = next; else { list.splice(at, 1); toast(t('lib_review_learned'), 3500); }
+    } else return;
+    await db.kvSet('openingReview', list);
+    this.renderReview();
+  },
+  async renderReview() {
+    const list = (await this.loadReviews()).filter(x => this.byMoves?.has(x.line));
+    const btn = $('lib-review');
+    btn.classList.toggle('hidden', !list.length);
+    if (!list.length) return;
+    const due = dueItems(list, dayStr());
+    btn.classList.toggle('dim', !due.length);
+    const nd = nextDue(list);
+    $('lib-review-sub').textContent = due.length
+      ? t('lib_review_due').replace('{n}', due.length).replace('{m}', list.length - due.length)
+      : t('lib_review_wait').replace('{d}', nd ? new Date(nd + 'T12:00').toLocaleDateString(getLang() === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short' }) : '');
+  },
+  // The first line due: its preview, then the study game from my side.
+  async startReview() {
+    const due = dueItems((await this.loadReviews()).filter(x => this.byMoves?.has(x.line)), dayStr());
+    if (!due.length) { toast($('lib-review-sub').textContent, 3500); return; }
+    const it = due[0], hit = this.byMoves.get(it.line);
+    this.openPreview(hit.o, hit.l, 'list');
+    this.startStudy({ line: it.line, color: it.color, level: 2 });
+    toast(t('lib_review_go').replace('{n}', shown(fullName(this.lib[hit.o], this.lib[hit.o].lines[hit.l]))), 3500);
   },
 
   // The study game's back button: the preview it was started from.

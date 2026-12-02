@@ -9,9 +9,10 @@
 // homework, the daily puzzle — goes straight to the board as before.
 //
 // Imports from js/app.js (cycle): touched inside functions only.
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 import * as db from './db.js';
 import { $, esc, showScreen, openPuzzleMode, DailyMissions, Puzzles } from './app.js';
+import { dueItems, nextDue, dayStr } from './review-schedule.js';
 
 // [mode, icon, tint] in the order of the old buttons.
 const MODES = [
@@ -97,8 +98,14 @@ export const PzHub = {
       `<b>${esc(modeName(m))}</b><span class="pzh-sub">${esc(t('pzh_sub_' + m))}</span>` +
       `<i aria-hidden="true">${PIECE[m]}</i></button>`).join('');
     for (const b of $('pzh-modes').querySelectorAll('.pzh-mode')) b.onclick = () => openPuzzleMode(b.dataset.mode);
-    const n = Array.isArray(mistakes) ? mistakes.length : 0;
-    $('pzh-foryou').classList.toggle('hidden', !n);
-    $('pzh-review-sub').textContent = t('pzh_review_sub').replace('{n}', n);
+    // v284: today's spaced reviews, and how many wait for a later day.
+    const all = Array.isArray(mistakes) ? mistakes : [];
+    const due = dueItems(all, dayStr()).length;
+    $('pzh-foryou').classList.toggle('hidden', !all.length);
+    $('pzh-review').classList.toggle('dim', !due);
+    const nd = nextDue(all);
+    const when = nd ? new Date(nd + 'T12:00').toLocaleDateString(getLang() === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short' }) : '';
+    $('pzh-review-sub').textContent = due ? t('pzh_review_sub').replace('{n}', due).replace('{m}', all.length - due)
+      : t('pzh_review_wait').replace('{d}', when);
   },
 };
