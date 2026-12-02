@@ -9,6 +9,13 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v282: THE OFFLINE MARK ALSO SHOWS ON A WI-FI WITH NO INTERNET (2026-12-02).** #offline-ico
+  trusted navigator.onLine only, which stays true when joined to a network without
+  internet (Adrian: airplane mode + Wi-Fi). main() now also runs netCheck(): a HEAD of
+  icons/icon-192.png?netcheck=… (5 s timeout) at start, on online/offline, on return to
+  the app and every 60 s while visible; sw.js lets ?netcheck straight to the network
+  (never cached). Tested: online no mark; network without internet mark; back online
+  no mark; fully offline mark; nothing stored.
 - **v281: AN UPDATE CANNOT BREAK OFFLINE START ANY MORE (2026-12-02).** Adrian's phone, in
   airplane mode, stopped at "The app could not start" after the many updates of
   v264-v280. Cause: `install` cached each file and SKIPPED any that failed, then

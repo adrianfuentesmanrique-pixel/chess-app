@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v281';
+const CACHE = 'chess-training-center-v282';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -362,6 +362,10 @@ self.addEventListener('notificationclick', e => {
 });
 
 self.addEventListener('fetch', e => {
+  // v282: the app's "is there really a connection?" check (js/app.js
+  // netCheck) goes straight to the network — never answered from the cache,
+  // never stored.
+  if (new URL(e.request.url).searchParams.has('netcheck')) return;
   // Web Share Target endpoint. A file shared to the app (WhatsApp → Share → CTC)
   // arrives here as a POST — there is no server, so the SW IS the endpoint: pull
   // the file out, stash it, and redirect into the app, which imports it on load.

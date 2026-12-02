@@ -9851,12 +9851,31 @@ async function main() {
   }
   handleIncomingFiles().catch(e => console.error('[share]', e));
   Lichess.finishConnect().catch(e => console.error('[lichess]', e));
-  // Offline mark in the header: there only while the device has no connection.
+  // Offline mark in the header: there only while there is no connection.
+  // v282: the phone's own "online" is not enough — joined to a Wi-Fi with no
+  // internet (Adrian, airplane mode + Wi-Fi) it says online and the mark never
+  // showed. So the app also asks its own server for a tiny file (the service
+  // worker lets ?netcheck through to the network): no answer = offline.
   const offIco = $('offline-ico');
-  const offSync = () => offIco.classList.toggle('hidden', navigator.onLine);
+  let reachable = true;
+  const offSync = () => offIco.classList.toggle('hidden', navigator.onLine && reachable);
+  const netCheck = async () => {
+    if (!navigator.onLine) { reachable = false; offSync(); return; }
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const res = await fetch(`icons/icon-192.png?netcheck=${Date.now()}`, { method: 'HEAD', cache: 'no-store', signal: ctl.signal });
+      reachable = res.ok;
+    } catch { reachable = false; }
+    clearTimeout(timer);
+    offSync();
+  };
   offIco.onclick = () => toast(t('offline_mode_hint'), 4000);
-  addEventListener('online', offSync); addEventListener('offline', offSync);
+  addEventListener('online', netCheck); addEventListener('offline', netCheck);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) netCheck(); });
+  setInterval(() => { if (!document.hidden) netCheck(); }, 60000);
   offSync();
+  netCheck();
   const elapsed = Date.now() - splashStart;
   setTimeout(async () => {
     $('splash').classList.add('hide');
