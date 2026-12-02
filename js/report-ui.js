@@ -42,18 +42,10 @@ export const Report = {
 
   // ── sources ──
   async openPlay(from) {
-    // The list is kept without the moves; each game is read whole.
-    const page = await db.pageHistory({ count: 50 }).catch(() => ({ items: [] }));
-    const ids = (page.items || []).filter(r => r.outcome && r.outcome !== 'unfinished').map(r => r.id);
-    const all = (await Promise.all(ids.map(id => db.getHistoryGame(id).catch(() => null)))).filter(r => r && r.pgn);
-    const fromRec = r => {
-      const { white, black } = namesFor(r);
-      return { pgn: r.pgn, color: r.playerColor, outcome: r.outcome, endReason: r.endReason, opening: r.opening,
-        foe: r.playerColor === 'w' ? black : white, date: r.playedAt ? dayStr(new Date(r.playedAt)) : '' };
-    };
+    const all = await loadPlayGames(50);
     this.from = from;
     this.src = { kind: 'play', label: t('report_src_play') };
-    this.show(all.slice(0, 25).map(fromRec), all.slice(25, 50).map(fromRec));
+    this.show(all.slice(0, 25), all.slice(25, 50));
   },
 
   async openBase(baseId, { ask = false } = {}) {
@@ -363,3 +355,16 @@ export const Report = {
     if (added) toast(t('report_puzzles_added').replace('{n}', added), 3500);
   },
 };
+
+// The finished games played in the app, newest first, read whole (the
+// history list is kept without the moves). Also for "Mi árbol" (v288).
+export async function loadPlayGames(count = 50) {
+  const page = await db.pageHistory({ count }).catch(() => ({ items: [] }));
+  const ids = (page.items || []).filter(r => r.outcome && r.outcome !== 'unfinished').map(r => r.id);
+  const all = (await Promise.all(ids.map(id => db.getHistoryGame(id).catch(() => null)))).filter(r => r && r.pgn);
+  return all.map(r => {
+    const { white, black } = namesFor(r);
+    return { pgn: r.pgn, color: r.playerColor, outcome: r.outcome, endReason: r.endReason, opening: r.opening,
+      foe: r.playerColor === 'w' ? black : white, date: r.playedAt ? dayStr(new Date(r.playedAt)) : '' };
+  });
+}

@@ -33,6 +33,8 @@ import { scheduleMiss, scheduleSolve, dueItems, nextDue, dayStr } from './review
 const shown = n => (getLang() === 'es' ? openingNameEs(n) : n);
 import { fenKey } from './explore-index.js';
 import Tour from './tour.js';
+// v288: the third view, "Mi árbol".
+import { OpeningTree } from './opening-tree-ui.js';
 import { $, esc, segInit, segValue, buildLevelSeg, modal, Trainer, Analysis, showScreen, toast } from './app.js';
 
 const FILES = 'abcdefgh';
@@ -168,8 +170,9 @@ export const OpeningLib = {
     if (!this.restored) {
       this.restored = true;
       const saved = await db.kvGet('trainerView', 'library');
-      this.setView(saved === 'mine' ? 'mine' : 'library', { save: false });
+      this.setView(['mine', 'tree'].includes(saved) ? saved : 'library', { save: false });
     } else if (this.view === 'library') this.ensure();
+    else if (this.view === 'tree') OpeningTree.enter();
   },
 
   setView(v, { save = true } = {}) {
@@ -180,6 +183,7 @@ export const OpeningLib = {
     for (const b of $('trainer-views').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === v);
     if (save) db.kvSet('trainerView', v);
     if (v === 'library') this.ensure();
+    if (v === 'tree') OpeningTree.enter(); else OpeningTree.leave();
   },
 
   // The data is loaded, and the list drawn, the first time the Library shows.

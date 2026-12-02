@@ -3669,3 +3669,50 @@ body.mode-light .kx-sec b { color: #a8740f; }
 .rp-opt .input { margin: 6px 0 0; width: 100%; } .rp-opt small { color: var(--muted); }
 .rp-list { display: grid; gap: 4px; max-height: 34vh; overflow-y: auto; margin-bottom: 6px; } .rp-list label { font-size: 13px; padding: 7px 10px; }
 .rp-btns { justify-content: flex-end; gap: 8px; margin-top: 10px; }
+
+/* ── v288: "Mi árbol", the third view of Openings (js/opening-tree-ui.js).
+   Signs: ?? red, ? orange, ?! yellow, ! green (Adrian, 2026-12-02). ── */
+.seg.trainer-views { grid-template-columns: 1fr 1fr 1fr; }
+#screen-trainer:not([data-view="tree"]) #trainer-tree,
+#screen-trainer[data-view="tree"] #trainer-setup,
+#screen-trainer[data-view="tree"] #trainer-game,
+#screen-trainer[data-view="tree"] #trainer-library { display: none; }
+.seg.tree-color { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+.seg.tree-color button { min-height: 38px; }
+.tree-src { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.tree-src .input { flex: 1; min-width: 0; margin: 0; padding: 6px 8px; }
+.tree-src #tree-count { white-space: nowrap; }
+.tree-board { max-width: 520px; margin: 0 auto; }
+.tree-nav { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }
+.tree-nav .tool-btn { flex: 0 0 auto; }
+.tree-nav .tool-btn:disabled { opacity: .4; }
+#tree-crumb { font-size: 14px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+#tree-crumb span { color: var(--muted); font-weight: 600; }
+.tree-eng { font-size: 12px; min-height: 16px; }
+.tr-mv { display: grid; grid-template-columns: 76px 1fr 48px; gap: 8px; align-items: center; width: 100%; text-align: left; border: 0; cursor: pointer;
+  color: var(--text); background: var(--panel); border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); font: inherit; }
+.tr-mv b { font-size: 15px; white-space: nowrap; }
+.tr-mid { min-width: 0; } .tr-mid small { display: block; color: var(--muted); font-size: 11px; }
+.tr-mid .rp-bar { margin-top: 4px; }
+.tr-pc { font-weight: 800; text-align: right; font-size: 14px; }
+.tr-sign { margin-left: 2px; font-weight: 900; }
+.tr-tag { font-size: 10px; font-weight: 800; border-radius: 6px; padding: 1px 5px; margin-left: 4px; white-space: nowrap; }
+.tr-tag.mine { background: var(--gold); color: #102a43; }
+.tr-tag.weak { background: #e04848; color: #fff; }
+.tr-mv.weak { box-shadow: inset 0 0 0 2px #e04848; }
+.tr-mv.s-bl { box-shadow: inset 4px 0 0 #e04848, 0 1px 4px rgba(0, 0, 0, .08); } .s-bl .tr-sign, .tr-status.s-bl { color: #e04848; }
+.tr-mv.s-mi { box-shadow: inset 4px 0 0 #f07b2a, 0 1px 4px rgba(0, 0, 0, .08); } .s-mi .tr-sign, .tr-status.s-mi { color: #f07b2a; }
+.tr-mv.s-in { box-shadow: inset 4px 0 0 #e8b400, 0 1px 4px rgba(0, 0, 0, .08); } .s-in .tr-sign, .tr-status.s-in { color: #c99a00; }
+.tr-mv.s-gd { box-shadow: inset 4px 0 0 #1fa774, 0 1px 4px rgba(0, 0, 0, .08); } .s-gd .tr-sign { color: #1fa774; }
+.tr-engine { cursor: default; background: rgba(31, 167, 116, .08); }
+.tr-legend { font-size: 11px; margin: 2px 2px 6px; }
+.tree-tip { display: flex; gap: 10px; align-items: center; background: var(--panel); border-radius: 14px; padding: 10px 12px; margin: 6px 0; box-shadow: inset 0 0 0 2px var(--gold); font-size: 13px; }
+.tree-tip img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold); background: #f2eee6; flex: 0 0 40px; }
+.tree-practise { width: 100%; margin-top: 8px; background: linear-gradient(135deg, #f4c15d, #e8a93a) !important; color: #102a43 !important; font-weight: 800; border: 0; }
+#trainer-tree.practising .tree-nav .tool-btn, #trainer-tree.practising .tree-color, #trainer-tree.practising .tree-src { pointer-events: none; opacity: .45; }
+.tr-status { font-size: 15px; font-weight: 700; text-align: center; margin: 8px 0 4px; }
+.tr-status.ok { color: #1fa774; } .tr-status.bad { color: #e04848; } .tr-status.sign { font-size: 13px; }
+.tr-end { text-align: center; background: var(--panel); border-radius: 14px; padding: 14px; margin: 8px 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+.tr-end b { display: block; font-size: 18px; } .tr-end small { display: block; color: var(--muted); margin-top: 4px; }
+.tr-end .row { justify-content: center; gap: 8px; margin-top: 10px; }
+.tr-empty { text-align: center; padding: 10px; }

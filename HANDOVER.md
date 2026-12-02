@@ -9,6 +9,18 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v288: MI ÁRBOL (premium item 4).** Third view of Openings (data-view="tree", kv
+  trainerView keeps it): Biblioteca · Mis bases · Mi árbol. js/opening-tree.js (pure, tested:
+  buildTree/movesAt/isWeak/practiceLine/signOf) + js/opening-tree-ui.js (OpeningTree;
+  OpeningLib.setView calls enter/leave). Source: games in the app (report-ui loadPlayGames, 500)
+  or a base (Report.askWho, kv reportNames). Colour switch; board + crumb; rows with count,
+  W/D/L bar, score. Adrian 2026-12-02: the MOST FREQUENT move is my move ("Tu jugada"); the
+  engine (300 ms a position, first 4 of my moves) signs my moves ?? red / ? orange / ?! yellow;
+  when my usual move is signed, the better one shows "!" green (mine if played, else an
+  "Según el motor" row) with a green arrow and Kael's tip. Weak spot: a reply met ≥3 times
+  scoring <40%. Practice: opponent by frequency, me my usual move; ✓/✗ (shows my move),
+  engine sign note; "N de M jugadas como siempre"; misses → puzzleMistakes c_my_* due today
+  (the engine's move instead when my usual one is ?/??). Next: 5 Plan semanal.
 - **v287: INFORME DE TUS PARTIDAS (premium item 2; Adrian 2026-12-02: also for his own
   tournament games, from Bases; deep engine analysis; mistakes into puzzles — all agreed).**
   Screen `report` (js/report-ui.js; rules in js/game-report.js, tested). Ways in: Profile ›

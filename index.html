@@ -758,6 +758,19 @@
     <div class="seg trainer-views tab-lead" id="trainer-views">
       <button data-v="library" class="on" data-i18n="lib_library"></button>
       <button data-v="mine" data-i18n="lib_mine"></button>
+      <button data-v="tree" data-i18n="lib_tree"></button>
+    </div>
+    <!-- v288: "Mi árbol" (js/opening-tree-ui.js). -->
+    <div id="trainer-tree">
+      <div class="seg tree-color" id="tree-color"><button data-c="w" class="on" data-i18n="tree_white"></button><button data-c="b" data-i18n="tree_black"></button></div>
+      <div class="tree-src"><label for="tree-source" data-i18n="tree_source"></label><select id="tree-source" class="input"></select><span id="tree-count"></span></div>
+      <div id="tree-board" class="board-wrap tree-board"></div>
+      <div class="tree-nav"><button id="tree-start" class="tool-btn" data-i18n-aria="tree_start">⏮</button><button id="tree-back" class="tool-btn" data-i18n-aria="back">◀</button><div id="tree-crumb"></div></div>
+      <div id="tree-eng" class="hint tree-eng"></div>
+      <div id="tree-moves"></div>
+      <div id="tree-note"></div>
+      <div id="tree-tip" class="tree-tip hidden"></div>
+      <button id="tree-practise" class="btn big tree-practise" data-i18n="tree_practice"></button>
     </div>
     <div id="trainer-library">
       <div id="lib-list">
