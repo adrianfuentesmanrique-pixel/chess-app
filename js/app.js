@@ -4150,7 +4150,9 @@ export const Play = {
     const page = await db.pageHistory({ count: 3 }).catch(() => ({ items: [] }));
     this.recent = page.items || [];
     const el = $('play-recent');
-    el.closest('.play-recent-group').classList.toggle('hidden', !this.recent.length);
+    // The block stays with no games too: its "See all" is the way to the
+    // game history, which also keeps the games played against people.
+    if (!this.recent.length) { el.innerHTML = `<p class="hint">${esc(t('play_recent_none'))}</p>`; return; }
     el.innerHTML = this.recent.map((rec, i) => {
       const { white, black } = History.namesFor(rec);
       const foe = rec.playerColor === 'w' ? black : white;

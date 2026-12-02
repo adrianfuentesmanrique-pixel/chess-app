@@ -9,6 +9,12 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v278: PLAY'S HISTORY BUTTON ALWAYS THERE (2026-12-01).** An inventory of every visible
+  control per screen, v270 vs now (headless, all Profile tabs), found one loss: with
+  no games yet the "Últimas partidas" block hid, and with it "Ver todas" (#play-history-btn),
+  the only way to the history. The block now stays, with a line when empty.
+  Everything else in the inventory is renamed (Spanish opening names, Learn cards) or
+  moved on purpose (the 6 mode buttons → Puzzles home cards; Masterclass → Clase).
 - **v277: DESIGN AUDIT ROUND 4 — PROFILE IN TABS, PODIUM, ONE KIND OF HEAD (Adrian: A, 2026-12-01).**
   #profile-account is a navy card holding the four rating tiles. Under it
   #profile-tabs (Profile.setTab): Resumen = missions row, Actividad, Clasificación +

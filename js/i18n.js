@@ -337,6 +337,7 @@ const DICT = {
   // v274: Play's last games (design audit "A").
   play_recent: { es: 'Últimas partidas', en: 'Recent games' },
   play_see_all: { es: 'Ver todas', en: 'See all' },
+  play_recent_none: { es: 'Aún no has jugado ninguna partida aquí.', en: 'No games played here yet.' },
   play_moves_n: { es: '{n} jugadas', en: '{n} moves' },
   play_vs: { es: 'Contra {n}', en: 'Against {n}' },
   play_review: { es: 'Repasar', en: 'Review' },
