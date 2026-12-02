@@ -9,6 +9,9 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v283: MENU GROUPS (Adrian, 2026-12-02: for a player, training and studying are one).**
+  "Entrenar y estudiar": Inicio, Puzzles, Aprender, Aperturas, Leer · "Jugar y analizar":
+  Jugar, Análisis, Bases · "Comunidad": Clase. Swipe order follows.
 - **v282: THE OFFLINE MARK ALSO SHOWS ON A WI-FI WITH NO INTERNET (2026-12-02).** #offline-ico
   trusted navigator.onLine only, which stays true when joined to a network without
   internet (Adrian: airplane mode + Wi-Fi). main() now also runs netCheck(): a HEAD of
