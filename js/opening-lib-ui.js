@@ -323,7 +323,9 @@ export const OpeningLib = {
     // The deepest name these moves have earned: it changes on the move that earns it.
     const hit = nameAt(this.byMoves, L.moves, L.ply);
     $('lib-name-opening').textContent = hit ? shown(this.lib[hit.o].name) : t('start_position');
-    $('lib-name-variation').textContent = hit ? this.lib[hit.o].lines[hit.l][1] : '';
+    // v295: the variation in Spanish too ("variante Najdorf"), as the tail of its full name.
+    const vn = hit ? this.lib[hit.o].lines[hit.l][1] : '';
+    $('lib-name-variation').textContent = vn && getLang() === 'es' ? shown(`${this.lib[hit.o].name}: ${vn}`).replace(/^[^:]*:\s*/, '') : vn;
     // The moves as one running text: a line of theory has no variations and no
     // comments, and a row for each pair (js/movelist.js) would push the list off
     // a small screen. Same .mv classes, so it looks and taps like the others.

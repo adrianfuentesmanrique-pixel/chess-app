@@ -9,6 +9,20 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v295: THE PLANNER TAB + "MI HORARIO" (Adrian, 2026-12-02).** Menu: "Planificador" 2nd under
+  Entrenar y estudiar (#tabbar button[data-screen=plan], MENU_AREA plan:'plan'; showScreen('plan') →
+  WeekPlan.onEnter). Setup has two cards: Plan de Kael (as before) | Mi horario. Mi horario
+  (js/week-schedule-ui.js): settings.mode 'custom', settings.schedule {0..6:[block]}, repeats every
+  week (ensureWeek → buildCustomPlan). Block {id, kind (12 TOPICS), min (any, 15-min steps), start
+  'HH:MM'|null, theme|line{o,l,name}|book{id,title}|note}. Sheet: topic grid, detail (theme select,
+  library search in es+en names, book select), note ("Otro" needs one), duration chips/stepper or
+  from–to times, repeat-on days; ⋯ edits/deletes; "Copiar el X a…"; "Vaciar día". The week: hours
+  ring, AHORA badge, Empezar (Schedule.go: the line's preview, the book's page, …), tick circle by
+  hand; time on a study screen counts every 30 s (countTime → addMinutes; kindOnScreen maps screens).
+  note() skips custom blocks. Kael's plan has "Personalizar este plan" (scheduleFromPlan of its whole
+  week). Home card: "Ahora/Siguiente: …". Pure rules in js/week-plan.js, tests/unit/week-plan-custom.test.js.
+  Also: the library's variation line in Spanish ("variante Najdorf"). Reminders at a block's hour:
+  not built (Adrian: later) — js/notifications.js + remind-time.js exist and may help.
 - **v294: ANALYSIS LAYOUT "C" (Adrian chose it after mock-ups, 2026-12-02).** No button removed.
   Top: the way-back rows share one style (.ana-way, gold .way-back button); the game's details on
   #ana-game-card above the board (only when a base game is open). Under the board: toolbar, then

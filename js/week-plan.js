@@ -96,7 +96,8 @@ export function buildPlan(settings, facts, monday) {
 export function note(plan, d, kind, { themes = [] } = {}) {
   const list = plan?.tasks?.[d];
   if (!list) return null;
-  const task = list.find(x => x.kind === kind && x.done < x.n && (!x.theme || themes.includes(x.theme)));
+  // A block of "Mi horario" counts time, not tries (addMinutes).
+  const task = list.find(x => !x.custom && x.kind === kind && x.done < x.n && (!x.theme || themes.includes(x.theme)));
   if (!task) return null;
   task.done++;
   return task.done >= task.n ? task : null;
@@ -106,4 +107,91 @@ export const isDone = task => task.done >= task.n;
 export function progress(plan) {
   const all = Object.values(plan?.tasks || {}).flat();
   return { done: all.filter(isDone).length, total: all.length };
+}
+
+// ── "Mi horario" (v295, Adrian): the player's own week ──────────────────────
+// settings.mode 'custom': settings.schedule {0..6: [block]}, the same every
+// week until changed. A block {id, kind, min, start 'HH:MM'|null, theme?,
+// book? {id, title}, line? {o, l, name}, note?}. In the week's plan a block is
+// a task with custom: true, n = its minutes and done = the minutes studied:
+// the app counts the time spent on the block's kind (addMinutes), or the
+// player ticks it by hand (done = n). isDone/progress work unchanged.
+export const TOPICS = [
+  { kind: 'puzzles', ic: '🧩', c: '#4a7dff' }, { kind: 'endgame', ic: '♔', c: '#1fa774' },
+  { kind: 'opening', ic: '📖', c: '#d9a43b' }, { kind: 'tree', ic: '🌳', c: '#c08a1c' },
+  { kind: 'book', ic: '📚', c: '#8b5cf6' }, { kind: 'review', ic: '🔁', c: '#f07b2a' },
+  { kind: 'blind', ic: '🙈', c: '#64748b' }, { kind: 'calc', ic: '✉️', c: '#0ea5e9' },
+  { kind: 'play', ic: '♟️', c: '#0ea5a4' }, { kind: 'games', ic: '📊', c: '#e04848' },
+  { kind: 'classic', ic: '🎯', c: '#db2777' }, { kind: 'other', ic: '✏️', c: '#94a3b8' },
+];
+export const topicOf = kind => TOPICS.find(x => x.kind === kind) || TOPICS[TOPICS.length - 1];
+export const DURATIONS = [15, 30, 45, 60, 90, 120, 180, 240];
+
+const toMin = hhmm => { const [h, m] = String(hhmm).split(':').map(Number); return h * 60 + m; };
+const toHHMM = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+// '14:00', '16:00' → 120 (past midnight counts on: 23:00 → 01:00 is 120).
+export const minutesBetween = (a, b) => { const d = toMin(b) - toMin(a); return d > 0 ? d : d + 1440; };
+export const endOf = (start, min) => toHHMM(toMin(start) + min);
+// 45 → "45 min", 60 → "1 h", 90 → "1 h 30", 600 → "10 h".
+export function fmtDur(min) {
+  const m = Math.round(min);
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${h} h ${pad(r)}` : `${h} h`;
+}
+// A day's blocks: those with an hour first, by hour; then the others, as added.
+export function sortBlocks(list) {
+  return [...list].sort((a, b) => (a.start ? toMin(a.start) : 1e5) - (b.start ? toMin(b.start) : 1e5));
+}
+export const dayMinutes = list => (list || []).reduce((a, x) => a + x.min, 0);
+
+export function buildCustomPlan(schedule, monday) {
+  const tasks = {}, days = [];
+  for (let d = 0; d < 7; d++) {
+    const list = schedule?.[d];
+    if (!list?.length) continue;
+    days.push(d);
+    tasks[d] = sortBlocks(list).map((b, i) => ({ ...b, id: `${d}-${i}-${b.id}`, block: b.id, custom: true, n: b.min, done: 0 }));
+  }
+  return { week: monday, mode: 'custom', days, tasks };
+}
+
+// Kael's plan → a schedule to change ("Personalizar"): each task a block of its minutes.
+export function scheduleFromPlan(plan) {
+  const out = {};
+  for (const [d, list] of Object.entries(plan?.tasks || {})) {
+    out[d] = list.map((x, i) => ({ id: `k${d}${i}`, kind: x.kind, min: x.min, start: null, ...(x.theme ? { theme: x.theme } : {}) }));
+  }
+  return out;
+}
+
+// Minutes studied today on `kind`: they fill today's open blocks of that kind,
+// in order. → the block finished by them, or null. Changes `plan`.
+export function addMinutes(plan, d, kind, min) {
+  const list = plan?.tasks?.[d];
+  if (!list) return null;
+  let left = min, finished = null;
+  for (const x of list) {
+    if (!x.custom || x.kind !== kind || x.done >= x.n || left <= 0) continue;
+    const take = Math.min(left, x.n - x.done);
+    x.done += take; left -= take;
+    if (x.done >= x.n) finished = x;
+  }
+  return finished;
+}
+
+// Hours of the week: {doneMin, totalMin} (a block's minutes studied, at most its own).
+export function hours(plan) {
+  const all = Object.values(plan?.tasks || {}).flat();
+  return { doneMin: all.reduce((a, x) => a + Math.min(x.done, x.n) * (x.custom ? 1 : x.min / x.n), 0), totalMin: all.reduce((a, x) => a + x.min, 0) };
+}
+
+// The block on now (its hour has come and not gone), else the next one today.
+export function nowOrNext(list, hhmm) {
+  const t = toMin(hhmm);
+  const open = sortBlocks(list || []).filter(x => !isDone(x));
+  const now = open.find(x => x.start && toMin(x.start) <= t && t < toMin(x.start) + x.min);
+  if (now) return { block: now, now: true };
+  const next = open.find(x => x.start && toMin(x.start) > t) || open.find(x => !x.start);
+  return next ? { block: next, now: false } : null;
 }

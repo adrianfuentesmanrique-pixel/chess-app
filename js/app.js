@@ -1896,6 +1896,7 @@ export function showScreen(name) {
   if (name === 'puzzles') Puzzles.ensureLoaded();
   if (name === 'pzhub') PzHub.render();
   if (name === 'home') WeekPlan.paintHome();
+  if (name === 'plan') WeekPlan.onEnter();
   if (name === 'rush' || name === 'survival' || name === 'blind') paintModeStats(name);
   if (name === 'play') Play.drawRecent?.();
   if (name === 'endgame') Endgame.ensureLoaded();
@@ -1994,7 +1995,7 @@ const MENU_AREA = {
   students: 'students', simul: 'students',
   profile: 'profile', leaderboard: 'profile', wall: 'profile', 'public-profile': 'profile',
   friends: 'profile', 'friends-leaderboard': 'profile', 'friends-blocked': 'profile',
-  report: 'profile', plan: 'home', guess: 'pzhub',
+  report: 'profile', plan: 'plan', guess: 'pzhub',
 };
 // v287: the report belongs to where it was opened from (Profile, Play, Bases).
 export function setMenuArea(screen, area) { MENU_AREA[screen] = area; }
