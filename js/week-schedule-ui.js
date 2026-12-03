@@ -80,7 +80,10 @@ export const Schedule = {
     const f = block ? { ...block, days: [day] } : { id: uid(), kind: 'puzzles', min: 60, start: null, days: [day] };
     f.timed = !!f.start;
     if (f.timed) f.end = endOf(f.start, f.min);
-    const books = await db.listBookSummaries().catch(() => []);
+    // A teacher's schedule (wp.forStudent): a book is a title typed in.
+    const typed = !!wp.forStudent;
+    const books = typed ? [] : await db.listBookSummaries().catch(() => []);
+    const blocked = () => (f.kind === 'other' && !f.note) || (typed && f.kind === 'book' && !f.book?.title);
     const root = document.createElement('div');
     root.className = 'cs-layer';
     root.innerHTML = `<div class="cs-shade"></div><div class="cs-sheet" role="dialog" aria-modal="true" aria-labelledby="cs-h"><div class="cs-grab"></div><div id="cs-in"></div></div>`;
@@ -99,6 +102,8 @@ export const Schedule = {
         detail = `<div class="cs-lbl">${esc(t('sch_which_opening'))}</div>`
           + (f.line ? `<div class="cs-pick"><span>📖 ${esc(shownName(f.line.name))}</span><button type="button" class="cs-x" id="cs-line-x" aria-label="${esc(t('sch_remove'))}">✕</button></div>`
             : `<input class="cs-input" id="cs-line-q" type="search" autocomplete="off" placeholder="${esc(t('sch_opening_ph'))}"><div id="cs-line-res" class="cs-res"></div>`);
+      } else if (tp === 'book' && typed) {
+        detail = `<div class="cs-lbl">${esc(t('ts_which_book'))}</div><input class="cs-input" id="cs-btitle" maxlength="80" value="${esc(f.book?.title || '')}" placeholder="${esc(t('ts_book_ph'))}">`;
       } else if (tp === 'book') {
         detail = `<div class="cs-lbl">${esc(t('sch_which_book'))}</div>` + (books.length
           ? `<select class="cs-select" id="cs-book"><option value="">${esc(t('sch_any_book'))}</option>${books.map(b => `<option value="${b.id}"${f.book?.id === b.id ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select>`
@@ -119,10 +124,11 @@ export const Schedule = {
       const q = s => $(s);
       q('cs-topics').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { f.kind = b.dataset.k; if (f.kind !== 'puzzles') delete f.theme; if (f.kind !== 'opening') delete f.line; if (f.kind !== 'book') delete f.book; paint(); } };
       q('cs-theme')?.addEventListener('change', e => { f.theme = e.target.value || undefined; });
+      q('cs-btitle')?.addEventListener('input', e => { const v = e.target.value.trim(); f.book = v ? { title: v } : undefined; q('cs-ok').disabled = blocked(); });
       q('cs-book')?.addEventListener('change', e => { const b = books.find(x => String(x.id) === e.target.value); f.book = b ? { id: b.id, title: b.name } : undefined; });
       q('cs-line-x')?.addEventListener('click', () => { delete f.line; paint(); });
       if (q('cs-line-q')) this.lineSearch(q('cs-line-q'), q('cs-line-res'), line => { f.line = line; paint(); });
-      q('cs-note').oninput = e => { f.note = e.target.value.trim() || undefined; q('cs-ok').disabled = f.kind === 'other' && !f.note; };
+      q('cs-note').oninput = e => { f.note = e.target.value.trim() || undefined; q('cs-ok').disabled = blocked(); };
       q('cs-mode').onclick = e => {
         const b = e.target.closest('[data-m]'); if (!b) return;
         f.timed = b.dataset.m === 'time';
@@ -136,7 +142,7 @@ export const Schedule = {
       q('cs-end')?.addEventListener('change', times);
       q('cs-days').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const i = +b.dataset.v; f.days = f.days.includes(i) ? f.days.filter(x => x !== i) : [...f.days, i]; if (!f.days.length) f.days = [i]; paint(); };
       q('cs-cancel').onclick = close;
-      q('cs-ok').disabled = f.kind === 'other' && !f.note;
+      q('cs-ok').disabled = blocked();
       q('cs-ok').onclick = () => {
         const out = { id: f.id, kind: f.kind, min: f.min, start: f.timed ? f.start : null };
         for (const k of ['theme', 'line', 'book', 'note']) if (f[k]) out[k] = f[k];
@@ -203,7 +209,9 @@ export const Schedule = {
     const share = h.totalMin ? Math.round(h.doneMin / h.totalMin * 100) : 0;
     const today = plan.tasks[now];
     const [, m, dd] = plan.week.split('-');
-    let html = `<div class="rp-hero"><div class="rp-src"><span>${esc(t('plan_week_of').replace('{d}', `${+dd}/${+m}`))} · ${esc(t('sch_mine'))}</span><button class="rp-link" id="pl-edit">${esc(t('sch_edit_week'))}</button></div>`
+    const tch = wp.state?.settings?.mode === 'teacher' ? wp.state.settings.teacher : null;
+    let html = (tch ? `<div class="ts-from"><span aria-hidden="true">🎓</span>${esc(t('ts_from').replace('{n}', tch.name))}</div>` : '')
+      + `<div class="rp-hero${tch ? ' ts-hero' : ''}"><div class="rp-src"><span>${esc(t('plan_week_of').replace('{d}', `${+dd}/${+m}`))}${tch ? '' : ` · ${esc(t('sch_mine'))}`}</span><button class="rp-link" id="pl-edit">${esc(t(tch ? 'ts_leave' : 'sch_edit_week'))}</button></div>`
       + `<div class="rp-top"><div class="rp-ring pl-ring" style="--w:${share}%;--d:${share}%"><div><b>${p.done}/${p.total}</b><small>${esc(t('sch_blocks_word'))}</small></div></div>`
       + `<div class="rp-tops"><b class="pl-msg">${esc(t('sch_hours_of').replace('{a}', fmtDur(h.doneMin)).replace('{b}', fmtDur(h.totalMin)))}</b>`
       + `<small>${esc(today ? t('sch_today_sum').replace('{h}', fmtDur(dayMinutes(today))).replace('{n}', tn('sch_blocks', today.length)) : t('plan_rest_today'))}</small></div></div>`
@@ -236,9 +244,27 @@ export const Schedule = {
     }
     const body = $('plan-body');
     body.innerHTML = html;
-    $('pl-edit').onclick = () => wp.setup();
+    $('pl-edit').onclick = () => (tch ? wp.leave() : wp.setup());
     body.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => this.go(today.find(x => x.id === b.dataset.go)); });
     body.querySelectorAll('[data-tick]').forEach(b => { b.onclick = () => wp.tick(now, b.dataset.tick); });
+  },
+
+  // A teacher's schedule, read before following it: every day and its blocks.
+  preview(o, { follow, later }) {
+    const root = document.createElement('div');
+    root.className = 'cs-layer';
+    const days = DAYS.filter(i => o.blocks[i]?.length);
+    root.innerHTML = `<div class="cs-shade"></div><div class="cs-sheet" role="dialog" aria-modal="true" aria-labelledby="ts-ph"><div class="cs-grab"></div>`
+      + `<h3 id="ts-ph">${esc(t('ts_offer').replace('{n}', o.name))}</h3>`
+      + days.map(i => `<div class="cs-dayhead"><b>${esc(t('plan_day_' + i))}</b><span>${esc(fmtDur(dayMinutes(o.blocks[i])))}</span></div>`
+        + sortBlocks(o.blocks[i]).map(b => this.blockHtml(b)).join('')).join('')
+      + `<p class="cs-empty">${esc(t('ts_keep'))}</p>`
+      + `<div class="row pl-btns"><button type="button" class="btn" id="ts-later">${esc(t('ts_later'))}</button><button type="button" class="btn primary big" id="ts-yes">${esc(t('ts_follow'))}</button></div></div>`;
+    document.body.appendChild(root);
+    const close = () => root.remove();
+    root.querySelector('.cs-shade').onclick = close;
+    $('ts-later').onclick = () => { close(); later(); };
+    $('ts-yes').onclick = () => { close(); follow(); };
   },
 
   // "Empezar": straight to the thing.

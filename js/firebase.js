@@ -306,6 +306,12 @@ export const Auth = {
         if (e.code !== 'permission-denied') throw e;
         console.warn(`Could not list homework (${field}) — proceeding anyway`, e);
       }
+      try {
+        const snap = await getDocs(query(collection(firestore, 'schedules'), where(field, '==', uid)));
+        snap.forEach(d => paths.push(['schedules', d.id]));
+      } catch (e) {
+        if (e.code !== 'permission-denied') throw e;
+      }
     }
     // Reminder subscriptions live UNDER users/{uid}; deleting the parent does
     // not delete them, so they go first.
@@ -1915,6 +1921,7 @@ export async function removeStudent(studentUid) {
   const batch = writeBatch(firestore);
   batch.delete(doc(firestore, 'coaching', coachingIdOf(user.uid, studentUid)));
   hw.forEach(r => batch.delete(r));
+  batch.delete(doc(firestore, 'schedules', coachingIdOf(user.uid, studentUid)));
   await batch.commit();
   return true;
 }
@@ -2097,6 +2104,7 @@ export async function endCoaching(teacherUid) {
   // delete it only once the link is not active — checked with existsAfter(),
   // so it passes inside this very batch.
   hw.forEach(r => batch.delete(r));
+  batch.delete(doc(firestore, 'schedules', coachingIdOf(teacherUid, user.uid)));
   if (report.exists()) {
     const remaining = activeTeacherUids(links, { drop: teacherUid });
     if (remaining.length) batch.update(reportRef, { teachers: remaining, updatedAt: serverTimestamp() });
@@ -2255,6 +2263,7 @@ export async function deleteGroup(code) {
   for (const l of links) {
     refs.push(doc(firestore, 'coaching', l.id));
     refs.push(...await homeworkRefs(user.uid, l.studentUid));
+    refs.push(doc(firestore, 'schedules', l.id));
   }
   for (let i = 0; i < refs.length; i += 450) {
     const batch = writeBatch(firestore);
@@ -2381,6 +2390,76 @@ export function unpackResult(s) {
   return puzzle ? { puzzle, ok: m[2] === '1', secs: Number(m[3]) } : null;
 }
 
+// ── Training schedules (v296) ──
+// schedules/{teacherUid}_{studentUid}: the week a teacher prepared for one
+// student. The teacher writes `blocks`; the student's app writes `following`,
+// `followSince` and `progress` ({weekMonday: {done, total, m: {'day|blockId': min}}}).
+// Rules: the schedules block in firestore.rules, tests/rules/schedules.test.js.
+const schedRef = (teacherUid, studentUid) => doc(firestore, 'schedules', coachingIdOf(teacherUid, studentUid));
+const schedOut = d => (d.exists() ? { id: d.id, ...d.data() } : null);
+
+// Teacher side: mine for this student, or null.
+export async function fetchScheduleFor(studentUid) {
+  const user = auth.currentUser;
+  if (!user || !studentUid) return null;
+  return schedOut(await getDoc(schedRef(user.uid, studentUid)));
+}
+
+// Teacher side: create, or replace the week of, the schedule for one student.
+// A new one starts not followed; an existing one keeps the student's fields.
+export async function saveScheduleFor(studentUid, blocks, teacherName) {
+  const user = auth.currentUser;
+  if (!user || !studentUid) return false;
+  const ref = schedRef(user.uid, studentUid);
+  const name = String(teacherName || '').slice(0, 60);
+  if ((await getDoc(ref)).exists()) {
+    await updateDoc(ref, { blocks, teacherName: name, updatedAt: serverTimestamp() });
+  } else {
+    await setDoc(ref, { teacherUid: user.uid, studentUid, teacherName: name, blocks,
+      updatedAt: serverTimestamp(), following: false, progress: {} });
+  }
+  return true;
+}
+
+export async function deleteScheduleFor(studentUid) {
+  const user = auth.currentUser;
+  if (!user || !studentUid) return false;
+  await deleteDoc(schedRef(user.uid, studentUid));
+  return true;
+}
+
+// Teacher side: every schedule I gave → {studentUid: {following, progress}}
+// (one query; the Class list shows each student's % of this week).
+export async function fetchSchedulesIGave() {
+  const user = auth.currentUser;
+  if (!user) return {};
+  const snap = await getDocs(query(collection(firestore, 'schedules'), where('teacherUid', '==', user.uid), limit(300)));
+  const out = {};
+  snap.forEach(d => { const x = d.data(); out[x.studentUid] = { following: !!x.following, progress: x.progress || {}, blocks: x.blocks || {} }; });
+  return out;
+}
+
+// Student side: every schedule my teachers prepared for me.
+export async function fetchMySchedules() {
+  const user = auth.currentUser;
+  if (!user) return [];
+  const snap = await getDocs(query(collection(firestore, 'schedules'), where('studentUid', '==', user.uid), limit(20)));
+  return snap.docs.map(schedOut);
+}
+
+// Student side: follow it (or stop), and report this week's progress. Only
+// the fields given are written; `progress` replaces the map (≤ 6 weeks).
+export async function saveMySchedule(teacherUid, { following, followSince, progress }) {
+  const user = auth.currentUser;
+  if (!user || !teacherUid) return false;
+  const data = { progressAt: serverTimestamp() };
+  if (following != null) data.following = !!following;
+  if (followSince) data.followSince = followSince;
+  if (progress) data.progress = progress;
+  await updateDoc(schedRef(teacherUid, user.uid), data);
+  return true;
+}
+
 // Refs of every homework `teacherUid` gave `studentUid`. Both fields are
 // constrained, so either side may run it (the read rule uses .get(field, '')).
 async function homeworkRefs(teacherUid, studentUid) {
@@ -2391,9 +2470,9 @@ async function homeworkRefs(teacherUid, studentUid) {
 
 async function deleteHomeworkBetween(teacherUid, studentUid) {
   const refs = await homeworkRefs(teacherUid, studentUid);
-  if (!refs.length) return;
   const batch = writeBatch(firestore);
   refs.forEach(r => batch.delete(r));
+  batch.delete(doc(firestore, 'schedules', coachingIdOf(teacherUid, studentUid)));
   await batch.commit();
 }
 

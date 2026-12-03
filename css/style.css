@@ -3905,3 +3905,50 @@ body.mode-light .cs-sheet { background:#f5f6f9; } body:not(.mode-light) .cs-shee
 body.mode-light .cs-week button.on small { color:#f4c15d; }
 .cs-times input { font-size: 19px; padding: 0; min-width: 0; }
 .cs-times label { min-width: 0; padding: 6px 6px; }
+
+/* ── v296: teacher schedules ─────────────────────────────────────────────── */
+/* The student's page (Class tab): the progress card, navy and gold. */
+.ts-sec-body { display: flex; flex-direction: column; }
+.ts-empty { display: flex; gap: 12px; align-items: center; background: var(--panel2); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.ts-empty > span { font-size: 26px; }
+.ts-empty b { display: block; font-size: 14px; } .ts-empty small { color: var(--muted); font-size: 12.5px; line-height: 1.35; display: block; margin-top: 2px; }
+.ts-wide { width: 100%; min-height: 44px; margin-top: 6px; }
+.ts-card { background: linear-gradient(135deg, #1d4e80, #102a43 60%, #0c1f33); color: #fff; border-radius: 16px; padding: 12px; box-shadow: inset 0 0 0 1.5px rgba(244, 193, 93, .55), 0 8px 22px rgba(16, 42, 67, .25); margin-bottom: 6px; }
+.ts-top { display: flex; align-items: center; gap: 12px; }
+.ts-top b { display: block; font-size: 14.5px; } .ts-top small { display: block; opacity: .85; font-size: 12px; margin-top: 1px; }
+.ts-big { font-size: 28px; font-weight: 900; color: #f4c15d; font-variant-numeric: tabular-nums; min-width: 58px; }
+.ts-big.ts-wait { font-size: 26px; min-width: 0; }
+.ts-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 10px; }
+.ts-d { text-align: center; font-size: 11px; font-weight: 800; }
+.ts-d i { display: grid; place-items: center; width: 36px; height: 36px; margin: 4px auto 0; border-radius: 50%; background: conic-gradient(#31d487 var(--p), rgba(255, 255, 255, .16) 0); font-style: normal; }
+.ts-d i b { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: #102a43; font-size: 9.5px; letter-spacing: -.02em; }
+.ts-d.rest { opacity: .45; } .ts-d.now span { color: #f4c15d; } .ts-d.now i { box-shadow: 0 0 0 2px #f4c15d; }
+.ts-bars { display: flex; align-items: flex-end; gap: 8px; height: 66px; margin-top: 10px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.ts-bars div { flex: 1; text-align: center; font-size: 10.5px; opacity: .9; }
+.ts-bars em { display: block; font-style: normal; font-weight: 800; font-size: 10px; color: #f4c15d; }
+.ts-bars i { display: block; border-radius: 5px 5px 0 0; background: linear-gradient(#f4c15d, #d9a43b); margin: 2px 6px 3px; }
+.ts-ok { color: var(--success); font-weight: 900; font-size: 18px; margin-left: auto; }
+.ts-part { font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; margin-left: auto; }
+
+/* The editor, a full panel over the page; its sheets (z 200+) go above it. */
+.ts-full { position: fixed; inset: 0; z-index: 150; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.ts-full-in { max-width: 560px; margin: 0 auto; padding: 10px 14px 28px; }
+.ts-full-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ts-full-head h2 { margin: 0; font-size: 19px; }
+.ts-x { width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--panel2); color: var(--text); font-size: 16px; cursor: pointer; flex: 0 0 auto; }
+.ts-for { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 10px; background: var(--gold-bg); border-radius: 14px; padding: 8px 12px; margin-bottom: 12px; box-shadow: inset 0 0 0 1px rgba(244, 193, 93, .45); }
+.ts-sendto { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.ts-chip { display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 999px; background: var(--panel2); color: var(--text); padding: 4px 14px 4px 4px; font: inherit; font-size: 13px; font-weight: 700; min-height: 40px; cursor: pointer; }
+.ts-chip.on { background: #102a43; color: #fff; box-shadow: inset 0 0 0 2px var(--gold); }
+.ts-face { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--gold-bg); color: var(--text); font-weight: 900; font-size: 13px; }
+.ts-chip.on .ts-face { background: var(--gold); color: #102a43; }
+
+/* The student's Planner: the offer card, and "from your teacher". */
+.ts-offer { display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(135deg, #1d4e80, #102a43 60%, #0c1f33); color: #fff; border-radius: 18px; padding: 14px; margin-bottom: 14px; box-shadow: inset 0 0 0 2px var(--gold), 0 10px 26px rgba(16, 42, 67, .3); }
+.ts-offer-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(244, 193, 93, .2); font-size: 22px; flex: 0 0 auto; }
+.ts-offer b { display: block; font-size: 15px; line-height: 1.25; } .ts-offer small { display: block; opacity: .88; font-size: 12.5px; margin-top: 3px; line-height: 1.35; }
+.ts-offer-btns { display: flex; gap: 8px; margin-top: 10px; }
+.ts-offer-btns .btn { flex: 1; min-height: 42px; }
+.ts-offer-btns .btn:not(.primary) { background: rgba(255, 255, 255, .14); color: #fff; border-color: transparent; }
+.ts-from { display: inline-flex; align-items: center; gap: 6px; background: var(--gold-bg); border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 800; margin: 0 0 10px; box-shadow: inset 0 0 0 1px rgba(244, 193, 93, .45); }
+.ts-hero { box-shadow: inset 0 0 0 1.5px rgba(244, 193, 93, .55), 0 8px 22px rgba(16, 42, 67, .25); }

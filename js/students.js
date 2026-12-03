@@ -33,7 +33,13 @@ import {
   fetchReportsFor, joinGroup, fetchGroupsByIds,
   // Session 2: homework to the whole group, the grade table.
   countOpenHomework, assignHomeworkToMany, countDoneThisWeek, WEEK_MS,
+  // v296: training schedules.
+  fetchSchedulesIGave,
 } from './firebase.js';
+import { TeacherSchedule } from './teacher-schedule-ui.js';
+import { WeekPlan } from './week-plan-ui.js';
+import { cleanSchedule, weekStart, dayMinutes } from './week-plan.js';
+import { dayStr } from './review-schedule.js';
 import {
   $, esc, toast, modal, sheet, askConfirm, showScreen, activeScreen, shareCanvas,
   paintCapCounter, openAuthModal, openEloHistoryModal, segInit, segValue, buildLevelSeg,
@@ -248,7 +254,7 @@ export const Students = {
     this.homework = []; this.hwSeen = []; this.doneSeen = {}; this.hwGiven = {};
     this.hwDraft = {}; this.hwPos = {}; this.hwForm = {}; this.hwGone = new Set();
     this.finNew = []; this.finSeenAt = 0; this.finCheckAt = 0;
-    this.groups = []; this.groupSel = ''; this.myGroups = {};
+    this.groups = []; this.groupSel = ''; this.myGroups = {}; this.scheds = {};
     if (this.hwRun) this.hwDrop();
     this.loaded = false; this.failed = false; this.cachedAt = 0; this.practiceS = 0;
     if (uid) await this.readCache();
@@ -356,6 +362,8 @@ export const Students = {
     // New homework is how a student finds out at all (no notifications on the
     // free plan) — about one read per homework, only with a teacher.
     if (this.hasTeacher()) await this.loadMyHomework();
+    // v296: a schedule a teacher prepared (or changed) — one query.
+    if (this.hasTeacher()) WeekPlan.syncTeacher({ force: true }).catch(() => {});
     await this.fillPeople(links.map(l => l.teacherUid));
     await this.writeCache({ inviteCheckAt: Date.now() });
     this.paintDot();
@@ -473,6 +481,8 @@ export const Students = {
       // every group at once.)
       const active = asTeacher.filter(l => l.status === 'active').map(l => l.studentUid);
       const reports = active.length ? await fetchReportsFor(active) : {};
+      // v296: the schedules I gave, for the % on each row (one query).
+      const scheds = active.length ? await fetchSchedulesIGave().catch(() => this.scheds || {}) : {};
       await this.refreshMyGroups(asStudent);
       if (this.uid !== uid) return;
       this.groups = plain(groups).sort((a, b) => a.name.localeCompare(b.name));
@@ -485,6 +495,7 @@ export const Students = {
       // that teacher): stop, rather than keep writing to a missing document.
       if (this.hwRun && !this.homework.some(h => h.id === this.hwRun.id)) this.hwDrop();
       this.reports = plain(reports);
+      this.scheds = plain(scheds);
       this.people = {};
       await this.fillPeople([...asTeacher.map(l => l.studentUid), ...asStudent.map(l => l.teacherUid)]);
       this.cachedAt = Date.now();
@@ -1315,6 +1326,8 @@ export const Students = {
     } else {
       const bits = [`🔥 ${r.streakCount || 0}`, `⏱ ${this.fmtMin(sumActive(r.activeTime, 7).total)}`];
       if (r.hwOpen || r.hwDone) bits.push(`📘 ${r.hwDone || 0}/${(r.hwOpen || 0) + (r.hwDone || 0)}`);
+      const sc = this.schedPct(p.uid);
+      if (sc) bits.push(`🗓️ ${sc}`);
       sub = bits.join(' · ');
       const d = this.weekChange(r.puzzleEloHistory, r.puzzleElo);
       const delta = d == null || d === 0 ? ''
@@ -1335,6 +1348,20 @@ export const Students = {
       card.onkeydown = e => { if (e.key === 'Enter' && e.target === card) this.openPage(p, r); };
     }
     return card;
+  },
+
+  // v296: "71%" of this week's schedule, "—" not followed yet, '' none.
+  schedPct(uid) {
+    const x = this.scheds?.[uid];
+    if (!x) return '';
+    if (!x.following) return t('ts_row_wait');
+    const sch = cleanSchedule(x.blocks), total = [0, 1, 2, 3, 4, 5, 6].reduce((a, i) => a + dayMinutes(sch[i]), 0);
+    const e = x.progress?.[weekStart(dayStr())];
+    return total ? `${Math.round(Math.min(e?.done || 0, total) / total * 100)}%` : '';
+  },
+  async refreshScheds() {
+    try { this.scheds = plain(await fetchSchedulesIGave()); } catch { return; }
+    if (activeScreen === 'students') this.renderStudents();
   },
 
   // "42 min" / "1 h 05 min".
@@ -1393,6 +1420,7 @@ export const Students = {
       // also clears the "finished since last time" dot for this student.
       if (!self) {
         box.append(this.pageHead('hw_title', 'hw_title_hint'), this.teacherHwBlock(p, r, close, assign));
+        box.append(this.pageHead('ts_title', 'ts_hint'), TeacherSchedule.section(p, this));
         if ((r.hwDone || 0) !== (this.doneSeen[p.uid] || 0)) {
           this.doneSeen[p.uid] = r.hwDone || 0;
           this.writeCache();

@@ -11,7 +11,8 @@ import { buildTree, movesAt, isWeak, START } from './opening-tree.js';
 import { Chess } from '../vendor/chess.js';
 import { blindSanLocal } from './blind-list.js';
 import { dueItems, dayStr } from './review-schedule.js';
-import { GOALS, MINUTES, buildPlan, note, progress, isDone, weekStart, dayIndex, buildCustomPlan, scheduleFromPlan, addMinutes, hours, nowOrNext, fmtDur } from './week-plan.js';
+import { GOALS, MINUTES, buildPlan, note, progress, isDone, weekStart, dayIndex, buildCustomPlan, scheduleFromPlan, addMinutes, hours, nowOrNext, fmtDur, cleanSchedule, weekEntry, mergeProgress, dayMinutes } from './week-plan.js';
+import { fetchMySchedules, saveMySchedule } from './firebase.js';
 import { Schedule, currentKind, topicName, detailOf } from './week-schedule-ui.js';
 
 const KEY = 'weekPlan';
@@ -38,6 +39,7 @@ export const WeekPlan = {
     const finished = addMinutes(s.plan, dayIndex(dayStr()), kind, min);
     await this.save();
     if (finished) toast(`✓ ${t('sch_block_done')}: ${topicName(finished.kind)}`, 3000);
+    this.pushProgress(!!finished);
     if (finished || !$('screen-plan').classList.contains('hidden')) { this.paintHome(); if (!$('screen-plan').classList.contains('hidden') && !this.editing) this.render(); }
   },
 
@@ -47,6 +49,7 @@ export const WeekPlan = {
     if (!x) return;
     if (isDone(x)) { x.done = x.auto || 0; x.manual = false; } else { x.auto = x.done; x.done = x.n; x.manual = true; }
     await this.save();
+    this.pushProgress(true);
     this.paintHome(); this.render();
   },
 
@@ -62,7 +65,7 @@ export const WeekPlan = {
     if (!s.settings) return s;
     const today = dayStr(), monday = weekStart(today);
     if (s.plan?.week === monday) return s;
-    if (s.settings.mode === 'custom') { s.plan = buildCustomPlan(s.settings.schedule, monday); await this.save(); return s; }
+    if (s.settings.mode === 'custom' || s.settings.mode === 'teacher') { s.plan = buildCustomPlan(s.settings.schedule, monday); await this.save(); return s; }
     const last = s.plan ? progress(s.plan) : null;
     s.plan = buildPlan(s.settings, await this.facts(last && last.total ? last.done / last.total : null), monday);
     await this.save();
@@ -164,6 +167,130 @@ export const WeekPlan = {
     this.editing = false;
     const s = await this.ensureWeek();
     if (!s.settings) this.setup(); else this.render();
+    // A teacher's schedule: offered, changed or withdrawn since last time.
+    if (await this.syncTeacher() && !this.editing && !$('screen-plan').classList.contains('hidden')) {
+      if (this.state.settings) this.render(); else this.setup();
+    }
+    this.pushProgress(false);
+  },
+
+  // ── a teacher's schedule (v296) ──
+  // settings.mode 'teacher': settings.schedule is the teacher's week, cleaned;
+  // settings.teacher {uid, name, updatedMs, progress}; settings.prev = the plan
+  // the student had, for "Volver a mi plan". state.offer = a schedule waiting
+  // for "Seguirlo"; state.offerSeen {teacherUid: updatedMs} = "Ahora no".
+  // One query (fetchMySchedules), at most every 2 minutes. → true if changed.
+  async syncTeacher({ force = false } = {}) {
+    const s = await this.load();
+    if (!force && Date.now() - (this.syncedAt || 0) < 120000) return false;
+    this.syncedAt = Date.now();
+    let list;
+    try { list = await fetchMySchedules(); } catch { return false; }
+    const ms = d => (d.updatedAt && typeof d.updatedAt.toMillis === 'function' ? d.updatedAt.toMillis() : 0);
+    const st = s.settings, mine = st?.mode === 'teacher' ? st.teacher : null;
+    let changed = false;
+    if (mine) {
+      const doc = list.find(d => d.teacherUid === mine.uid);
+      if (!doc) { await this.leave({ gone: true }); return true; }
+      if (ms(doc) !== mine.updatedMs) {
+        mine.updatedMs = ms(doc); mine.name = doc.teacherName || mine.name;
+        this.applySchedule(cleanSchedule(doc.blocks), { ...st });
+        toast(t('ts_changed').replace('{n}', mine.name), 3500);
+        changed = true;
+      }
+    }
+    const seen = s.offerSeen || {};
+    const offer = list.filter(d => d.teacherUid !== mine?.uid && seen[d.teacherUid] !== ms(d) && Object.keys(cleanSchedule(d.blocks)).length)
+      .sort((a, b) => ms(b) - ms(a))[0];
+    const next = offer ? { teacherUid: offer.teacherUid, name: offer.teacherName || '', blocks: cleanSchedule(offer.blocks), updatedMs: ms(offer) } : null;
+    if (JSON.stringify(next) !== JSON.stringify(s.offer || null)) { s.offer = next; changed = true; }
+    if (changed) { await this.save(); this.paintHome(); }
+    return changed;
+  },
+
+  // The week from today on, with this schedule; days gone stay as they were,
+  // and today keeps the time already studied on a block that is still there.
+  applySchedule(schedule, settings) {
+    const s = this.state;
+    const today = dayStr(), monday = weekStart(today), now = dayIndex(today);
+    const fresh = buildCustomPlan(schedule, monday);
+    const old = s.plan?.week === monday ? s.plan : null;
+    const tasks = {};
+    if (old) for (const [i, list] of Object.entries(old.tasks)) if (+i < now) tasks[i] = list;
+    for (const [i, list] of Object.entries(fresh.tasks)) if (+i >= now) tasks[i] = list;
+    for (const x of tasks[now] || []) { const was = old?.tasks[now]?.find(y => y.block === x.block && y.kind === x.kind); if (was) { x.done = Math.min(was.done, x.n); x.manual = was.manual; } }
+    s.settings = { ...settings, schedule };
+    s.plan = { ...fresh, days: Object.keys(tasks).map(Number), tasks };
+  },
+
+  async follow() {
+    const s = this.state, o = s.offer;
+    if (!o) return;
+    const st = s.settings;
+    const old = st?.mode === 'teacher' ? st.teacher : null;
+    const prev = st?.mode === 'teacher' ? st.prev : st;
+    this.applySchedule(o.blocks, { mode: 'teacher', teacher: { uid: o.teacherUid, name: o.name, updatedMs: o.updatedMs, progress: {} }, prev: prev || null });
+    s.offer = null;
+    await this.save();
+    this.paintHome(); this.render();
+    toast(t('ts_following').replace('{n}', o.name), 3000);
+    if (old) saveMySchedule(old.uid, { following: false }).catch(() => {});
+    saveMySchedule(o.teacherUid, { following: true, followSince: dayStr() }).catch(() => {});
+    this.pushProgress(true);
+  },
+
+  async notNow() {
+    const s = this.state, o = s.offer;
+    if (!o) return;
+    s.offerSeen = { ...(s.offerSeen || {}), [o.teacherUid]: o.updatedMs };
+    s.offer = null;
+    await this.save();
+    if (s.settings) this.render(); else this.setup();
+  },
+
+  // "Volver a mi plan" — or the teacher withdrew it (`gone`): the plan kept.
+  async leave({ gone = false } = {}) {
+    const s = this.state, st = s.settings;
+    if (st?.mode !== 'teacher') return;
+    const tch = st.teacher;
+    s.settings = st.prev || null;
+    s.plan = null;
+    // Seen: the same schedule is not offered again until the teacher changes it.
+    s.offerSeen = { ...(s.offerSeen || {}), [tch.uid]: tch.updatedMs };
+    await this.save();
+    await this.ensureWeek();
+    this.paintHome();
+    toast(t(gone ? 'ts_gone' : 'ts_left').replace('{n}', tch.name), 3500);
+    if (!gone) saveMySchedule(tch.uid, { following: false }).catch(() => {});
+    if (!$('screen-plan').classList.contains('hidden')) { if (s.settings) this.render(); else this.setup(); }
+  },
+
+  // What the teacher sees: this week's minutes, at most every 5 minutes
+  // (`now` = a block was finished or ticked: at once).
+  async pushProgress(now) {
+    const st = this.state?.settings;
+    if (st?.mode !== 'teacher' || !this.state.plan) return;
+    if (!now && Date.now() - (this.pushedAt || 0) < 300000) return;
+    this.pushedAt = Date.now();
+    const tch = st.teacher;
+    tch.progress = mergeProgress(tch.progress, this.state.plan.week, weekEntry(this.state.plan));
+    await this.save();
+    saveMySchedule(tch.uid, { progress: tch.progress }).catch(() => {});
+  },
+
+  // The gold card on top: a teacher prepared a schedule.
+  paintOffer() {
+    const o = this.state?.offer, body = $('plan-body');
+    if (!o || !body || body.querySelector('.ts-offer')) return;
+    const days = Object.keys(o.blocks).length, min = Object.values(o.blocks).reduce((a, l) => a + dayMinutes(l), 0);
+    const el = document.createElement('div');
+    el.className = 'ts-offer';
+    el.innerHTML = `<span class="ts-offer-ic" aria-hidden="true">🎓</span><div><b>${esc(t('ts_offer').replace('{n}', o.name))}</b>`
+      + `<small>${esc(t('ts_offer_sub').replace('{h}', fmtDur(min)).replace('{d}', days))}</small>`
+      + `<div class="ts-offer-btns"><button class="btn primary" id="ts-follow">${esc(t('ts_follow'))}</button><button class="btn" id="ts-see">${esc(t('ts_see'))}</button></div></div>`;
+    body.prepend(el);
+    $('ts-follow').onclick = () => this.follow();
+    $('ts-see').onclick = () => Schedule.preview(o, { follow: () => this.follow(), later: () => this.notNow() });
   },
 
   setup(mode = null) {
@@ -171,7 +298,7 @@ export const WeekPlan = {
     this.editing = true;
     this.draft = {
       goal: st?.goal || 'elo', days: [...(st?.days || [0, 1, 3, 5, 6])], minutes: st?.minutes || 20,
-      mode: mode || st?.mode || 'kael',
+      mode: mode || (st?.mode === 'teacher' ? 'kael' : st?.mode) || 'kael',
       schedule: JSON.parse(JSON.stringify(st?.schedule || {})),
       sel: dayIndex(dayStr()),
     };
@@ -200,6 +327,7 @@ export const WeekPlan = {
       wire();
       $('pl-cancel')?.addEventListener('click', () => { this.editing = false; this.render(); });
       $('pl-make').onclick = () => this.make();
+      this.paintOffer();
       return;
     }
     const chip = (v, on, label) => `<button class="pl-chip${on ? ' on' : ''}" data-v="${v}">${esc(label)}</button>`;
@@ -225,6 +353,7 @@ export const WeekPlan = {
     };
     $('pl-cancel')?.addEventListener('click', () => { this.editing = false; this.render(); });
     $('pl-make').onclick = () => this.make();
+    this.paintOffer();
   },
 
   // Made (or changed) mid-week: from today on; the days gone stay as they were.
@@ -235,14 +364,7 @@ export const WeekPlan = {
     if (d.mode === 'custom') {
       // From today on; the days gone stay as they were, and today keeps the
       // time already studied on a block that is still there.
-      const fresh = buildCustomPlan(d.schedule, monday);
-      const old = s.plan?.week === monday ? s.plan : null;
-      const tasks = {};
-      if (old) for (const [i, list] of Object.entries(old.tasks)) if (+i < now) tasks[i] = list;
-      for (const [i, list] of Object.entries(fresh.tasks)) if (+i >= now) tasks[i] = list;
-      for (const x of tasks[now] || []) { const was = old?.tasks[now]?.find(y => y.block === x.block && y.kind === x.kind); if (was) { x.done = Math.min(was.done, x.n); x.manual = was.manual; } }
-      s.settings = { mode: 'custom', schedule: d.schedule, goal: d.goal, days: d.days, minutes: d.minutes };
-      s.plan = { ...fresh, days: Object.keys(tasks).map(Number), tasks };
+      this.applySchedule(d.schedule, { mode: 'custom', goal: d.goal, days: d.days, minutes: d.minutes });
       await this.save();
       this.paintHome(); this.render();
       return;
@@ -262,7 +384,7 @@ export const WeekPlan = {
     const s = await this.ensureWeek();
     if (!s.plan) { this.setup(); return; }
     this.editing = false;
-    if (s.plan.mode === 'custom') { Schedule.renderWeek(this, s.plan, dayIndex(dayStr())); return; }
+    if (s.plan.mode === 'custom') { Schedule.renderWeek(this, s.plan, dayIndex(dayStr())); this.paintOffer(); return; }
     const plan = s.plan, today = dayStr(), now = dayIndex(today);
     // Nothing to review today: the review task of today is done by itself.
     const due = dueItems(Puzzles.loaded ? Puzzles.mistakes : await db.kvGet('puzzleMistakes', []), today).length
@@ -310,6 +432,7 @@ export const WeekPlan = {
     body.innerHTML = h;
     $('pl-edit').onclick = () => this.setup();
     $('pl-custom').onclick = () => this.customise();
+    this.paintOffer();
     body.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => this.go(plan.tasks[now].find(x => x.id === b.dataset.go)); });
   },
 

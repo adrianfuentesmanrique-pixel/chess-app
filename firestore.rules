@@ -1321,6 +1321,85 @@ service cloud.firestore {
                     || getAfter(coachingPath(resource.data.teacherUid + '_' + me())).data.status != 'active')));
     }
 
+    // ═══════════════════ Training schedules (v296) ═══════════════════
+    //   schedules/{teacherUid}_{studentUid}   the week a teacher prepared for
+    //   one student (the coaching link's own id: one per pair). The TEACHER
+    //   writes the week (blocks, teacherName, updatedAt); the STUDENT's app
+    //   writes only whether they follow it and how far they got (following,
+    //   followSince, progress, progressAt). Both read it.
+    //
+    // blocks: {'0'..'6': [block]} — at most 7 days of at most 12 blocks.
+    // A block's own fields are NOT checked here (rules have no loops): the
+    // app cleans every block it reads (cleanSchedule in js/week-plan.js),
+    // and the document can only ever reach the two people of the pair.
+    // progress: {weekMonday: {...}} — self-reported like homework progress,
+    // at most 6 weeks kept.
+    function schedBlocksOk(b) {
+      return b is map && b.keys().hasOnly(['0', '1', '2', '3', '4', '5', '6'])
+        && b.get('0', []) is list && b.get('0', []).size() <= 12
+        && b.get('1', []) is list && b.get('1', []).size() <= 12
+        && b.get('2', []) is list && b.get('2', []).size() <= 12
+        && b.get('3', []) is list && b.get('3', []).size() <= 12
+        && b.get('4', []) is list && b.get('4', []).size() <= 12
+        && b.get('5', []) is list && b.get('5', []).size() <= 12
+        && b.get('6', []) is list && b.get('6', []).size() <= 12;
+    }
+    match /schedules/{pairId} {
+      // A missing document of my own pair may be looked up (the app checks
+      // before writing); a uid is [A-Za-z0-9], so the patterns are exact.
+      allow read: if signedIn()
+        && ((resource != null
+             && (resource.data.get('teacherUid', '') == me()
+                 || resource.data.get('studentUid', '') == me()))
+            || (resource == null
+                && (pairId.matches(me() + '_[A-Za-z0-9]+') || pairId.matches('[A-Za-z0-9]+_' + me()))));
+
+      // The teacher, for a student who accepts them right now. It starts not
+      // followed and with no progress.
+      allow create: if signedIn()
+        && after().keys().hasOnly(['teacherUid', 'studentUid', 'teacherName', 'blocks', 'updatedAt', 'following', 'progress'])
+        && after().keys().hasAll(['teacherUid', 'studentUid', 'teacherName', 'blocks', 'updatedAt', 'following', 'progress'])
+        && after().teacherUid == me()
+        && after().studentUid is string && after().studentUid != me()
+        && pairId == me() + '_' + after().studentUid
+        && get(coachingPath(pairId)).data.status == 'active'
+        && after().teacherName is string && after().teacherName.size() <= 60
+        && schedBlocksOk(after().blocks)
+        && after().following == false
+        && after().progress is map && after().progress.size() == 0
+        && after().updatedAt == request.time;
+
+      // The teacher changes the week (never the student's progress); the
+      // student moves only their own fields. Both only while the link is active.
+      allow update: if signedIn()
+        && get(coachingPath(pairId)).data.status == 'active'
+        && ((resource.data.teacherUid == me()
+             && after().diff(resource.data).affectedKeys().hasOnly(['blocks', 'teacherName', 'updatedAt'])
+             && schedBlocksOk(after().blocks)
+             && after().teacherName is string && after().teacherName.size() <= 60
+             && after().updatedAt == request.time)
+          || (resource.data.studentUid == me()
+             && after().diff(resource.data).affectedKeys().hasOnly(['following', 'followSince', 'progress', 'progressAt'])
+             && after().following is bool
+             && (!('followSince' in after())
+                 || (after().followSince is string && after().followSince.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+             && after().progress is map && after().progress.size() <= 6
+             && after().progressAt == request.time));
+
+      // The teacher, always. The student once the link is no longer active
+      // (in the same batch that ends it — existsAfter() first, as /homework).
+      // A MISSING one of my own pair may be "deleted" too, so the batches that
+      // remove a student or end a link need not look it up first.
+      allow delete: if signedIn()
+        && ((resource == null
+             && (pairId.matches(me() + '_[A-Za-z0-9]+') || pairId.matches('[A-Za-z0-9]+_' + me())))
+          || (resource != null
+            && (resource.data.teacherUid == me()
+                || (resource.data.studentUid == me()
+                    && (!existsAfter(coachingPath(resource.data.teacherUid + '_' + me()))
+                        || getAfter(coachingPath(resource.data.teacherUid + '_' + me())).data.status != 'active')))));
+    }
+
     // ═════════════════════════ Simul ═════════════════════════
     // A teacher plays several students at once: the app's first game of chess
     // between two people. ONE document per teacher–student pair,

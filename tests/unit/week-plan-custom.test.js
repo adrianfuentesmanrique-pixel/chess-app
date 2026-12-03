@@ -47,3 +47,23 @@ test("Kael's plan can be turned into a schedule to change", () => {
   assert.ok(s[0].some(x => x.theme === 'pin'));
   assert.equal(sortBlocks([{ start: null }, { start: '10:00' }])[0].start, '10:00');
 });
+
+import { cleanSchedule, weekEntry, mergeProgress, pctOf } from '../../js/week-plan.js';
+test('a teacher schedule from the server is cleaned', () => {
+  const s = cleanSchedule({ 0: [{ id: 'a1', kind: 'endgame', min: 120, start: '08:00', evil: 1 }, { kind: 'hack', min: 30 }, { id: 'x', kind: 'book', min: 45, start: '25:00', book: { id: 9, title: 'Mi sistema' } }],
+    2: 'no', 7: [{ kind: 'play', min: 30 }], 5: [{ id: 'b', kind: 'opening', min: 9999 }] });
+  assert.deepEqual(Object.keys(s), ['0']);
+  assert.deepEqual(s[0][0], { id: 'a1', kind: 'endgame', min: 120, start: '08:00' });
+  assert.deepEqual(s[0][1], { id: 'x', kind: 'book', min: 45, start: null, book: { title: 'Mi sistema' } });
+});
+test('the week entry the teacher sees, and the 6 weeks kept', () => {
+  const plan = buildCustomPlan({ 1: [{ id: 'a', kind: 'puzzles', min: 60, start: null }], 3: [{ id: 'b', kind: 'endgame', min: 30, start: '08:00' }] }, '2026-11-30');
+  addMinutes(plan, 1, 'puzzles', 45);
+  const e = weekEntry(plan);
+  assert.equal(e.done, 45); assert.equal(e.total, 90);
+  assert.deepEqual(e.m, { '1|a': 45 }); assert.equal(e.days[1], 45); assert.equal(e.tot[3], 30);
+  assert.equal(pctOf(e), 50);
+  let p = {};
+  for (let i = 1; i <= 8; i++) p = mergeProgress(p, `2026-10-0${i}`, { done: i });
+  assert.deepEqual(Object.keys(p), ['2026-10-03', '2026-10-04', '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08']);
+});

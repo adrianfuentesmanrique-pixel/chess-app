@@ -195,3 +195,51 @@ export function nowOrNext(list, hhmm) {
   const next = open.find(x => x.start && toMin(x.start) > t) || open.find(x => !x.start);
   return next ? { block: next, now: false } : null;
 }
+
+// ── A teacher's schedule (v296) ─────────────────────────────────────────────
+// schedules/{teacher}_{student} in Firestore (js/firebase.js). The rules only
+// bound the days and the number of blocks, so every block read from there is
+// cleaned here: unknown fields dropped, bad ones out. A book is a title only
+// (the teacher's books are not on the student's phone).
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
+export function cleanBlock(b) {
+  if (!b || typeof b !== 'object' || !TOPICS.some(x => x.kind === b.kind)) return null;
+  const min = Math.round(+b.min);
+  if (!Number.isFinite(min) || min < 5 || min > 960) return null;
+  const out = { id: /^[A-Za-z0-9]{1,20}$/.test(b.id) ? b.id : Math.random().toString(36).slice(2, 9), kind: b.kind, min, start: HHMM.test(b.start) ? b.start : null };
+  const theme = str(b.theme, 40); if (theme && b.kind === 'puzzles') out.theme = theme;
+  if (b.kind === 'opening' && b.line && Number.isInteger(b.line.o) && Number.isInteger(b.line.l) && str(b.line.name, 120)) out.line = { o: b.line.o, l: b.line.l, name: str(b.line.name, 120) };
+  const book = str(b.book?.title, 80); if (book && b.kind === 'book') out.book = { title: book };
+  const note = str(b.note, 60); if (note) out.note = note;
+  return out;
+}
+export function cleanSchedule(blocks) {
+  const out = {};
+  for (let d = 0; d < 7; d++) {
+    const list = Array.isArray(blocks?.[d]) ? blocks[d].slice(0, 12).map(cleanBlock).filter(Boolean) : [];
+    if (list.length) out[d] = list;
+  }
+  return out;
+}
+// What the teacher sees of a week: minutes done and planned, per day and per
+// block ('day|blockId' → minutes). Whole minutes.
+export function weekEntry(plan) {
+  const e = { done: 0, total: 0, days: [0, 0, 0, 0, 0, 0, 0], tot: [0, 0, 0, 0, 0, 0, 0], m: {} };
+  for (const [d, list] of Object.entries(plan?.tasks || {})) {
+    for (const x of list) {
+      const got = Math.round(Math.min(x.done, x.n));
+      e.days[d] += got; e.tot[d] += x.min;
+      if (got > 0) e.m[`${d}|${x.block}`] = got;
+    }
+  }
+  e.done = e.days.reduce((a, b) => a + b, 0); e.total = e.tot.reduce((a, b) => a + b, 0);
+  return e;
+}
+// The progress map, this week's entry put in, the 6 newest weeks kept.
+export function mergeProgress(progress, monday, entry) {
+  const all = { ...(progress || {}), [monday]: entry };
+  return Object.fromEntries(Object.keys(all).sort().slice(-6).map(k => [k, all[k]]));
+}
+const pctOf = e => (e?.total ? Math.round(e.done / e.total * 100) : 0);
+export { pctOf };

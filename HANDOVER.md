@@ -9,6 +9,23 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v296: TEACHER SCHEDULES (Adrian, 2026-12-02).** A teacher prepares a student's training week
+  in the Class tab and follows it. Firestore schedules/{teacherUid}_{studentUid} (rules block
+  "Training schedules", tests/rules/schedules.test.js): the teacher writes blocks/teacherName,
+  the student's app only following/followSince/progress {weekMonday: {done,total,days[7],tot[7],
+  m{'day|blockId':min}}} (≤ 6 weeks). Teacher UI js/teacher-schedule-ui.js: a section on the
+  student's page (openPage) — "Crear horario" or the card (%, 7 day rings, last 4 weeks, today's
+  blocks ✓) — and the editor on a full panel (Mi horario's Schedule.paintEditor, wp.forStudent: a
+  book is a typed title), "Enviar también a" other active students or a whole group (its active
+  links). Class rows show "🗓️ 71%" / "sin empezar" (fetchSchedulesIGave, one query in load()).
+  Student side js/week-plan-ui.js: syncTeacher (fetchMySchedules, ≤ every 2 min; on Planner open
+  and in Students.bootCheck) → state.offer, the gold card "Seguirlo / Ver antes"; follow() keeps
+  the old plan in settings.prev, mode 'teacher' (read-only week, "Volver a mi plan" = leave());
+  a teacher's change re-applies keeping today's minutes; a withdrawn one returns to prev.
+  pushProgress: on tick/finish at once, else ≤ every 5 min. Removing a student, ending a link,
+  deleting a group, unfriending and deleting an account delete the schedule too (a MISSING
+  schedule of one's own pair may be deleted, so batches need not look first). Cleaned on read:
+  cleanSchedule in js/week-plan.js. Reminders at a block's hour: still not built.
 - **v295: THE PLANNER TAB + "MI HORARIO" (Adrian, 2026-12-02).** Menu: "Planificador" 2nd under
   Entrenar y estudiar (#tabbar button[data-screen=plan], MENU_AREA plan:'plan'; showScreen('plan') →
   WeekPlan.onEnter). Setup has two cards: Plan de Kael (as before) | Mi horario. Mi horario
