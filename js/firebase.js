@@ -63,7 +63,7 @@ const SYNCED_KEYS = [
   // The streak and mission icons already congratulated (js/avatars.js).
   'avatarsCelebrated',
   // Challenges (js/challenges.js): what was won, the banner, the season's best.
-  'chDone', 'bannerId', 'chSeasonBest', 'chPlanWeeks', 'chAnalyzed',
+  'chDone', 'bannerId', 'chSeasonBest', 'chPlanWeeks', 'chAnalyzed', 'chCelebrated',
   // Streak restores (js/rescue.js): the month's count goes with the account so
   // a second phone cannot hand out two more; the flame run that broke too.
   'streakRestores', 'streakLost',

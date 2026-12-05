@@ -11,6 +11,7 @@ import { Report } from './report-ui.js';
 // v289: the weekly plan; WeekPlan.note() ticks its tasks from each mode.
 import { WeekPlan } from './week-plan-ui.js';
 import { Challenges } from './challenges.js';
+import { activeSeason, daysLeft } from './challenge-rules.js';
 // v290: "Adivina la jugada" with classic games (from Puzzles).
 import { Guess } from './guess-move-ui.js';
 import * as db from './db.js';
@@ -1569,7 +1570,10 @@ export const Home = {
   async drawNew() {
     // A teacher is anyone with a class group or a student (js/students.js).
     const teacher = !!(Students.asTeacher?.length || Students.groups?.length);
-    const list = pickNews(NEWS, { teacher });
+    const today = todayStr(), season = activeSeason(today);
+    const list = pickNews(NEWS, { teacher, season });
+    // A season card says how many days are left (its own text key holds {d}).
+    const text = f => t(`news_${f.id}_text`).replace('{d}', f.season ? daysLeft(f.season, today) : '');
     const ids = list.map(f => f.id).join();
     const card = $('home-new');
     card.classList.toggle('hidden', !list.length);
@@ -1580,12 +1584,12 @@ export const Home = {
       this.newsAt = Math.min(this.newsAt, list.length - 1);
       $('home-new-track').innerHTML = list.map((f, i) =>
         `<button class="news-card" type="button" data-i="${i}" role="group" aria-label="${i + 1} / ${list.length}: ${esc(t(`news_${f.id}_title`))}">` +
-        `<span class="news-img"><img src="icons/news/${f.id}.webp" alt="" decoding="async">` +
+        `<span class="news-img"><img src="${f.img || `icons/news/${f.id}.webp`}" alt="" decoding="async">` +
         (f.sample ? `<span class="news-sample">${esc(t('news_sample'))}</span>` : '') + `</span>` +
         `<span class="news-body"><span class="news-tag hue-${f.hue}">${esc(t(f.tag))}</span>` +
         `<span class="news-cta hue-${f.hue}">${esc(t(`news_${f.id}_btn`))} →</span>` +
         `<b class="news-title">${esc(t(`news_${f.id}_title`))}</b>` +
-        `<span class="news-text">${esc(t(`news_${f.id}_text`))}</span></span>` +
+        `<span class="news-text">${esc(text(f))}</span></span>` +
         `<span class="news-timer"><i class="hue-${f.hue}"></i></span></button>`).join('');
       $('home-new-dots').innerHTML = list.map((f, i) =>
         `<button class="home-new-dot" type="button" data-i="${i}" aria-label="${esc(t(`news_${f.id}_title`))}"></button>`).join('');
@@ -1648,6 +1652,7 @@ export const Home = {
       db.kvGet('puzzleMistakes', []).then(m => { if (m?.length) Puzzles.startReview(); else { showScreen('puzzles'); toast(t('news_review_none'), 4000); } });
     }
     else if (f.id === 'teachers') showScreen('students');
+    else if (f.id === 'challenges' || f.season) showScreen('challenges');
   },
 
   // ── "Tu entrenamiento": homework, book, game ──
@@ -9955,6 +9960,7 @@ async function main() {
     else setTimeout(() => Avatars.thankTester().catch(e => console.error('[tester]', e)), 800);
     // The account's best streak can bring icons this phone never congratulated.
     setTimeout(() => Avatars.catchUpCelebrations(), 2500);
+    setTimeout(() => Challenges.check(), 3500);
     // A run that missed one day: offer a restore (js/rescue.js), once a day.
     setTimeout(() => Rescue.offer().catch(e => console.error('[rescue]', e)), 2000);
     // A message the team left on this account (js/account-notice.js), once.

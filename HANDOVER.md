@@ -9,6 +9,15 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v301: UNLOCK BUBBLES, PINNED LIBRARY FILTERS, SEASON IN THE CAROUSEL (Adrian, 2026-12-05).**
+  js/tip.js showTip(anchor, {kicker,title,text,img}): tapping a trophy (badgeHow in js/badges.js),
+  a Desafíos row, a locked banner tile or a locked challenge icon in the icon picker
+  (Challenges.tipFor) explains how to unlock it. Biblioteca: search + side + first move in .lib-pin,
+  sticky under #trainer-views (--pin-top from a ResizeObserver), navy/gold segments. Carousel: NEWS
+  entries may carry `img` and `season` (pickNews filters by the running season; the text's {d} =
+  days left); cards season_invierno (banner as picture) and challenges (icons/news/challenges.webp,
+  composed from the banners and icons). Reward cards: Challenges.celebrateOwed shows every held
+  reward once per account (kv chCelebrated, synced), also on the opening after sign-in.
 - **v300: ALL THE REWARD ART (Adrian, 2026-12-05).** banners/gala, tormenta, biblioteca, campeon
   .webp (art: true) and 9 icons avatars/<id>.png (256 px, centre square of Adrian's 16:9 renders)
   in AVATAR_OPTIONS with `challenge: <chDone id>`: locked until won, "🏆 Desafío" label, the toast

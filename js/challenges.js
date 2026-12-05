@@ -11,6 +11,7 @@ import { t, getLang } from './i18n.js';
 import * as db from './db.js';
 import { $, esc, showScreen, toast } from './app.js';
 import { BadgeCard } from './badge-card.js';
+import { showTip } from './tip.js';
 import { ENDGAME_CATEGORIES } from './endgames-data.js';
 import { setAfterLog, LOG_KEY, dayStr } from './activity-log.js';
 import { weekEntry } from './week-plan.js';
@@ -24,6 +25,7 @@ const avg = m => { const v = Object.values(m || {}).filter(x => typeof x === 'nu
 const nf = n => n.toLocaleString(getLang() === 'en' ? 'en-US' : 'es-ES');
 
 let chain = Promise.resolve();
+const queued = new Set();   // cards waiting in BadgeCard's queue, this session
 
 export const Challenges = {
   async gather() {
@@ -50,20 +52,39 @@ export const Challenges = {
     chain = chain.then(async () => {
       const done = await db.kvGet('chDone', {});
       const { won } = evaluate(await this.gather(), done, dayStr());
-      if (!won.length) return;
-      const now = Date.now();
-      await db.kvSet('chDone', { ...done, ...Object.fromEntries(won.map(c => [c.id, now])) });
-      BadgeCard.enqueue(won.map(c => ({
-        id: 'ch_' + c.id, icon: c.emoji,
-        img: c.reward[0] === 'banner' ? bannerUrl(c.reward[1]) : ICON_ART.has(c.reward[1]) ? `avatars/${c.reward[1]}.png` : 'icons/logo-mark.png',
-        kicker: () => t('ch_won_kicker'),
-        label: () => t('ch_won').replace('{c}', t(`ch_${c.id}`)).replace('{r}', t('rw_' + c.reward[1])),
-        onTap: () => showScreen('challenges'),
-      })), 900);
-      if (!$('screen-challenges').classList.contains('hidden')) this.render();
-      this.paintHome();
+      if (won.length) {
+        const now = Date.now();
+        await db.kvSet('chDone', { ...done, ...Object.fromEntries(won.map(c => [c.id, now])) });
+        if (!$('screen-challenges').classList.contains('hidden')) this.render();
+        this.paintHome();
+      }
+      await this.celebrateOwed();
     }).catch(e => console.error('[challenges]', e));
     return chain;
+  },
+
+  // v301 (Adrian): every reward held gets its card once per account (kv
+  // chCelebrated, synced): the ones just won, the ones won before the cards
+  // were promised, and the ones another phone won, on the first opening
+  // after. Each is marked when its card is on screen, like the icons.
+  async celebrateOwed() {
+    if ($('modal-root')?.children.length || document.getElementById('tour-root')) { setTimeout(() => this.check(), 5000); return; }
+    const done = await db.kvGet('chDone', {}), seen = await db.kvGet('chCelebrated', []);
+    const list = Array.isArray(seen) ? seen : [];
+    const owed = CHALLENGES.filter(c => done[c.id] && !list.includes(c.id) && !queued.has(c.id));
+    if (!owed.length) return;
+    owed.forEach(c => queued.add(c.id));
+    BadgeCard.enqueue(owed.map(c => ({
+      id: 'ch_' + c.id, icon: c.emoji,
+      img: c.reward[0] === 'banner' ? bannerUrl(c.reward[1]) : ICON_ART.has(c.reward[1]) ? `avatars/${c.reward[1]}.png` : 'icons/logo-mark.png',
+      kicker: () => t('ch_won_kicker'),
+      label: () => t('ch_won').replace('{c}', t(`ch_${c.id}`)).replace('{r}', t('rw_' + c.reward[1])),
+      onShow: () => { chain = chain.then(async () => {
+        const l = await db.kvGet('chCelebrated', []), ids = Array.isArray(l) ? l : [];
+        if (!ids.includes(c.id)) await db.kvSet('chCelebrated', [...ids, c.id]);
+      }).catch(e => console.error('[challenges]', e)); },
+      onTap: () => showScreen('challenges'),
+    })), 900);
   },
 
   async noteRush3(score) {
@@ -147,8 +168,14 @@ export const Challenges = {
     const perm = `<h3 class="ch-sec">${esc(t('ch_permanent'))}</h3>` + rows.filter(r => !r.c.season).map(r => this.row(r)).join('');
     const past = gone.length ? `<h3 class="ch-sec">${esc(t('ch_past'))}</h3>` + gone.map(r => this.row(r)).join('') : '';
     body.innerHTML = hero + this.picker(own, bannerToShow(chosen, done)) + season + perm + past;
+    body.querySelectorAll('.ch-row').forEach(row => { row.onclick = () => this.tip(row, row.dataset.c, done); });
     body.querySelector('.ch-pick')?.addEventListener('click', async e => {
-      const b = e.target.closest('[data-b]'); if (!b || b.disabled) return;
+      const b = e.target.closest('[data-b]'); if (!b) return;
+      if (b.getAttribute('aria-disabled')) {
+        const c = CHALLENGES.find(x => x.reward[0] === 'banner' && x.reward[1] === b.dataset.b);
+        if (c) this.tip(b, c.id, done);
+        return;
+      }
       const id = b.dataset.b || null;
       await db.kvSet('bannerId', id);
       toast(t(id ? 'ch_banner_set' : 'ch_banner_off'), 2200);
@@ -158,7 +185,7 @@ export const Challenges = {
 
   // "Tu banner": none, plus every banner; the held and drawn ones can be chosen.
   picker(own, current) {
-    const cell = (id, label, html, can, sub) => `<button type="button" class="ch-bn${current === id || (!id && !current) ? ' on' : ''}" data-b="${id || ''}" ${can ? '' : 'disabled'} aria-pressed="${current === id}">`
+    const cell = (id, label, html, can, sub) => `<button type="button" class="ch-bn${current === id || (!id && !current) ? ' on' : ''}" data-b="${id || ''}" ${can ? '' : 'aria-disabled="true"'} aria-pressed="${current === id}">`
       + `${html}<span>${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
     const cells = [cell(null, t('ch_banner_none'), '<i class="ch-bn-art none"></i>', true)];
     for (const [id, b] of Object.entries(BANNERS)) {
@@ -170,6 +197,22 @@ export const Challenges = {
     return `<h3 class="ch-sec">${esc(t('ch_your_banner'))}</h3><p class="ch-hint">${esc(t('ch_banner_hint'))}</p><div class="ch-pick">${cells.join('')}</div>`;
   },
 
+  // The bubble: what to do, what it gives, and how it stands.
+  tip(anchor, id, done) {
+    const c = CHALLENGES.find(x => x.id === id); if (!c) return;
+    const [kind, rid] = c.reward, today = dayStr(), when = c.season ? (today > SEASONS[c.season].to ? 'gone' : 'open') : 'open';
+    const goal = t(`ch_${c.id}_goal`).replace('{n}', nf(c.target));
+    const rw = t(kind === 'banner' ? 'ch_rw_banner' : 'ch_rw_icon') + ': ' + t('rw_' + rid);
+    const state = done?.[c.id] ? t('ch_tip_won') : when === 'gone' ? t('ch_gone') : c.season ? t('ch_tip_until').replace('{d}', daysLeft(c.season, today)) : t('ch_tip_always');
+    showTip(anchor, {
+      kicker: t(done?.[c.id] ? 'how_got' : 'how_locked'), title: t(`ch_${c.id}`),
+      text: `${goal}. ${rw}. ${state}`,
+      img: kind === 'banner' ? bannerUrl(rid) : ICON_ART.has(rid) ? `avatars/${rid}.png` : null,
+    });
+  },
+
+  async tipFor(anchor, id) { this.tip(anchor, id, await db.kvGet('chDone', {})); },
+
   row(r) {
     const { c } = r, [kind, rid] = c.reward;
     const goal = t(`ch_${c.id}_goal`).replace('{n}', nf(c.target));
@@ -180,7 +223,7 @@ export const Challenges = {
       : ICON_ART.has(rid) ? `<img class="ch-rw-av" src="avatars/${rid}.png" alt="" width="34" height="34">` : '<i class="ch-rw-ic" aria-hidden="true">🖼️</i>';
     const rw = `<div class="ch-rw">${thumb}<span>${esc(t(kind === 'banner' ? 'ch_rw_banner' : 'ch_rw_icon'))}: <b>${esc(t('rw_' + rid))}</b>`
       + `${(kind === 'icon' ? !ICON_ART.has(rid) : !BANNERS[rid].art) ? ` · ${esc(t('ch_soon'))}` : ''}</span>${r.done ? '' : '<em aria-hidden="true">🔒</em>'}</div>`;
-    return `<div class="ch-row${r.done ? ' done' : ''}"><div class="ch-row-top"><span class="ch-emo" aria-hidden="true">${c.emoji}</span>`
+    return `<div class="ch-row${r.done ? ' done' : ''}" data-c="${c.id}" role="button" tabindex="0"><div class="ch-row-top"><span class="ch-emo" aria-hidden="true">${c.emoji}</span>`
       + `<div class="ch-txt"><b>${esc(t(`ch_${c.id}`))}</b><small>${esc(goal)}</small></div>${state}</div>`
       + `<div class="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.pct}"><i style="width:${r.done ? 100 : r.pct}%"></i></div>${rw}</div>`;
   },

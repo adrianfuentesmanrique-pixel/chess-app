@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v300';
+const CACHE = 'chess-training-center-v301';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -127,6 +127,7 @@ const ASSETS = [
   'js/teacher-schedule-ui.js',
   'js/challenges.js',
   'js/challenge-rules.js',
+  'js/tip.js',
   'js/elo.js',
   'js/calc-ui.js',
   'js/coord.js',
@@ -154,7 +155,7 @@ const ASSETS = [
   'js/new-features.js',
   'js/account-notice.js',
   'icons/news/guess.webp', 'icons/news/plan.webp', 'icons/news/tree.webp', 'icons/news/report.webp',
-  'icons/news/explain.webp', 'icons/news/spaced.webp', 'icons/news/silence.webp', 'icons/news/myproblems.webp',
+  'icons/news/explain.webp', 'icons/news/spaced.webp', 'icons/news/silence.webp', 'icons/news/myproblems.webp', 'icons/news/challenges.webp',
   'js/activity-rules.js',
   'js/friends.js',
   'js/masterclass.js',

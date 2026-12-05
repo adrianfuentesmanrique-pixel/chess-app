@@ -9,6 +9,7 @@ import { $, toast, modal, showScreen, Profile } from './app.js';
 import { Auth } from './firebase.js';
 import { streakAvatarOpen, rewardsOwed } from './wall-rules.js';
 import { BadgeCard } from './badge-card.js';
+import { Challenges } from './challenges.js';
 
 // The streak icons, in order: Profile's streak ladder shows them on its rungs.
 export const STREAK_AVATARS = () => AVATAR_OPTIONS.filter(o => o.streakDays);
@@ -191,7 +192,7 @@ export const Avatars = {
         if (!locked) onPick(opt.id);
         else if (opt.streakDays) toast(t('avatar_streak_toast').replace('{d}', opt.label[lang]));
         else if (opt.missionDays) toast(t('avatar_mission_toast').replace('{d}', opt.label[lang]));
-        else if (opt.challenge) toast(t('avatar_challenge_toast').replace('{c}', t('ch_' + opt.challenge)));
+        else if (opt.challenge) Challenges.tipFor(cell, opt.challenge);
         else toast(t(opt.tester ? 'avatar_tester_toast' : 'avatar_locked_toast'));
       };
       container.appendChild(cell);

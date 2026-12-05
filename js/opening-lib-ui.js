@@ -123,6 +123,9 @@ export const OpeningLib = {
     $('lib-resume-drop').onclick = () => { this.saved = null; db.kvSet('libStudy', null); this.renderResume(); };
     segInit($('trainer-views'), v => this.setView(v));
     segInit($('lib-side'), v => { this.side = v; this.renderList(); });
+    // v301: the pinned filters sit right under the pinned switch, whatever its height.
+    const bar = $('trainer-views'), pin = document.querySelector('.lib-pin');
+    if (bar && pin && window.ResizeObserver) new ResizeObserver(() => pin.style.setProperty('--pin-top', `${bar.offsetHeight - 10}px`)).observe(bar);
     // The first-move chips narrow the list and can be let go again.
     $('lib-first').addEventListener('click', e => {
       const b = e.target.closest('button');

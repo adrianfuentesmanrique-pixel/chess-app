@@ -17,6 +17,10 @@
 export const SLIDE_MS = 6000;   // how long each card stays before the next
 
 export const NEWS = [
+  // v301: the running season (only while it runs; its banner is the picture
+  // and the text counts the days left), then Desafíos itself.
+  { id: 'season_invierno', season: 'invierno', img: 'banners/invierno.webp', tag: 'news_tag_season', hue: 'blue' },
+  { id: 'challenges', tag: 'news_tag_new', hue: 'gold' },
   // v290: guess the move in classic games.
   { id: 'guess', tag: 'news_tag_puzzles', hue: 'blue' },
   // v289: the weekly training plan.
@@ -40,6 +44,7 @@ export const NEWS = [
 ];
 
 // Pure: the cards this player sees, in order.
-export function pickNews(news, { teacher = false } = {}) {
-  return news.filter(n => !n.teacherOnly || teacher);
+// `season` is the season running today (or null): a season's card shows only then.
+export function pickNews(news, { teacher = false, season = null } = {}) {
+  return news.filter(n => (!n.teacherOnly || teacher) && (!n.season || n.season === season));
 }

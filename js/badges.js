@@ -12,6 +12,7 @@ import { PUZZLES, PUZZLE_THEMES } from './puzzles.js';
 import { ENDGAME_CATEGORIES } from './endgames-data.js';
 import { LEVELS } from './engine.js';
 import { BadgeCard } from './badge-card.js';
+import { showTip } from './tip.js';
 import { $, esc, activeScreen } from './app.js';
 
 // ═════════════════════ ACHIEVEMENTS / BADGES ═════════════════════
@@ -97,6 +98,26 @@ export function badgeLabel(def) {
   return def.label ? def.label(getLang()) : def.name[getLang()];
 }
 
+// How a trophy is won, in a sentence (v301: the bubble on a tap).
+export function badgeHow(def) {
+  const id = def.id, lang = getLang(), n = s => +s.split('_').pop();
+  const tier = d => { const x = STREAK_TIERS.find(s => s.days === d); return x ? (lang === 'en' ? x.en.toLowerCase() : x.es) : d; };
+  if (/^puz_\d+$/.test(id)) return t('how_puz').replace('{n}', n(id).toLocaleString(lang === 'en' ? 'en-US' : 'es-ES'));
+  if (id.startsWith('theme_')) return t('how_theme').replace('{t}', t(id));
+  if (id.startsWith('streak_')) return t('how_streak').replace('{d}', tier(n(id)));
+  if (id.startsWith('daily_')) return t('how_daily').replace('{d}', tier(n(id)));
+  if (id.startsWith('endgame_')) return t('how_endgame').replace('{c}', t('cat_' + id.slice(8)));
+  if (id === 'opening_1') return t('how_opening_1');
+  if (id === 'opening_3') return t('how_opening_3');
+  if (id === 'first_import') return t('how_import');
+  if (id === 'first_engine') return t('how_engine');
+  if (id === 'beat_engine_all') return t('how_beat_all');
+  if (id.startsWith('beat_engine_')) return t('how_beat').replace('{l}', t('level_names')[n(id)]);
+  const rush = id.match(/^rush(\d)_(\d+)$/);
+  if (rush) return t('how_rush').replace('{n}', rush[2]).replace('{m}', rush[1]);
+  return '';
+}
+
 export const Badges = {
   earned: {},   // id -> timestamp
 
@@ -160,6 +181,9 @@ export const Badges = {
       const cell = document.createElement('div');
       cell.className = 'badge-cell' + (got ? ' earned' : '');
       cell.title = label;
+      cell.tabIndex = 0;
+      cell.setAttribute('role', 'button');
+      cell.onclick = () => showTip(cell, { kicker: t(got ? 'how_got' : 'how_locked'), title: label, text: badgeHow(def), img: `icons/badges/${def.id}.png` });
       cell.innerHTML = `<div class="badge-icon"><img src="icons/badges/${def.id}.png" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${def.icon}'))"></div><div class="badge-name">${esc(label)}</div>`;
       el.appendChild(cell);
     }

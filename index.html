@@ -804,16 +804,22 @@
           <button id="lib-resume-go" type="button"></button>
           <button id="lib-resume-drop" type="button" data-i18n-aria="lib_resume_drop">✕</button>
         </div>
-        <input id="lib-search" class="input" type="search" autocomplete="off" data-i18n-ph="lib_search" data-i18n-aria="lib_search">
-        <div class="seg lib-side" id="lib-side">
-          <button data-v="both" class="on" data-i18n="lib_both"></button>
-          <button data-v="w" data-i18n="white"></button>
-          <button data-v="b" data-i18n="black"></button>
-        </div>
-        <div class="seg lib-first" id="lib-first">
-          <button data-v="e4">1.e4</button>
-          <button data-v="d4">1.d4</button>
-          <button data-v="other" data-i18n="lib_other"></button>
+        <!-- v301: search, side and first move stay pinned under the switch
+             (.lib-pin; its top follows #trainer-views, js/opening-lib-ui.js). -->
+        <div class="lib-pin">
+          <input id="lib-search" class="input" type="search" autocomplete="off" data-i18n-ph="lib_search" data-i18n-aria="lib_search">
+          <div class="lib-filters">
+            <div class="seg lib-side" id="lib-side">
+              <button data-v="both" class="on" data-i18n="lib_both"></button>
+              <button data-v="w" data-i18n="white"></button>
+              <button data-v="b" data-i18n="black"></button>
+            </div>
+            <div class="seg lib-first" id="lib-first">
+              <button data-v="e4">1.e4</button>
+              <button data-v="d4">1.d4</button>
+              <button data-v="other" data-i18n="lib_other"></button>
+            </div>
+          </div>
         </div>
         <div id="lib-count" class="hint hidden"></div>
         <div id="lib-cards" class="list"></div>
