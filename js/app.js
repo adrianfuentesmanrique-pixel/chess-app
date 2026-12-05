@@ -1468,9 +1468,46 @@ export const Home = {
     $('home-discover-btn').onclick = () => this.goDiscover();
     $('home-discover-board').onclick = () => this.goDiscover();
     $('home-new-track').onclick = e => {
+      if (Date.now() - this.newsSwiped < 400) return;   // the end of a swipe is not a tap
       const s = e.target.closest('.news-card');
       if (s) this.openNew(this.news[+s.dataset.i]);
     };
+    // v304 (Adrian: "the swipe in the carousel is not working"): a sideways
+    // drag on the carousel follows the finger and turns the card; a short
+    // one springs back. Up and down still scroll the page (touch-action pan-y).
+    {
+      const vp = $('home-new-viewport'), tr = $('home-new-track');
+      let g = null;
+      vp.addEventListener('pointerdown', e => {
+        if (!e.isPrimary || this.news.length < 2 || e.target.closest('.home-new-arrow')) return;
+        g = { x: e.clientX, y: e.clientY, id: e.pointerId, axis: null, w: vp.clientWidth || 1 };
+      });
+      vp.addEventListener('pointermove', e => {
+        if (!g || e.pointerId !== g.id) return;
+        const dx = e.clientX - g.x, dy = e.clientY - g.y;
+        if (!g.axis) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+          g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          if (g.axis === 'y') { g = null; return; }
+          this.stopNews();
+          tr.style.transition = 'none';
+          try { vp.setPointerCapture(e.pointerId); } catch { /* fine without */ }
+        }
+        tr.style.transform = `translateX(calc(-${this.newsAt * 100}% + ${dx}px))`;
+      });
+      const end = e => {
+        if (!g || e.pointerId !== g.id) return;
+        const dx = e.clientX - g.x, moved = g.axis === 'x';
+        g = null;
+        if (!moved) return;
+        tr.style.transition = '';
+        this.newsSwiped = Date.now();
+        const turn = e.type === 'pointerup' && Math.abs(dx) > 50 ? (dx < 0 ? 1 : -1) : 0;
+        this.showNews(this.newsAt + turn);
+      };
+      vp.addEventListener('pointerup', end);
+      vp.addEventListener('pointercancel', end);
+    }
     $('home-new-prev').onclick = () => this.showNews(this.newsAt - 1);
     $('home-new-next').onclick = () => this.showNews(this.newsAt + 1);
     $('home-new-dots').onclick = e => {
@@ -1598,6 +1635,7 @@ export const Home = {
     }
     this.showNews(this.newsAt);
   },
+  newsSwiped: 0,
   showNews(i) {
     const n = this.news.length;
     if (!n) return;
@@ -2103,7 +2141,7 @@ function navigateFromMenu(name) {
 // then catches any other real horizontal scroller.
 const SWIPE_SAFE = '.modal-back, .drag-ghost, input, textarea, select, ' +
   '.seg.scroll, .puzzle-modes, .plog, #puzzle-actions, .nag-bar, .movelist, #read-stage, ' +
-  '#rush-countdown'; // Rush's count-in lies over its board, which keeps every touch (boardOwnsTouch)
+  '#rush-countdown, .home-new-viewport'; // Rush's count-in lies over its board, which keeps every touch (boardOwnsTouch)
 
 // The board acts the moment a finger lands (board.js _tap runs on pointerdown),
 // so it keeps the touch whenever that landing means something: a piece you can

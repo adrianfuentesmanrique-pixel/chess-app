@@ -1084,7 +1084,7 @@ label.theme-pick-row:first-of-type { font-weight: 700; }
 }
 .home-new-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .home-new-stage { position: relative; --news-img-h: 190px; }
-.home-new-viewport { overflow: hidden; }
+.home-new-viewport { overflow: hidden; touch-action: pan-y; }
 .home-new-track { display: flex; transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
 .news-card {
   flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; position: relative;

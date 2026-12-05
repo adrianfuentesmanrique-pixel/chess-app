@@ -9,6 +9,11 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v304: THE HOME CAROUSEL SWIPES (Adrian, 2026-12-05).** It only had arrows and dots; since
+  v298 a sideways swipe there did nothing. Home.init: pointer handlers on #home-new-viewport
+  (touch-action pan-y) follow the finger and turn the card past 50 px, a short drag springs
+  back, a vertical drag scrolls, the click after a swipe is swallowed (Home.newsSwiped).
+  '.home-new-viewport' is in SWIPE_SAFE. Tested with real touch events, light and dark.
 - **v303: TORNEOS / TOURNAMENTS (Adrian, 2026-12-05).** Menu: Comunidad, under Clase. The
   world's top events (Lichess tier 5) live: list, event (games by round / standings / info),
   game (board, clocks, eval bar, step through, Analizar → Analysis). js/torneos.js +
