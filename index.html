@@ -770,10 +770,12 @@
     <!-- Library | My databases. The section's data-view decides which of the two
          is drawn (css); the last one used is remembered on the device
          (js/opening-lib-ui.js). Hidden inside an opening, a preview and a game. -->
-    <div class="seg trainer-views tab-lead" id="trainer-views">
-      <button data-v="library" class="on" data-i18n="lib_library"></button>
-      <button data-v="mine" data-i18n="lib_mine"></button>
-      <button data-v="tree" data-i18n="lib_tree"></button>
+    <div class="pseg-bar tab-lead" id="trainer-views">
+      <div class="pseg" role="tablist">
+        <button type="button" data-v="library" class="on"><svg class="pseg-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/></svg><span data-i18n="lib_library"></span></button>
+        <button type="button" data-v="mine"><svg class="pseg-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6"/><path d="M4.5 11.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6"/></svg><span data-i18n="lib_mine"></span></button>
+        <button type="button" data-v="tree"><svg class="pseg-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><circle cx="5.5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="18.5" cy="19" r="2"/><path d="M12 6.5V17M12 11c-6.5 0-6.5 2-6.5 6M12 11c6.5 0 6.5 2 6.5 6"/></svg><span data-i18n="lib_tree"></span></button>
+      </div>
     </div>
     <!-- v288: "Mi árbol" (js/opening-tree-ui.js). -->
     <div id="trainer-tree">
@@ -1794,9 +1796,11 @@
            what my teachers gave me; Enseño is my groups and students. The side
            is remembered (kv classSide); with no choice yet, a teacher lands on
            Enseño. Students.render() shows one pane. -->
-      <div id="cls-seg" class="cls-seg" role="tablist">
-        <button type="button" role="tab" data-side="learn" data-i18n="cls_learn"></button>
-        <button type="button" role="tab" data-side="teach" data-i18n="cls_teach"></button>
+      <div class="pseg-bar">
+        <div id="cls-seg" class="pseg" role="tablist">
+          <button type="button" role="tab" data-side="learn"><svg class="pseg-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.2v4.3c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3v-4.3"/></svg><span data-i18n="cls_learn"></span></button>
+          <button type="button" role="tab" data-side="teach"><svg class="pseg-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="m7.5 12 3-3 2.5 2 3.5-3.5"/></svg><span data-i18n="cls_teach"></span></button>
+        </div>
       </div>
       <!-- What a ?simul= link that led nowhere has to say (js/simul-ui.js). -->
       <p id="stu-simul-note" class="stu-note hidden" role="status"></p>
@@ -2131,8 +2135,7 @@
 
 <!-- Destinations drawer, opened by #tabmenu-btn in the top bar and sliding in
      from the left. The nine destination buttons (Home first) keep their
-     data-screen and their order — that is what keeps TAB_ORDER,
-     swipe nav, the .on highlight, the click handlers and the guided-tour
+     data-screen and their order — that is what keeps the .on highlight, the click handlers and the guided-tour
      targets all working. The icons are monochrome currentColor strokes, so the
      copy updateTabMenu() puts in the top bar takes the title's ink in either
      colour mode (an emoji can't). -->
@@ -2144,8 +2147,8 @@
     <span id="menu-me-av" class="menu-me-av"></span>
     <span class="menu-me-txt"><b id="menu-me-name"></b><small id="menu-me-sub"></small></span>
   </div>
-  <!-- The ten destinations in three groups. Their order here is also the
-       order a swipe moves through (TAB_ORDER). -->
+  <!-- The ten destinations in three groups. (v297: no swiping from tab to
+       tab any more; see goSubView in js/app.js.) -->
   <div class="menu-sec" data-i18n="menu_train"></div>
   <button data-screen="home"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 3.5l8.5 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></svg><span data-i18n="tab_home"></span></button>
   <!-- v295: the Planner (js/week-plan-ui.js + js/week-schedule-ui.js). -->

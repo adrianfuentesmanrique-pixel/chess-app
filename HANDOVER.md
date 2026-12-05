@@ -9,6 +9,11 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v298: NO TAB-TO-TAB SWIPE; PREMIUM SWITCHES (Adrian, 2026-12-05).** The Instagram-style drag
+  between tabs is gone (TAB_ORDER, neighbourTab, the drag/settle code). Left: the EDGE swipe =
+  Back, and a sideways swipe elsewhere = the next/previous button of the screen's own switch
+  (goSubView, SUBVIEWS: Aperturas #trainer-views, Clase #cls-seg), by clicking it. Both switches
+  are .pseg-bar > .pseg (icon above label, navy + gold for the side you are on), pinned at the top.
 - **v297: BACK STOPS AT HOME; THE OPENINGS HEADING STAYS (Adrian, 2026-12-05).** pushTabHistory:
   arriving at Home by anything but Back rewinds our history entries (history.go(-n), swallowed by
   the `rewinding` flag in popstate) and resets tabStack to [home] — Back walks the screens since
