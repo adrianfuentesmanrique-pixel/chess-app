@@ -17,15 +17,16 @@ export const SEASONS = {
 // The Profile banners. `art` = the picture is in banners/ (the rest are won
 // but wait for their drawing, shown as "coming soon").
 export const BANNERS = {
-  gala: { art: false },
-  tormenta: { art: false },
-  biblioteca: { art: false },
-  campeon: { art: false },
+  gala: { art: true },
+  tormenta: { art: true },
+  biblioteca: { art: true },
+  campeon: { art: true },
   invierno: { art: true, season: 'invierno' },
 };
-// The icons won here. None is drawn yet: once a drawing exists it joins
-// AVATAR_OPTIONS in js/avatars.js, unlocked by its challenge.
+// The icons won here: drawn ones are in AVATAR_OPTIONS (js/avatars.js),
+// unlocked by their challenge. The rest show as "coming soon".
 export const ICONS = ['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago'];
+export const ICON_ART = new Set(['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago']);
 
 const trained = d => Object.values(d || {}).some(a => a && a.n > 0);
 const inSeason = (day, id) => day >= SEASONS[id].from && day <= SEASONS[id].to;

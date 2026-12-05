@@ -49,6 +49,7 @@ test('progress is capped at the goal, rewards follow what was won', () => {
   // A banner shows only when held AND drawn.
   assert.equal(bannerToShow('invierno', { inv_20: 1 }), 'invierno');
   assert.equal(bannerToShow('invierno', {}), null);
-  assert.equal(bannerToShow('campeon', { campeon: 1 }), null);
+  assert.equal(bannerToShow('campeon', { campeon: 1 }), 'campeon');
+  assert.equal(bannerToShow('nada', { campeon: 1 }), null);
   assert.equal(new Set(CHALLENGES.map(c => c.id)).size, CHALLENGES.length);
 });

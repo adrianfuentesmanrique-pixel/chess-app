@@ -2247,6 +2247,8 @@ const DICT = {
   daily_missions_tap: { es: 'Toca para ir ›', en: 'Tap to go ›' },
   mission_go_confirm: { es: '¿Ir a tu siguiente misión?', en: 'Go to your next mission?' },
   avatar_locked_toast: { es: 'Próximamente disponible 🔒', en: 'Coming soon 🔒' },
+  avatar_challenge_short: { es: 'Desafío', en: 'Challenge' },
+  avatar_challenge_toast: { es: 'Se gana con el desafío «{c}», en Desafíos 🏆', en: 'Won with the "{c}" challenge, in Challenges 🏆' },
   avatar_tester_toast: { es: 'Exclusivo para quienes probaron la beta 🔒', en: 'Exclusive for our beta testers 🔒' },
   avatar_won_kicker: { es: '¡Felicidades! Nuevo icono de perfil', en: 'Congratulations! New profile icon' },
   avatar_won_name: { es: '{n} · racha de {d}', en: '{n} · {d} streak' },

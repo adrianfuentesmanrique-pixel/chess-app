@@ -9,6 +9,10 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v300: ALL THE REWARD ART (Adrian, 2026-12-05).** banners/gala, tormenta, biblioteca, campeon
+  .webp (art: true) and 9 icons avatars/<id>.png (256 px, centre square of Adrian's 16:9 renders)
+  in AVATAR_OPTIONS with `challenge: <chDone id>`: locked until won, "🏆 Desafío" label, the toast
+  names the challenge. ICON_ART in js/challenge-rules.js; Desafíos rows show the icon itself.
 - **v299: DESAFÍOS AND PROFILE BANNERS (Adrian, 2026-12-05).** Menu "Entrenar y estudiar" →
   Desafíos (screen-challenges, js/challenges.js; rules without DOM in js/challenge-rules.js, tests
   tests/unit/challenges.test.js). 10 permanent + the Invierno season (2026-12-01 → 2027-01-06, Reyes).
@@ -20,7 +24,8 @@ are in `CLAUDE.md` under "Finish by pushing".
   published on /leaderboard (rules allow ^[a-z0-9_]{1,32}$, deployed, tests in existing.test.js);
   never drawn in the rankings. Art: banners/*.webp in sw ART (names(dir, list, 'webp')). Only
   invierno.webp exists; gala/tormenta/biblioteca/campeon and all 9 icons are "próximamente" until
-  Adrian sends the drawings (CTC new artsewards). An icon, once drawn, joins AVATAR_OPTIONS
+  Adrian sends the drawings (CTC new arts
+ewards). An icon, once drawn, joins AVATAR_OPTIONS
   unlocked by its chDone id (not built yet). Maestro de finales = all 6 endgame types (there are 6,
   not 10).
 - **v298: NO TAB-TO-TAB SWIPE; PREMIUM SWITCHES (Adrian, 2026-12-05).** The Instagram-style drag

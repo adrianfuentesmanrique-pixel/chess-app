@@ -146,6 +146,13 @@ export const AVATAR_OPTIONS = [
   { id: 'dragon', missionDays: 270, label: { es: '9 meses', en: '9 months' }, name: { es: 'Dragón', en: 'Dragon' } },
   { id: 'galaxy', missionDays: 365, label: { es: '1 año', en: '1 year' }, name: { es: 'Galaxia', en: 'Galaxy' } },
   { id: 'void', missionDays: 730, label: { es: '2 años', en: '2 years' }, name: { es: 'Vacío', en: 'Void' } },
+  // won in Desafíos (v299, js/challenges.js): `challenge` is the challenge id
+  // that unlocks it, once in kv chDone.
+  { id: 'rayo', challenge: 'velocista' }, { id: 'torre_marfil', challenge: 'finales' },
+  { id: 'ojo_vendado', challenge: 'ciegas' }, { id: 'reloj_arena', challenge: 'plan' },
+  { id: 'estrella_polar', challenge: 'misiones' }, { id: 'lupa', challenge: 'analista' },
+  { id: 'caballo_reno', challenge: 'inv_12' }, { id: 'peon_nieve', challenge: 'inv_nieve' },
+  { id: 'rey_mago', challenge: 'inv_reyes' },
 ];
 
 export function avatarHtml(avatarId, sizePx = 40) {
@@ -164,23 +171,27 @@ export const Avatars = {
     const tester = await isTester();
     const best = await db.kvGet('bestStreak', 0);
     const bestMissions = await db.kvGet('bestDailyMissionStreak', 0);
+    const chDone = await db.kvGet('chDone', {});
     const lang = getLang();
     for (const opt of AVATAR_OPTIONS) {
-      const locked = !!opt.locked || (opt.tester && !tester) || !streakAvatarOpen(opt, best, bestMissions);
+      const locked = !!opt.locked || (opt.tester && !tester) || !streakAvatarOpen(opt, best, bestMissions)
+        || (opt.challenge && !chDone?.[opt.challenge]);
       const earned = opt.streakDays || opt.missionDays;
       const cell = document.createElement('div');
       cell.className = 'avatar-pick-cell' + (locked ? ' locked' : '') + (opt.tester ? ' tester' : '')
-        + (earned ? ' streak' : '');
+        + (earned || opt.challenge ? ' streak' : '');
       cell.dataset.id = opt.id;
       cell.classList.toggle('selected', opt.id === selectedId);
       // An icon still to earn says how long a run it needs: 🔥 streak, 🎯 missions.
       const mark = opt.missionDays ? '🎯' : '🔥';
-      const days = earned && locked ? `<span class="avatar-days">${mark} ${opt.label[lang]}</span>` : '';
+      const days = earned && locked ? `<span class="avatar-days">${mark} ${opt.label[lang]}</span>`
+        : opt.challenge && locked ? `<span class="avatar-days">🏆 ${t('avatar_challenge_short')}</span>` : '';
       cell.innerHTML = avatarHtml(opt.id, 44) + (locked ? '<span class="avatar-lock">🔒</span>' : '') + days;
       cell.onclick = () => {
         if (!locked) onPick(opt.id);
         else if (opt.streakDays) toast(t('avatar_streak_toast').replace('{d}', opt.label[lang]));
         else if (opt.missionDays) toast(t('avatar_mission_toast').replace('{d}', opt.label[lang]));
+        else if (opt.challenge) toast(t('avatar_challenge_toast').replace('{c}', t('ch_' + opt.challenge)));
         else toast(t(opt.tester ? 'avatar_tester_toast' : 'avatar_locked_toast'));
       };
       container.appendChild(cell);

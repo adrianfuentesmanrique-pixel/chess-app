@@ -14,7 +14,7 @@ import { BadgeCard } from './badge-card.js';
 import { ENDGAME_CATEGORIES } from './endgames-data.js';
 import { setAfterLog, LOG_KEY, dayStr } from './activity-log.js';
 import { weekEntry } from './week-plan.js';
-import { CHALLENGES, BANNERS, SEASONS, evaluate, owned, bannerToShow, activeSeason, daysLeft } from './challenge-rules.js';
+import { CHALLENGES, BANNERS, SEASONS, evaluate, owned, bannerToShow, activeSeason, daysLeft, ICON_ART } from './challenge-rules.js';
 
 const bannerUrl = id => `banners/${id}.webp`;
 // For a CSS variable: a relative url() there would be read against
@@ -55,7 +55,7 @@ export const Challenges = {
       await db.kvSet('chDone', { ...done, ...Object.fromEntries(won.map(c => [c.id, now])) });
       BadgeCard.enqueue(won.map(c => ({
         id: 'ch_' + c.id, icon: c.emoji,
-        img: c.reward[0] === 'banner' && BANNERS[c.reward[1]].art ? bannerUrl(c.reward[1]) : 'icons/logo-mark.png',
+        img: c.reward[0] === 'banner' ? bannerUrl(c.reward[1]) : ICON_ART.has(c.reward[1]) ? `avatars/${c.reward[1]}.png` : 'icons/logo-mark.png',
         kicker: () => t('ch_won_kicker'),
         label: () => t('ch_won').replace('{c}', t(`ch_${c.id}`)).replace('{r}', t('rw_' + c.reward[1])),
         onTap: () => showScreen('challenges'),
@@ -177,9 +177,9 @@ export const Challenges = {
       : `<span class="ch-num">${nf(r.value)} / ${nf(c.target)}</span>`;
     const thumb = kind === 'banner'
       ? (BANNERS[rid].art ? `<i class="ch-rw-art" style="background-image:url('${bannerUrl(rid)}')"></i>` : '<i class="ch-rw-art soon"></i>')
-      : '<i class="ch-rw-ic" aria-hidden="true">🖼️</i>';
+      : ICON_ART.has(rid) ? `<img class="ch-rw-av" src="avatars/${rid}.png" alt="" width="34" height="34">` : '<i class="ch-rw-ic" aria-hidden="true">🖼️</i>';
     const rw = `<div class="ch-rw">${thumb}<span>${esc(t(kind === 'banner' ? 'ch_rw_banner' : 'ch_rw_icon'))}: <b>${esc(t('rw_' + rid))}</b>`
-      + `${kind === 'icon' || !BANNERS[rid].art ? ` · ${esc(t('ch_soon'))}` : ''}</span>${r.done ? '' : '<em aria-hidden="true">🔒</em>'}</div>`;
+      + `${(kind === 'icon' ? !ICON_ART.has(rid) : !BANNERS[rid].art) ? ` · ${esc(t('ch_soon'))}` : ''}</span>${r.done ? '' : '<em aria-hidden="true">🔒</em>'}</div>`;
     return `<div class="ch-row${r.done ? ' done' : ''}"><div class="ch-row-top"><span class="ch-emo" aria-hidden="true">${c.emoji}</span>`
       + `<div class="ch-txt"><b>${esc(t(`ch_${c.id}`))}</b><small>${esc(goal)}</small></div>${state}</div>`
       + `<div class="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.pct}"><i style="width:${r.done ? 100 : r.pct}%"></i></div>${rw}</div>`;
