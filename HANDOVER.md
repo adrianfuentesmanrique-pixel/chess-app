@@ -9,6 +9,15 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v303: TORNEOS / TOURNAMENTS (Adrian, 2026-12-05).** Menu: Comunidad, under Clase. The
+  world's top events (Lichess tier 5) live: list, event (games by round / standings / info),
+  game (board, clocks, eval bar, step through, Analizar → Analysis). js/torneos.js +
+  js/torneos-rules.js (tests/unit/torneos.test.js). Data ONLY from our Cloudflare Worker
+  `https://torneos.chesstrainingcenter.app` (source: tools/torneos/worker.js, Adrian pastes it
+  into Cloudflare; tools/torneos/serve-local.mjs runs it locally, set
+  localStorage.torneosApi to use it). The menu entry stays hidden until the Worker answers
+  (Torneos.probe), so the tab is invisible until Adrian deploys the Worker. A live round is
+  re-read every 20 s while on screen.
 - **v301: UNLOCK BUBBLES, PINNED LIBRARY FILTERS, SEASON IN THE CAROUSEL (Adrian, 2026-12-05).**
   js/tip.js showTip(anchor, {kicker,title,text,img}): tapping a trophy (badgeHow in js/badges.js),
   a Desafíos row, a locked banner tile or a locked challenge icon in the icon picker

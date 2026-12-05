@@ -11,6 +11,7 @@ import { Report } from './report-ui.js';
 // v289: the weekly plan; WeekPlan.note() ticks its tasks from each mode.
 import { WeekPlan } from './week-plan-ui.js';
 import { Challenges } from './challenges.js';
+import { Torneos } from './torneos.js';
 import { activeSeason, daysLeft } from './challenge-rules.js';
 // v290: "Adivina la jugada" with classic games (from Puzzles).
 import { Guess } from './guess-move-ui.js';
@@ -1858,7 +1859,7 @@ export async function recordEloHistory(key, value) {
 
 // v294: the label of Analysis's way back, by the screen it was opened from.
 const BACK_LABEL = { puzzles: 'ana_back_puzzle', play: 'ana_back_play', trainer: 'ana_back_trainer', calc: 'ana_back_calc', guess: 'ana_back_guess' };
-const SCREENS = ['guess', 'plan', 'challenges', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
+const SCREENS = ['guess', 'plan', 'challenges', 'torneos', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
 // Starts as Home (HOME_SCREEN below), the base of the Back stack, so the
 // showScreen('home') that ends main() adds no history entry of its own.
 export let activeScreen = 'home';
@@ -1903,6 +1904,7 @@ export function showScreen(name) {
   if (name === 'pzhub') PzHub.render();
   if (name === 'home') { WeekPlan.paintHome(); Challenges.paintHome(); }
   if (name === 'challenges') Challenges.onEnter();
+  if (name === 'torneos') Torneos.onEnter();
   if (name === 'plan') WeekPlan.onEnter();
   if (name === 'rush' || name === 'survival' || name === 'blind') paintModeStats(name);
   if (name === 'play') Play.drawRecent?.();
@@ -2013,7 +2015,7 @@ const MENU_AREA = {
   students: 'students', simul: 'students',
   profile: 'profile', leaderboard: 'profile', wall: 'profile', 'public-profile': 'profile',
   friends: 'profile', 'friends-leaderboard': 'profile', 'friends-blocked': 'profile',
-  report: 'profile', plan: 'plan', challenges: 'challenges', guess: 'pzhub',
+  report: 'profile', plan: 'plan', challenges: 'challenges', torneos: 'torneos', guess: 'pzhub',
 };
 // v287: the report belongs to where it was opened from (Profile, Play, Bases).
 export function setMenuArea(screen, area) { MENU_AREA[screen] = area; }
@@ -9891,6 +9893,7 @@ async function main() {
   Report.init();
   WeekPlan.init();
   Challenges.init();
+  setTimeout(() => Torneos.probe(), 3000);
   Guess.init();
   CoordUI.init();
   StagesUI.init();
