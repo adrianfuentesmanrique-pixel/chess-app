@@ -9,6 +9,10 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v297: BACK STOPS AT HOME; THE OPENINGS HEADING STAYS (Adrian, 2026-12-05).** pushTabHistory:
+  arriving at Home by anything but Back rewinds our history entries (history.go(-n), swallowed by
+  the `rewinding` flag in popstate) and resets tabStack to [home] — Back walks the screens since
+  the last Home, then the system back exits. #trainer-views is position: sticky (css v297 block).
 - **v296: TEACHER SCHEDULES (Adrian, 2026-12-02).** A teacher prepares a student's training week
   in the Class tab and follows it. Firestore schedules/{teacherUid}_{studentUid} (rules block
   "Training schedules", tests/rules/schedules.test.js): the teacher writes blocks/teacherName,

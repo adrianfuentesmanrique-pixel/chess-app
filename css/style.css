@@ -3952,3 +3952,7 @@ body.mode-light .cs-week button.on small { color:#f4c15d; }
 .ts-offer-btns .btn:not(.primary) { background: rgba(255, 255, 255, .14); color: #fff; border-color: transparent; }
 .ts-from { display: inline-flex; align-items: center; gap: 6px; background: var(--gold-bg); border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 800; margin: 0 0 10px; box-shadow: inset 0 0 0 1px rgba(244, 193, 93, .45); }
 .ts-hero { box-shadow: inset 0 0 0 1.5px rgba(244, 193, 93, .55), 0 8px 22px rgba(16, 42, 67, .25); }
+
+/* v297: the Openings heading (Biblioteca | Mis bases | Mi árbol) stays in
+   sight while the list scrolls. main has 10px padding, hence top: -10px. */
+#trainer-views { position: sticky; top: -10px; z-index: 6; background: var(--bg); margin: -10px -10px 8px; padding: 10px 10px 8px; box-shadow: 0 6px 10px -8px rgba(0, 0, 0, .35); }

@@ -1935,8 +1935,18 @@ const HOME_SCREEN = 'home';
 const tabStack = [HOME_SCREEN];
 let poppingTab = false;
 
+// v297 (Adrian): Home resets Back. Arriving at Home by any way but Back
+// rewinds our history entries to the first one, so Back walks the screens
+// since the last visit to Home, and then stops (the next system back exits).
+let rewinding = false;
 function pushTabHistory(name) {
   if (poppingTab) return;
+  if (name === HOME_SCREEN) {
+    const n = tabStack.length - 1;
+    tabStack.length = 1;
+    if (n > 0) { rewinding = true; try { history.go(-n); } catch { rewinding = false; } }
+    return;
+  }
   // Only mirror the stack once the history entry really exists, so the two can
   // never drift apart if pushState is refused (file:// and friends).
   try { history.pushState({ tab: name }, ''); } catch { return; }
@@ -1944,6 +1954,7 @@ function pushTabHistory(name) {
 }
 
 window.addEventListener('popstate', () => {
+  if (rewinding) { rewinding = false; return; } // Home's rewind landing
   // Our own history.back() from closeMenu — swallow it, then run any navigation
   // a tapped destination deferred so its entry replaces the menu's.
   if (closingMenu) {
