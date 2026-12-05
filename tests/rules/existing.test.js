@@ -310,3 +310,24 @@ describe('/leaderboard/{uid} — oversized text', () => {
       { ...validPublic, profileName: 'a'.repeat(60) }));
   });
 });
+
+describe('/leaderboard/{uid} — the Profile banner (v299)', () => {
+  it('CAN publish a banner id', async () => {
+    await assertSucceeds(setDoc(doc(asAlice(), `leaderboard/${ALICE}`),
+      { ...validPublic, bannerId: 'invierno' }));
+  });
+
+  it('CANNOT publish a banner that is not a plain id', async () => {
+    await assertFails(setDoc(doc(asAlice(), `leaderboard/${ALICE}`),
+      { ...validPublic, bannerId: 'url(https://x)' }));
+    await assertFails(setDoc(doc(asAlice(), `leaderboard/${ALICE}`),
+      { ...validPublic, bannerId: 'a'.repeat(33) }));
+    await assertFails(setDoc(doc(asAlice(), `leaderboard/${ALICE}`),
+      { ...validPublic, bannerId: 7 }));
+  });
+
+  it('CANNOT write the banner on someone else\'s profile', async () => {
+    await assertFails(setDoc(doc(asBob(), `leaderboard/${ALICE}`),
+      { ...validPublic, bannerId: 'invierno' }));
+  });
+});

@@ -364,6 +364,8 @@
          the dots move by hand. Under Today's puzzle and missions (v269). Hidden when there is no news. -->
     <!-- v289: the weekly plan (js/week-plan-ui.js). -->
     <button id="home-week" class="rp-entry home-week" type="button"><span class="rp-ic">🗓️</span><span><b id="home-week-title"></b><small id="home-week-sub"></small></span><span id="home-week-ring" class="hw-ring"></span></button>
+    <!-- v299: the season's challenges, while a season runs (js/challenges.js). -->
+    <button id="home-season" class="rp-entry home-season hidden" type="button"></button>
     <section id="home-new" class="home-new hidden" aria-roledescription="carousel">
       <div class="home-new-head">
         <span class="home-new-pill" data-i18n="home_new"></span>
@@ -2005,6 +2007,11 @@
     <div id="plan-body"></div>
   </section>
 
+  <!-- v299: Desafíos, the challenges and their rewards (js/challenges.js). -->
+  <section id="screen-challenges" class="screen hidden">
+    <div id="ch-body"></div>
+  </section>
+
   <!-- v287: "Informe de tus partidas" (js/report-ui.js). -->
   <section id="screen-report" class="screen hidden">
     <div class="row screen-head">
@@ -2043,7 +2050,7 @@
       <button id="pubprofile-back" class="btn" data-i18n="back"></button>
       <h2 id="pubprofile-name"></h2>
     </div>
-    <div class="row" style="justify-content:center; margin:6px 0 10px;">
+    <div id="pubprofile-hero" class="row pp-hero">
       <span id="pubprofile-avatar-wrap"></span>
     </div>
     <!-- Four states, resolved by Friends.paintAddFriend() before the screen is
@@ -2147,12 +2154,14 @@
     <span id="menu-me-av" class="menu-me-av"></span>
     <span class="menu-me-txt"><b id="menu-me-name"></b><small id="menu-me-sub"></small></span>
   </div>
-  <!-- The ten destinations in three groups. (v297: no swiping from tab to
+  <!-- The eleven destinations in three groups. (v297: no swiping from tab to
        tab any more; see goSubView in js/app.js.) -->
   <div class="menu-sec" data-i18n="menu_train"></div>
   <button data-screen="home"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 3.5l8.5 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></svg><span data-i18n="tab_home"></span></button>
   <!-- v295: the Planner (js/week-plan-ui.js + js/week-schedule-ui.js). -->
   <button data-screen="plan"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8.5 15l2.2 2.2 4.8-4.7"/></svg><span data-i18n="tab_plan"></span></button>
+  <!-- v299: Desafíos (js/challenges.js). -->
+  <button data-screen="challenges"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4"/><path d="M12 14v3M8.5 20.5h7M9.5 17.5h5l.5 3h-6z"/></svg><span data-i18n="tab_challenges"></span></button>
   <button data-screen="pzhub"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5H9a2 2 0 1 1 4 0h3.5V11a2 2 0 1 1 0 4v3.5h-11z"/></svg><span data-i18n="tab_puzzles"></span></button>
   <button data-screen="endgame"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.2v4.3c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3v-4.3"/><path d="M21.5 9v5.5"/></svg><span data-i18n="tab_endgame"></span></button>
   <button data-screen="trainer"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/></svg><span data-i18n="tab_trainer"></span></button>

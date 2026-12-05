@@ -9,6 +9,20 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v299: DESAFÍOS AND PROFILE BANNERS (Adrian, 2026-12-05).** Menu "Entrenar y estudiar" →
+  Desafíos (screen-challenges, js/challenges.js; rules without DOM in js/challenge-rules.js, tests
+  tests/unit/challenges.test.js). 10 permanent + the Invierno season (2026-12-01 → 2027-01-06, Reyes).
+  Counts come from kv activityLog (60 days; setAfterLog hook in js/activity-log.js), existing kv
+  totals, and new synced kv chDone/bannerId/chSeasonBest/chPlanWeeks/chAnalyzed (noteRush3 in the Rush
+  end, notePlan in WeekPlan.save, noteAnalyzed in Analysis.toggleEngine). Home card #home-season while
+  a season runs. The banner: #profile-account.has-banner (--banner, absolute url: a relative one
+  resolves against css/), frosted ELO boxes; on a visited profile #pubprofile-hero. bannerId is
+  published on /leaderboard (rules allow ^[a-z0-9_]{1,32}$, deployed, tests in existing.test.js);
+  never drawn in the rankings. Art: banners/*.webp in sw ART (names(dir, list, 'webp')). Only
+  invierno.webp exists; gala/tormenta/biblioteca/campeon and all 9 icons are "próximamente" until
+  Adrian sends the drawings (CTC new artsewards). An icon, once drawn, joins AVATAR_OPTIONS
+  unlocked by its chDone id (not built yet). Maestro de finales = all 6 endgame types (there are 6,
+  not 10).
 - **v298: NO TAB-TO-TAB SWIPE; PREMIUM SWITCHES (Adrian, 2026-12-05).** The Instagram-style drag
   between tabs is gone (TAB_ORDER, neighbourTab, the drag/settle code). Left: the EDGE swipe =
   Back, and a sideways swipe elsewhere = the next/previous button of the screen's own switch

@@ -23,6 +23,9 @@ export const dayStr = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() 
 // One after another, so two quick attempts never read the same old log and
 // the second write lose the first.
 let queue = Promise.resolve();
+// v299: js/challenges.js looks for a challenge just won after each log.
+let afterLog = null;
+export const setAfterLog = f => { afterLog = f; };
 
 // `r` is { ok, miss, draw, best }: logActivity('puzzle', { ok: true }).
 export function logActivity(area, r = {}) {
@@ -30,6 +33,7 @@ export function logActivity(area, r = {}) {
     const today = dayStr();
     const log = prune(addTo(await db.kvGet(LOG_KEY, {}), today, area, r), today);
     await db.kvSet(LOG_KEY, log);
+    afterLog?.();
   }).catch(e => console.error('activity log', e));
   return queue;
 }

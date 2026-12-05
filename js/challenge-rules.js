@@ -1,0 +1,97 @@
+// Challenges (v299, Adrian 2026-12-05): the rules, with no DOM, no storage and
+// no i18n, so they run under node --test. js/challenges.js gathers the state,
+// stores what was won and draws the screen.
+//
+// A challenge is done once: its id goes into kv 'chDone' and stays there, so
+// a number going back down never takes a reward away. A season's challenges
+// can only be won between its two dates; after that they show as gone.
+// The day counts come from kv 'activityLog' (js/activity-rules.js), which
+// keeps the last 60 days: enough for a 30-day window and for one season.
+import { dayNum } from './streak-rules.js';
+
+// Inclusive dates, in the player's own calendar. Invierno ends on Reyes.
+export const SEASONS = {
+  invierno: { from: '2026-12-01', to: '2027-01-06', icon: '❄️' },
+};
+
+// The Profile banners. `art` = the picture is in banners/ (the rest are won
+// but wait for their drawing, shown as "coming soon").
+export const BANNERS = {
+  gala: { art: false },
+  tormenta: { art: false },
+  biblioteca: { art: false },
+  campeon: { art: false },
+  invierno: { art: true, season: 'invierno' },
+};
+// The icons won here. None is drawn yet: once a drawing exists it joins
+// AVATAR_OPTIONS in js/avatars.js, unlocked by its challenge.
+export const ICONS = ['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago'];
+
+const trained = d => Object.values(d || {}).some(a => a && a.n > 0);
+const inSeason = (day, id) => day >= SEASONS[id].from && day <= SEASONS[id].to;
+const daysWhere = (log, id, f) => Object.entries(log || {}).filter(([day, d]) => inSeason(day, id) && f(d || {})).length;
+
+// The most training days inside any `span` consecutive days.
+export function bestWindow(log, span = 30) {
+  const days = Object.entries(log || {}).filter(([, d]) => trained(d)).map(([day]) => dayNum(day)).sort((a, b) => a - b);
+  let best = 0;
+  for (let i = 0, j = 0; i < days.length; i++) {
+    while (days[i] - days[j] >= span) j++;
+    best = Math.max(best, i - j + 1);
+  }
+  return best;
+}
+
+// `emoji` is what the row wears; `reward` is [kind, id].
+export const CHALLENGES = [
+  { id: 'constancia', emoji: '📅', target: 20, reward: ['banner', 'gala'], val: s => bestWindow(s.log, 30) },
+  { id: 'tormenta', emoji: '🧩', target: 300, reward: ['banner', 'tormenta'], val: s => s.solved },
+  { id: 'velocista', emoji: '⚡', target: 35, reward: ['icon', 'rayo'], val: s => s.rush5 },
+  { id: 'finales', emoji: '🏁', target: 6, reward: ['icon', 'torre_marfil'], val: s => s.endgames },
+  { id: 'repertorio', emoji: '📖', target: 5, reward: ['banner', 'biblioteca'], val: s => s.openings1400 },
+  { id: 'ciegas', emoji: '🙈', target: 25, reward: ['icon', 'ojo_vendado'], val: s => s.blind },
+  { id: 'plan', emoji: '🗓️', target: 4, reward: ['icon', 'reloj_arena'], val: s => s.planWeeks },
+  { id: 'misiones', emoji: '🎯', target: 14, reward: ['icon', 'estrella_polar'], val: s => s.bestMissions },
+  { id: 'analista', emoji: '🔍', target: 10, reward: ['icon', 'lupa'], val: s => s.analyzed },
+  { id: 'campeon', emoji: '👑', target: 2500, reward: ['banner', 'campeon'], val: s => s.maxElo },
+  // Invierno
+  { id: 'inv_20', season: 'invierno', emoji: '❄️', target: 7, reward: ['banner', 'invierno'], val: s => daysWhere(s.log, 'invierno', d => (d.puzzle?.ok || 0) >= 20) },
+  { id: 'inv_12', season: 'invierno', emoji: '🦌', target: 12, reward: ['icon', 'caballo_reno'], val: s => daysWhere(s.log, 'invierno', trained) },
+  { id: 'inv_nieve', season: 'invierno', emoji: '⛄', target: 25, reward: ['icon', 'peon_nieve'], val: s => s.season?.invierno?.rush3 || 0 },
+  { id: 'inv_reyes', season: 'invierno', emoji: '👑', target: 5, reward: ['icon', 'rey_mago'], val: s => daysWhere(s.log, 'invierno', d => (d.endgame?.ok || 0) >= 1) },
+];
+
+// 'soon' before its season, 'open' during it (or always), 'gone' after it.
+export function seasonState(id, today) {
+  if (!id) return 'open';
+  const s = SEASONS[id];
+  return today < s.from ? 'soon' : today > s.to ? 'gone' : 'open';
+}
+export const activeSeason = today => Object.keys(SEASONS).find(id => seasonState(id, today) === 'open') || null;
+export const daysLeft = (id, today) => dayNum(SEASONS[id].to) - dayNum(today) + 1;
+
+// Every challenge as the screen shows it, plus the ones just won.
+// `done` = kv chDone { id: ms }.
+export function evaluate(state, done, today) {
+  const rows = [], won = [];
+  for (const c of CHALLENGES) {
+    const when = seasonState(c.season, today);
+    const v = Math.max(0, Math.floor(+c.val(state) || 0));
+    let ok = !!done?.[c.id];
+    if (!ok && when === 'open' && v >= c.target) { ok = true; won.push(c); }
+    rows.push({ c, value: Math.min(v, c.target), pct: Math.min(100, Math.round(v / c.target * 100)), done: ok, when });
+  }
+  return { rows, won };
+}
+
+// The rewards a player holds, from kv chDone.
+export function owned(done) {
+  const banners = [], icons = [];
+  for (const c of CHALLENGES) if (done?.[c.id]) (c.reward[0] === 'banner' ? banners : icons).push(c.reward[1]);
+  return { banners, icons };
+}
+
+// The banner to draw: the chosen one, if it is held and drawn.
+export function bannerToShow(bannerId, done) {
+  return bannerId && BANNERS[bannerId]?.art && owned(done).banners.includes(bannerId) ? bannerId : null;
+}

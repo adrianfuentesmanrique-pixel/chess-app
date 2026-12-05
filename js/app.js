@@ -10,6 +10,7 @@ import { explainMove, dangers, isSlip, describe } from './move-explain.js';
 import { Report } from './report-ui.js';
 // v289: the weekly plan; WeekPlan.note() ticks its tasks from each mode.
 import { WeekPlan } from './week-plan-ui.js';
+import { Challenges } from './challenges.js';
 // v290: "Adivina la jugada" with classic games (from Puzzles).
 import { Guess } from './guess-move-ui.js';
 import * as db from './db.js';
@@ -1852,7 +1853,7 @@ export async function recordEloHistory(key, value) {
 
 // v294: the label of Analysis's way back, by the screen it was opened from.
 const BACK_LABEL = { puzzles: 'ana_back_puzzle', play: 'ana_back_play', trainer: 'ana_back_trainer', calc: 'ana_back_calc', guess: 'ana_back_guess' };
-const SCREENS = ['guess', 'plan', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
+const SCREENS = ['guess', 'plan', 'challenges', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
 // Starts as Home (HOME_SCREEN below), the base of the Back stack, so the
 // showScreen('home') that ends main() adds no history entry of its own.
 export let activeScreen = 'home';
@@ -1895,7 +1896,8 @@ export function showScreen(name) {
   if (name === 'trainer') { Trainer.refreshBases(); OpeningLib.onEnter(); }
   if (name === 'puzzles') Puzzles.ensureLoaded();
   if (name === 'pzhub') PzHub.render();
-  if (name === 'home') WeekPlan.paintHome();
+  if (name === 'home') { WeekPlan.paintHome(); Challenges.paintHome(); }
+  if (name === 'challenges') Challenges.onEnter();
   if (name === 'plan') WeekPlan.onEnter();
   if (name === 'rush' || name === 'survival' || name === 'blind') paintModeStats(name);
   if (name === 'play') Play.drawRecent?.();
@@ -2006,7 +2008,7 @@ const MENU_AREA = {
   students: 'students', simul: 'students',
   profile: 'profile', leaderboard: 'profile', wall: 'profile', 'public-profile': 'profile',
   friends: 'profile', 'friends-leaderboard': 'profile', 'friends-blocked': 'profile',
-  report: 'profile', plan: 'plan', guess: 'pzhub',
+  report: 'profile', plan: 'plan', challenges: 'challenges', guess: 'pzhub',
 };
 // v287: the report belongs to where it was opened from (Profile, Play, Bases).
 export function setMenuArea(screen, area) { MENU_AREA[screen] = area; }
@@ -3145,6 +3147,7 @@ export const Analysis = {
       engine.onLine = lines => this.showLines(lines);
       this.restartEngine();
       if (!(await db.kvGet('firstEngineUsed', false))) { await db.kvSet('firstEngineUsed', true); Badges.checkNew(); }
+      Challenges.noteAnalyzed(this.ctx);
     } else {
       engine.stop();
     }
@@ -6841,6 +6844,7 @@ export const Rush = {
     const overall = await db.kvGet('rushBestScore', 0);
     if (this.score > overall) await db.kvSet('rushBestScore', this.score);
     await this.recordSeasonScore();
+    if (this.duration === 180) Challenges.noteRush3(this.score);
     logActivity('rush', { best: this.score });
     Badges.checkNew();
     // A run that scores 0 or 1 is a run you bailed out of; three solved is a
@@ -9506,6 +9510,7 @@ export const Profile = {
     radarSelection = await db.kvGet('radarThemes', null);
     await cleanStaleOpenings();
     await this.renderAccount();
+    Challenges.applyBanner($('profile-account'));
     await Avatars.refresh();
     await DailyMissions.init();
     await Badges.checkNew();
@@ -9880,6 +9885,7 @@ async function main() {
   PzHub.init();
   Report.init();
   WeekPlan.init();
+  Challenges.init();
   Guess.init();
   CoordUI.init();
   StagesUI.init();

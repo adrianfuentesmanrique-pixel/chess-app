@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v298';
+const CACHE = 'chess-training-center-v299';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -48,7 +48,7 @@ const CACHE_FIRST = /\/(vendor|pieces|pieces2|icons|streaks|avatars)\//;
 // avatars/ is top-level files only: "avatars/CTC new arts" is the 137 MB of
 // source drawings for tools/build_*.py, which the app never loads.
 const ART_CACHE = 'ctc-art-2';
-const ART_RE = /\/(icons\/(badges|kael|pulso)|streaks|avatars)\//;
+const ART_RE = /\/(icons\/(badges|kael|pulso)|streaks|avatars|banners)\//;
 // Caches that may hold today's art: what a phone already has is moved across
 // at install instead of being downloaded again. ctc-art-1 holds today's
 // drawings EXCEPT Kael's bust and welcome, redrawn in v224 under the same
@@ -56,7 +56,7 @@ const ART_RE = /\/(icons\/(badges|kael|pulso)|streaks|avatars)\//;
 // never copied, it is downloaded. Versioned caches hold no art since v158.
 const ART_WAS = k => k === 'ctc-art-1';
 const ART_REDRAWN = ['icons/kael/kael-bust.png', 'icons/kael/kael-welcome.png'];
-const names = (dir, list) => list.split(' ').map(n => `${dir}/${n}.png`);
+const names = (dir, list, ext = 'png') => list.split(' ').map(n => `${dir}/${n}.${ext}`);
 const ART = [
   // The faces are what Kael wears while he speaks (KaelQuotes.setFace in js/app.js).
   ...names('icons/kael', 'kael-bust kael-welcome kael-happy kael-proud kael-encouraging kael-idea kael-thinking kael-wink'),
@@ -82,6 +82,8 @@ const ART = [
     'bear bishop_b bishop_w crystal dragon eagle fire galaxy griffin hydra ice kael_baby king_b king_w ' +
     'knight_b knight_w kraken lion owl pawn_b pawn_w phoenix queen_b queen_w raven rook_b rook_w ' +
     'shadow storm tiger void wolf'),
+  // v299: the Profile banners won in challenges (js/challenges.js).
+  ...names('banners', 'invierno', 'webp'),
 ];
 const ASSETS = [
   './',
@@ -122,6 +124,8 @@ const ASSETS = [
   'js/guess-move-ui.js',
   'js/week-schedule-ui.js',
   'js/teacher-schedule-ui.js',
+  'js/challenges.js',
+  'js/challenge-rules.js',
   'js/elo.js',
   'js/calc-ui.js',
   'js/coord.js',

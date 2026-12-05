@@ -47,15 +47,19 @@ export function keptFiles(root = ROOT) {
 // The art sw.js fetches at install into its own cache (ART), against what is
 // on disk and what the app can ask for. A badge, flame or avatar that is not
 // listed only reaches a phone the first time it is shown online.
-const ART_DIRS = ['icons/badges', 'icons/kael', 'icons/pulso', 'streaks', 'avatars'];   // top-level .png only
+const ART_DIRS = ['icons/badges', 'icons/kael', 'icons/pulso', 'streaks', 'avatars', 'banners'];   // top-level .png (banners: .webp) only
 export function checkArt(root = ROOT) {
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const m = sw.match(/const ART = \[([\s\S]*?)\n\];/);
   if (!m) throw new Error('could not find the ART list in sw.js');
-  const listed = new Set([...m[1].matchAll(/names\('([^']+)',([^)]*)\)/g)].flatMap(([, dir, rest]) =>
-    [...rest.matchAll(/'([^']*)'/g)].map(x => x[1]).join('').split(' ').map(n => `${dir}/${n}.png`)));
+  // names(dir, 'a b c'[, ext]): the ext, when given, is the last quoted string.
+  const listed = new Set([...m[1].matchAll(/names\('([^']+)',([^)]*)\)/g)].flatMap(([, dir, rest]) => {
+    const q = [...rest.matchAll(/'([^']*)'/g)].map(x => x[1]);
+    const ext = /,\s*'[a-z]+'\s*$/.test(rest) ? q.pop() : 'png';
+    return q.join('').split(' ').map(n => `${dir}/${n}.${ext}`);
+  }));
   const onDisk = ART_DIRS.flatMap(dir => fs.readdirSync(path.join(root, dir), { withFileTypes: true })
-    .filter(d => d.isFile() && d.name.endsWith('.png')).map(d => `${dir}/${d.name}`));
+    .filter(d => d.isFile() && d.name.endsWith(dir === 'banners' ? '.webp' : '.png')).map(d => `${dir}/${d.name}`));
   const avatars = fs.readFileSync(path.join(root, 'js/avatars.js'), 'utf8');
   const ids = [...avatars.matchAll(/\{ id: '([^']+)'/g)].map(x => `avatars/${x[1]}.png`);
   return {

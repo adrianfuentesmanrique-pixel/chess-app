@@ -155,7 +155,7 @@ service cloud.firestore {
           'rushBest180', 'rushBest300',
           'rushMonth180', 'rushMonth300', 'rushMonthKey',
           'blindfoldElo', 'calcElo', 'openingEloAvg', 'endgameEloAvg',
-          'streakLastDate', 'bestStreak',
+          'streakLastDate', 'bestStreak', 'bannerId',
           'profileVisibility', 'updatedAt'
         ])
 
@@ -187,6 +187,10 @@ service cloud.firestore {
             (after().usernameLower is string && after().usernameLower.size() <= 60))
         && (!('avatarId' in after()) ||
             (after().avatarId is string && after().avatarId.size() <= 64))
+        // The Profile banner won in a challenge (v299, js/challenges.js): an
+        // id from the app's own list, shown on the visited profile only.
+        && (!('bannerId' in after()) ||
+            (after().bannerId is string && after().bannerId.matches('^[a-z0-9_]{1,32}$')))
 
         // Ranked scalars — these are what the boards sort on, so they are the
         // only fields worth forging. Everything here is range-checked.

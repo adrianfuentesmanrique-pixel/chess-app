@@ -14,6 +14,7 @@ import { dueItems, dayStr } from './review-schedule.js';
 import { GOALS, MINUTES, buildPlan, note, progress, isDone, weekStart, dayIndex, buildCustomPlan, scheduleFromPlan, addMinutes, hours, nowOrNext, fmtDur, cleanSchedule, weekEntry, mergeProgress, dayMinutes } from './week-plan.js';
 import { fetchMySchedules, saveMySchedule } from './firebase.js';
 import { Schedule, currentKind, topicName, detailOf } from './week-schedule-ui.js';
+import { Challenges } from './challenges.js';
 
 const KEY = 'weekPlan';
 const avg = o => { const v = Object.values(o || {}).filter(Number.isFinite); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : undefined; };
@@ -57,7 +58,7 @@ export const WeekPlan = {
     if (!this.state) this.state = (await db.kvGet(KEY, null)) || { settings: null, plan: null };
     return this.state;
   },
-  save() { return db.kvSet(KEY, this.state); },
+  save() { Challenges.notePlan(this.state?.plan); return db.kvSet(KEY, this.state); },
 
   // A new week: a new plan, from how the last one went.
   async ensureWeek() {

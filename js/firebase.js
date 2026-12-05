@@ -62,6 +62,8 @@ const SYNCED_KEYS = [
   'testerAvatar', 'testerThanksShown',
   // The streak and mission icons already congratulated (js/avatars.js).
   'avatarsCelebrated',
+  // Challenges (js/challenges.js): what was won, the banner, the season's best.
+  'chDone', 'bannerId', 'chSeasonBest', 'chPlanWeeks', 'chAnalyzed',
   // Streak restores (js/rescue.js): the month's count goes with the account so
   // a second phone cannot hand out two more; the flame run that broke too.
   'streakRestores', 'streakLost',
@@ -124,7 +126,7 @@ const PUBLIC_DETAIL_KEYS = ['puzzleThemeElo', 'openingElo', 'endgameElo', 'strea
   'streakLastDate', 'bestStreak'];
 
 // Any of these changing means the public doc needs rewriting.
-const PUBLISHED_KEYS = [...PUBLIC_ALWAYS_KEYS, ...PUBLIC_DETAIL_KEYS, 'profileVisibility'];
+const PUBLISHED_KEYS = [...PUBLIC_ALWAYS_KEYS, ...PUBLIC_DETAIL_KEYS, 'profileVisibility', 'bannerId'];
 
 // Mean of a {name: rating} map, or null when there is nothing to average.
 // Published as a plain number so a private profile can still show its Opening
@@ -406,6 +408,11 @@ async function updatePublicLeaderboardDoc(uid) {
     const v = await db.kvGet(key, null);
     pub[key] = (isPublic && v !== null) ? v : deleteField();
   }
+
+  // The Profile banner (v299, js/challenges.js): shown to whoever opens the
+  // profile, never in the rankings. Taken off when none is chosen.
+  const banner = await db.kvGet('bannerId', null);
+  pub.bannerId = typeof banner === 'string' && /^[a-z0-9_]{1,32}$/.test(banner) ? banner : deleteField();
 
   pub.updatedAt = Date.now();
   await setDoc(doc(firestore, 'leaderboard', uid), pub, { merge: true });
