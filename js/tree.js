@@ -409,4 +409,14 @@ export function parsePgn(text) {
   return tree;
 }
 
+// v305 (Adrian): one sign per group on a move. The move signs (!! ! !? ?! ? ??,
+// $1–$6) are one group, the position signs (± = ∞ …) the other. Tapping a sign
+// takes it off if it was on; otherwise it replaces any other sign of its group.
+export const isMoveNag = n => n >= 1 && n <= 6;
+export function toggleNag(nags, nag) {
+  const had = nags.includes(nag);
+  const keep = nags.filter(n => isMoveNag(n) !== isMoveNag(nag));
+  return had ? keep : [...keep, nag];
+}
+
 export function nagText(n) { return NAG_TEXT[n] ?? `$${n}`; }

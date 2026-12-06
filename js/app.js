@@ -1,7 +1,7 @@
 // Chess Training Center — main application.
 import { Chess, validateFen } from '../vendor/chess.js';
 import { t, tn, getLang, setLang, applyStatic } from './i18n.js';
-import { GameTree, parsePgn, splitPgn, START_FEN } from './tree.js';
+import { GameTree, parsePgn, splitPgn, START_FEN, toggleNag } from './tree.js';
 import { Board, parsePlacement, setPieceSet, getPieceSet, miniBoardHtml } from './board.js';
 import { Engine, uciToMove, pvWithNumbers, LEVELS, uciLineToSan } from './engine.js';
 // v286, "Kael explica": what a move does, in chess words (rules, no engine).
@@ -1475,14 +1475,17 @@ export const Home = {
     // v304 (Adrian: "the swipe in the carousel is not working"): a sideways
     // drag on the carousel follows the finger and turns the card; a short
     // one springs back. Up and down still scroll the page (touch-action pan-y).
+    // v305 (Adrian: "still not working"): the drag is caught on the whole stage,
+    // arrows included. The arrows cover the picture's sides, right where a thumb
+    // starts a swipe, and a drag that began on one used to do nothing.
     {
-      const vp = $('home-new-viewport'), tr = $('home-new-track');
+      const vp = $('home-new-viewport'), tr = $('home-new-track'), stage = vp.parentElement;
       let g = null;
-      vp.addEventListener('pointerdown', e => {
-        if (!e.isPrimary || this.news.length < 2 || e.target.closest('.home-new-arrow')) return;
+      stage.addEventListener('pointerdown', e => {
+        if (!e.isPrimary || this.news.length < 2) return;
         g = { x: e.clientX, y: e.clientY, id: e.pointerId, axis: null, w: vp.clientWidth || 1 };
       });
-      vp.addEventListener('pointermove', e => {
+      stage.addEventListener('pointermove', e => {
         if (!g || e.pointerId !== g.id) return;
         const dx = e.clientX - g.x, dy = e.clientY - g.y;
         if (!g.axis) {
@@ -1491,7 +1494,7 @@ export const Home = {
           if (g.axis === 'y') { g = null; return; }
           this.stopNews();
           tr.style.transition = 'none';
-          try { vp.setPointerCapture(e.pointerId); } catch { /* fine without */ }
+          try { stage.setPointerCapture(e.pointerId); } catch { /* fine without */ }
         }
         tr.style.transform = `translateX(calc(-${this.newsAt * 100}% + ${dx}px))`;
       });
@@ -1505,11 +1508,11 @@ export const Home = {
         const turn = e.type === 'pointerup' && Math.abs(dx) > 50 ? (dx < 0 ? 1 : -1) : 0;
         this.showNews(this.newsAt + turn);
       };
-      vp.addEventListener('pointerup', end);
-      vp.addEventListener('pointercancel', end);
+      stage.addEventListener('pointerup', end);
+      stage.addEventListener('pointercancel', end);
     }
-    $('home-new-prev').onclick = () => this.showNews(this.newsAt - 1);
-    $('home-new-next').onclick = () => this.showNews(this.newsAt + 1);
+    $('home-new-prev').onclick = () => { if (Date.now() - this.newsSwiped >= 400) this.showNews(this.newsAt - 1); };
+    $('home-new-next').onclick = () => { if (Date.now() - this.newsSwiped >= 400) this.showNews(this.newsAt + 1); };
     $('home-new-dots').onclick = e => {
       const d = e.target.closest('.home-new-dot');
       if (d) this.showNews(+d.dataset.i);
@@ -2141,7 +2144,7 @@ function navigateFromMenu(name) {
 // then catches any other real horizontal scroller.
 const SWIPE_SAFE = '.modal-back, .drag-ghost, input, textarea, select, ' +
   '.seg.scroll, .puzzle-modes, .plog, #puzzle-actions, .nag-bar, .movelist, #read-stage, ' +
-  '#rush-countdown, .home-new-viewport'; // Rush's count-in lies over its board, which keeps every touch (boardOwnsTouch)
+  '#rush-countdown, .home-new-stage'; // Rush's count-in lies over its board, which keeps every touch (boardOwnsTouch)
 
 // The board acts the moment a finger lands (board.js _tap runs on pointerdown),
 // so it keeps the touch whenever that landing means something: a piece you can
@@ -2505,9 +2508,7 @@ export const Analysis = {
       if (!btn || !this.tree.current.san) return;
       this.pushUndo();
       const nag = +btn.dataset.nag;
-      const nags = this.tree.current.nags;
-      const i = nags.indexOf(nag);
-      if (i === -1) nags.push(nag); else nags.splice(i, 1);
+      this.tree.current.nags = toggleNag(this.tree.current.nags, nag);   // one sign per group
       this.renderMoves();
       this.updateNagBar();
     });

@@ -1083,8 +1083,9 @@ label.theme-pick-row:first-of-type { font-weight: 700; }
   letter-spacing: .08em; border-radius: 999px; padding: 3px 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
 }
 .home-new-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.home-new-stage { position: relative; --news-img-h: 190px; }
-.home-new-viewport { overflow: hidden; touch-action: pan-y; }
+.home-new-stage { position: relative; --news-img-h: 190px; touch-action: pan-y; }
+.home-new-viewport { overflow: hidden; }
+.news-img img { -webkit-user-drag: none; user-select: none; }
 .home-new-track { display: flex; transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
 .news-card {
   flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; position: relative;
@@ -1671,7 +1672,7 @@ body.mode-light .annotate-btn.active { outline-color: var(--accent); }
 .friends-search-row .btn:disabled,
 .fr-actions .btn:disabled,
 /* ➕ Add friend once it reads "⏳ Request sent" or "✓ Friends". */
-#pubprofile-add-friend:disabled { opacity: .45; cursor: default; }
+#pubprofile-add-friend:disabled { opacity: 1; cursor: default; }
 
 /* One row per person, same panel and radius as .lb-row. Rows that carry
    actions put them on a second line (.stack) instead of beside the name —
@@ -3441,17 +3442,17 @@ body:not(.mode-light) .bases-act i { background: rgba(255, 255, 255, .1); color:
 /* ── v277: Profile, design audit round 4 "A" — the account card on top as a
    navy card with the four ratings, then four tabs. And the same "← Back"
    pill + title at the head of the screens reached from Profile. ── */
-#profile-account.profile-hero {
+#profile-account.profile-hero, #pubprofile-hero.profile-hero {
   color: #fff; border-radius: 18px; padding: 16px; margin-top: 0;
   background: radial-gradient(120% 140% at 90% 0%, rgba(244, 193, 93, .35), transparent 55%), linear-gradient(135deg, #1d4e89, #102a43 60%, #0a1a2c);
   box-shadow: 0 8px 22px rgba(16, 42, 67, .3);
 }
 #profile-account.profile-hero #profile-display-name { font-size: 19px; }
 #profile-account.profile-hero #profile-auth-btn { background: rgba(255, 255, 255, .16); color: #fff; }
-#profile-account .profile-elo-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
-#profile-account .elo-card { background: rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .85); font-size: 10px; padding: 7px 2px; border-radius: 10px; min-width: 0; }
-#profile-account .elo-card span { line-height: 1.2; overflow-wrap: anywhere; }
-#profile-account .elo-card b { color: #fff; font-size: 16px; font-variant-numeric: tabular-nums; }
+#profile-account .profile-elo-row, #pubprofile-hero .profile-elo-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+#profile-account .elo-card, #pubprofile-hero .elo-card { background: rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .85); font-size: 10px; padding: 7px 2px; border-radius: 10px; min-width: 0; }
+#profile-account .elo-card span, #pubprofile-hero .elo-card span { line-height: 1.2; overflow-wrap: anywhere; }
+#profile-account .elo-card b, #pubprofile-hero .elo-card b { color: #fff; font-size: 16px; font-variant-numeric: tabular-nums; }
 .ptabs { display: flex; gap: 4px; background: var(--panel2); border-radius: 999px; padding: 4px; margin: 12px 0 4px; }
 .ptabs button {
   flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700; color: var(--muted);
@@ -3969,20 +3970,23 @@ body.mode-light .pseg { box-shadow: inset 0 0 0 1px rgba(16, 42, 67, .08), 0 2px
 /* ── v299: Desafíos (js/challenges.js) and the Profile banner. ── */
 /* The banner: the art on the right, a navy fade under the name and icon on
    the left, and the four ratings on frosted navy so they always read. */
-#profile-account.profile-hero.has-banner {
+#profile-account.profile-hero.has-banner, #pubprofile-hero.profile-hero.has-banner {
   background: linear-gradient(90deg, rgba(10, 26, 44, .9) 0%, rgba(10, 26, 44, .5) 40%, rgba(10, 26, 44, 0) 70%), var(--banner) right center / cover no-repeat, #0a1a2c;
 }
-#profile-account.has-banner .elo-card {
+#profile-account.has-banner .elo-card, #pubprofile-hero.has-banner .elo-card {
   background: rgba(10, 26, 44, .6); border: 1px solid rgba(244, 193, 93, .25);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 #profile-account.has-banner #profile-auth-btn { background: rgba(10, 26, 44, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.pp-hero { justify-content: center; margin: 6px 0 10px; }
-.pp-hero.has-banner {
-  justify-content: flex-start; min-height: 118px; padding: 0 18px; border-radius: 18px; align-items: center;
-  background: linear-gradient(90deg, rgba(10, 26, 44, .85) 0%, rgba(10, 26, 44, .35) 45%, rgba(10, 26, 44, 0) 70%), var(--banner) right center / cover no-repeat, #0a1a2c;
-  box-shadow: 0 8px 22px rgba(16, 42, 67, .3);
-}
+/* v305: a visited profile wears my own Profile card (#pubprofile-hero shares
+   #profile-account's rules above); only the name block under the icon is its own. */
+.pp-who { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pp-name { margin: 0; font-size: 19px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.pp-add { background: rgba(10, 26, 44, .55); color: #fff; border: 1px solid rgba(255, 255, 255, .25);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pp-add.is-add { background: var(--gold); color: #102a43; border-color: var(--gold); font-weight: 800;
+  box-shadow: 0 4px 12px rgba(244, 193, 93, .35); }
+#pubprofile-hero .pubprofile-pulso { margin: 0; color: rgba(255, 255, 255, .85); font-size: 12px; text-align: left; }
 
 .home-season { position: relative; overflow: hidden; color: #fff; border-radius: 16px; padding: 12px 14px;
   background: linear-gradient(135deg, #1d4e89, #102a43 60%, #0a1a2c); box-shadow: 0 6px 16px rgba(16, 42, 67, .25); }

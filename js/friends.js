@@ -313,7 +313,7 @@ export const Friends = {
   // here would mean a fifth string.
   async paintAddFriend(entry, isSelf) {
     const btn = $('pubprofile-add-friend');
-    const row = btn.parentElement;
+    const row = btn;   // v305: the button sits alone in the profile card, under the name
     const uid = entry && entry.uid;
     // Hidden on my own profile, and signed out — a live button that could only
     // fail is worse than no button.
@@ -330,6 +330,7 @@ export const Friends = {
     btn.disabled = friend || pending;
     btn.textContent = friend ? t('friends_already')
       : pending ? t('friends_pending') : t('friends_add');
+    btn.classList.toggle('is-add', !friend && !pending);
     // Sending from here shows the same neutral toast as the Find tab — a
     // blocked send and a real send must stay indistinguishable.
     btn.onclick = btn.disabled ? null : async () => {

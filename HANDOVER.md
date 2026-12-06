@@ -9,6 +9,16 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v305 (Adrian, 2026-12-06): three fixes.** (1) Carousel swipe, take two: the drag is
+  caught on `.home-new-stage` (arrows included), because a swipe that began on an arrow
+  strip (46 px each side of the picture, where a thumb starts) did nothing; SWIPE_SAFE
+  names `.home-new-stage`. (2) Analysis signs: one per group, `toggleNag()` in
+  js/tree.js (move signs $1–$6 vs position signs), tests/unit/nag-groups.test.js.
+  (3) A visited profile (#pubprofile-hero) now wears the same card as my own Profile
+  (#profile-account rules shared in css): icon, name, banner, four ELOs; Add friend
+  (gold) / Request sent / ✓ Friends sits under the name; Friends.paintAddFriend hides
+  the button itself now.
+
 - **v304: THE HOME CAROUSEL SWIPES (Adrian, 2026-12-05).** It only had arrows and dots; since
   v298 a sideways swipe there did nothing. Home.init: pointer handlers on #home-new-viewport
   (touch-action pan-y) follow the finger and turn the card past 50 px, a short drag springs

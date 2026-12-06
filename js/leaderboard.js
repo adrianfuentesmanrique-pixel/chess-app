@@ -229,7 +229,7 @@ export const PublicProfile = {
     const charts = canSee('charts', entry, isSelf);
 
     $('pubprofile-name').textContent = data.profileName || '?';
-    $('pubprofile-avatar-wrap').innerHTML = avatarHtml(data.avatarId, 64);
+    $('pubprofile-avatar-wrap').innerHTML = avatarHtml(data.avatarId, 56);
     Challenges.paintBanner($('pubprofile-hero'), data.bannerId);
     // Our Pulso score against this friend, from the Pulso listener's copy of
     // our own match document — no read is made for it, and a profile opened

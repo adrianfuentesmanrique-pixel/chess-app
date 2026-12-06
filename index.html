@@ -2059,27 +2059,30 @@
   <section id="screen-public-profile" class="screen hidden">
     <div class="row screen-head">
       <button id="pubprofile-back" class="btn" data-i18n="back"></button>
-      <h2 id="pubprofile-name"></h2>
     </div>
-    <div id="pubprofile-hero" class="row pp-hero">
-      <span id="pubprofile-avatar-wrap"></span>
-    </div>
-    <!-- Four states, resolved by Friends.paintAddFriend() before the screen is
-         shown: add / sent / already friends / hidden when this is me or I am
-         signed out. It starts hidden and carries no data-i18n on purpose —
-         the label is one of three strings and re-applying data-i18n on a
-         language change would put "Add friend" back on a disabled button. -->
-    <div class="row hidden" style="justify-content:center; margin:0 0 14px;">
-      <button id="pubprofile-add-friend" class="btn primary"></button>
-    </div>
-    <!-- Our Pulso score, on a friend I have played. It comes from my own match
-         document with them (PulsoUI.tallyLine), so nobody else is shown it. -->
-    <p id="pubprofile-pulso" class="hint pubprofile-pulso hidden"></p>
-    <div class="row wrap profile-elo-row">
-      <div class="elo-card"><span data-i18n="puzzle_elo"></span><b id="pubprofile-elo-puzzle"></b></div>
-      <div class="elo-card"><span data-i18n="opening_elo"></span><b id="pubprofile-elo-opening"></b></div>
-      <div class="elo-card"><span data-i18n="endgame_elo"></span><b id="pubprofile-elo-endgame"></b></div>
-      <div class="elo-card"><span data-i18n="blindfold_elo"></span><b id="pubprofile-elo-blindfold"></b></div>
+    <!-- v305 (Adrian): the same card as my own Profile's (#profile-account),
+         friend or not: icon, name, banner and the four ratings in the same
+         places. Under the name, where my own card has "Sign in", sits the
+         Add friend button, in one of four states resolved by
+         Friends.paintAddFriend() before the screen is shown: add / sent /
+         already friends / hidden when this is me or I am signed out. It
+         carries no data-i18n on purpose (see paintAddFriend). The Pulso score
+         against a friend I have played (PulsoUI.tallyLine) is the line under it. -->
+    <div id="pubprofile-hero" class="profile-card profile-hero">
+      <div class="row" style="align-items:center; gap:12px;">
+        <span id="pubprofile-avatar-wrap"></span>
+        <div class="pp-who">
+          <h2 id="pubprofile-name" class="pp-name"></h2>
+          <button id="pubprofile-add-friend" class="btn small pp-add hidden" type="button"></button>
+          <p id="pubprofile-pulso" class="pubprofile-pulso hidden"></p>
+        </div>
+      </div>
+      <div class="row wrap profile-elo-row">
+        <div class="elo-card"><span data-i18n="puzzle_elo"></span><b id="pubprofile-elo-puzzle"></b></div>
+        <div class="elo-card"><span data-i18n="opening_elo"></span><b id="pubprofile-elo-opening"></b></div>
+        <div class="elo-card"><span data-i18n="endgame_elo"></span><b id="pubprofile-elo-endgame"></b></div>
+        <div class="elo-card"><span data-i18n="blindfold_elo"></span><b id="pubprofile-elo-blindfold"></b></div>
+      </div>
     </div>
     <!-- Everything below the ELO cards is gated on the player's privacy
          setting: .pubprofile-detail is hidden as a block and the note below
