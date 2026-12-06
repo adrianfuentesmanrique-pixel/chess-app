@@ -1599,6 +1599,7 @@ export const Home = {
     this.drawNew();
     this.drawNext();
     this.drawBoards();
+    Torneos.paintHome();   // v305: the "live now" strip, when a top event is being played
   },
 
   // ── "¡Nuevo!": a carousel of the features not tried yet (js/new-features.js) ──

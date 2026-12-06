@@ -359,13 +359,30 @@
       <!-- The run of full mission days and the next mission icon (DailyMissions.renderRun). -->
       <button id="home-missions-run" class="home-missions-run" type="button"></button>
     </div>
-    <!-- "¡Nuevo!": a full-width carousel of our news (js/new-features.js,
-         drawn by Home.drawNew). The slides turn on a timer; the arrows and
-         the dots move by hand. Under Today's puzzle and missions (v269). Hidden when there is no news. -->
-    <!-- v289: the weekly plan (js/week-plan-ui.js). -->
-    <button id="home-week" class="rp-entry home-week" type="button"><span class="rp-ic">🗓️</span><span><b id="home-week-title"></b><small id="home-week-sub"></small></span><span id="home-week-ring" class="hw-ring"></span></button>
+    <!-- v305 (Adrian, Home order "A"): a strip while a top event is being
+         played (Torneos.paintHome, from the same /events answer the tab uses);
+         hidden otherwise and while our Torneos server is not set up. -->
+    <button id="home-live" class="home-live hidden" type="button"></button>
+    <!-- "Tu entrenamiento": always three rows, for everybody, in this order:
+         homework, book, game. Each is the thing to continue (a homework still
+         open, the book last opened, the last game against the engine) or,
+         with nothing there, an invitation to start it with a button that
+         opens its tab (Students, Read, Play). Never hidden. Drawn after the
+         page by Home.drawNext(); the three slots are homeBlock() in
+         js/home.js. -->
+    <div id="home-next" class="home-next">
+      <h3 id="home-next-head" class="home-sec"></h3>
+      <!-- v289: the weekly plan (js/week-plan-ui.js); since v305 the first row of
+           "Tu entrenamiento" (Adrian chose Home order "A"). -->
+      <button id="home-week" class="rp-entry home-week" type="button"><span class="rp-ic">🗓️</span><span><b id="home-week-title"></b><small id="home-week-sub"></small></span><span id="home-week-ring" class="hw-ring"></span></button>
+      <div id="home-next-list" class="list home-list"></div>
+    </div>
     <!-- v299: the season's challenges, while a season runs (js/challenges.js). -->
     <button id="home-season" class="rp-entry home-season hidden" type="button"></button>
+    <!-- "¡Nuevo!": a full-width carousel of our news (js/new-features.js,
+         drawn by Home.drawNew). The slides turn on a timer; the arrows, the
+         dots and a swipe move by hand. Since v305 under "Tu entrenamiento" and
+         the season card (Adrian's Home order "A"). Hidden when there is no news. -->
     <section id="home-new" class="home-new hidden" aria-roledescription="carousel">
       <div class="home-new-head">
         <span class="home-new-pill" data-i18n="home_new"></span>
@@ -380,17 +397,6 @@
       </div>
       <div class="home-new-dotbox"><div id="home-new-dots" class="home-new-dots"></div></div>
     </section>
-    <!-- "Tu entrenamiento": always three rows, for everybody, in this order:
-         homework, book, game. Each is the thing to continue (a homework still
-         open, the book last opened, the last game against the engine) or,
-         with nothing there, an invitation to start it with a button that
-         opens its tab (Students, Read, Play). Never hidden. Drawn after the
-         page by Home.drawNext(); the three slots are homeBlock() in
-         js/home.js. -->
-    <div id="home-next" class="home-next">
-      <h3 id="home-next-head" class="home-sec"></h3>
-      <div id="home-next-list" class="list home-list"></div>
-    </div>
     <!-- "Descubre": one endgame or one opening, picked at random once each time
          the app is opened (Home.drawDiscover; the pick is js/home.js). -->
     <div id="home-discover" class="profile-card home-discover">

@@ -40,3 +40,11 @@ test('small helpers: results, scores, rounds, the evaluation bar', () => {
   assert.equal(isMatch({ info: { format: 'Match' } }), true); assert.equal(isMatch({ info: { format: '10-round Swiss' } }), false);
   assert.equal(evalPct(null), 50); assert.equal(evalPct(10), 95); assert.equal(evalPct(-10), 5);
 });
+
+test('Home strip: only an event whose round is being played', async () => {
+  const { liveOne } = await import('../../js/torneos-rules.js');
+  assert.equal(liveOne(null), null);
+  assert.equal(liveOne({ active: [{ tour: { id: 'a' }, round: { ongoing: false } }] }), null);
+  const d = { active: [{ tour: { id: 'a' }, round: { ongoing: false } }, { tour: { id: 'b' }, round: { ongoing: true, name: 'Round 3' } }] };
+  assert.equal(liveOne(d).tour.id, 'b');
+});

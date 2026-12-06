@@ -9,6 +9,15 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v306: HOME ORDER "A" (Adrian chose it, 2026-12-06).** Kael · Hoy · live strip ·
+  Tu entrenamiento (the weekly plan #home-week is its first row, then homework / book /
+  game) · season card · ¡Nuevo! carousel · Descubre. The season's own slide left the
+  carousel (new-features.js), since the season card already shows it. NEW: #home-live,
+  "EN DIRECTO · <event> · <round>", only while a top event's round is being played
+  (Torneos.paintHome, liveOne() in torneos-rules.js; refetches /events at most every
+  2 min, called from Home.refresh). Also fixed: js/torneos.js rname() held raw backspace
+  bytes instead of ``, so "Round"/"Game" were never translated (since v303).
+
 - **v305 (Adrian, 2026-12-06): three fixes.** (1) Carousel swipe, take two: the drag is
   caught on `.home-new-stage` (arrows included), because a swipe that began on an arrow
   strip (46 px each side of the picture, where a thumb starts) did nothing; SWIPE_SAFE

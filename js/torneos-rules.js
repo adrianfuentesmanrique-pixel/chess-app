@@ -91,3 +91,6 @@ export function roundShort(name, game = 'P') {
 
 // A match between two players (the World Championship): the event's info says "Match".
 export const isMatch = tour => /match/i.test(tour?.info?.format || '');
+
+// Home's "live now" strip (v305): the first top event whose round is being played.
+export const liveOne = d => (d?.active || []).find(b => b.round?.ongoing && b.tour?.id) || null;

@@ -10,7 +10,7 @@ import { t, getLang } from './i18n.js';
 import { $, esc, showScreen, activeScreen, Analysis } from './app.js';
 import { miniBoardHtml } from './board.js';
 import { parsePgn } from './tree.js';
-import { splitPgn, parseGame, clocksAt, evalAt, evalPct, resultMarks, halfScore, pickRound, roundShort, isMatch, surname } from './torneos-rules.js';
+import { splitPgn, parseGame, clocksAt, evalAt, evalPct, resultMarks, halfScore, pickRound, roundShort, isMatch, surname, liveOne } from './torneos-rules.js';
 
 export const TORNEOS_API = 'https://torneos.chesstrainingcenter.app';
 // The browser tests (and trying it before the Worker is live) point it at
@@ -37,7 +37,7 @@ function when(ms) {
 }
 const dateRange = dates => (dates?.length ? dates.map(x => new Date(x).toLocaleDateString(loc(), { day: 'numeric', month: 'short' })).join(' – ') : '');
 // The feed names rounds in English: "Round 5", "Game 10".
-const rname = n => String(n || '').replace(/^Round/i, t('tr_round')).replace(/^Game/i, t('tr_game'));
+const rname = n => String(n || '').replace(/^Round\b/i, t('tr_round')).replace(/^Game\b/i, t('tr_game'));
 const pl = (title, name, elo) => `${title ? `<i>${esc(title)}</i>` : ''}${esc(surname(name))}${elo ? `<small>${esc(elo)}</small>` : ''}`;
 
 export const Torneos = {
@@ -48,7 +48,26 @@ export const Torneos = {
   // The menu shows Torneos once our Worker answers: before it is set up (and
   // with no connection) the tab stays out of sight instead of opening on an error.
   async probe() {
-    try { await get('/events'); document.querySelector('#tabbar button[data-screen="torneos"]')?.classList.remove('hidden'); } catch { /* next opening */ }
+    try { this.events = await get('/events'); this.eventsAt = Date.now(); document.querySelector('#tabbar button[data-screen="torneos"]')?.classList.remove('hidden'); } catch { /* next opening */ }
+    this.paintHome(false);
+  },
+
+  // ── Home's "live now" strip (v305, Adrian) ──
+  // Shown only while a top event has a round being played, from the same
+  // /events answer the tab uses (asked again at most every 2 minutes). Hidden
+  // when nothing is live, offline, or before our server is set up.
+  events: null, eventsAt: 0,
+  async paintHome(fetchIfOld = true) {
+    const el = $('home-live'); if (!el) return;
+    if (fetchIfOld && this.eventsAt && Date.now() - this.eventsAt > 120000) {
+      try { this.events = await get('/events'); this.eventsAt = Date.now(); } catch { this.events = null; }
+    }
+    const b = this.events && liveOne(this.events);
+    el.classList.toggle('hidden', !b);
+    if (!b) return;
+    el.innerHTML = `<span class="tr-live">${esc(t('tr_live'))}</span><span class="hl-txt"><b>${esc(b.tour.name)}</b>`
+      + `<small>${esc(rname(b.round.name))}</small></span><span class="hl-go">${esc(t('tr_open'))} →</span>`;
+    el.onclick = () => { showScreen('torneos'); this.openEvent(b.tour.id); };
   },
 
   onEnter() { this.view === 'list' ? this.list() : this.view === 'event' ? this.paintEvent() : this.paintGame(); this.tick(); },
