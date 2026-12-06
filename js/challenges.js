@@ -142,7 +142,6 @@ export const Challenges = {
   },
 
   init() {
-    $('home-season').onclick = () => showScreen('challenges');
     this.paintHome();
     setTimeout(() => this.check(), 4000);
   },

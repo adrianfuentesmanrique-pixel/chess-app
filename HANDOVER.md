@@ -9,6 +9,13 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v307: HOME OPTION "B" (Adrian, 2026-12-06: he did not like "A").** ¡Nuevo! carousel
+  (first slide: the running season, back in js/new-features.js) · live strip · Hoy · Tu
+  entrenamiento · Descubre. The separate season card (#home-season) is gone
+  (Challenges.paintHome now returns early). Kael is no longer at the top of Home: the
+  .home-kael block, Home.say/endSay and body.on-home are removed, and he sits in the
+  corner (#kael-corner) on Home like on every other tab. kaelLine() in js/home.js is
+  no longer used by the app (kept, tested).
 - **v306: HOME ORDER "A" (Adrian chose it, 2026-12-06).** Kael · Hoy · live strip ·
   Tu entrenamiento (the weekly plan #home-week is its first row, then homework / book /
   game) · season card · ¡Nuevo! carousel · Descubre. The season's own slide left the

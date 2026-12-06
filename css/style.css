@@ -2040,11 +2040,6 @@ body.mode-light .annotate-btn.active { outline-color: var(--accent); }
   opacity: .55;
 }
 #kael-corner.speaking { transform: translateX(0); opacity: 1; }
-/* On Home he is already at the top of the page, so the corner goes fully off
-   the edge and cannot be tapped, speaking or not: what he says there is said
-   in his bubble on the page (.home-kael-bubble.saying, Home.say in js/app.js). */
-body.on-home #kael-corner { transform: translateX(72px); opacity: 0; }
-body.on-home #kael-corner #kael-fab, body.on-home #kael-corner .kael-quote-bubble { pointer-events: none; }
 #kael-fab {
   width: 48px; height: 48px; border-radius: 50%; padding: 0; border: none;
   background: #f2eee6; box-shadow: 0 3px 10px var(--shadow); cursor: pointer;
@@ -3711,7 +3706,6 @@ body.mode-light .kx-sec b { color: #a8740f; }
 /* ── v289: the weekly plan (js/week-plan-ui.js): the Home card, the setup
    chips, the week strip and the tasks. ── */
 .home-week { margin: 0 0 8px; }   /* v305: the first row of "Tu entrenamiento" */
-#home-season { margin: 14px 0 0; }
 .hw-ring i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; font-style: normal;
   background: conic-gradient(var(--gold) 0 var(--p), rgba(255, 255, 255, .18) var(--p) 100%); }
 .hw-ring b { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #102a43; font-size: 11px; }

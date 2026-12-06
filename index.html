@@ -328,17 +328,33 @@
        per-screen copies inside the screens are hidden by the CSS. -->
   <div class="app-watermark" aria-hidden="true"><img src="icons/logo-mark.png" class="watermark" alt=""></div>
   <!-- ══════════ HOME ("Inicio") ══════════
-       The screen the app opens on, drawn by `Home` in js/app.js; which
-       sentence Kael says is chosen in js/home.js. The two rows inside
+       The screen the app opens on, drawn by `Home` in js/app.js (since v307
+       without Kael at the top; he is in the corner). The two rows inside
        #daily-missions-list are DailyMissions.render()'s; the puzzle of the day
        is the first mission and has its own row above them. -->
   <section id="screen-home" class="screen hidden">
-    <div class="home-kael">
-      <img class="home-kael-pic" src="icons/kael/kael-bust.png" alt="Kael">
-      <!-- His usual line, or whatever he has to say while Home is open
-           (Home.say in js/app.js): he never speaks from the corner here. -->
-      <div id="home-kael-line" class="home-kael-bubble" aria-live="polite"></div>
-    </div>
+    <!-- "¡Nuevo!": a full-width carousel of our news (js/new-features.js,
+         drawn by Home.drawNew). The slides turn on a timer; the arrows, the
+         dots and a swipe move by hand. Since v307 it opens Home (Adrian chose
+         option "B", app style); the running season is one of its slides. Hidden when there is no news. -->
+    <section id="home-new" class="home-new hidden" aria-roledescription="carousel">
+      <div class="home-new-head">
+        <span class="home-new-pill" data-i18n="home_new"></span>
+        <b class="home-new-heading" data-i18n="news_heading"></b>
+      </div>
+      <div class="home-new-stage">
+        <div id="home-new-viewport" class="home-new-viewport"><div id="home-new-track" class="home-new-track"></div></div>
+        <button id="home-new-prev" class="home-new-arrow prev" type="button" data-i18n-aria="home_new_prev">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button id="home-new-next" class="home-new-arrow next" type="button" data-i18n-aria="home_new_next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="home-new-dotbox"><div id="home-new-dots" class="home-new-dots"></div></div>
+    </section>
+    <!-- v306: a strip while a top event is being
+         played, under the carousel (Torneos.paintHome, from the same /events answer the tab uses);
+         hidden otherwise and while our Torneos server is not set up. -->
+    <button id="home-live" class="home-live hidden" type="button"></button>
     <div id="home-today" class="profile-card home-today">
       <div class="home-today-head">
         <h3 data-i18n="home_today"></h3>
@@ -359,10 +375,6 @@
       <!-- The run of full mission days and the next mission icon (DailyMissions.renderRun). -->
       <button id="home-missions-run" class="home-missions-run" type="button"></button>
     </div>
-    <!-- v305 (Adrian, Home order "A"): a strip while a top event is being
-         played (Torneos.paintHome, from the same /events answer the tab uses);
-         hidden otherwise and while our Torneos server is not set up. -->
-    <button id="home-live" class="home-live hidden" type="button"></button>
     <!-- "Tu entrenamiento": always three rows, for everybody, in this order:
          homework, book, game. Each is the thing to continue (a homework still
          open, the book last opened, the last game against the engine) or,
@@ -377,26 +389,6 @@
       <button id="home-week" class="rp-entry home-week" type="button"><span class="rp-ic">🗓️</span><span><b id="home-week-title"></b><small id="home-week-sub"></small></span><span id="home-week-ring" class="hw-ring"></span></button>
       <div id="home-next-list" class="list home-list"></div>
     </div>
-    <!-- v299: the season's challenges, while a season runs (js/challenges.js). -->
-    <button id="home-season" class="rp-entry home-season hidden" type="button"></button>
-    <!-- "¡Nuevo!": a full-width carousel of our news (js/new-features.js,
-         drawn by Home.drawNew). The slides turn on a timer; the arrows, the
-         dots and a swipe move by hand. Since v305 under "Tu entrenamiento" and
-         the season card (Adrian's Home order "A"). Hidden when there is no news. -->
-    <section id="home-new" class="home-new hidden" aria-roledescription="carousel">
-      <div class="home-new-head">
-        <span class="home-new-pill" data-i18n="home_new"></span>
-        <b class="home-new-heading" data-i18n="news_heading"></b>
-      </div>
-      <div class="home-new-stage">
-        <div id="home-new-viewport" class="home-new-viewport"><div id="home-new-track" class="home-new-track"></div></div>
-        <button id="home-new-prev" class="home-new-arrow prev" type="button" data-i18n-aria="home_new_prev">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button id="home-new-next" class="home-new-arrow next" type="button" data-i18n-aria="home_new_next">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      </div>
-      <div class="home-new-dotbox"><div id="home-new-dots" class="home-new-dots"></div></div>
-    </section>
     <!-- "Descubre": one endgame or one opening, picked at random once each time
          the app is opened (Home.drawDiscover; the pick is js/home.js). -->
     <div id="home-discover" class="profile-card home-discover">

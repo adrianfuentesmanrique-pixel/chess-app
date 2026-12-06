@@ -76,7 +76,7 @@ import { Notifications } from './notifications.js';
 import { shouldInvite, MAX_ASKS } from './remind-invite.js';
 import { hourLabel } from './remind-time.js';
 import Tour from './tour.js';
-import { kaelLine, missionsDone, greetName, HOME_OPENINGS, discoverPick, homeBlock } from './home.js';
+import { missionsDone, HOME_OPENINGS, discoverPick, homeBlock } from './home.js';
 import { numbered } from './opening-lib.js';
 
 // Free-tier usage limits — not membership-gated yet, but kept as named
@@ -691,8 +691,7 @@ export const KaelQuotes = {
   // Kael says nothing over a timed Rush run or a Pulso match: a bubble there
   // covers the corner of a board the player is racing on. What he would have
   // said is dropped, not saved up. `asked` is the player tapping Kael himself.
-  // What a bubble holds. Shared by the corner bubble and by Kael's own bubble
-  // at the top of Home (Home.say).
+  // What a bubble holds (the corner bubble).
   html(item) {
     const title = item.title ? `<b class="kael-quote-title">${esc(item.title)}</b>` : '';
     const cta = item.cta ? `<span class="kael-quote-cta">${esc(item.cta)}</span>` : '';
@@ -717,14 +716,8 @@ export const KaelQuotes = {
   show(item, duration = 6000, asked = false) {
     if (this.silent) return;
     if (!asked && (Rush.running || PulsoMatch.id)) return;
-    // On Home Kael is at the top of the page, and that is where he speaks:
-    // the corner never appears there (Adrian, 2026-10-12).
-    if (activeScreen === 'home') {
-      Home.say(item, duration);
-      Sound.play('kael-pop');
-      this.lastShownAt = Date.now();
-      return;
-    }
+    // v307: Home has no Kael at the top any more (Adrian); he speaks from
+    // the corner there too, as on every other screen.
     const bubble = $('kael-bubble');
     bubble.innerHTML = this.html(item);
     this.onTap = item.onTap || null;
@@ -1529,41 +1522,6 @@ export const Home = {
     // A homework arrives, is seen, or goes with the account (Students.paintDot).
     // The same signal brings the teachers' news slide once the lists are in.
     Students.onHomework = () => { if (activeScreen === 'home') { this.drawNext(); this.drawNew(); } };
-    // His bubble takes a tap only while it holds a message that goes somewhere.
-    $('home-kael-line').onclick = () => {
-      const act = this.onTap;
-      if (!this.saying || !act) return;
-      this.endSay();
-      act();
-    };
-  },
-
-  // Whatever Kael has to say while Home is in view (a mission done, a streak
-  // step, a badge) is said here, in his bubble at the top, in place of his
-  // usual line, which comes back when he has finished. KaelQuotes.show() sends
-  // it here; his corner is never shown on Home.
-  saying: false,
-  sayTimer: null,
-  onTap: null,
-  say(item, duration = 6000) {
-    const el = $('home-kael-line');
-    clearTimeout(this.sayTimer);
-    this.saying = true;
-    this.onTap = item.onTap || null;
-    el.innerHTML = KaelQuotes.html(item);
-    KaelQuotes.setFace(document.querySelector('#screen-home .home-kael-pic'), item.mood);
-    el.classList.add('saying');
-    el.classList.toggle('actionable', !!this.onTap);
-    this.sayTimer = setTimeout(() => this.endSay(), duration);
-  },
-  endSay() {
-    if (!this.saying) return;
-    clearTimeout(this.sayTimer);
-    this.saying = false;
-    this.onTap = null;
-    $('home-kael-line').classList.remove('saying', 'actionable');
-    KaelQuotes.setFace(document.querySelector('#screen-home .home-kael-pic'));
-    this.render();
   },
 
   async render() {
@@ -1573,22 +1531,6 @@ export const Home = {
     const solved = !!DailyMissions.done.puzzle;
     btn.textContent = t(solved ? 'home_solved' : 'home_solve');
     btn.classList.toggle('done', solved);
-    const [bestStreak, bestMissions, profileName] = await Promise.all([
-      db.kvGet('bestStreak', 0), db.kvGet('bestDailyMissionStreak', 0), db.kvGet('profileName', ''),
-    ]);
-    const line = kaelLine({
-      streak: Streak.count, pending: Streak.isPending(), bestStreak: +bestStreak || 0,
-      done, everMission: +bestMissions > 0,
-      name: Auth.user ? greetName(profileName, Auth.user.displayName) : '',
-      hour: new Date().getHours(),
-    });
-    const greet = line.greet
-      ? `<b>${esc(t('home_greet_' + line.greet.part).replace('{name}', line.greet.name))}</b> `
-      : line.rule === 'welcome' ? `<b>${esc(t('home_welcome'))}</b> ` : '';
-    const text = line.rule === 'pending' || line.rule === 'counted'
-      ? tn('home_line_' + line.rule, line.n) : t('home_line_' + line.rule);
-    // Not over something he is saying (say() above); endSay() redraws.
-    if (!this.saying) $('home-kael-line').innerHTML = greet + esc(text);
   },
 
   // All of Home again: on entering it, when the account or the day changes
@@ -1924,13 +1866,8 @@ export function showScreen(name) {
   // Profile is not in the drawer: its light is the ring on the top bar's
   // avatar, on for Profile and every screen reached from it.
   $('btn-profile')?.classList.toggle('on', MENU_AREA[name] === 'profile');
-  // Kael is already at the top of Home, so his corner is hidden there (css:
-  // body.on-home #kael-corner) and what he says goes into his bubble on the
-  // page (Home.say). A corner bubble still open is closed on the way in; a
-  // message on Home ends on the way out.
-  document.body.classList.toggle('on-home', name === 'home');
-  if (name === 'home') { if ($('kael-bubble').classList.contains('show')) KaelQuotes.hide(); Home.refresh(); }
-  else Home.endSay();
+  // v307: Kael is in the corner on Home too (no more line at its top).
+  if (name === 'home') Home.refresh();
   // Every screen scrolls in the same <main>. Home is the long one, and its rows
   // and "Descubre" are tapped from far down it: what they open starts at its top.
   if (prev === 'home' && name !== 'home') document.querySelector('main').scrollTop = 0;
