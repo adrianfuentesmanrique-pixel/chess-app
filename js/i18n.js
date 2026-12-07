@@ -1251,8 +1251,10 @@ const DICT = {
   practice_you_are: { es: 'Juegas con', en: 'You play' },
   practice_opponent_first: { es: 'El rival juega la jugada perdedora…', en: 'Your opponent plays the losing move...' },
   practice_win: { es: '¡Convertiste la posición! 🎉', en: 'You converted the position! 🎉' },
+  practice_held: { es: '¡Aguantaste las tablas! 🎉', en: 'You held the draw! 🎉' },
   practice_draw: { es: '¡Sostuviste las tablas! 🎉', en: 'You held the draw! 🎉' },
   practice_fail: { es: 'No se logró esta vez. ¡Sigue practicando!', en: "Didn't work out this time. Keep practicing!" },
+  practice_fail_draw: { es: 'Tablas, y aquí había que ganar. ¡Inténtalo otra vez!', en: 'A draw, and this one was a win. Try again!' },
   checking_move: { es: 'Comprobando la jugada…', en: 'Checking the move...' },
   endgame_elo: { es: 'ELO de finales', en: 'Endgame ELO' },
   // Endings: how long ago each endgame was last solved (js/endgame-fresh.js).

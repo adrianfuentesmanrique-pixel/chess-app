@@ -1363,7 +1363,10 @@ export const DailyMissions = {
       const done = !!this.done[row.key];
       const btn = document.createElement('button');
       btn.className = 'daily-mission-row' + (done ? ' done' : '');
-      btn.innerHTML = `<span class="daily-mission-check">✓</span><span class="daily-mission-label">${esc(row.label)}</span><span class="daily-mission-arrow">${done ? '' : '›'}</span>`;
+      // v309: the icon of the tab the mission opens, in a navy tile (Home's
+      // premium "Hoy"); the tick sits on the right.
+      const ico = document.querySelector(`#tabbar button[data-screen="${row.key === 'play' ? 'play' : 'trainer'}"] svg`)?.outerHTML || '';
+      btn.innerHTML = `<span class="dm-ico" aria-hidden="true">${ico}</span><span class="daily-mission-label">${esc(row.label)}</span><span class="daily-mission-check">✓</span>`;
       btn.onclick = () => row.go();
       el.appendChild(btn);
     }
@@ -1527,6 +1530,7 @@ export const Home = {
   async render() {
     const done = missionsDone(DailyMissions.done);
     $('home-today-chip').textContent = `${done} / 3`;
+    $('home-today-chip').style.setProperty('--p', Math.round(done / 3 * 100));   // v309: the ring
     const btn = $('home-puzzle-btn');
     const solved = !!DailyMissions.done.puzzle;
     btn.textContent = t(solved ? 'home_solved' : 'home_solve');
@@ -8280,7 +8284,16 @@ export const Endgame = {
       this.finishPractice(winner === this.playerColor);
       return true;
     }
-    if (this.chess.isDraw() || this.chess.isStalemate()) { this.finishPractice(true); return true; }
+    // A draw (repetition, stalemate, 50 moves, too little to mate) is the goal
+    // only in a draw study. In a study to win it is a miss: Adrian, 2026-12-07,
+    // was told "you converted the position" after a repetition in "The Pawn
+    // Wins against the Rook".
+    if (this.chess.isDraw() || this.chess.isStalemate()) {
+      const held = this.current.result === 'draw';
+      if (!held) this.drawnInstead = true;
+      this.finishPractice(held);
+      return true;
+    }
     return false;
   },
 
@@ -8305,7 +8318,9 @@ export const Endgame = {
     this.over = true;
     this.board.clearPremove();
     Sound.play(success ? 'game-win' : 'game-lose');
-    this.setStatus(success ? t('practice_win') : t('practice_fail'));
+    this.setStatus(success ? t(this.current.result === 'draw' ? 'practice_held' : 'practice_win')
+      : t(this.drawnInstead ? 'practice_fail_draw' : 'practice_fail'));
+    this.drawnInstead = false;
     $('endgame-share').classList.toggle('hidden', !success);
     logActivity('endgame', success ? { ok: true } : { miss: true });
     const cat = this.current.category;

@@ -9,6 +9,12 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v309 (2026-12-07):** "Hoy" card premium (CSS "v309" block at the end of
+  css/style.css; mission rows get the tab's icon in DailyMissions.render; the
+  0/3 is a ring via --p set in Home.render). Endgame practice: a draw (repetition,
+  stalemate…) now counts only in a draw study; in a study to win it is a miss
+  ("practice_fail_draw"), and a held draw says "practice_held" (Endgame.checkEnd /
+  finishPractice). Kael's welcome on top of Home: ideas shown to Adrian, his pick pending.
 - **v308 (2026-12-06): three things.**
   1. Home's lower half restyled: "Tu entrenamiento" rows in one card with a gold
      hairline, navy tiles with gold drawings (a book's own cover when there is one),
