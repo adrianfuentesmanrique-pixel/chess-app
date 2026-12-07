@@ -2204,9 +2204,9 @@
   <div class="menu-sec" data-i18n="menu_train"></div>
   <button data-screen="home" data-group="home"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 3.5l8.5 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></svg><span data-i18n="tab_home"></span></button>
   <!-- v295: the Planner (js/week-plan-ui.js + js/week-schedule-ui.js). -->
-  <button data-screen="plan" data-group="home"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8.5 15l2.2 2.2 4.8-4.7"/></svg><span data-i18n="tab_plan"></span></button>
+  <button data-screen="plan" data-group="goals"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8.5 15l2.2 2.2 4.8-4.7"/></svg><span data-i18n="tab_plan"></span></button>
   <!-- v299: Desafíos (js/challenges.js). -->
-  <button data-screen="challenges" data-group="home"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4"/><path d="M12 14v3M8.5 20.5h7M9.5 17.5h5l.5 3h-6z"/></svg><span data-i18n="tab_challenges"></span></button>
+  <button data-screen="challenges" data-group="goals"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4"/><path d="M12 14v3M8.5 20.5h7M9.5 17.5h5l.5 3h-6z"/></svg><span data-i18n="tab_challenges"></span></button>
   <button data-screen="pzhub" data-group="train"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5H9a2 2 0 1 1 4 0h3.5V11a2 2 0 1 1 0 4v3.5h-11z"/></svg><span data-i18n="tab_puzzles"></span></button>
   <button data-screen="endgame" data-group="train"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.2v4.3c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3v-4.3"/><path d="M21.5 9v5.5"/></svg><span data-i18n="tab_endgame"></span></button>
   <button data-screen="trainer" data-group="train"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/></svg><span data-i18n="tab_trainer"></span></button>
@@ -2227,14 +2227,17 @@
   <a id="menu-settings" class="sheet-link" role="button" tabindex="0"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="settings"></span></a>
 </nav>
 
-<!-- v311 (Adrian's design "C" with names): the floating bar of four groups.
+<!-- v311 (Adrian's design "C" with names): the floating bar of five groups.
      Each opens #tabbar above it with that group's sections. Icons are copied
      from #tabbar by initNavbar() in js/app.js. -->
 <nav id="navbar" class="navbar" data-i18n-aria="nav_destinations">
-  <button type="button" data-group="home"><span class="nb-ic" data-from="home"></span><span data-i18n="nav_home"></span></button>
   <button type="button" data-group="train"><span class="nb-ic" data-from="pzhub"></span><span data-i18n="nav_train"></span></button>
   <button type="button" data-group="play"><span class="nb-ic" data-from="play"></span><span data-i18n="nav_play"></span></button>
+  <!-- v312: Inicio in the middle, raised and gold; it goes straight Home (no panel). -->
+  <button type="button" data-group="home" class="nb-home"><span class="nb-ic" data-from="home"></span><span data-i18n="nav_home"></span></button>
   <button type="button" data-group="community"><span class="nb-ic" data-from="students"></span><span data-i18n="nav_community"></span></button>
+  <!-- v312: "Metas": the Planner and the season's challenges. -->
+  <button type="button" data-group="goals"><span class="nb-ic"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span data-i18n="nav_goals"></span></button>
 </nav>
 
 <div id="toast" class="hidden"></div>

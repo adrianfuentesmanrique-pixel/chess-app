@@ -4374,7 +4374,8 @@ body.mode-light .tabbar-head { color: #a8740f; }
 #tabbar[data-group="home"] button[data-group="home"],
 #tabbar[data-group="train"] button[data-group="train"],
 #tabbar[data-group="play"] button[data-group="play"],
-#tabbar[data-group="community"] button[data-group="community"] { display: flex; }
+#tabbar[data-group="community"] button[data-group="community"],
+#tabbar[data-group="goals"] button[data-group="goals"] { display: flex; }
 #tabbar button .tb-tile {
   width: 54px; height: 54px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 16px; color: #f4c15d;
   background: linear-gradient(150deg, #1f4a7c 0%, #102a43 100%);
@@ -4402,3 +4403,20 @@ body.mode-light .tabbar-head { color: #a8740f; }
   background: linear-gradient(150deg, #1f4a7c 0%, #102a43 100%); box-shadow: inset 0 0 0 1px rgba(244, 193, 93, .45);
 }
 .pq-ic svg { width: 19px; height: 19px; }
+
+/* v312: five groups, Inicio in the middle: a gold disc raised a little above
+   the bar, its name under it; brighter while Home is open. */
+.navbar { padding: 0 4px; }
+.navbar button { font-size: 10.5px; }
+.navbar button.nb-home { background: transparent; box-shadow: none; color: var(--text); }
+.navbar button.nb-home .nb-ic {
+  width: 50px; height: 50px; margin-top: -26px; border-radius: 50%; color: #102a43;
+  background: linear-gradient(150deg, #ffd77d, #e9a93a);
+  box-shadow: 0 0 0 4px var(--panel), 0 6px 14px rgba(0, 0, 0, .3);
+}
+.navbar button.nb-home .nb-ic svg { width: 25px; height: 25px; }
+.navbar button.nb-home.on { color: var(--gold); background: transparent; box-shadow: none; }
+body.mode-light .navbar button.nb-home.on { color: #a8740f; }
+.navbar button.nb-home:not(.on) .nb-ic { filter: saturate(.75) brightness(.95); }
+.navbar button.nb-home.on .nb-ic { box-shadow: 0 0 0 4px var(--panel), 0 0 16px rgba(244, 193, 93, .6); }
+

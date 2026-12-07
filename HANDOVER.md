@@ -9,6 +9,11 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v312 (2026-12-07):** the bar has five items: Entrenar · Jugar · **Inicio** (middle,
+  raised gold disc, goes straight Home via navigateFromMenu) · Comunidad · **Metas**
+  (data-group "goals": Planificador + Desafíos). Android Back now closes the top
+  dialog first (openModals in modal(), checked in the popstate handler) instead of
+  leaving Settings/Limits on top of the previous screen.
 - **v311 (2026-12-07): bottom navigation (Adrian's design "C", with names).**
   The ☰ button is gone (an empty .topbar-left keeps the title centred). A floating
   bar #navbar (index.html, initNavbar() in js/app.js) has four groups: Inicio ·

@@ -150,6 +150,10 @@ export function toast(msg, ms = 2200) {
   toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
 }
 
+// v312: the dialogs open now, newest last, so Android Back can close the top
+// one (popstate handler) instead of changing the screen underneath it. Adrian
+// saw Settings stay on top of a screen that Back had already left.
+const openModals = [];
 export function modal(contentBuilder) {
   return new Promise(resolve => {
     const root = $('modal-root');
@@ -158,7 +162,14 @@ export function modal(contentBuilder) {
     const box = document.createElement('div');
     box.className = 'modal-box';
     back.appendChild(box);
-    const close = (v) => { back.remove(); resolve(v); };
+    const entry = { back, close: null };
+    const close = (v) => {
+      const i = openModals.indexOf(entry);
+      if (i >= 0) openModals.splice(i, 1);
+      back.remove(); resolve(v);
+    };
+    entry.close = close;
+    openModals.push(entry);
     back.addEventListener('click', e => { if (e.target === back) close(null); });
     // Some builders are async (Game Review analyses the whole game before it
     // can draw anything). Nothing awaits them, so a rejection inside one used
@@ -1997,6 +2008,15 @@ window.addEventListener('popstate', () => {
   }
   // Android back with the menu open closes the menu and nothing else.
   if (menuOpen) { closeMenu(true); return; }
+  // v312: Back with a dialog open closes that dialog and stays on this screen.
+  // The browser has already stepped back one entry, so it is put back.
+  // (A dialog some code removed by hand no longer counts.)
+  for (let i = openModals.length - 1; i >= 0; i--) if (!openModals[i].back.isConnected) openModals.splice(i, 1);
+  if (openModals.length) {
+    openModals[openModals.length - 1].close(null);
+    if (tabStack.length > 1) { try { history.pushState({ tab: tabStack[tabStack.length - 1] }, ''); } catch {} }
+    return;
+  }
   if (tabStack.length <= 1) return; // nothing of ours left — the system back exits
   tabStack.pop();
   poppingTab = true;
@@ -2276,7 +2296,7 @@ $('tabmenu-btn')?.addEventListener('click', () => openMenu());
 // sections' own, copied once. A group shows a dot when one of its sections has
 // one (an invitation, a Pulso challenge), kept in step by watching #tabbar.
 function initNavbar() {
-  document.querySelectorAll('#navbar .nb-ic, .profile-quick .pq-ic').forEach(el => {
+  document.querySelectorAll('#navbar .nb-ic[data-from], .profile-quick .pq-ic').forEach(el => {
     const from = el.dataset.from;
     const svg = (document.querySelector(`#tabbar button[data-screen="${from}"] svg`) || $(from)?.querySelector('svg'))?.cloneNode(true);
     if (svg) el.replaceChildren(svg);
@@ -2289,6 +2309,8 @@ function initNavbar() {
   });
   document.querySelectorAll('#navbar button').forEach(b => b.addEventListener('click', () => {
     const g = b.dataset.group;
+    // v312: Inicio is a destination, not a group.
+    if (g === 'home') { navigateFromMenu('home'); return; }
     if (menuOpen && $('tabbar').dataset.group === g) closeMenu(false);
     else openMenu(true, g);
   }));

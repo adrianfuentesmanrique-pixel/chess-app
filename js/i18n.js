@@ -14,6 +14,7 @@ const DICT = {
   nav_train: { es: 'Entrenar', en: 'Train' },
   nav_play: { es: 'Jugar', en: 'Play' },
   nav_community: { es: 'Comunidad', en: 'Community' },
+  nav_goals: { es: 'Metas', en: 'Goals' },
   // Accessible name for the ☰ button in the top bar that opens it.
   menu_open: { es: 'Menú', en: 'Menu' },
   tab_trainer: { es: 'Aperturas', en: 'Openings' },
