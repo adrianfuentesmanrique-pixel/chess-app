@@ -9,6 +9,22 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v308 (2026-12-06): three things.**
+  1. Home's lower half restyled: "Tu entrenamiento" rows in one card with a gold
+     hairline, navy tiles with gold drawings (a book's own cover when there is one),
+     a gold progress line under the book, gold outline buttons and chevrons;
+     "Descubre" is a navy card with a gold label, kind chip and the gold button.
+     All CSS in the "v308" block at the end of css/style.css; JS in Home.nextRowHtml.
+  2. Read folders: kv 'readFolders' [{id,name,c,i}], a book's `folder` field.
+     Pure helpers + tests in js/read-folders.js; UI in js/read.js (folderCard,
+     editFolder = the base customiser plus a name, moveMenu, folderMenu).
+     BASE_COLORS / BASE_SIGNS are now exported from js/app.js. No nested folders.
+  3. Endgame draws: 44 draw studies now carry `play: 'w'|'b'` (practiceColor in
+     js/app.js honours it; the book plays the first move). Chosen from the Lichess
+     tablebase: the side whose moves can lose, with at most two that hold, plays.
+     13 of the 54 "stronger side to move" draws were already right (knight vs pawn
+     etc.); 3 others were wrong although the side to move was not stronger.
+     Test: tests/unit/endgame-play.test.js.
 - **v307: HOME OPTION "B" (Adrian, 2026-12-06: he did not like "A").** ¡Nuevo! carousel
   (first slide: the running season, back in js/new-features.js) · live strip · Hoy · Tu
   entrenamiento · Descubre. The separate season card (#home-season) is gone

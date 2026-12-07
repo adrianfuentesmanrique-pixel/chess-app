@@ -709,9 +709,26 @@
     <div id="read-shelf">
       <div class="screen-head tab-head">
         <p id="read-storage" class="hint read-storage"></p>
-        <button id="read-add" class="btn primary small" data-i18n="read_add"></button>
+        <span class="read-head-btns">
+          <button id="read-new-folder" class="btn small read-folder-btn" type="button" data-i18n="read_new_folder"></button>
+          <button id="read-add" class="btn primary small" data-i18n="read_add"></button>
+        </span>
       </div>
       <p id="read-persist-warn" class="hint read-persist-warn hidden" data-i18n="read_persist_warn"></p>
+      <!-- v308: inside a folder — back to the shelf, its cover and name, ⋯
+           (customise, delete). Folders and their looks: js/read.js. -->
+      <div id="read-folder-head" class="read-folder-head hidden">
+        <button id="read-folder-back" class="nav-back" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span data-i18n="read_books"></span>
+        </button>
+        <span id="read-folder-cover" class="base-cover rf-mini" aria-hidden="true"></span>
+        <b id="read-folder-title" class="read-folder-title ellipsis"></b>
+        <button id="read-folder-more" class="fr-more" type="button" data-i18n-aria="read_more">⋯</button>
+      </div>
+      <p id="read-folder-empty" class="hint read-folder-empty hidden" data-i18n="read_folder_empty"></p>
       <div id="read-grid" class="read-grid"></div>
       <!-- v276 (design audit): no book yet — Kael says what Read is for. -->
       <div id="read-empty" class="kael-empty hidden">

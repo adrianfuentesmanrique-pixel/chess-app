@@ -138,7 +138,7 @@ export const ENDGAMES = [
     name: { es: 'El peón pasado es central y cercano', en: 'The Passed Pawn Is Central and Near' },
     fen: '8/p7/P7/8/8/3k4/3P4/3K4 w - - 0 1',
     moves: ["d1c1","d3d4","c1c2","d4c4","d2d3","c4d4","c2d2","d4d5","d2c3","d5c5","d3d4","c5d5","c3d3","d5d6"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Los peones a están congelados, así que todo depende del peón d, y el rey negro está justo delante con la oposición. Cada jaque del peón solo cede terreno. Las blancas nunca ganan la oposición y la partida es tablas.',
       en: 'The a-pawns are frozen, so everything depends on the d-pawn, and the black king stands right in front of it with the opposition. Each check by the pawn only gives up ground. White can never win the opposition, so it is drawn.',
@@ -565,7 +565,7 @@ export const ENDGAMES = [
     subtitle: { es: 'Ejemplo 2 — juegan blancas, tablas', en: 'Example 2 — White to move, draw' },
     fen: '8/6kp/8/6K1/6P1/8/7P/8 w - - 0 1',
     moves: ["g5f5","g7f7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'La misma posición con las blancas en juego es solo tablas. A Rf5 sigue ...Rf7 y el negro conserva la oposición. Aquí, quién tiene que mover primero es toda la diferencia entre ganar y empatar.',
       en: 'The same position with White to move is only a draw. Kf5 is answered by ...Kf7 and Black keeps the opposition. Which side has to move first is the whole difference between winning and drawing here.',
@@ -657,7 +657,7 @@ export const ENDGAMES = [
     name: { es: 'El rey fuerte detrás del peón', en: 'Strong King behind the Pawn' },
     fen: '7R/8/2K5/8/1pk5/8/8/8 w - - 0 1',
     moves: ["h8h4","c4c3","c6c5","b4b3","h4h3","c3c2","c5c4","b3b2","h3h2","c2c1","c4c3","b2b1n","c3d3","b1a3"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El rey negro marcha delante de su propio peón y lo protege de la torre. Las blancas bajan por la columna h fila a fila, pero nunca llegan a ganar el peón. La jugada salvadora al final es ...b1=C, donde coronar dama perdería.',
       en: 'The black king marches in front of its own pawn and shields it from the rook. White drops down the h-file rank by rank but can never actually win the pawn. The saving move at the end is ...b1=N, where promoting to a queen would lose.',
@@ -712,7 +712,7 @@ export const ENDGAMES = [
     name: { es: 'El peón de torre. Empuje lateral', en: 'The Rook\'s Pawn. Lateral Push' },
     fen: '7R/8/8/8/8/8/pk1K4/8 w - - 0 1',
     moves: ["h8b8","b2a1","b8a8","a1b2","a8b8","b2a1","b8c8","a1b2"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'La torre da jaque de lado, pero el rey negro se planta en a1 delante de su propio peón. Desde ahí no hay forma de sacarlo, porque capturar en a2 sería ahogado. Los jaques se repiten y la partida es tablas.',
       en: 'The rook checks from the side, but the black king simply steps to a1 in front of its own pawn. From there it cannot be dislodged, because capturing on a2 would be stalemate. The checks repeat and the game is drawn.',
@@ -801,7 +801,7 @@ export const ENDGAMES = [
     name: { es: 'El peón de caballo. Defensa en la primera fila', en: 'The Knight\'s Pawn. First-Rank Defense' },
     fen: '1k6/7R/8/KP6/8/8/8/2r5 w - - 0 1',
     moves: ["a5a6","c1c8","b5b6","c8f8","h7b7","b8a8","b7a7","a8b8","a7h7","f8g8"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El negro mantiene la torre en la última fila, donde impide que el peón corone y niega al rey un escondite. Cada intento de mover la torre se responde con otro cambio por la octava. Las blancas no progresan y la partida es tablas.',
       en: 'Black keeps the rook on the back rank, where it stops the pawn queening and denies the king a hiding place. Every attempt to shift the rook is answered by another switch along the eighth. White makes no progress and the game is drawn.',
@@ -823,7 +823,7 @@ export const ENDGAMES = [
     name: { es: 'Peón central en la sexta. Torre con eficacia a distancia', en: 'Central Sixth-Rank Pawn. Rook with Distant Effectiveness' },
     fen: 'r7/3RK1k1/4P3/8/8/8/8/8 w - - 0 1',
     moves: ["d7d8","a8a7","d8d7","a7a8","d7d6","g7g6","d6d7","g6g7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas querrían proteger al rey de los jaques, pero toda casilla que usa la torre puede volver a ser atacada. A Td8 sigue ...Ta7+ y la torre debe regresar enseguida. Ninguno mejora, así que la posición se repite.',
       en: 'White would like to shield the king from the checks, but every square the rook uses can be attacked again. Rd8 is met by ...Ra7+ and the rook has to come straight back. Neither side can improve, so the position simply repeats.',
@@ -980,7 +980,7 @@ export const ENDGAMES = [
     name: { es: 'Szabó – Keres', en: 'Szabó – Keres' },
     fen: '3k4/6R1/7r/2KP4/3P4/8/8/8 w - - 0 1',
     moves: ["g7b7","h6g6","b7b6","g6g4","d5d6","g4g1","c5c6","g1c1","c6d5","c1h1","b6b8","d8d7","b8b7","d7d8"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas tienen dos peones de más, pero el rey negro está delante de ellos y la torre da jaques con libertad. Todo intento de avanzar se responde de lado o por detrás. El rey blanco no encuentra refugio y la partida es tablas.',
       en: 'White is two pawns up, but the black king sits in front of them and the rook checks freely. Every attempt to advance is met from the side or from behind. The white king can find no shelter, so the game is drawn.',
@@ -991,7 +991,7 @@ export const ENDGAMES = [
     name: { es: 'Torre contra alfil: el rincón correcto', en: 'Rook vs. Bishop — Right Corner' },
     fen: '7k/R7/7K/8/8/1b6/8/8 w - - 0 1',
     moves: ["a7a8","b3g8","a8a7","g8b3","h6g6","b3c4","a7h7","h8g8","h7c7","c4d3","g6h6","d3e4"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El rey defensor ha alcanzado el rincón del color de su alfil, y eso salva la partida. Cada jaque se responde interponiendo el alfil o volviendo al rincón. Las blancas no progresan y la partida es tablas.',
       en: 'The defending king has reached the corner that matches its bishop\'s color, and that saves the game. Every check is answered by interposing the bishop or stepping back into the corner. White cannot make progress and the game is drawn.',
@@ -1035,7 +1035,7 @@ export const ENDGAMES = [
     name: { es: 'Gligoric – Smyslov, Moscow 1947', en: 'Gligoric – Smyslov, Moscow 1947' },
     fen: '8/6k1/R7/1r5P/5PK1/8/8/8 w - - 0 1',
     moves: ["a6g6","g7f7","g6g5","b5b1","g5c5","f7f6","c5c6","f6g7","g4g5","b1g1","g5f5","g1a1","c6c7","g7h6"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas tienen un peón de más, pero la torre negra sigue activa por detrás y de lado. Cada avance se responde con un jaque o un cambio por la fila. El rey blanco nunca encuentra refugio y el peón h solo no basta.',
       en: 'White is a pawn up, but the black rook stays active both behind and beside the pawns. Every advance is met with a check or a switch along the rank. The white king never finds shelter, and the h-pawn on its own is not enough.',
@@ -1047,7 +1047,7 @@ export const ENDGAMES = [
     subtitle: { es: 'Ejemplo 1 — juegan blancas, tablas', en: 'Example 1 — White to move, draw' },
     fen: '8/8/r5kP/6P1/1R3K2/8/8/8 w - - 0 1',
     moves: ["b4d4","a6b6","d4d8","b6b4","f4e5","b4b7","d8g8","g6h7","g8e8","h7g6","e5f4","b7b4","f4e5","b4b7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Los peones ligados de g5 y h6 parecen fuertes, pero el rey negro los bloquea desde g6. La torre blanca no puede proteger al rey y liberar los peones a la vez. Cada intento se responde con jaque o volviendo al bloqueo.',
       en: 'The connected pawns on g5 and h6 look strong, but the black king blockades them from g6. White\'s rook cannot shield the king and free the pawns at the same time. Every attempt is answered by a check or a return to the blockade.',
@@ -1058,7 +1058,7 @@ export const ENDGAMES = [
     name: { es: 'Torre atacante atascada delante del peón de séptima', en: 'Attacking Rook Stuck in Front of the Seventh-Rank Pawn' },
     fen: 'R7/P5k1/8/8/8/6P1/6K1/r7 w - - 0 1',
     moves: ["g2f3","a1a2","f3e4","a2a1","e4d5","a1a2","d5c6","a2a1","c6b6","a1b1","b6c6","b1a1","g3g4","a1a2"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'La torre blanca está enterrada delante de su propio peón en a8, así que solo el rey y el peón g pueden progresar. El negro espera en la columna a y da jaque cuando el rey se acerca. No hay forma de liberar la torre sin entregar el peón.',
       en: 'White\'s rook is buried in front of its own pawn on a8, so only the king and the g-pawn can try to make progress. Black waits on the a-file and checks whenever the king comes close. There is no way to free the rook without giving up the pawn.',
@@ -1114,7 +1114,7 @@ export const ENDGAMES = [
     name: { es: 'El rey está lejos del borde. Defensa Cochrane, parte 2', en: 'The King Is Far from the Edge. Cochrane Defense Part 2' },
     fen: '8/4k3/6R1/r7/3KB3/8/8/8 w - - 15 9',
     moves: ["e4d5","a5a1","d4e5","a1e1","d5e4","e1e2"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'La torre defensora da jaque por detrás y vuelve luego a la línea del alfil. El rey blanco no puede acercarse sin caer en un jaque o una clavada. Cada intento se responde igual y nada cambia.',
       en: 'The defending rook checks from behind and then returns to the line of the bishop. White\'s king cannot come closer without walking into a check or a pin. Every attempt is answered in the same way and nothing changes.',
@@ -1125,7 +1125,7 @@ export const ENDGAMES = [
     name: { es: 'El rey está lejos del borde. Defensa Cochrane, parte 4', en: 'The King Is Far from the Edge. Cochrane Defense Part 4' },
     fen: '8/8/8/r2BK1k1/8/8/8/5R2 w - - 53 28',
     moves: ["f1g1","g5h5","g1h1","h5g5","h1b1","g5h5","b1g1","a5b5","e5d4","h5h6","d5e4","b5g5","g1f1","h6g7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas intentan ganar terreno con jaques, pero el rey negro se limita a ir de g5 a h5. La torre vuelve una y otra vez a la quinta fila para seguir enfrente del alfil. No se ha conseguido nada y la defensa sigue en pie.',
       en: 'White tries to gain ground with checks, but the black king just shuffles between g5 and h5. The rook keeps coming back to the fifth rank to stay opposite the bishop. Nothing has been achieved and the defense still holds.',
@@ -1136,7 +1136,7 @@ export const ENDGAMES = [
     name: { es: 'El rey está lejos del borde. Defensa Cochrane, parte 3', en: 'The King Is Far from the Edge. Cochrane Defense Part 3' },
     fen: '8/4k3/6R1/4K3/4B3/8/4r3/8 w - - 21 12',
     moves: ["g6g7","e7e8","g7a7","e2e1","e5d5","e8f8","e4f5","e1e7","a7a8","f8f7","a8a1","f7f6","f5c8","e7e5"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'La torre negra permanece en la columna e, justo enfrente del alfil, donde no puede ser atacada con tiempo. Cada jaque se responde con un paso de rey que mantiene esa alineación. Las blancas nunca logran coordinar la torre y el alfil.',
       en: 'Black\'s rook stays on the e-file directly opposite the bishop, where it cannot be attacked with tempo. Every check is answered by a king step that keeps that alignment intact. White never manages to get the rook and bishop working together.',
@@ -1169,7 +1169,7 @@ export const ENDGAMES = [
     name: { es: 'Torre y peón de torre contra alfil', en: 'Rook and Rook\'s Pawn vs. Bishop' },
     fen: '7k/R7/7P/6K1/8/8/2b5/8 w - - 0 1',
     moves: ["a7c7","c2d3","g5f6","d3e4","h6h7","e4h7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas no progresan porque el rey negro está seguro en el rincón y el alfil controla la casilla de coronación. A h7 se responde sencillamente con Axh7. Lo que queda es torre contra alfil, tablas teóricas.',
       en: 'White cannot make progress because the black king sits safely in the corner and the bishop covers the queening square. h7 is simply answered by Bxh7. What remains is rook against bishop, which is a theoretical draw.',
@@ -1328,7 +1328,7 @@ export const ENDGAMES = [
     subtitle: { es: 'Ejemplo 3 — juegan blancas, tablas', en: 'Example 3 — White to move, draw' },
     fen: 'r5k1/8/6PK/8/8/8/8/1R6 w - - 0 1',
     moves: ["b1b7","a8c8","b7g7","g8h8","g7h7","h8g8"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Con un peón de caballo en lugar de uno de alfil, el mismo plan fracasa. A Tg7+ sigue Rh8 y el rincón se convierte en una fortaleza. Todo intento de desalojar al rey permite el ahogado o entrega la torre.',
       en: 'With a knight\'s pawn instead of a bishop\'s pawn the same plan fails. Rg7+ is answered by Kh8 and the corner turns into a fortress. Any attempt to force the king out either allows stalemate or gives up the rook.',
@@ -1388,7 +1388,7 @@ export const ENDGAMES = [
     subtitle: { es: 'Ejemplo 2 — juegan blancas, tablas', en: 'Example 2 — White to move, draw' },
     fen: '4k3/R7/8/4PK2/8/8/8/1r6 w - - 0 1',
     moves: ["f5f6","b1e1","f6e6","e8f8","a7a8","f8g7","e6d6","g7f7","a8a7","f7e8","d6e6","e8f8","a7a8","f8g7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas intentan escoltar al peón, pero la torre negra ya está detrás en la columna e. El rey no puede avanzar sin dejar el peón a merced de la torre. Los jaques por la séptima solo mueven al rey negro entre f8 y g7.',
       en: 'White tries to escort the pawn, but the black rook is already behind it on the e-file. The king cannot advance without leaving the pawn to the rook. Checks along the seventh only shuffle the black king between f8 and g7.',
@@ -1412,7 +1412,7 @@ export const ENDGAMES = [
     subtitle: { es: 'Ejemplo 1 — juegan blancas, tablas', en: 'Example 1 — White to move, draw' },
     fen: '2r5/8/4k3/8/2P5/2K5/8/3R4 w - - 0 1',
     moves: ["c3b4","c8b8","b4a5","b8c8","a5b5","c8b8","b5a6","b8c8","d1d4","e6e5","d4h4","e5d6"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El peón sigue en su propia mitad del tablero, y eso da tiempo al defensor para organizarse. El negro expulsa con jaques al rey blanco cada vez que intenta escoltar al peón. El rey negro también regresa a tiempo, así que ningún plan funciona.',
       en: 'The pawn is still on its own half of the board, which gives the defender time to organize. Black checks the white king away every time it tries to escort the pawn forward. The black king also returns in time, so neither plan works.',
@@ -1483,7 +1483,7 @@ export const ENDGAMES = [
     subtitle: { es: 'Ejemplo 6 — juegan blancas, tablas', en: 'Example 6 — White to move, draw' },
     fen: '1r6/8/4k3/8/1P6/1K6/8/3R4 w - - 0 1',
     moves: ["b3a4","b8a8","a4b5","a8b8","b5a5","b8a8","a5b6","a8b8"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El rey blanco no puede escapar de los jaques por las columnas a y b. Cada casilla que alcanza recibe otro jaque desde el lado largo. Con el peón todavía en b4 no hay refugio ni progreso.',
       en: 'The white king cannot escape the checks along the a- and b-files. Every square it reaches is met by another check from the long side. With the pawn still back on b4 there is no shelter and no progress.',
@@ -1495,7 +1495,7 @@ export const ENDGAMES = [
     subtitle: { es: 'Ejemplo 3 — juegan blancas, tablas', en: 'Example 3 — White to move, draw' },
     fen: 'K7/P3k3/8/8/8/8/3R4/1r6 w - - 0 1',
     moves: ["d2h2","e7d7","h2h8","d7c7","h8b8","b1c1","b8b2","c1c3"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas intentan el plan habitual de disputar la columna b, pero el rey negro está lo bastante cerca para estorbar. Rd7 y Rc7 llegan a tiempo de cubrir las casillas de escape. Sin refugio disponible, el peón sigue atascado en a7.',
       en: 'White tries the usual plan of challenging the rook on the b-file, but the black king is close enough to interfere. Kd7 and Kc7 arrive in time to cover the escape squares. With no shelter available, the pawn stays stuck on a7.',
@@ -1507,7 +1507,7 @@ export const ENDGAMES = [
     subtitle: { es: 'Ejemplo 4 — juegan blancas, tablas', en: 'Example 4 — White to move, draw' },
     fen: 'R7/P5k1/8/2K5/8/8/8/r7 w - - 0 1',
     moves: ["c5b6","a1b1"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El rey blanco sale a b6 y recibe jaque de inmediato. No hay ninguna casilla del flanco de dama donde pueda refugiarse de la torre. El peón de a7 sigue bloqueado por la propia torre blanca y la partida es tablas.',
       en: 'White\'s king steps out to b6 and is checked away immediately. There is no square on the queenside where it can shelter from the rook. The pawn on a7 stays blocked by White\'s own rook, so the game is drawn.',
@@ -1665,7 +1665,7 @@ export const ENDGAMES = [
     name: { es: 'N.Grigoriev 1936', en: 'N.Grigoriev 1936' },
     fen: '8/8/R7/1P4kp/P7/1r6/5K2/8 w - - 0 1',
     moves: ["a6d6","b3b2","f2e3","h5h4"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas tienen dos peones pasados ligados, pero el peón h negro es igual de rápido. Td6 intenta progresar mientras ...Tb2+ mantiene ocupado al rey blanco. La carrera termina igualada y ninguno puede detener al otro.',
       en: 'White has two connected passed pawns, but the black h-pawn is just as fast. Rd6 tries to make progress while ...Rb2+ keeps the white king busy. The race finishes level and neither side can stop the other.',
@@ -1700,7 +1700,7 @@ export const ENDGAMES = [
     name: { es: 'Reshevsky – Alekhine, AVRO 1938', en: 'Reshevsky – Alekhine, AVRO 1938' },
     fen: '8/8/3k4/R7/6P1/7K/pr5P/8 b - - 0 1',
     moves: ["b2c2","g4g5","d6c6","g5g6","c2c3","h3g2","c3c2","g2f3","c2c3","f3e2","c3c2","e2d1","c2h2","g6g7"],
-    result: 'draw',
+    result: 'draw', play: 'w',
     comment: {
       es: 'El peón negro de a2 ata a la torre blanca, así que la defensa se basa por completo en los jaques. La torre sigue jaqueando al rey blanco y de paso recoge el peón h. Ambos bandos coronan y la partida termina igualada.',
       en: 'Black\'s pawn on a2 ties the white rook down, so the defense rests entirely on checks. The rook keeps checking the white king and collects the h-pawn on the way. Both sides promote and the game finishes level.',
@@ -1868,7 +1868,7 @@ export const ENDGAMES = [
     name: { es: 'Budapest 1952', en: 'Budapest 1952' },
     fen: '5k2/1R6/5P2/4K3/2b5/8/8/8 w - - 0 1',
     moves: ["f6f7","f8g7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas llevan el peón a la séptima, pero el rey negro se coloca sin más a su lado. Desde g7 ataca el peón y bloquea la casilla de coronación a la vez. Las blancas no pueden defender el peón y desalojar al rey al mismo tiempo.',
       en: 'White pushes the pawn to the seventh, but the black king simply steps beside it. From g7 it attacks the pawn and blocks the promotion square at the same time. White cannot defend the pawn and drive the king off at once.',
@@ -1890,7 +1890,7 @@ export const ENDGAMES = [
     name: { es: 'Torre y peón contra alfil y peón', en: 'Rook and Pawn vs. Bishop and Pawn' },
     fen: '6r1/8/8/6p1/6P1/3k1K2/8/2B5 b - - 0 1',
     moves: ["d3d4","c1d2","d4e5","d2e3","e5f6","e3d4","f6g6","d4e3","g8b8","e3d2","b8b5","f3e4","g6f6","d2c3"],
-    result: 'draw',
+    result: 'draw', play: 'w',
     comment: {
       es: 'Los peones g están bloqueados, así que el único objetivo es el peón de g4, y el alfil lo protege sin problemas. El rey negro intenta rodear, pero el alfil lo aparta con jaques cada vez. Con una sola debilidad que atacar, la calidad de más no basta.',
       en: 'The g-pawns are locked, so the only target is the pawn on g4, and the bishop guards it comfortably. Black\'s king tries to come round, but the bishop checks it away each time. With a single weakness to attack, the extra exchange is not enough.',
@@ -2057,7 +2057,7 @@ export const ENDGAMES = [
     name: { es: 'Trampa de ahogado: dama contra peón', en: 'Stalemate Trap — Queen vs. Pawn' },
     fen: '8/8/8/3K4/8/4Q3/2p5/1k6 w - - 0 1',
     moves: ["e3b3","b1a1","b3e3","a1b1","e3e4","b1b2","e4e2","b2a1","d5c4","c2c1q","c4b3","c1b1"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'La dama obliga al rey negro a ponerse delante del peón c, pero en a1 queda ahogado si las blancas se acercan. Cada vez que la dama gana un tiempo, el rey llega a a1 y hay que aflojar la presión. El rey blanco nunca logra acortar la distancia.',
       en: 'The queen forces the black king in front of the c-pawn, but on a1 it is stalemated if White comes closer. Every time the queen wins a tempo, the king reaches a1 and the pressure has to be released. The white king can never close the distance.',
@@ -2102,7 +2102,7 @@ export const ENDGAMES = [
     subtitle: { es: 'Ejemplo 1 — juegan blancas, tablas', en: 'Example 1 — White to move, draw' },
     fen: '8/8/8/3K4/Q7/8/1kp5/8 w - - 0 1',
     moves: ["a4b4","b2a2","b4c3","a2b1","c3b3","b1a1","b3e3","a1b1","e3d3","b1b2","d3e2","b2a1"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Con un peón de alfil, el método habitual se viene abajo. Cuando el rey negro es forzado a a1 queda ahogado, así que las blancas deben aflojar la presión. El rey blanco nunca consigue la jugada libre que necesita para acercarse.',
       en: 'With a bishop\'s pawn the usual method breaks down. When the black king is forced to a1 it is stalemated, so White has to release the pressure. The white king never gets the free move it needs to come closer.',
@@ -2180,7 +2180,7 @@ export const ENDGAMES = [
     name: { es: 'Philidor 1777', en: 'Philidor 1777' },
     fen: '1Q6/3pk3/4r3/5K2/8/8/8/8 w - - 0 1',
     moves: ["b8h8","e6c6"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'La torre y el peón negros forman una fortaleza que la dama no puede romper. La torre permanece en la sexta fila protegida por el peón de d7, con el rey refugiado tras ellos. Dh8 no cambia nada, y Tc6 mantiene todo defendido.',
       en: 'The black rook and pawn form a fortress the queen cannot crack. The rook stays on the sixth rank protected by the d7-pawn, with the king sheltering behind them. Qh8 changes nothing, and Rc6 keeps everything defended.',
@@ -2214,7 +2214,7 @@ export const ENDGAMES = [
     name: { es: 'B.Guretzky-Cornitz 1864', en: 'B.Guretzky-Cornitz 1864' },
     fen: '8/1k6/p7/1r6/2K5/Q7/8/8 w - - 0 1',
     moves: ["a3e7","b7b8","e7e8","b8b7","e8d8","b7a7","d8c8","b5b7","c8c5","a7a8","c5d6","a8a7","d6d4","a7a8"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'La torre y el peón de a6 se protegen mutuamente, y el rey negro se esconde tras ellos. Los jaques blancos solo mueven al rey entre a7, a8 y b7. No hay forma de atacar la torre mientras el peón la siga defendiendo.',
       en: 'The rook and the a6-pawn shield each other, and the black king hides behind them. White\'s checks only shuffle the king between a7, a8 and b7. There is no way to attack the rook while the pawn keeps defending it.',
@@ -2238,7 +2238,7 @@ export const ENDGAMES = [
     subtitle: { es: 'Ejemplo 3 — juegan blancas, tablas', en: 'Example 3 — White to move, draw' },
     fen: '8/2k5/1p6/2r5/3K4/1Q6/8/8 w - - 0 1',
     moves: ["b3f7","c7b8","f7e6","b8b7","e6d7","b7b8","d4e4","b8a8","d7a4","a8b7","e4d4","c5c7","d4d5","c7c5"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Aquí los defensores están en el flanco de dama, donde el rey tiene un rincón seguro al que huir. Cada jaque se responde con un paso hacia a8, y Tc7 mantiene la torre defendida. Las blancas no logran separar las piezas y la fortaleza aguanta.',
       en: 'Here the defenders stand on the queenside, where the king has a safe corner to run to. Every check is answered by a step towards a8, and Rc7 keeps the rook defended. White cannot separate the pieces, so the fortress holds.',
@@ -2260,7 +2260,7 @@ export const ENDGAMES = [
     name: { es: 'N.Grigoriev 1917', en: 'N.Grigoriev 1917' },
     fen: '3Q4/5pk1/4r3/6KP/8/8/8/8 w - - 0 1',
     moves: ["d8d4","g7h7","d4c3","e6h6","c3b4","h7g7","b4b3","h6e6","b3h3","e6h6","h3h1","g7h7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'La torre y el peón de f7 negros forman la fortaleza estándar, y el peón blanco de h5 no ayuda. Cada maniobra de dama se responde con la torre yendo a h6 o e6. Ningún defensor puede ser atacado dos veces, así que no hay nada que ganar.',
       en: 'Black\'s rook and f7-pawn form the standard fortress, and White\'s h5-pawn does not help. Every queen maneuver is answered by the rook stepping to h6 or e6. Neither defender can be attacked twice, so there is nothing to win.',
@@ -2295,7 +2295,7 @@ export const ENDGAMES = [
     name: { es: 'G.Lolli 1763', en: 'G.Lolli 1763' },
     fen: '8/1k6/1bbQ4/8/1K6/8/8/8 w - - 0 1',
     moves: ["d6e7","b7c8","e7e6","c8b7","e6d6","b6a7","d6e7","b7b6","e7d8","b6b7","b4a5","a7c5"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Dos alfiles que se defienden mutuamente en casillas contiguas forman una fortaleza contra la dama. Entre ambos cubren todas las casillas de entrada y ninguno puede ser atacado dos veces. Los jaques blancos solo mueven al rey negro de un lado a otro.',
       en: 'Two bishops defending each other on adjacent squares form a fortress against the queen. Between them they cover every entry square and neither can be attacked twice. White\'s checks only push the black king back and forth.',
@@ -2306,7 +2306,7 @@ export const ENDGAMES = [
     name: { es: 'M.Karstedt 1903', en: 'M.Karstedt 1903' },
     fen: '4K1k1/6b1/8/4n2Q/8/8/8/8 w - - 0 1',
     moves: ["e8e7","g7h8","e7e6","h8g7","e6f5","g7h8","f5g5","h8g7","h5e8","g8h7","g5h5","g7h8","e8e7","h8g7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El alfil y el caballo se defienden mutuamente y entre ambos cubren las casillas en torno al rey negro. El rey blanco intenta acercarse, pero todas las rutas están vigiladas. Sin forma de atacar dos veces una pieza, la dama no puede romper.',
       en: 'Bishop and knight defend each other and between them cover the squares around the black king. White\'s king tries to come closer, but every route in is watched. With no way to attack a piece twice, the queen cannot break through.',
@@ -2341,7 +2341,7 @@ export const ENDGAMES = [
     name: { es: 'Detrás del peón', en: 'In the Rear of the Pawn' },
     fen: '4B3/2K5/3P4/2k5/8/7b/8/8 w - - 0 1',
     moves: ["e8d7","h3f1","d7g4","f1b5","g4d7","b5e2","d7c6","e2g4"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El alfil defensor se coloca detrás del peón, en la diagonal que lleva a la casilla de coronación. Desde ahí siempre puede retirarse y reaparecer en la misma línea. Las blancas no logran desalojarlo ni forzar el cambio, y el peón queda atascado.',
       en: 'The defending bishop takes up a post behind the pawn, on the diagonal leading to the queening square. From there it can always retreat and reappear on the same line. White can neither dislodge it nor force the exchange, so the pawn is stuck.',
@@ -2407,7 +2407,7 @@ export const ENDGAMES = [
     name: { es: 'Peones separados por una sola columna', en: 'Pawns Separated by Just One File' },
     fen: '3k4/1K6/2PbP3/3B4/8/8/8/8 w - - 0 1',
     moves: ["d5b3","d6f4","b7b6","f4d6","b6b5","d6c7","b5c4","c7d6","c4d5","d6c7","d5e4","c7d6","e4f5","d6c7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Los peones están separados por una sola columna, así que una diagonal cubre ambas casillas de coronación. El alfil negro se limita a ir y venir entre c7 y d6 mientras el rey blanco deambula. Ninguno de los peones puede avanzar sin ser capturado.',
       en: 'The pawns are separated by a single file, so one diagonal covers both queening squares. The black bishop just shuttles between c7 and d6 while the white king wanders. Neither pawn can advance without being captured.',
@@ -2418,7 +2418,7 @@ export const ENDGAMES = [
     name: { es: 'Y.Averbakh 1950', en: 'Y.Averbakh 1950' },
     fen: '8/2bB4/2P5/6k1/4K3/5P2/8/8 w - - 0 1',
     moves: ["e4d5","g5f6","d5c5","f6e7","c5b5","c7f4","b5b6","e7d8"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El peón y el alfil blancos están en el mismo color, así que el alfil negro puede bloquear desde c7. El rey intenta rodear para apoyar el avance, pero el rey negro llega a d8 a tiempo. El peón nunca puede avanzar con seguridad.',
       en: 'White\'s pawn and bishop sit on the same color, so the black bishop can blockade from c7. The king tries to walk round and support the advance, but Black\'s king reaches d8 in time. The pawn can never be pushed safely.',
@@ -2451,7 +2451,7 @@ export const ENDGAMES = [
     name: { es: 'Peones central y de torre', en: 'Central and Rook\'s Pawns' },
     fen: '8/bB6/P2k4/3P4/4K3/8/8/8 w - - 0 1',
     moves: ["e4f5","d6e7","f5e5","a7b8","e5d4","b8a7","d4c4","e7d6"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas tienen un peón a y otro d, pero el alfil negro da jaques desde a7 y b8 por una misma diagonal. Esos jaques impiden que el rey blanco se instale delante del peón d. Ninguno de los peones puede avanzar con apoyo real.',
       en: 'White has an a-pawn and a d-pawn, but the black bishop checks from a7 and b8 along one diagonal. Those checks stop the white king from ever settling in front of the d-pawn. Neither pawn can be advanced with proper support.',
@@ -2473,7 +2473,7 @@ export const ENDGAMES = [
     name: { es: 'Peones de alfil y de caballo', en: 'Bishop\'s and Knight\'s Pawns' },
     fen: '1b6/1P6/4Bk2/5P2/4K3/8/8/8 w - - 0 1',
     moves: ["e4f3","f6g5","f3e4","g5f6","e4d5","b8g3","d5c6","f6e7","c6b6","g3b8"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El peón b blanco ha llegado a la séptima, pero el alfil negro lo bloquea desde b8 y no hay forma de expulsarlo. El rey necesitaría b7, y ahí está el propio peón. El peón f por sí solo no puede decidir la partida.',
       en: 'White\'s b-pawn has reached the seventh, but the black bishop blockades it from b8 and cannot be driven off. The king would need b7, and the pawn itself is standing there. The f-pawn on its own cannot decide the game.',
@@ -2495,7 +2495,7 @@ export const ENDGAMES = [
     name: { es: 'Alfil y peón de torre', en: 'Bishop and Rook Pawn' },
     fen: '5k2/8/6BP/8/8/8/2K5/8 w - - 0 1',
     moves: ["g6h7","f8f7","c2d3","f7f6","h7f5","f6f7","f5h7","f7f6"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El peón h corona en h8, una casilla que este alfil nunca puede controlar. Al rey negro le basta con llegar a f8 o h8 y quedarse allí. Las blancas pueden mover alfil y rey indefinidamente sin lograr ningún progreso.',
       en: 'The h-pawn promotes on h8, a square this bishop can never control. The black king only needs to reach f8 or h8 and stay there. White can shuffle bishop and king indefinitely without making any progress.',
@@ -2506,7 +2506,7 @@ export const ENDGAMES = [
     name: { es: 'Maiwald – Bischoff', en: 'Maiwald – Bischoff' },
     fen: '6k1/7p/4K2P/4B3/8/8/8/8 w - - 0 1',
     moves: ["e6f6","g8f8"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El peón blanco de h6 está bloqueado por el propio peón negro de h7, y h8 es del color equivocado para el alfil. Rf8 mantiene sin más al rey a tiro del rincón. No hay forma de progresar y la partida es tablas.',
       en: 'White\'s pawn on h6 is blocked by Black\'s own pawn on h7, and h8 is the wrong color for the bishop. Kf8 simply keeps the king within reach of the corner. There is no way to make progress, so the game is drawn.',
@@ -2517,7 +2517,7 @@ export const ENDGAMES = [
     name: { es: 'D.Ponziani 1782', en: 'D.Ponziani 1782' },
     fen: '8/6kB/6P1/5K2/8/8/8/8 w - - 0 1',
     moves: ["f5g5","g7h8","h7g8","h8g8","g5h6","g8h8"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El peón de g6 quiere ir a g7 y g8, pero g8 es del color equivocado para este alfil. Ag8 es un último intento y, tras Rxg8, el rey negro se instala sin más en el rincón. Rh6 no consigue nada y el rey va y viene con seguridad.',
       en: 'The pawn on g6 wants g7 and g8, but g8 is the wrong color for this bishop. Bg8 is a last try, and after Kxg8 the black king simply settles in the corner. Kh6 achieves nothing and the king shuffles safely.',
@@ -2539,7 +2539,7 @@ export const ENDGAMES = [
     name: { es: 'Alfil contra peones ligados', en: 'Bishop vs. Connected Pawns' },
     fen: '8/8/8/6kb/PK6/8/1P6/8 w - - 0 1',
     moves: ["b2b3","h5d1","a4a5","d1c2","a5a6","c2d3","a6a7","d3e4","a7a8q"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El alfil contiene los dos peones ligados desde la diagonal larga. Cada avance lo obliga a desplazarse una casilla, pero siempre se mantiene justo a tiro. Cuando el peón llega por fin a a8, el alfil está allí esperándolo.',
       en: 'The bishop holds the two connected pawns from the long diagonal. Each advance forces it one square along, but it always stays just in touch. When the pawn finally reaches a8, the bishop is there waiting for it.',
@@ -2644,7 +2644,7 @@ export const ENDGAMES = [
     name: { es: 'Transposiciones a posiciones con un solo peón', en: 'Transpositions to Positions with One Pawn' },
     fen: '6k1/8/6P1/1p1K4/3B4/1P6/3b4/8 w - - 0 1',
     moves: ["d5c5","b5b4","c5c4","d2e1","d4c5","g8g7","c5b4","e1g3","b4c3","g7g6","b3b4","g6f7","b4b5","g3c7"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'Las blancas ganan el peón b, pero la posición se simplifica a un final con un solo peón. Ese peón corona en g8, casilla que el alfil negro cubre sin problemas. Reducir a un peón del color equivocado tira la victoria por la borda.',
       en: 'White wins the b-pawn, but the position simplifies into an ending with a single pawn. That pawn queens on g8, and the black bishop covers that square comfortably. Reducing to one pawn on the wrong color throws the win away.',
@@ -2991,7 +2991,7 @@ export const ENDGAMES = [
     name: { es: 'Stein – Dorfman', en: 'Stein – Dorfman' },
     fen: '8/2bP4/2N1K3/8/8/8/1k6/8 w - - 0 1',
     moves: ["e6d5","b2c3","d5c5","c3d3","c5b5","d3e4","b5a6","e4d5","a6b7","d5d6"],
-    result: 'draw',
+    result: 'draw', play: 'b',
     comment: {
       es: 'El peón blanco de d7 está bloqueado por el alfil de c7, y el caballo no puede expulsarlo. El rey intenta rodear hasta b7, pero el rey negro lo sigue paso a paso. Ninguno puede mejorar y la partida es tablas.',
       en: 'White\'s pawn on d7 is blockaded by the bishop on c7, and the knight cannot drive it away. The king tries to walk round to b7, but Black\'s king follows step for step. Neither side can improve, so the game is drawn.',

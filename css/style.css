@@ -3433,6 +3433,44 @@ body:not(.mode-light) .bases-act i { background: rgba(255, 255, 255, .1); color:
 .read-bar-prog { display: block; height: 5px; border-radius: 4px; background: var(--panel2); margin-top: 6px; overflow: hidden; }
 .read-bar-prog b { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
 #read-add { background: var(--gold); color: #102a43; }
+/* v308: folders on the shelf. A folder card is a book card whose cover is the
+   folder's own colour (--c) with its sign, a tab on top and two pages peeking
+   out behind, so it reads as "several books" next to the single covers. */
+.read-head-btns { display: flex; gap: 6px; flex: 0 0 auto; }
+.read-folder-btn { background: transparent; color: var(--text); border: 1px solid var(--gold); }
+.rf-cover {
+  position: relative; border-bottom: 0;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 78%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 -24px 40px rgba(0, 0, 0, .18);
+}
+.rf-cover::before, .rf-cover::after {
+  content: ''; position: absolute; left: 14%; right: 14%; border-radius: 4px; background: #f7f2e6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+.rf-cover::before { top: 13%; height: 16%; transform: rotate(-4deg); opacity: .8; }
+.rf-cover::after { top: 16%; height: 16%; left: 18%; right: 10%; transform: rotate(3deg); }
+.rf-tab {
+  position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; top: 24%;
+  background: inherit; border-radius: 10px 10px 0 0;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+.rf-tab::before {
+  content: ''; position: absolute; top: -9px; left: 10px; width: 38%; height: 12px;
+  background: inherit; border-radius: 8px 8px 0 0;
+}
+.rf-sign { position: relative; z-index: 2; margin-top: 22%; font-size: 46px; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.read-folder .read-meta { border-top: 2px solid var(--gold); }
+.read-folder-head { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.read-folder-head .nav-back { flex: 0 0 auto; }
+.read-folder-title { flex: 1; min-width: 0; font-size: 18px; }
+.rf-mini { width: 30px; height: 36px; flex: 0 0 30px; font-size: 16px; }
+.base-cz-preview .rf-mini { width: 60px; height: 74px; flex: 0 0 60px; font-size: 30px; }
+.rf-name {
+  flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 700; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--input-border); background: var(--panel2); color: var(--text);
+}
+.rf-name:focus { outline: 2px solid var(--gold); outline-offset: 0; }
+.read-folder-empty { text-align: center; margin: 18px 8px; }
 
 /* ── v277: Profile, design audit round 4 "A" — the account card on top as a
    navy card with the four ratings, then four tabs. And the same "← Back"
@@ -4142,3 +4180,63 @@ body.mode-light .pseg { box-shadow: inset 0 0 0 1px rgba(16, 42, 67, .08), 0 2px
 .tr-credit { font-size: 11px; color: var(--muted); text-align: center; margin: 14px 0 4px; }
 .tr-state { text-align: center; padding: 30px 16px; color: var(--muted); } .tr-state span { font-size: 34px; } .tr-state.small { padding: 16px; }
 .tr-loading { text-align: center; color: var(--muted); padding: 30px 0; }
+
+/* ── v308: Home's lower half, premium (Adrian: "as all the app") ──
+   "Tu entrenamiento": the three rows sit together in one card with a gold
+   hairline, each led by a navy tile with a gold drawing (a book's own cover
+   when there is one), a thin gold progress line under a book, and a gold
+   chevron or a gold outline button. "Descubre": a navy card in both colour
+   modes, like the weekly plan, with a gold label, a kind chip, a framed
+   board and the gold button of "Hoy". */
+#home-next-list.home-list {
+  display: flex; flex-direction: column; gap: 0; padding: 4px 0; border-radius: 16px;
+  background: var(--panel); border: 1px solid rgba(212, 169, 74, .35); box-shadow: 0 4px 16px var(--shadow);
+  overflow: hidden;
+}
+#home-next-list .list-item.home-row {
+  background: transparent; border-radius: 0; padding: 12px 14px; gap: 14px; position: relative;
+}
+#home-next-list .list-item.home-row + .home-row::before {
+  content: ''; position: absolute; top: 0; left: 72px; right: 14px; height: 1px; background: var(--input-border);
+}
+#home-next-list .list-item.home-row:active { background: var(--gold-bg); }
+#home-next-list .home-row-ico {
+  width: 44px; height: 44px; border-radius: 12px; color: #f4c15d;
+  background: linear-gradient(150deg, #1f4a7c 0%, #102a43 100%);
+  box-shadow: inset 0 0 0 1px rgba(244, 193, 93, .45), 0 3px 8px rgba(16, 42, 67, .28);
+}
+#home-next-list .home-row-ico svg { width: 22px; height: 22px; }
+#home-next-list .home-row-ico.has-cover { background: #102a43; overflow: hidden; width: 36px; height: 48px; margin: 0 4px; border-radius: 4px 7px 7px 4px; }
+#home-next-list .home-row-ico.has-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#home-next-list .home-row-text b { font-weight: 700; font-size: 15px; }
+#home-next-list .home-row-text .sub { font-size: 12.5px; }
+.home-row-prog { display: block; height: 4px; border-radius: 3px; background: var(--panel2); margin-top: 5px; overflow: hidden; max-width: 180px; }
+.home-row-prog b { display: block; height: 100%; background: var(--gold); border-radius: 3px; }
+#home-next-list .home-row-arrow {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 28px;
+  background: var(--gold-bg);
+}
+#home-next-list .home-row-arrow svg { width: 15px; height: 15px; fill: none; stroke: var(--gold); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#home-next-list .home-row-go {
+  background: transparent; color: var(--gold); border: 1.5px solid var(--gold); border-radius: 999px;
+  padding: 6px 14px; font-size: 13px; font-weight: 800; letter-spacing: .01em;
+}
+body.mode-light #home-next-list .home-row-go { color: #8a5f0a; border-color: #e0a93a; }
+body.mode-light #home-next-list .home-row-arrow svg { stroke: #b07d16; }
+
+#home-discover.home-discover {
+  position: relative; overflow: hidden; margin-top: 16px; border-radius: 18px; color: #fff;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(244, 193, 93, .16) 0%, rgba(244, 193, 93, 0) 55%),
+              linear-gradient(155deg, #1d4572 0%, #102a43 60%, #0b1d31 100%);
+  border: 1px solid rgba(244, 193, 93, .55); box-shadow: 0 8px 22px rgba(11, 29, 49, .35);
+}
+#home-discover .home-today-head h3 { color: #f4c15d; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+#home-discover .home-kind {
+  color: #102a43; background: #f4c15d; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+#home-discover .home-board { border-radius: 8px; box-shadow: 0 0 0 2px rgba(244, 193, 93, .6), 0 6px 16px rgba(0, 0, 0, .35); }
+#home-discover .home-board-text b { color: #fff; font-size: 17px; line-height: 1.25; }
+#home-discover .home-sub { color: rgba(255, 255, 255, .72); }
+#home-discover #home-discover-btn { background: #f4c15d; color: #0b1526; font-weight: 800; }
+

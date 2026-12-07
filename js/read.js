@@ -21,7 +21,8 @@
 // figurine fonts; add them only if a real book renders wrong.
 import * as db from './db.js';
 import { t, tn } from './i18n.js';
-import { $, esc, toast, modal, askConfirm, askText, sheet, Setup } from './app.js';
+import { $, esc, toast, modal, askConfirm, askText, sheet, Setup, BASE_COLORS, BASE_SIGNS } from './app.js';
+import { shelfView, newFolder, cleanFolderName, FOLDER_NAME_MAX } from './read-folders.js';
 import { getPieceSet } from './board.js';
 import { START_FEN } from './tree.js';
 import { detectBoard, buildTemplates, buildTemplatesFromGrid, classifyBoard,
@@ -101,9 +102,23 @@ export async function refresh() {
   const grid = $('read-grid');
   if (!grid) return;
   const books = await db.listBookSummaries();
+  folders = (await db.kvGet('readFolders', [])) || [];
+  if (openFolder && !folders.some(f => f.id === openFolder)) openFolder = null;
+  const view = shelfView(books, folders, openFolder);
   grid.innerHTML = '';
-  $('read-empty').classList.toggle('hidden', books.length > 0);
-  for (const b of books) grid.appendChild(bookCard(b));
+  $('read-empty').classList.toggle('hidden', books.length > 0 || folders.length > 0 || !!openFolder);
+  // v308: inside a folder, its own head (back, name, ⋯) and only its books.
+  const here = folders.find(f => f.id === openFolder);
+  $('read-folder-head').classList.toggle('hidden', !here);
+  $('read-new-folder').classList.toggle('hidden', !!here);   // no folders inside folders
+  if (here) {
+    $('read-folder-title').textContent = here.name;
+    $('read-folder-cover').style.setProperty('--c', here.c);
+    $('read-folder-cover').textContent = here.i;
+  }
+  $('read-folder-empty').classList.toggle('hidden', !here || view.books.length > 0);
+  for (const f of view.folders) grid.appendChild(folderCard(f));
+  for (const b of view.books) grid.appendChild(bookCard(b));
 
   // Storage line: "3 books · 61 MB · 2.1 GB free".
   const totalBooks = books.reduce((s, b) => s + (b.size || 0), 0);
@@ -167,6 +182,114 @@ function bookCard(b) {
   return card;
 }
 
+// ── folders (v308) ──────────────────────────────────────────────────────────
+let folders = [];          // kv 'readFolders': [{ id, name, c, i }]
+let openFolder = null;     // the folder being looked into, or null for the shelf
+
+function saveFolders() { return db.kvSet('readFolders', folders); }
+
+function folderCard(f) {
+  const card = document.createElement('div');
+  card.className = 'read-card read-folder';
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.innerHTML = `<div class="read-cover rf-cover" style="--c:${esc(f.c)}" aria-hidden="true">`
+    + `<span class="rf-tab"></span><span class="rf-sign">${esc(f.i)}</span></div>`
+    + `<div class="read-meta"><div class="read-card-title">${esc(f.name)}</div>`
+    + `<div class="read-card-sub">${esc(tn('read_books_count', f.count))}</div></div>`;
+  const menu = document.createElement('button');
+  menu.className = 'read-card-menu';
+  menu.textContent = '⋯';
+  menu.setAttribute('aria-label', t('read_more'));
+  menu.onclick = (e) => { e.stopPropagation(); folderMenu(f); };
+  card.appendChild(menu);
+  const go = () => { openFolder = f.id; refresh(); document.querySelector('main').scrollTop = 0; };
+  card.onclick = go;
+  card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  return card;
+}
+
+function folderMenu(f) {
+  sheet([
+    { label: '🎨 ' + t('base_customise'), action: () => editFolder(f) },
+    { label: '🗑 ' + t('read_folder_delete'), danger: true, action: async () => {
+      const ok = await askConfirm(t('read_folder_delete_confirm').replace('{name}', esc(f.name)));
+      if (!ok) return;
+      // Its books go back to the shelf; no book is deleted.
+      const books = await db.listBookSummaries();
+      for (const b of books) if (b.folder === f.id) await db.updateBookMeta(b.id, { folder: null });
+      folders = folders.filter(x => x.id !== f.id);
+      await saveFolders();
+      if (openFolder === f.id) openFolder = null;
+      refresh();
+    } },
+  ]);
+}
+
+// Name, colour and sign — the base customiser (Base.customise in js/app.js)
+// with a name field on top. With no folder given it makes a new one.
+// Resolves to the saved folder, or null when cancelled.
+function editFolder(f = null) {
+  let c = f?.c || BASE_COLORS[folders.length % BASE_COLORS.length];
+  let i = f?.i || BASE_SIGNS[folders.length % 6];
+  return modal((box, close) => {
+    box.innerHTML = `<h3>${esc(t(f ? 'base_customise' : 'read_new_folder_title'))}</h3>`
+      + `<div class="base-cz-preview"><span class="base-cover big rf-mini" style="--c:${c}">${esc(i)}</span>`
+      + `<input id="rf-name" class="rf-name" type="text" maxlength="${FOLDER_NAME_MAX}" placeholder="${esc(t('read_folder_ph'))}" value="${esc(f?.name || '')}"></div>`
+      + `<label class="hw-label">${esc(t('base_color'))}</label><div class="base-cz-colors">`
+      + BASE_COLORS.map(x => `<button type="button" class="base-sw${x === c ? ' on' : ''}" data-c="${x}" style="--c:${x}" aria-label="${x}"></button>`).join('') + `</div>`
+      + `<label class="hw-label">${esc(t('base_sign'))}</label><div class="base-cz-signs">`
+      + BASE_SIGNS.map(x => `<button type="button" class="base-sg${x === i ? ' on' : ''}" data-i="${esc(x)}">${esc(x)}</button>`).join('') + `</div>`;
+    const cover = box.querySelector('.base-cover');
+    const input = box.querySelector('#rf-name');
+    box.querySelectorAll('.base-sw').forEach(sw => sw.onclick = () => {
+      c = sw.dataset.c; cover.style.setProperty('--c', c);
+      box.querySelectorAll('.base-sw').forEach(x => x.classList.toggle('on', x === sw));
+    });
+    box.querySelectorAll('.base-sg').forEach(sg => sg.onclick = () => {
+      i = sg.dataset.i; cover.textContent = i;
+      box.querySelectorAll('.base-sg').forEach(x => x.classList.toggle('on', x === sg));
+    });
+    const row = document.createElement('div');
+    row.className = 'row';
+    const ok = document.createElement('button');
+    ok.className = 'btn primary'; ok.textContent = t('save');
+    const sync = () => { ok.disabled = !cleanFolderName(input.value); };
+    input.oninput = sync; sync();
+    ok.onclick = async () => {
+      const name = cleanFolderName(input.value);
+      if (!name) return;
+      let saved;
+      if (f) { saved = Object.assign(folders.find(x => x.id === f.id) || f, { name, c, i }); }
+      else { saved = newFolder(name, { c, i }); folders.push(saved); }
+      await saveFolders();
+      close(saved);
+      refresh();
+    };
+    const ca = document.createElement('button');
+    ca.className = 'btn'; ca.textContent = t('cancel');
+    ca.onclick = () => close(null);
+    row.append(ok, ca);
+    box.appendChild(row);
+    if (!f) setTimeout(() => input.focus(), 50);
+  });
+}
+
+function moveMenu(b) {
+  const items = folders.filter(f => f.id !== b.folder).map(f => ({
+    label: `${f.i} ${f.name}`,
+    action: async () => { await db.updateBookMeta(b.id, { folder: f.id }); toast(t('read_moved').replace('{name}', f.name)); refresh(); },
+  }));
+  if (b.folder && folders.some(f => f.id === b.folder)) {
+    items.push({ label: '📚 ' + t('read_no_folder'), action: async () => { await db.updateBookMeta(b.id, { folder: null }); refresh(); } });
+  }
+  items.push({ label: '＋ ' + t('read_new_folder_title'), action: async () => {
+    const f = await editFolder();
+    if (f) { await db.updateBookMeta(b.id, { folder: f.id }); refresh(); }
+  } });
+  sheet(items);
+}
+
 function bookMenu(b) {
   const items = [
     {
@@ -176,6 +299,7 @@ function bookMenu(b) {
         if (name) { await db.updateBookMeta(b.id, { name }); refresh(); }
       },
     },
+    { label: '📁 ' + t('read_move'), action: () => moveMenu(b) },
   ];
   // Only shown once this book has been calibrated. Clearing the templates makes
   // the next long-press re-ask "is this the starting position?" — the escape
@@ -271,6 +395,8 @@ export async function importFile(file) {
       name: file.name.replace(/\.pdf$/i, '').trim() || t('read_untitled'),
       blob: file, size: file.size, cover, pageCount,
       page: 1, addedAt: Date.now(), openedAt: Date.now(),
+      // v308: a book added from inside a folder goes into that folder.
+      ...(openFolder ? { folder: openFolder } : {}),
     };
 
     try {
@@ -1355,6 +1481,10 @@ export function init() {
   $('read-add').onclick = importBook;
   // v276: the empty shelf's own button does the same.
   $('read-empty-add').onclick = () => $('read-add').click();
+  // v308: folders.
+  $('read-new-folder').onclick = () => editFolder();
+  $('read-folder-back').onclick = () => { openFolder = null; refresh(); };
+  $('read-folder-more').onclick = () => { const f = folders.find(x => x.id === openFolder); if (f) folderMenu({ ...f }); };
   $('read-back').onclick = () => { closeBook(); refresh(); };
   $('read-page-ind').onclick = jumpToPage;
   // Immersive reading: hide the app header + tab bar so the page fills the screen.

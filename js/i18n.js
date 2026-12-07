@@ -267,6 +267,16 @@ const DICT = {
   // ── Read tab (PDF books, device-only) ──
   read_add: { es: '＋ Añadir libro', en: '＋ Add book' },
   read_books: { es: 'Libros', en: 'Books' },
+  // v308: folders on the shelf (js/read-folders.js).
+  read_new_folder: { es: '＋ Carpeta', en: '＋ Folder' },
+  read_new_folder_title: { es: 'Nueva carpeta', en: 'New folder' },
+  read_folder_ph: { es: 'Nombre, p. ej. Aperturas', en: 'Name, e.g. Openings' },
+  read_folder_delete: { es: 'Eliminar carpeta', en: 'Delete folder' },
+  read_folder_delete_confirm: { es: '¿Eliminar la carpeta «{name}»? Sus libros vuelven a la estantería; no se borra ningún libro.', en: 'Delete the folder “{name}”? Its books go back to the shelf; no book is deleted.' },
+  read_folder_empty: { es: 'Carpeta vacía. Añade un libro aquí, o mueve uno desde su menú ⋯ («Mover a carpeta»).', en: 'This folder is empty. Add a book here, or move one in from its ⋯ menu ("Move to folder").' },
+  read_move: { es: 'Mover a carpeta', en: 'Move to folder' },
+  read_no_folder: { es: 'Sacar de la carpeta', en: 'Take out of the folder' },
+  read_moved: { es: 'Movido a {name}', en: 'Moved to {name}' },
   read_empty: { es: 'Aún no has añadido ningún libro. Pulsa «Añadir libro» y elige un PDF de tu teléfono. Se guarda solo en este dispositivo.', en: "You haven't added any books yet. Tap \"Add book\" and pick a PDF from your phone. It is saved on this device only." },
   read_books_count: { es: '{n} libros', en: '{n} books' },
   read_books_count_one: { es: '{n} libro', en: '{n} book' },

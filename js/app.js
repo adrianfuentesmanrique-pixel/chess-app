@@ -1678,7 +1678,7 @@ export const Home = {
   // arrow (the whole row takes the tap, as for the others).
   nextRowHtml(row, i) {
     const it = row.item;
-    let ico, title, sub, pill = '', go = '';
+    let ico, title, sub, pill = '', go = '', tile = '', prog = '';
     if (row.invite) {
       ico = { homework: 'students', book: 'read', game: 'play' }[row.type];
       if (row.type === 'homework') {
@@ -1701,15 +1701,18 @@ export const Home = {
     } else if (row.type === 'book') {
       ico = 'read'; title = it.name;
       sub = t('tab_read') + ' · ' + t('read_page_of').replace('{p}', it.page || 1).replace('{n}', it.pageCount || '?');
+      // v308: the book's own cover as its tile, and how far through it is.
+      if (it.cover) tile = `<img src="${esc(it.cover)}" alt="">`;
+      if (it.pageCount) prog = `<i class="home-row-prog"><b style="width:${Math.min(100, Math.round((it.page || 1) / it.pageCount * 100))}%"></b></i>`;
     } else {
       const { white, black } = History.namesFor(it);
       ico = 'play'; title = `${white} – ${black} · ${History.displayResult(it)}`;
       sub = [t('history_end_' + it.endReason), `${it.moveCount} ${tn('history_moves', it.moveCount)}`, History.formatWhen(it.playedAt)].join(' · ');
     }
     const svg = document.querySelector(`#tabbar button[data-screen="${ico}"] svg`)?.outerHTML || '';
-    return `<button class="list-item home-row${row.invite ? ' invite' : ''}" type="button" data-i="${i}" data-type="${row.type}"${row.invite ? ` data-invite="${row.invite}"` : ''}><span class="home-row-ico">${svg}</span>` +
-      `<span class="home-row-text"><b>${esc(title)}</b><span class="sub">${esc(sub)}</span></span>${pill}` +
-      (go ? `<span class="home-row-go">${esc(go)}</span>` : '<span class="home-row-arrow">›</span>') + '</button>';
+    return `<button class="list-item home-row${row.invite ? ' invite' : ''}" type="button" data-i="${i}" data-type="${row.type}"${row.invite ? ` data-invite="${row.invite}"` : ''}><span class="home-row-ico${tile ? ' has-cover' : ''}">${tile || svg}</span>` +
+      `<span class="home-row-text"><b>${esc(title)}</b><span class="sub">${esc(sub)}</span>${prog}</span>${pill}` +
+      (go ? `<span class="home-row-go">${esc(go)}</span>` : '<span class="home-row-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>') + '</button>';
   },
 
   goNext(row) {
@@ -3369,8 +3372,8 @@ function gameFilename(H) {
 // ═════════════════════ DATABASE ═════════════════════
 
 // v276: the colours and signs a base's book can wear (Base.customise).
-const BASE_COLORS = ['#1d4e89', '#1fa774', '#8b5cf6', '#f07b2a', '#e04848', '#0e9f9a', '#c08a1c', '#475569'];
-const BASE_SIGNS = ['♞', '♜', '♛', '♚', '♝', '♟', '★', '🏆', '🔥', '🧩', '🎓', '⚔'];
+export const BASE_COLORS = ['#1d4e89', '#1fa774', '#8b5cf6', '#f07b2a', '#e04848', '#0e9f9a', '#c08a1c', '#475569'];
+export const BASE_SIGNS = ['♞', '♜', '♛', '♚', '♝', '♟', '★', '🏆', '🔥', '🧩', '🎓', '⚔'];
 
 const Base = {
   currentBaseId: null,
@@ -7579,7 +7582,15 @@ const NOMINAL_PRACTICE_RATING = 1500; // difficulty baseline for graded endgame/
 // the losing side there makes the study pointless — they would be practising
 // how to lose. So they take the winning side and the book plays the losing
 // move for them.
+//
+// v308: a draw study can name the side to play (`play: 'w' | 'b'`). Adrian
+// found draws that put him on the side with nothing to find. The side that
+// has to hold the draw is the one the study is for; where that is not the side
+// to move, the book plays the first move. `play` was set from the Lichess
+// tablebase (only the side whose moves can lose, with at most two that keep
+// the draw, has something to find; on a tie, the side with less material).
 function practiceColor(pos) {
+  if (pos.play === 'w' || pos.play === 'b') return pos.play;
   const toMove = pos.fen.split(' ')[1];
   return pos.result === 'loss' ? (toMove === 'w' ? 'b' : 'w') : toMove;
 }
