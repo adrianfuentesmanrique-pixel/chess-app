@@ -9,6 +9,16 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v311 (2026-12-07): bottom navigation (Adrian's design "C", with names).**
+  The ☰ button is gone (an empty .topbar-left keeps the title centred). A floating
+  bar #navbar (index.html, initNavbar() in js/app.js) has four groups: Inicio ·
+  Entrenar · Jugar · Comunidad. A tap opens #tabbar, which is the old drawer
+  restyled as a pop-up panel showing only buttons with that data-group (openMenu
+  (push, group)); all '#tabbar button' code, dots, history and the tour still work
+  (tour opens the target's group). Group dots mirror has-dot/pulso-dot via a
+  MutationObserver. Settings and Limits & storage moved to Profile under the banner
+  (#profile-settings-btn / #profile-limits-btn); the tour's settings step points
+  there. #menu-me stays in the DOM, hidden. The bar hides while reading a book.
 - **v310 (2026-12-07): Kael's welcome is back on top of Home**, as Adrian's design
   "B": #home-hello navy card (Home.renderHello in js/app.js; welcomeChips /
   welcomeFace in js/home.js, tested). Greeting + kaelLine's streak line + two

@@ -543,7 +543,7 @@ function tourCtx() {
   // the history stack (see the bottom-menu section).
   return {
     db, modal, toast, showScreen, activeScreen: () => activeScreen,
-    openMenu: () => openMenu(false), closeMenu: () => closeMenu(false),
+    openMenu: g => openMenu(false, g), closeMenu: () => closeMenu(false),
   };
 }
 
@@ -2058,6 +2058,9 @@ export function updateTabMenu() {
   // title's ink.
   const btn = document.querySelector('#tabbar button.on') ||
     document.querySelector(`#tabbar button[data-screen="${MENU_AREA[activeScreen] || 'analysis'}"]`);
+  // v311: the floating bar lights the group of that section (none on Profile).
+  const group = MENU_AREA[activeScreen] === 'profile' && !document.querySelector('#tabbar button.on') ? null : btn?.dataset.group;
+  document.querySelectorAll('#navbar button').forEach(b => b.classList.toggle('on', b.dataset.group === group));
   // Profile and the screens reached from it have no drawer button to copy
   // (the way in is #btn-profile, the avatar in the top bar), so their title
   // is written here.
@@ -2081,7 +2084,12 @@ async function paintMenuMe() {
   $('menu-me-sub').textContent = `🔥 ${Streak.count || 0} · ${t('puzzle_elo')} ${Math.round(elo)}`;
 }
 
-function openMenu(push = true) {
+// v311: the panel shows one group (data-group): the one tapped in the bar, or
+// for the guided tour the group of the section it points at.
+function openMenu(push = true, group = 'home') {
+  $('tabbar').dataset.group = group;
+  $('tabbar-head').textContent = t('nav_' + group);
+  document.querySelectorAll('#navbar button').forEach(b => b.classList.toggle('open', b.dataset.group === group));
   if (menuOpen) return;
   menuOpen = true;
   menuPushed = false;
@@ -2098,6 +2106,7 @@ function closeMenu(byBack) {
   if (!menuOpen) return;
   menuOpen = false;
   document.body.classList.remove('menu-open');
+  document.querySelectorAll('#navbar button.open').forEach(b => b.classList.remove('open'));
   $('tabmenu-btn')?.setAttribute('aria-expanded', 'false');
   if (!byBack && menuPushed) {
     closingMenu = true;
@@ -2261,6 +2270,37 @@ document.querySelectorAll('#tabbar button').forEach(b =>
   b.addEventListener('click', () => navigateFromMenu(b.dataset.screen)));
 
 $('tabmenu-btn')?.addEventListener('click', () => openMenu());
+
+// v311: the floating bar. A tap opens its group's panel; the same group again
+// closes it; another group swaps the panel's contents in place. Icons are the
+// sections' own, copied once. A group shows a dot when one of its sections has
+// one (an invitation, a Pulso challenge), kept in step by watching #tabbar.
+function initNavbar() {
+  document.querySelectorAll('#navbar .nb-ic, .profile-quick .pq-ic').forEach(el => {
+    const from = el.dataset.from;
+    const svg = (document.querySelector(`#tabbar button[data-screen="${from}"] svg`) || $(from)?.querySelector('svg'))?.cloneNode(true);
+    if (svg) el.replaceChildren(svg);
+  });
+  // Each section's icon sits in a navy tile in the panel.
+  document.querySelectorAll('#tabbar button > .tab-ico').forEach(svg => {
+    const tile = document.createElement('span');
+    tile.className = 'tb-tile';
+    svg.replaceWith(tile); tile.appendChild(svg);
+  });
+  document.querySelectorAll('#navbar button').forEach(b => b.addEventListener('click', () => {
+    const g = b.dataset.group;
+    if (menuOpen && $('tabbar').dataset.group === g) closeMenu(false);
+    else openMenu(true, g);
+  }));
+  const dots = () => document.querySelectorAll('#navbar button').forEach(b => b.classList.toggle('has-dot',
+    !!document.querySelector(`#tabbar button[data-group="${b.dataset.group}"]:is(.has-dot, .pulso-dot):not(.hidden)`)));
+  new MutationObserver(dots).observe($('tabbar'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  dots();
+  // Settings and Limits & storage, now on Profile under the banner.
+  $('profile-settings-btn').onclick = () => openSettings();
+  $('profile-limits-btn').onclick = () => openLimitsSheet();
+}
+initNavbar();
 $('tabsheet-backdrop')?.addEventListener('click', () => closeMenu(false));
 
 // The Limits & storage and Settings rows in the drawer. Not destinations: each

@@ -128,9 +128,8 @@ export const STEPS = [
   // v277: the charts are in their own tab now — the step taps it open.
   { key: 'profRadar', screen: 'profile', t: 'tour_prof_radar_t', b: 'tour_prof_radar_b', target: '#profile-tabs [data-t="stats"]', action: 'tap', waitFor: '#chart-overall' },
 
-  // Settings is the last row of the drawer; '#tabbar' in the target is what
-  // makes go() open the drawer for this step.
-  { key: 'settings', screen: 'profile', t: 'tour_settings_t', b: 'tour_settings_b', target: '#tabbar #menu-settings' },
+  // v311: Settings sits on Profile under the banner (it was the drawer's last row).
+  { key: 'settings', screen: 'profile', t: 'tour_settings_t', b: 'tour_settings_b', target: '#profile-settings-btn' },
   { key: 'done', screen: 'profile', t: 'tour_done_t', b: 'tour_done_b', target: null },
 ];
 
@@ -322,7 +321,8 @@ const Tour = {
     // rings one has to open it first; every other step closes it. openMenu here
     // never touches history (ctx passes push:false), so it can't disturb Back.
     this.ctx.closeMenu?.();
-    if (typeof step.target === 'string' && step.target.includes('#tabbar')) this.ctx.openMenu?.();
+    // v311: the menu is a panel per group now; open the one the target is in.
+    if (typeof step.target === 'string' && step.target.includes('#tabbar')) this.ctx.openMenu?.(document.querySelector(step.target)?.dataset.group);
     this.render();
   },
 

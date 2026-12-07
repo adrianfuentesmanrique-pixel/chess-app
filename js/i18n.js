@@ -9,6 +9,11 @@ const DICT = {
   tab_students: { es: 'Clase', en: 'Class' },
   // Accessible name for the destinations drawer (the old tab bar, now a menu).
   nav_destinations: { es: 'Destinos', en: 'Destinations' },
+  // v311: the floating bottom bar's four groups.
+  nav_home: { es: 'Inicio', en: 'Home' },
+  nav_train: { es: 'Entrenar', en: 'Train' },
+  nav_play: { es: 'Jugar', en: 'Play' },
+  nav_community: { es: 'Comunidad', en: 'Community' },
   // Accessible name for the ☰ button in the top bar that opens it.
   menu_open: { es: 'Menú', en: 'Menu' },
   tab_trainer: { es: 'Aperturas', en: 'Openings' },
@@ -2427,7 +2432,7 @@ const DICT = {
   tour_tap_here: { es: 'Toca aquí', en: 'Tap here' },
   tour_scroll_hint: { es: 'Sigue bajando', en: 'Keep scrolling' },
   tour_replay: { es: 'Repetir el tour guiado', en: 'Replay the guided tour' },
-  tour_skipped_toast: { es: 'Puedes repetirlo cuando quieras desde Ajustes, en el menú', en: 'You can replay it any time from Settings, in the menu' },
+  tour_skipped_toast: { es: 'Puedes repetirlo cuando quieras desde Ajustes, en tu Perfil', en: 'You can replay it any time from Settings, on your Profile' },
 
   tour_welcome_t: { es: '¡Vamos allá!', en: "Here we go!" },
   tour_welcome_b: { es: 'Te enseño lo esencial de cada sección en unos minutos. Puedes salir cuando quieras.', en: "I'll show you the essentials of each section in a few minutes. You can stop any time." },
@@ -2500,7 +2505,7 @@ const DICT = {
   tour_prof_radar_b: { es: 'Toca «Estadísticas»: sus gráficos muestran dónde eres fuerte y qué conviene trabajar. Vuelve a mirarlos cada pocas semanas.', en: "Tap \"Stats\": its charts show where you're strong and what is worth working on. Come back to them every few weeks." },
 
   tour_settings_t: { es: 'Ajustes', en: 'Settings' },
-  tour_settings_b: { es: 'Al final del menú. Tema, sonido, idioma y más: deja la aplicación a tu gusto para entrenar cómodo. Desde aquí también puedes repetir este tour.', en: 'At the foot of the menu. Theme, sound, language, and more: set the app up however you train best. You can also replay this tour from here.' },
+  tour_settings_b: { es: 'En tu Perfil, bajo el banner. Tema, sonido, idioma y más: deja la aplicación a tu gusto para entrenar cómodo. Desde aquí también puedes repetir este tour.', en: 'On your Profile, under the banner. Theme, sound, language, and more: set the app up however you train best. You can also replay this tour from here.' },
   tour_done_t: { es: '¡Todo listo!', en: "You're all set!" },
   tour_done_b: { es: 'Ya sabes dónde está lo importante. Disfruta el entrenamiento y recuerda: la constancia es lo que marca la diferencia. Estoy siempre en la esquina por si me necesitas.', en: "You now know where to find the important things. Enjoy your training, and remember — consistency is what makes the difference. I'm always down in the corner if you need me." },
 
