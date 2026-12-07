@@ -123,7 +123,7 @@ export const STEPS = [
     // Not in the drawer: the avatar in the top bar.
     target: '#btn-profile', action: 'tap', waitFor: '#screen-profile',
   },
-  { key: 'profLb', screen: 'profile', t: 'tour_prof_lb_t', b: 'tour_prof_lb_b', target: '#profile-leaderboard-btn' },
+  { key: 'profLb', screen: 'profile', t: 'tour_prof_lb_t', b: 'tour_prof_lb_b', target: '#tabbar button[data-screen="leaderboard"]' }, // v315: in Comunidad
   // The only step below the fold on a phone — the scroll hint earns its keep here.
   // v277: the charts are in their own tab now — the step taps it open.
   { key: 'profRadar', screen: 'profile', t: 'tour_prof_radar_t', b: 'tour_prof_radar_b', target: '#profile-tabs [data-t="stats"]', action: 'tap', waitFor: '#chart-overall' },

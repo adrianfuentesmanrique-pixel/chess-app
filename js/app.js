@@ -2003,7 +2003,7 @@ window.addEventListener('popstate', () => {
   // a tapped destination deferred so its entry replaces the menu's.
   if (closingMenu) {
     closingMenu = false;
-    if (pendingNav) { const n = pendingNav; pendingNav = null; showScreen(n); }
+    if (pendingNav) { const n = pendingNav; pendingNav = null; openFromMenu(n); }
     return;
   }
   // Android back with the menu open closes the menu and nothing else.
@@ -2023,8 +2023,11 @@ window.addEventListener('popstate', () => {
   try { showScreen(tabStack[tabStack.length - 1]); } finally { poppingTab = false; }
 });
 
-function goBackTab() {
+// v315: a screen's own Back button passes where to go when there is no
+// history left (the screen was the first one opened).
+export function goBackTab(fallback) {
   if (tabStack.length > 1) history.back(); // the popstate handler above does the work
+  else if (fallback) showScreen(fallback);
 }
 
 // ── menu drawer ─────────────────────────────────────────────────────────────
@@ -2057,8 +2060,10 @@ const MENU_AREA = {
   play: 'play',
   read: 'read',
   students: 'students', simul: 'students',
-  profile: 'profile', leaderboard: 'profile', wall: 'profile', 'public-profile': 'profile',
-  friends: 'profile', 'friends-leaderboard': 'profile', 'friends-blocked': 'profile',
+  profile: 'profile', 'public-profile': 'profile',
+  // v315: in Comunidad now.
+  leaderboard: 'leaderboard', wall: 'wall',
+  friends: 'friends', 'friends-leaderboard': 'friends', 'friends-blocked': 'friends',
   report: 'profile', plan: 'plan', challenges: 'challenges', torneos: 'torneos', guess: 'pzhub',
 };
 // v287: the report belongs to where it was opened from (Profile, Play, Bases).
@@ -2143,8 +2148,16 @@ function navigateFromMenu(name) {
     closeMenu(false);
   } else {
     closeMenu(false);
-    showScreen(name);
+    openFromMenu(name);
   }
+}
+// v315: these sections load their list when opened, so the menu opens them
+// the way their old Profile buttons did.
+function openFromMenu(name) {
+  if (name === 'friends') Friends.open();
+  else if (name === 'leaderboard') Leaderboard.open();
+  else if (name === 'wall') Wall.open();
+  else showScreen(name);
 }
 
 // A gesture must not be stolen from anything that legitimately wants a
@@ -9318,7 +9331,6 @@ export const Profile = {
 
   init() {
     for (const b of document.querySelectorAll('#profile-tabs button')) b.onclick = () => this.setTab(b.dataset.t);
-    $('profile-wall-tile').onclick = () => $('profile-wall-btn').click();
     $('radar-pick').onclick = () => openRadarPicker();
     $('profile-review-btn').onclick = () => Puzzles.startReview();
     $('profile-edit-btn').onclick = () => this.openEditModal();
@@ -9328,8 +9340,6 @@ export const Profile = {
     $('profile-elo-opening-card').onclick = async () => openEloHistoryModal(await db.kvGet('openingEloHistory', []), 'opening_elo');
     $('profile-elo-endgame-card').onclick = async () => openEloHistoryModal(await db.kvGet('endgameEloHistory', []), 'endgame_elo');
     $('profile-elo-blindfold-card').onclick = async () => openEloHistoryModal(await db.kvGet('blindfoldEloHistory', []), 'blindfold_elo');
-    $('profile-leaderboard-btn').onclick = () => Leaderboard.open();
-    $('profile-friends-btn').onclick = () => Friends.open();
     $('profile-share-streak').onclick = () => shareStatCard({
       emoji: '🔥',
       title: t('card_streak_title').replace('{n}', Streak.count),

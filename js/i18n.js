@@ -1374,6 +1374,9 @@ const DICT = {
   // ── friends ──────────────────────────────
   friends_btn: { es: '👥 Amigos', en: '👥 Friends' },
   friends_title: { es: 'Amigos', en: 'Friends' },
+  tab_friends: { es: 'Amigos', en: 'Friends' },
+  tab_leaderboard: { es: 'Clasificación', en: 'Leaderboard' },
+  tab_wall: { es: 'Muro de Fuego', en: 'Wall of Flames' },
   friends_tab_list: { es: 'Amigos', en: 'Friends' },
   friends_tab_requests: { es: 'Solicitudes', en: 'Requests' },
   friends_tab_find: { es: 'Buscar', en: 'Find' },
@@ -2501,7 +2504,7 @@ const DICT = {
   tour_prof_tab_t: { es: 'Perfil', en: 'Profile' },
   tour_prof_tab_b: { es: 'Toca tu foto, arriba a la derecha: es tu Perfil. Aquí se ve tu progreso.', en: 'Tap your picture, top right: that is your Profile. Your progress shows up here.' },
   tour_prof_lb_t: { es: 'Clasificación', en: 'Leaderboard' },
-  tour_prof_lb_b: { es: 'Si te motiva competir, aquí te comparas con el resto de jugadores.', en: 'If competing motivates you, this is where you measure up against other players.' },
+  tour_prof_lb_b: { es: 'Si te motiva competir, en Comunidad te comparas con el resto de jugadores. Ahí están también tus Amigos y el Muro de Fuego.', en: 'If competing motivates you, Community is where you measure up against other players. Your Friends and the Wall of Flames are there too.' },
   tour_prof_radar_t: { es: 'Tus gráficos', en: 'Your charts' },
   tour_prof_radar_b: { es: 'Toca «Estadísticas»: sus gráficos muestran dónde eres fuerte y qué conviene trabajar. Vuelve a mirarlos cada pocas semanas.', en: "Tap \"Stats\": its charts show where you're strong and what is worth working on. Come back to them every few weeks." },
 

@@ -12,7 +12,7 @@ import { Auth, fetchLeaderboard } from './firebase.js';
 import { avatarHtml } from './avatars.js';
 import { rankTier, PublicProfile } from './leaderboard.js';
 import { wallRows, streakAlive } from './wall-rules.js';
-import { $, esc, segInit, showScreen, streakIcon, Streak } from './app.js';
+import { $, esc, segInit, showScreen, streakIcon, Streak, goBackTab } from './app.js';
 
 // Over-fetched, then filtered: "Now" drops the broken streaks that players who
 // stopped coming still carry (the same pattern as the Rush "this month" board).
@@ -26,7 +26,7 @@ export const Wall = {
   myRank: null,       // { rank, of } from the last "Now" list, for the button
 
   init() {
-    $('wall-back').onclick = () => showScreen('profile');
+    $('wall-back').onclick = () => goBackTab('home');
     $('profile-wall-btn').onclick = () => this.open();
     segInit($('wall-mode'), v => { this.mode = v; this.load(); });
   },

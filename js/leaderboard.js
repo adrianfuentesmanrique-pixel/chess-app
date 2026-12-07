@@ -10,7 +10,7 @@ import { Auth, fetchLeaderboard } from './firebase.js';
 import { avatarHtml } from './avatars.js';
 import { PulsoUI } from './pulso-ui.js';
 import { Challenges } from './challenges.js';
-import { $, esc, segInit, showScreen, monthStr, radarThemes, openRadarPicker, RADAR_MIN, Profile }
+import { $, esc, segInit, showScreen, monthStr, radarThemes, openRadarPicker, RADAR_MIN, Profile, goBackTab }
   from './app.js';
 
 // ═════════════════════ LEADERBOARD ═════════════════════
@@ -58,7 +58,7 @@ export const Leaderboard = {
   season: false,
 
   init() {
-    $('leaderboard-back').onclick = () => showScreen('profile');
+    $('leaderboard-back').onclick = () => goBackTab('home');
     $('leaderboard-search').addEventListener('input', () => this.filter($('leaderboard-search').value));
     segInit($('leaderboard-mode'), v => { this.field = v; this.open(); });
     segInit($('leaderboard-period'), v => { this.season = v === 'month'; this.open(); });

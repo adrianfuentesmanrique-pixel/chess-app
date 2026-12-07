@@ -17,7 +17,7 @@ import {
   acceptFriendRequest, rejectFriendRequest, cancelFriendRequest,
   fetchFriendUids, unfriend, blockUser, unblockUser, fetchBlockedUids,
 } from './firebase.js';
-import { $, esc, toast, sheet, askConfirm, segInit, showScreen, activeScreen, monthStr } from './app.js';
+import { $, esc, toast, sheet, askConfirm, segInit, showScreen, activeScreen, monthStr, goBackTab } from './app.js';
 
 // The client-side cap from the plan. fetchFriendUids() reads at most this many
 // documents, so a list already at the cap cannot hide a 101st friend from it.
@@ -51,7 +51,7 @@ export const Friends = {
   blockedLoaded: false,
 
   init() {
-    $('friends-back').onclick = () => showScreen('profile');
+    $('friends-back').onclick = () => goBackTab('home');
     // ⋯ in the screen head. One item today; it is the drawer for anything else
     // that belongs to the whole Friends screen rather than to one row.
     $('friends-more').onclick = () => sheet([
@@ -101,9 +101,8 @@ export const Friends = {
   // counted with a second query.
   paintCount() {
     const n = this.incoming.length;
-    const pill = $('profile-friends-count');
-    pill.textContent = n;
-    pill.classList.toggle('hidden', n === 0);
+    // v315: a dot on Amigos in Comunidad (the Profile button is gone).
+    document.querySelector('#tabbar button[data-screen="friends"]')?.classList.toggle('has-dot', n > 0);
     // The same news on the top bar's profile icon, so it is seen from any tab.
     $('btn-profile')?.classList.toggle('has-dot', n > 0);
   },

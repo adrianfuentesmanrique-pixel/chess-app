@@ -9,6 +9,14 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v315 (2026-12-07):** Comunidad now holds Amigos, Clasificación and Muro de
+  Fuego (#tabbar buttons data-screen friends/leaderboard/wall; the menu opens them
+  through openFromMenu() so their lists load). Their Profile buttons (btn-duo,
+  #profile-wall-tile) are gone; the Wall keeps its button in Racha. Their Back
+  buttons use goBackTab(fallback) (now exported). The friend-request dot sits on
+  Amigos. Read: an open book fills the height (body.reading main is a flex
+  column) and Kael hides while reading; full screen is edge to edge with the
+  controls in a floating pill, and pages re-fit on every full-screen switch.
 - **v314 (2026-12-07): Inicio = design "F".** Navy tile with a metallic gold
   frame, 3px taller than the bar; on Home it turns gold with a light sweep. One
   gold highlight (.nb-ind, made in initNavbar) slides between the other items;

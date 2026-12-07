@@ -4445,3 +4445,29 @@ body.mode-light .tabbar-head { color: #a8740f; }
   .nb-ind { transition: none; }
   .navbar button .nb-ic svg, .navbar button.nb-home::after { animation: none !important; }
 }
+
+/* v315 (Adrian): an open book fills the screen. The reader takes all the height
+   below the top bar (the old formula still kept room for the menu and Kael,
+   which leaves a band under the book); Kael steps aside while reading. In full
+   screen the page goes edge to edge and the reader's controls float as a small
+   see-through pill in the corner (back and title are dropped there; Android
+   Back still closes the book). */
+body.reading main { display: flex; flex-direction: column; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+body.reading #screen-read { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+body.reading #read-reader { flex: 1 1 auto; height: auto; min-height: 0; }
+body.reading #kael-corner, body.reading #kael-fab, body.reading #kael-bubble { display: none !important; }
+body.read-immersive main { padding: 0 !important; }
+body.read-immersive #screen-read { max-width: none; }
+body.read-immersive #read-reader { position: relative; }
+body.read-immersive .read-stage { border-radius: 0; }
+body.read-immersive .read-bar {
+  position: absolute; z-index: 5; top: calc(8px + env(safe-area-inset-top)); right: 8px; margin: 0; gap: 0;
+  padding: 3px 4px; border-radius: 999px; background: rgba(16, 42, 67, .78);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+  opacity: .5; transition: opacity .2s ease;
+}
+body.read-immersive .read-bar:hover, body.read-immersive .read-bar:focus-within, body.read-immersive .read-bar:active { opacity: 1; }
+body.read-immersive .read-bar .nav-back, body.read-immersive .read-book-title { display: none; }
+body.read-immersive .read-bar .read-fs-btn { color: #fff; }
+body.read-immersive .read-bar #read-fullscreen { color: var(--gold); }
+body.read-immersive .read-page-ind { background: transparent; border: 0; color: #fff; }

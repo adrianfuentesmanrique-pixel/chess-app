@@ -920,7 +920,8 @@ function setFullscreen(on, device = true) {
   document.body.classList.toggle('read-immersive', on);
   if (device) deviceFullscreen(on);
   syncSpreadBtn();
-  if (R.doc && wantSpread() !== R.spread) relayout();
+  // v315: full screen widens the page too (edge to edge), so it is always re-fitted.
+  if (R.doc) relayout();
 }
 function toggleFullscreen() {
   setFullscreen(!document.body.classList.contains('read-immersive'));
