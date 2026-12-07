@@ -76,7 +76,7 @@ import { Notifications } from './notifications.js';
 import { shouldInvite, MAX_ASKS } from './remind-invite.js';
 import { hourLabel } from './remind-time.js';
 import Tour from './tour.js';
-import { missionsDone, HOME_OPENINGS, discoverPick, homeBlock } from './home.js';
+import { kaelLine, greetName, welcomeChips, welcomeFace, missionsDone, HOME_OPENINGS, discoverPick, homeBlock } from './home.js';
 import { numbered } from './opening-lib.js';
 
 // Free-tier usage limits — not membership-gated yet, but kept as named
@@ -1518,6 +1518,19 @@ export const Home = {
       if (document.hidden) this.stopNews(); else if (activeScreen === 'home') this.startNews();
     });
     $('profile-missions-row').onclick = () => showScreen('home');
+    // v310: Kael's welcome card.
+    $('home-hello-chips').onclick = e => {
+      const k = e.target.closest('.hh-chip')?.dataset.go;
+      if (k === 'puzzle') DailyMissions.goPuzzle();
+      else if (k === 'opening') showScreen('trainer');
+      else if (k) showScreen(k);   // play, challenges, plan
+    };
+    $('home-hello-kael').onclick = () => {
+      const k = $('home-hello-kael');
+      k.classList.remove('wave'); void k.offsetWidth; k.classList.add('wave');
+      if ($('kael-bubble').classList.contains('show')) KaelQuotes.hide();
+      else KaelQuotes.show(KaelQuotes.pick(), 6000, true);
+    };
     $('home-next-list').onclick = e => {
       const row = e.target.closest('.home-row');
       if (row) this.goNext(this.nextRows[+row.dataset.i]);
@@ -1535,6 +1548,31 @@ export const Home = {
     const solved = !!DailyMissions.done.puzzle;
     btn.textContent = t(solved ? 'home_solved' : 'home_solve');
     btn.classList.toggle('done', solved);
+    this.renderHello(done);
+  },
+
+  // v310: Kael's welcome card at the top of Home (Adrian's design "B"): his
+  // greeting, the line about the streak (kaelLine in js/home.js), and two
+  // shortcuts (welcomeChips). Tapping him makes him talk, as his corner does.
+  async renderHello(done) {
+    const [bestStreak, bestMissions, profileName] = await Promise.all([
+      db.kvGet('bestStreak', 0), db.kvGet('bestDailyMissionStreak', 0), db.kvGet('profileName', ''),
+    ]);
+    const line = kaelLine({
+      streak: Streak.count, pending: Streak.isPending(), bestStreak: +bestStreak || 0,
+      done, everMission: +bestMissions > 0,
+      name: Auth.user ? greetName(profileName, Auth.user.displayName) : '',
+      hour: new Date().getHours(),
+    });
+    $('home-hello-title').textContent = line.greet
+      ? t('home_hi_' + line.greet.part).replace('{name}', line.greet.name) : t('home_hi_anon');
+    $('home-hello-line').textContent = line.rule === 'pending' || line.rule === 'counted'
+      ? tn('home_line_' + line.rule, line.n) : t('home_line_' + line.rule);
+    const img = $('home-hello-kael').querySelector('img'), src = `icons/kael/kael-${welcomeFace(line.rule)}.png`;
+    if (img.getAttribute('src') !== src) img.src = src;
+    const chips = welcomeChips(DailyMissions.done);
+    const html = chips.map((k, i) => `<button type="button" class="hh-chip${i ? ' alt' : ''}" data-go="${k}">${esc(t('home_chip_' + k))}</button>`).join('');
+    if ($('home-hello-chips').innerHTML !== html) $('home-hello-chips').innerHTML = html;
   },
 
   // All of Home again: on entering it, when the account or the day changes

@@ -4283,3 +4283,32 @@ body.mode-light #home-today .home-today-head h3 { color: #a8740f; }
   background: linear-gradient(135deg, rgba(244, 193, 93, .10), rgba(244, 193, 93, 0) 70%);
 }
 
+
+/* ── v310: Kael's welcome on top of Home (Adrian's design "B") ──
+   A small navy card in both colour modes; Kael (waving, proud or encouraging)
+   steps out of its left edge; greeting, streak line, then two shortcuts: the
+   gold one is the next mission, the outline one the weekly plan. Tap Kael and
+   he waves and talks from his corner. */
+.home-hello {
+  position: relative; margin: 12px 0 12px; padding: 12px 14px 12px 88px; border-radius: 18px; color: #fff; min-height: 86px;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(244, 193, 93, .18) 0%, rgba(244, 193, 93, 0) 55%),
+              linear-gradient(155deg, #1d4572 0%, #102a43 60%, #0b1d31 100%);
+  border: 1px solid rgba(244, 193, 93, .55); box-shadow: 0 8px 22px rgba(11, 29, 49, .3);
+}
+.home-hello-kael {
+  position: absolute; left: 6px; bottom: 0; width: 76px; height: 98px; padding: 0; border: 0; background: none; cursor: pointer;
+  transform-origin: 50% 100%;
+}
+.home-hello-kael img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 0 0 0 14px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
+.home-hello-kael.wave { animation: hh-wave .7s ease; }
+@keyframes hh-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 60% { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .home-hello-kael.wave { animation: none; } }
+.home-hello-title { display: block; font-size: 16px; line-height: 1.25; }
+.home-hello-line { margin: 3px 0 9px; font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, .78); }
+.home-hello-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hh-chip {
+  font: inherit; font-size: 12.5px; font-weight: 800; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  background: #f4c15d; color: #102a43; border: 1.5px solid #f4c15d;
+}
+.hh-chip.alt { background: transparent; color: #f4c15d; }
+.hh-chip:active { transform: scale(.96); }

@@ -333,6 +333,14 @@
        #daily-missions-list are DailyMissions.render()'s; the puzzle of the day
        is the first mission and has its own row above them. -->
   <section id="screen-home" class="screen hidden">
+    <!-- v310: Kael's welcome (Adrian's design "B"): his greeting, the streak line
+         and two shortcuts, drawn by Home.renderHello in js/app.js. -->
+    <div id="home-hello" class="home-hello">
+      <button id="home-hello-kael" class="home-hello-kael" type="button" data-i18n-aria="kael_fab_hint"><img src="icons/kael/kael-welcome.png" alt=""></button>
+      <b id="home-hello-title" class="home-hello-title"></b>
+      <p id="home-hello-line" class="home-hello-line"></p>
+      <div id="home-hello-chips" class="home-hello-chips"></div>
+    </div>
     <!-- "¡Nuevo!": a full-width carousel of our news (js/new-features.js,
          drawn by Home.drawNew). The slides turn on a timer; the arrows, the
          dots and a swipe move by hand. Since v307 it opens Home (Adrian chose

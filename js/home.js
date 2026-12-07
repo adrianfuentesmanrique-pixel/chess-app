@@ -152,3 +152,19 @@ export function kaelLine({ streak = 0, pending = false, bestStreak = 0, done = 0
     greet: name ? { part: dayPart(hour), name } : null,
   };
 }
+
+// v310: the two shortcuts on Kael's welcome card at the top of Home (Adrian
+// chose design "B"). The first is the next mission still to do, in the order
+// Home lists them; with all three done, the season's challenges. The second
+// is always the weekly plan. Keys of HOME_HELLO_GO in js/app.js.
+export function welcomeChips(done = {}) {
+  const next = ['puzzle', 'play', 'opening'].find(k => !done[k]);
+  return [next || 'challenges', 'plan'];
+}
+
+// His face on the card: proud with the day's missions done, encouraging while
+// a streak waits for today, waving otherwise.
+export function welcomeFace(rule) {
+  return rule === 'alldone' ? 'proud' : rule === 'pending' ? 'encouraging' : 'welcome';
+}
+
