@@ -10,7 +10,7 @@ are in `CLAUDE.md` under "Finish by pushing".
 ## Already done and pushed — do NOT redo these
 
 - **v312 (2026-12-07):** the bar has five items: Entrenar · Jugar · **Inicio** (middle,
-  raised gold disc, goes straight Home via navigateFromMenu) · Comunidad · **Metas**
+  a gold pill on the same line since v313, goes straight Home via navigateFromMenu) · Comunidad · **Metas**
   (data-group "goals": Planificador + Desafíos). Android Back now closes the top
   dialog first (openModals in modal(), checked in the popstate handler) instead of
   leaving Settings/Limits on top of the previous screen.
