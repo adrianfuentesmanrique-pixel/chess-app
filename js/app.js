@@ -2318,6 +2318,21 @@ function initNavbar() {
     !!document.querySelector(`#tabbar button[data-group="${b.dataset.group}"]:is(.has-dot, .pulso-dot):not(.hidden)`)));
   new MutationObserver(dots).observe($('tabbar'), { subtree: true, attributes: true, attributeFilter: ['class'] });
   dots();
+  // v314 (design "F"): one gold highlight that slides to the lit item. On
+  // Inicio it fades out, because Inicio fills with gold itself (CSS).
+  const nb = $('navbar');
+  const ind = document.createElement('span');
+  ind.className = 'nb-ind'; ind.setAttribute('aria-hidden', 'true');
+  nb.prepend(ind);
+  const place = () => {
+    const b = nb.querySelector('button.on');
+    if (!b || !b.offsetWidth) { ind.style.opacity = 0; return; }
+    ind.style.left = b.offsetLeft + 'px'; ind.style.width = b.offsetWidth + 'px';
+    ind.style.opacity = b.classList.contains('nb-home') ? 0 : 1;
+  };
+  new MutationObserver(place).observe(nb, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', place);
+  place();
   // Settings and Limits & storage, now on Profile under the banner.
   $('profile-settings-btn').onclick = () => openSettings();
   $('profile-limits-btn').onclick = () => openLimitsSheet();

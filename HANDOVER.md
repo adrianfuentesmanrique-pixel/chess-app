@@ -9,6 +9,10 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v314 (2026-12-07): Inicio = design "F".** Navy tile with a metallic gold
+  frame, 3px taller than the bar; on Home it turns gold with a light sweep. One
+  gold highlight (.nb-ind, made in initNavbar) slides between the other items;
+  the lit icon pops. Reduced-motion turns the animations off.
 - **v312 (2026-12-07):** the bar has five items: Entrenar · Jugar · **Inicio** (middle,
   a gold pill on the same line since v313, goes straight Home via navigateFromMenu) · Comunidad · **Metas**
   (data-group "goals": Planificador + Desafíos). Android Back now closes the top

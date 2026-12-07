@@ -4404,18 +4404,44 @@ body.mode-light .tabbar-head { color: #a8740f; }
 }
 .pq-ic svg { width: 19px; height: 19px; }
 
-/* v312/v313: five groups, Inicio in the middle. v313 (Adrian): on the same
-   line as the others, not raised; its icon sits in a gold pill so it still
-   stands out, brighter while Home is open. */
+/* v312-v314: five groups, Inicio in the middle. v314 (Adrian chose design
+   "F"): Inicio is a navy tile with a metallic gold frame, 3px taller than the
+   bar above and below; on Home it turns gold and a flash of light sweeps
+   across. The other items share one gold highlight (.nb-ind, initNavbar) that
+   slides between them, and the lit icon pops. */
 .navbar { padding: 0 4px; }
-.navbar button { font-size: 10.5px; }
-.navbar button.nb-home { background: transparent; box-shadow: none; color: var(--text); }
-.navbar button.nb-home .nb-ic {
-  width: 46px; height: 28px; border-radius: 14px; color: #102a43;
-  background: linear-gradient(150deg, #ffd77d, #e9a93a); box-shadow: 0 2px 6px rgba(0, 0, 0, .22);
+.navbar button { font-size: 10.5px; z-index: 1; }
+.navbar button.on { background: transparent; box-shadow: none; }
+.nb-ind {
+  position: absolute; top: 50%; height: 54px; transform: translateY(-50%); border-radius: 27px; pointer-events: none; z-index: 0;
+  background: var(--gold-bg); box-shadow: inset 0 0 0 1px rgba(244, 193, 93, .5); opacity: 0;
+  transition: left .42s cubic-bezier(.3, 1.25, .5, 1), width .42s ease, opacity .25s ease;
 }
-.navbar button.nb-home .nb-ic svg { width: 20px; height: 20px; }
-.navbar button.nb-home.on { color: var(--gold); background: transparent; box-shadow: none; }
-body.mode-light .navbar button.nb-home.on { color: #a8740f; }
-.navbar button.nb-home:not(.on) .nb-ic { filter: saturate(.8); opacity: .9; }
-.navbar button.nb-home.on .nb-ic { box-shadow: 0 0 12px rgba(244, 193, 93, .55); }
+.navbar button.on:not(.nb-home) .nb-ic svg { animation: nb-pop .45s ease; }
+@keyframes nb-pop { 40% { transform: scale(1.25) translateY(-2px); } }
+@keyframes nb-shine { from { left: -60%; } to { left: 130%; } }
+.navbar button.nb-home {
+  flex: 0 0 72px; height: 72px; margin: 0 3px; isolation: isolate; overflow: hidden; color: #f6d98f;
+  border-radius: 22px; border: 2px solid transparent;
+  background: linear-gradient(160deg, #173f73, #0d2440) padding-box,
+              linear-gradient(135deg, #fff0b8, #c98f1e 45%, #ffe39a 70%, #b07812) border-box;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .28); transition: color .35s ease;
+}
+.navbar button.nb-home .nb-ic svg { width: 24px; height: 24px; }
+.navbar button.nb-home::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s ease;
+  background: linear-gradient(160deg, #ffdc8a, #e9a93a);
+}
+.navbar button.nb-home::after {
+  content: ''; position: absolute; top: -10%; bottom: -10%; left: -60%; width: 40%; z-index: -1; transform: skewX(-18deg);
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent);
+}
+.navbar button.nb-home.on, body.mode-light .navbar button.nb-home.on { color: #102a43; background-color: transparent; }
+.navbar button.nb-home.on::before { opacity: 1; }
+.navbar button.nb-home.on::after { animation: nb-shine .8s ease .15s; }
+.navbar button.nb-home.on .nb-ic svg { animation: nb-pop .5s ease .12s; }
+.navbar button.nb-home.has-dot::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .nb-ind { transition: none; }
+  .navbar button .nb-ic svg, .navbar button.nb-home::after { animation: none !important; }
+}
