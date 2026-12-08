@@ -34,7 +34,7 @@ import tempfile
 from collections import deque
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "avatars" / "CTC new arts"
@@ -166,6 +166,32 @@ RUSH_FRAMES = {"rush3_20": "bronze", "rush3_30": "silver", "rush3_40": "gold",
                "rush5_30": "bronze", "rush5_40": "silver", "rush5_50": "gold"}
 for _id, _frame in RUSH_FRAMES.items():
     BADGES[_id] = (BADGES[_id][0], _frame)
+# Adrian (2026-12-08): with each mode on its own bronze-silver-gold run, the
+# 3- and 5-minute trophies came out in identical pairs. A small gold coin with
+# the minutes tells them apart at a glance.
+MARKS = {b: b[4] for b in RUSH_FRAMES}   # "rush3_30" -> "3"
+MARK_FONTS = ("C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf", "DejaVuSans-Bold.ttf")
+
+
+def add_mark(badge: Image.Image, text: str) -> Image.Image:
+    """A gold coin with a navy number, low on the right inside the ring."""
+    k = 4                                   # drawn 4x, then scaled down: smooth edges
+    layer = Image.new("RGBA", (SIZE * k, SIZE * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    cx, cy, r = int(SIZE * 0.675) * k, int(SIZE * 0.675) * k, int(SIZE * 0.105) * k
+    d.ellipse((cx - r - 3 * k, cy - r - 3 * k, cx + r + 3 * k, cy + r + 3 * k), fill=(16, 42, 67, 255))
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(233, 169, 58, 255))
+    d.ellipse((cx - r + 3 * k, cy - r + 3 * k, cx + r - 3 * k, cy + r - 6 * k), fill=(255, 215, 125, 255))
+    font = None
+    for f in MARK_FONTS:
+        try:
+            font = ImageFont.truetype(f, int(r * 1.45)); break
+        except OSError:
+            continue
+    d.text((cx, cy + k), text, font=font or ImageFont.load_default(), fill=(16, 42, 67, 255), anchor="mm")
+    out = badge.copy()
+    out.alpha_composite(layer.resize((SIZE, SIZE), Image.LANCZOS))
+    return out
 
 
 # ── magenta keying ───────────────────────────────────────────────────────────
@@ -463,6 +489,8 @@ def main() -> None:
         symbols: dict[str, Image.Image] = {}
         for badge_id, (sym_name, tier) in BADGES.items():
             badge = compose(load_symbol(sym_name, pieces, symbols), load_frame(tier, frames))
+            if badge_id in MARKS:
+                badge = add_mark(badge, MARKS[badge_id])
             # Palette PNG: 5x smaller than truecolour and visually identical at
             # this size. 255 rather than 256 colours leaves an index free for
             # the transparent background.
