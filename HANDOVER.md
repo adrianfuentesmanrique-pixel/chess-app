@@ -18,6 +18,14 @@ are in `CLAUDE.md` under "Finish by pushing".
   app" from Settings (✓ per part, kv `tourChapters`), and ▶ Guía chip
   `#tabbar-guide` on every bar panel (runs that group's part). kv `tourDone`
   is only written by the full tour or by declining.
+- **Marketing redone on v318 (2026-12-08, files are gitignored):** Play Store
+  sets `marketing/play-store/es|en` (8 each, whole phone incl. the new bar;
+  old set in `play-store/anterior-2026-12-05/`; builder
+  `instagram/_build-tools/ps-build-v318.py`). Instagram stills P07–P18 + Story
+  25 re-rendered with new screens (old in `instagram/anterior-v317/`); NEW posts
+  P19 (bar + guide) and P20 (icon/banner + trophy progress), captions in
+  `captions.md` (builder `_build-tools/posts2.py`). **Reels P08, P10, P13, P16
+  NOT re-recorded — they still show the old ☰ menu.**
 - **v317 (2026-12-08):** Sort button on Read (kv readSort: recent/az/za/new/old)
   and Bases (kv baseSort, default old) via js/sort-list.js + pickSort() in app.js.
   Rush trophies re-framed bronze→silver→gold (rush3_30 silver, rush3_40 gold,
