@@ -4675,3 +4675,116 @@ body.mode-light .sort-btn svg { color: #a8740f; }
 .tip-prog-row small { font-size: 12px; font-weight: 700; color: var(--gold); margin-left: auto; }
 .tip-prog.done .tip-bar i { background: linear-gradient(90deg, #f4c15d, #ffe39a); }
 @media (prefers-reduced-motion: reduce) { .tip-bar i, .tip-bar i::after { animation: none; } }
+
+/* ── v318: the guided tour by parts of the bar (js/tour.js). ── */
+/* The card: navy with a gold edge in both themes, as Kael's own cards. */
+.tour-card {
+  color: #fff; border: 0; border-radius: 20px; padding: 12px 14px 10px;
+  background: radial-gradient(120% 120% at 100% 0%, rgba(244, 193, 93, .22), transparent 55%), linear-gradient(150deg, #1d4e89, #102a43 58%, #0a1a2c);
+  box-shadow: inset 0 0 0 1.5px rgba(244, 193, 93, .55), 0 18px 40px rgba(0, 0, 0, .45);
+  animation: tour-card-up .42s cubic-bezier(.2, .9, .25, 1.15) both;
+}
+@keyframes tour-card-up { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+.tour-card.centred { animation: tour-card-pop .45s cubic-bezier(.2, .9, .25, 1.2) both; }
+@keyframes tour-card-pop { from { opacity: 0; transform: translateY(-50%) scale(.9); } to { transform: translateY(-50%); } }
+.tour-card .btn { border-radius: 14px; }
+.tour-card .tour-back { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: none; }
+.tour-card .tour-next { background: linear-gradient(150deg, #ffd77d, #e9a93a); color: #102a43; font-weight: 800; box-shadow: 0 4px 14px rgba(233, 169, 58, .35); }
+/* One segment per part; the current one fills as its steps go by. */
+.tour-segs { display: flex; gap: 4px; margin: 0 0 10px; }
+.tour-segs span { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.tour-segs i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e9a93a, #ffd77d); border-radius: inherit; transition: width .45s cubic-bezier(.2, .8, .2, 1); }
+/* Insides slide in from the side the user is heading to. */
+.tour-inner.in-r { animation: tour-in-r .34s cubic-bezier(.2, .8, .2, 1) both; }
+.tour-inner.in-l { animation: tour-in-l .34s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tour-in-r { from { opacity: 0; transform: translateX(22px); } }
+@keyframes tour-in-l { from { opacity: 0; transform: translateX(-22px); } }
+/* The part's chip on a normal step. */
+.tour-chap { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #f4c15d; }
+.tour-chap[hidden] { display: none; }
+.tour-chap-ic { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: rgba(244, 193, 93, .16); }
+.tour-chap-ic svg { width: 14px; height: 14px; }
+.tour-count { margin-left: auto; font-size: 11px; color: rgba(255, 255, 255, .6); letter-spacing: .02em; }
+.tour-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.tour-head[hidden] { display: none; }
+.tour-kael { width: 40px; height: 40px; border: 2px solid #f4c15d; background: #f2eee6; }
+.tour-title { font-size: 17px; font-weight: 800; color: #fff; }
+.tour-body { color: rgba(255, 255, 255, .82); font-size: 14px; line-height: 1.5; margin: 0 0 10px; }
+.tour-tap { background: rgba(244, 193, 93, .16); color: #f4c15d; }
+.tour-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.tour-foot button { border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 700; color: rgba(255, 255, 255, .55); padding: 6px 2px; cursor: pointer; }
+.tour-foot button[hidden] { display: none; }
+.tour-foot .tour-skipbtn { margin-left: auto; }
+/* A part's intro card: its icon in a gold medallion, "Part 2 of 7", the name
+   and what it covers, as chips that come in one by one. */
+.tour-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 4px 0 8px; }
+.tour-hero[hidden] { display: none; }
+.tour-hero-ic {
+  width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; color: #102a43; margin-bottom: 6px;
+  background: linear-gradient(150deg, #ffe09a, #e3a23a); box-shadow: 0 8px 22px rgba(233, 169, 58, .4), inset 0 0 0 1px rgba(255, 255, 255, .4);
+  animation: tour-medal .6s cubic-bezier(.2, .9, .25, 1.3) both .05s;
+}
+.tour-hero-ic svg { width: 32px; height: 32px; }
+@keyframes tour-medal { from { opacity: 0; transform: scale(.4) rotate(-12deg); } }
+.tour-hero-k { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #f4c15d; }
+.tour-hero-t { font-size: 24px; font-weight: 800; color: #fff; }
+.tour-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.tour-chips span {
+  padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff;
+  background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(244, 193, 93, .4);
+  animation: tour-chip .4s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.25s + var(--i) * .08s);
+}
+@keyframes tour-chip { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+.tour-card.is-intro .tour-body { text-align: center; }
+/* The closing card: Kael in a burst of gold rays. */
+.tour-burst { position: relative; height: 110px; display: grid; place-items: center; margin: 0 0 6px; }
+.tour-burst[hidden] { display: none; }
+.tour-burst img { position: relative; width: 84px; height: 84px; border-radius: 50%; border: 3px solid #f4c15d; background: #f2eee6; object-fit: cover; animation: tour-medal .6s cubic-bezier(.2, .9, .25, 1.3) both; }
+.tour-burst i { position: absolute; left: 50%; top: 50%; width: 4px; height: 26px; margin: -13px 0 0 -2px; border-radius: 4px; background: linear-gradient(#ffe39a, #e9a93a); opacity: 0; animation: tour-ray 1.1s ease-out both .2s; }
+.tour-burst i:nth-child(1) { --a: 0deg; } .tour-burst i:nth-child(2) { --a: 45deg; } .tour-burst i:nth-child(3) { --a: 90deg; } .tour-burst i:nth-child(4) { --a: 135deg; }
+.tour-burst i:nth-child(5) { --a: 180deg; } .tour-burst i:nth-child(6) { --a: 225deg; } .tour-burst i:nth-child(7) { --a: 270deg; } .tour-burst i:nth-child(8) { --a: 315deg; }
+@keyframes tour-ray { 0% { opacity: 0; transform: rotate(var(--a)) translateY(-20px) scaleY(.4); } 35% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-62px) scaleY(1); } }
+.tour-card.is-final .tour-title, .tour-card.is-final .tour-body { text-align: center; }
+.tour-card.is-final .tour-head { justify-content: center; }
+.tour-card.is-final .tour-kael { display: none; }
+/* The pointing hand on a "tap" step, bobbing towards the thing to tap. */
+.tour-hand { position: fixed; width: 36px; height: 40px; font-size: 30px; line-height: 40px; text-align: center; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)); animation: tour-hand 1.1s ease-in-out infinite; }
+.tour-hand[hidden] { display: none; }
+.tour-hand.up span { display: inline-block; transform: rotate(180deg); }
+@keyframes tour-hand { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.tour-hand.up { animation-name: tour-hand-up; }
+@keyframes tour-hand-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+/* The ring: a soft gold glow that breathes. */
+.tour-ring { border-radius: 16px; border-width: 2.5px; }
+@media (prefers-reduced-motion: reduce) {
+  .tour-inner, .tour-hero-ic, .tour-chips span, .tour-burst img, .tour-burst i, .tour-hand, .tour-card, .tour-card.centred { animation: none !important; }
+}
+/* The bar's panel: ▶ Guide next to the group's name. */
+.tabbar-head { display: flex; align-items: center; justify-content: space-between; }
+.tb-guide {
+  display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: none; color: #102a43;
+  background: linear-gradient(150deg, #ffd77d, #e9a93a); box-shadow: 0 2px 8px rgba(233, 169, 58, .3);
+}
+.tb-guide:active { transform: scale(.95); }
+/* The hub: every part as a card, ✓ once seen. */
+.tour-hub .th-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.tour-hub .th-head img { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--gold); background: #f2eee6; }
+.tour-hub .th-head b { display: block; font-size: 19px; }
+.tour-hub .th-head small { color: var(--muted); font-size: 13px; }
+.th-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.th-ch {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 16px; cursor: pointer; text-align: left;
+  font: inherit; color: var(--text); background: var(--panel2); box-shadow: inset 0 0 0 1px rgba(212, 169, 74, .25);
+  animation: tour-chip .4s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * .05s);
+}
+.th-ch:active { transform: scale(.98); }
+.th-ic { flex: 0 0 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #f4c15d; background: linear-gradient(150deg, #1d4e89, #102a43); }
+.th-ic svg { width: 22px; height: 22px; }
+.th-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.th-txt b { font-size: 15px; }
+.th-txt small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-n { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--muted); }
+.th-ch.seen .th-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #102a43; font-weight: 900; }
+.tour-foot button { white-space: nowrap; }
+.tour-hub .btn.primary { background: linear-gradient(150deg, #ffd77d, #e9a93a); color: #102a43; font-weight: 800; border: 0; }

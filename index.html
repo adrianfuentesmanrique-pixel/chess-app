@@ -2198,7 +2198,9 @@
        tab any more; see goSubView in js/app.js.) -->
   <!-- v311: #tabbar is now the panel that pops up over the bottom bar, showing
        only the group tapped (data-group on #tabbar and on each button). -->
-  <div id="tabbar-head" class="tabbar-head"></div>
+  <!-- v318: the group's name, and ▶ Guía: that group's chapter of the tour.
+       A span, not a <button>: every #tabbar button is a destination. -->
+  <div id="tabbar-head" class="tabbar-head"><span id="tabbar-head-t"></span><span id="tabbar-guide" class="tb-guide" role="button" tabindex="0"><span aria-hidden="true">▶</span> <span data-i18n="tour2_guide"></span></span></div>
   <div class="menu-sec" data-i18n="menu_train"></div>
   <button data-screen="home" data-group="home"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 3.5l8.5 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></svg><span data-i18n="tab_home"></span></button>
   <!-- v295: the Planner (js/week-plan-ui.js + js/week-schedule-ui.js). -->

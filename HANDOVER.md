@@ -9,6 +9,15 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v318 (2026-12-08):** Guided tour rebuilt (js/tour.js) as 7 CHAPTERS in the
+  bar's order — home, train, play, community, goals, profile, settings
+  (`CHAPTERS`; i18n `tour2_*`). Each part opens with an intro card (gold icon
+  medallion, chips), steps carry a part chip + "n of m", segment progress on
+  top, pointing hand on tap steps, gold burst at the end. Entry points:
+  first-run offer (all / pick a part / not now), `Tour.hub(ctx)` "Guía de la
+  app" from Settings (✓ per part, kv `tourChapters`), and ▶ Guía chip
+  `#tabbar-guide` on every bar panel (runs that group's part). kv `tourDone`
+  is only written by the full tour or by declining.
 - **v317 (2026-12-08):** Sort button on Read (kv readSort: recent/az/za/new/old)
   and Bases (kv baseSort, default old) via js/sort-list.js + pickSort() in app.js.
   Rush trophies re-framed bronze→silver→gold (rush3_30 silver, rush3_40 gold,

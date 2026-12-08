@@ -2130,7 +2130,7 @@ async function paintMenuMe() {
 // for the guided tour the group of the section it points at.
 function openMenu(push = true, group = 'home') {
   $('tabbar').dataset.group = group;
-  $('tabbar-head').textContent = t('nav_' + group);
+  $('tabbar-head-t').textContent = t('nav_' + group);
   document.querySelectorAll('#navbar button').forEach(b => b.classList.toggle('open', b.dataset.group === group));
   if (menuOpen) return;
   menuOpen = true;
@@ -2369,6 +2369,14 @@ function initNavbar() {
 }
 initNavbar();
 $('tabsheet-backdrop')?.addEventListener('click', () => closeMenu(false));
+// v318: ▶ Guía on a panel runs that group's chapter of the tour.
+for (const ev of ['click', 'keydown']) $('tabbar-guide')?.addEventListener(ev, e => {
+  if (ev === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+  e.stopPropagation();
+  const g = $('tabbar').dataset.group || 'home';
+  closeMenu(false);
+  setTimeout(() => Tour.start(tourCtx(), [g]), 150);
+});
 
 // The Limits & storage and Settings rows in the drawer. Not destinations: each
 // closes the menu (consuming its history entry the same way a tap on a tab
@@ -9107,10 +9115,10 @@ function openSettings() {
     // guided tour — the only way back into it once the first launch is over
     const lTour = document.createElement('label'); lTour.className = 'fld-label'; lTour.textContent = t('tour_prompt_title');
     const tourBtn = document.createElement('button'); tourBtn.className = 'btn'; tourBtn.style.width = '100%';
-    tourBtn.textContent = t('tour_replay');
+    tourBtn.textContent = t('tour2_hub_btn');
     // Close the settings sheet first: the tour dims the whole screen and the
     // first steps are on the Analysis board behind this modal.
-    tourBtn.onclick = () => { close(null); setTimeout(() => Tour.start(tourCtx()), 120); };
+    tourBtn.onclick = () => { close(null); setTimeout(() => Tour.hub(tourCtx()), 120); };   // v318: the chapters
     // privacy — what other players see when they open your profile from the
     // leaderboard. Same seg control as every setting above, so the sheet's
     // spacing and its light/dark styling come for free. Applies on tap: the
