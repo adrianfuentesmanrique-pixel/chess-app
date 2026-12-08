@@ -49,7 +49,9 @@ are in `CLAUDE.md` under "Finish by pushing".
   `captions.md` (builder `_build-tools/posts2.py`). Reels P08, P10, P13, P16
   re-recorded the same day (P13 walks the new bar and ends on ▶ Guía); the
   recorder `_build-tools/rec.mjs` now scrolls a button clear of the bar
-  before tapping it. **Stories 01–24 still show pre-v311 screens.**
+  before tapping it. Stories 01–16, 19–19d, 22, 23 rebuilt with v322 screens
+  (builder `_build-tools/stories.py`), new Stories 26 (bar + guide) and 27
+  (profile + trophies); 17, 18, 20, 21, 21b, 24, 25 unchanged (no app screen).
 - **v317 (2026-12-08):** Sort button on Read (kv readSort: recent/az/za/new/old)
   and Bases (kv baseSort, default old) via js/sort-list.js + pickSort() in app.js.
   Rush trophies re-framed bronze→silver→gold (rush3_30 silver, rush3_40 gold,
