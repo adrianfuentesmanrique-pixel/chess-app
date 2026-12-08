@@ -158,6 +158,15 @@ BADGES: dict[str, tuple[str, str]] = {
                         (7, 30, 90, 180, 270, 365, 730, 1825, 3650)]),
 }
 
+# Adrian (v317, 2026-12-08): within each Rush mode the frames must read
+# bronze -> silver -> gold (3 min: 20/30/40, 5 min: 30/40/50). The ladder above
+# keeps choosing the symbols; only these frames are pinned. Without this, a
+# rebuild puts Rush 3 min 30 back in bronze and 40 in silver.
+RUSH_FRAMES = {"rush3_20": "bronze", "rush3_30": "silver", "rush3_40": "gold",
+               "rush5_30": "bronze", "rush5_40": "silver", "rush5_50": "gold"}
+for _id, _frame in RUSH_FRAMES.items():
+    BADGES[_id] = (BADGES[_id][0], _frame)
+
 
 # ── magenta keying ───────────────────────────────────────────────────────────
 # The backdrop is magenta: red and blue both high, green near zero. Scoring a
