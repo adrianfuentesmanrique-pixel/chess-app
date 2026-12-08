@@ -1415,6 +1415,7 @@ const DICT = {
   friends_cancel_req: { es: 'Cancelar', en: 'Cancel' },
   friends_lb_btn: { es: '🏆 Clasificación de amigos', en: '🏆 Friends leaderboard' },
   friends_lb_title: { es: 'Clasificación de amigos', en: 'Friends leaderboard' },
+  flb_sub: { es: 'Tú y tus amigos, cara a cara', en: 'You and your friends, head to head' },
   friends_lb_empty: { es: 'Añade amigos para ver cómo van.', en: "Add friends to see how they're doing." },
   friends_remove: { es: 'Eliminar amigo', en: 'Remove friend' },
   friends_remove_confirm: { es: '¿Eliminar a {n} de tus amigos?', en: 'Remove {n} from your friends?' },

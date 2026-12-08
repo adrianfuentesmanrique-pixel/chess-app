@@ -570,12 +570,32 @@ export const Friends = {
       : (Auth.user && !this.friendsLoaded ? t('loading') : t('friends_lb_empty'));
     const el = $('flb-list');
     el.innerHTML = '';
+    // v322: the top three on a podium, as on the global leaderboard (same
+    // markup and classes); the rows go on from fourth.
+    let from = 0;
+    if (list.length >= 3) {
+      from = 3;
+      const pod = document.createElement('div');
+      pod.className = 'lb-podium';
+      for (const i of [1, 0, 2]) {
+        const e = list[i];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `lb-pod p${i + 1}` + (e.uid === myUid ? ' lb-pod-me' : '');
+        b.innerHTML = `${avatarHtml(e.avatarId, i === 0 ? 56 : 48)}<span class="lb-pod-name">${esc(e.profileName || '?')}</span>`
+          + `<span class="lb-pod-bar">${i + 1}º<br>${lbValue(score(e))}</span>`;
+        b.onclick = () => PublicProfile.open(e, 'friends-leaderboard');
+        pod.appendChild(b);
+      }
+      el.appendChild(pod);
+    }
     list.forEach((e, i) => {
+      if (i < from) return;
       const rank = i + 1;
       const item = document.createElement('button');
       // Same rank bands and same markup as the global leaderboard — the two
       // boards are the same thing over a different set of people.
-      item.className = 'lb-row ' + rankTier(rank) + (e.uid === myUid ? ' lb-me' : '');
+      item.className = 'lb-row ' + rankTier(rank) + (e.uid === myUid ? ' lb-me-global' : '');
       item.innerHTML =
         `<span class="lb-rank">${rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : rank}</span>` +
         avatarHtml(e.avatarId, 36) +

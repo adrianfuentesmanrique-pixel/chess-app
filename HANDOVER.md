@@ -15,6 +15,10 @@ are in `CLAUDE.md` under "Finish by pushing".
   is deliberately not used in Rush; the obsidian bolt stays on the middle tier.
   The other ladders (puzzles, streak, daily…) are correct as designed —
   symbol AND frame climb together; do not "fix" them.
+- **v322 (2026-12-08):** Friends leaderboard (#screen-friends-leaderboard)
+  in the v316 premium look: .cm-hero with a .cm-back arrow (→ Friends), gold
+  cm-seg tabs, podium for the top 3 (renderLeaderboard in js/friends.js, same
+  markup as js/leaderboard.js), panel rows with gold values. i18n flb_sub.
 - **v321 (2026-12-08):** Sealed Moves' action row (Entregar etc.) was hidden
   under the floating bar — #screen-calc and #screen-endgame.coord-on borrowed
   60px of main's bottom padding (old Kael-corner room). Now height:100%,
