@@ -51,5 +51,8 @@ test('progress is capped at the goal, rewards follow what was won', () => {
   assert.equal(bannerToShow('invierno', {}), null);
   assert.equal(bannerToShow('campeon', { campeon: 1 }), 'campeon');
   assert.equal(bannerToShow('nada', { campeon: 1 }), null);
+  // v316: the plain colours are free.
+  assert.equal(bannerToShow('c_white', {}), 'c_white');
+  assert.equal(bannerToShow('c_graphite', {}), 'c_graphite');
   assert.equal(new Set(CHALLENGES.map(c => c.id)).size, CHALLENGES.length);
 });

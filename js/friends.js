@@ -52,6 +52,8 @@ export const Friends = {
 
   init() {
     $('friends-back').onclick = () => goBackTab('home');
+    // v316: the empty list's button opens the Find tab.
+    $('friends-empty-find').onclick = () => document.querySelector('#friends-mode [data-v="find"]').click();
     // ⋯ in the screen head. One item today; it is the drawer for anything else
     // that belongs to the whole Friends screen rather than to one row.
     $('friends-more').onclick = () => sheet([

@@ -12,7 +12,7 @@ import { Report } from './report-ui.js';
 import { WeekPlan } from './week-plan-ui.js';
 import { Challenges } from './challenges.js';
 import { Torneos } from './torneos.js';
-import { activeSeason, daysLeft } from './challenge-rules.js';
+import { activeSeason, daysLeft, BANNERS, PLAIN_BANNERS, CHALLENGES, owned, bannerToShow } from './challenge-rules.js';
 // v290: "Adivina la jugada" with classic games (from Puzzles).
 import { Guess } from './guess-move-ui.js';
 import * as db from './db.js';
@@ -9351,28 +9351,87 @@ export const Profile = {
   // Picking an icon here saves immediately (no Save step) — the username
   // is set once at account creation and can't be changed, so avatar is the
   // only thing left to edit.
-  openEditModal() {
+  // v316: two pages you swipe between (or tap the switch on top): the icon, as
+  // before, and the banner: four plain colours anyone can wear, then the
+  // illustrated banners won in Desafíos (a locked one says how to win it). A
+  // small copy of the Profile card shows the choice before closing.
+  openEditModal(start = 0) {
     return modal((box, close) => {
-      box.innerHTML = `<h3>${t('edit_profile_title')}</h3>`;
-
-      const grid = document.createElement('div');
-      grid.className = 'trophy-grid';
-      box.appendChild(grid);
-
+      box.classList.add('pe-box');
+      box.innerHTML = `<h3>${esc(t('edit_profile_title'))}</h3>`
+        + `<div class="pe-seg" role="tablist"><span class="pe-ind" aria-hidden="true"></span>`
+        + `<button type="button" role="tab" data-p="0">${esc(t('pe_tab_icon'))}</button>`
+        + `<button type="button" role="tab" data-p="1">${esc(t('pe_tab_banner'))}</button></div>`
+        + `<div class="pe-pager"><section class="pe-pane"><div class="trophy-grid pe-icons"></div></section>`
+        + `<section class="pe-pane"><div class="pe-preview" aria-hidden="true"><span class="pe-av"></span>`
+        + `<span class="pe-who"><b class="pe-name"></b><span class="pe-elos"><i></i><i></i><i></i><i></i></span></span></div>`
+        + `<h4 class="pe-h">${esc(t('pe_colours'))}<small>${esc(t('pe_colours_sub'))}</small></h4><div class="pe-colours"></div>`
+        + `<h4 class="pe-h">${esc(t('pe_art'))}<small>${esc(t('pe_art_sub'))}</small></h4><div class="pe-arts"></div></section></div>`;
       const closeBtn = document.createElement('button');
-      closeBtn.className = 'btn'; closeBtn.style.marginTop = '14px';
-      closeBtn.textContent = t('close');
+      closeBtn.className = 'btn primary pe-done'; closeBtn.textContent = t('close');
       closeBtn.onclick = () => close(null);
       box.appendChild(closeBtn);
 
+      const pager = box.querySelector('.pe-pager'), ind = box.querySelector('.pe-ind');
+      const tabs = [...box.querySelectorAll('.pe-seg button')];
+      const sync = () => {
+        const f = pager.scrollLeft / Math.max(1, pager.clientWidth);
+        ind.style.transform = `translateX(${Math.min(1, Math.max(0, f)) * 100}%)`;
+        tabs.forEach((b, k) => { const on = Math.round(f) === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      };
+      pager.addEventListener('scroll', sync, { passive: true });
+      tabs.forEach((b, k) => b.onclick = () => pager.scrollTo({ left: k * pager.clientWidth, behavior: 'smooth' }));
+      requestAnimationFrame(() => { pager.scrollLeft = start * pager.clientWidth; sync(); });
+
       (async () => {
+        // Icons
+        const grid = box.querySelector('.pe-icons');
         const currentAvatar = await db.kvGet('avatarId', AVATAR_OPTIONS[0].id);
         const pick = async (id) => {
           await db.kvSet('avatarId', id);
           await Avatars.refresh();
           Avatars.renderGridInto(grid, id, pick);
+          paintPreview();
         };
         Avatars.renderGridInto(grid, currentAvatar, pick);
+
+        // Banners
+        const done = await db.kvGet('chDone', {});
+        const own = owned(done).banners;
+        const prev = box.querySelector('.pe-preview');
+        const paintPreview = async () => {
+          const [av, name, cur] = await Promise.all([db.kvGet('avatarId', null), db.kvGet('profileName', ''), db.kvGet('bannerId', null)]);
+          const show = bannerToShow(cur, done);
+          prev.querySelector('.pe-av').innerHTML = avatarHtml(av, 46);
+          prev.querySelector('.pe-name').textContent = name || t('your_name');
+          Challenges.paintBanner(prev, show);
+          box.querySelectorAll('[data-bn]').forEach(c => {
+            const on = (c.dataset.bn || null) === show;
+            c.classList.toggle('on', on); c.setAttribute('aria-pressed', on);
+          });
+        };
+        const choose = async id => {
+          await db.kvSet('bannerId', id);
+          Challenges.applyBanner($('profile-account'));
+          paintPreview();
+        };
+        const colours = [[null, 'pe_c_navy'], ...Object.keys(PLAIN_BANNERS).map(id => [id, 'pe_' + id])];
+        box.querySelector('.pe-colours').innerHTML = colours.map(([id, key]) =>
+          `<button type="button" class="pe-col" data-bn="${id || ''}" aria-pressed="false"><i class="pe-sw" data-c="${id || 'navy'}"></i><span>${esc(t(key))}</span></button>`).join('');
+        box.querySelector('.pe-arts').innerHTML = Object.entries(BANNERS).filter(([, b]) => b.art).map(([id]) => {
+          const has = own.includes(id);
+          return `<button type="button" class="pe-art${has ? '' : ' locked'}" data-bn="${id}" data-has="${has ? 1 : ''}" aria-pressed="false">`
+            + `<i style="background-image:url('banners/${id}.webp')"></i><span>${esc(t('rw_' + id))}</span>${has ? '' : '<em aria-hidden="true">🔒</em>'}</button>`;
+        }).join('');
+        box.querySelectorAll('[data-bn]').forEach(c => c.onclick = () => {
+          if (c.classList.contains('pe-art') && !c.dataset.has) {
+            const ch = CHALLENGES.find(x => x.reward[0] === 'banner' && x.reward[1] === c.dataset.bn);
+            if (ch) Challenges.tipFor(c, ch.id);
+            return;
+          }
+          choose(c.dataset.bn || null);
+        });
+        paintPreview();
       })();
     });
   },

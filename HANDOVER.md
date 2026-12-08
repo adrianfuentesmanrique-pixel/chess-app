@@ -9,6 +9,16 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v316 (2026-12-08):** Edit profile = two swipeable pages, Icon | Banner
+  (Profile.openEditModal, .pe-*): a live preview, four plain colours for
+  everyone (null = navy, PLAIN_BANNERS c_white/c_gold/c_graphite in
+  js/challenge-rules.js, painted from data-plain/data-tone by
+  Challenges.paintBanner) and the won illustrations (locked ones show how to
+  win them). Pop-ups (.modal-back z 95), the toast and the bottom badge now sit
+  above the bottom bar. Friends, Leaderboard and Wall got a navy header card
+  (.cm-hero; their Back buttons are hidden), gold-edged switches (.cm-seg),
+  Kael on an empty friends list, and Wall-style podiums; Openings › My
+  databases got Play's king cards, gold level chips and a gold start button.
 - **v315 (2026-12-07):** Comunidad now holds Amigos, Clasificación and Muro de
   Fuego (#tabbar buttons data-screen friends/leaderboard/wall; the menu opens them
   through openFromMenu() so their lists load). Their Profile buttons (btn-duo,

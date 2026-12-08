@@ -4471,3 +4471,171 @@ body.read-immersive .read-bar .nav-back, body.read-immersive .read-book-title { 
 body.read-immersive .read-bar .read-fs-btn { color: #fff; }
 body.read-immersive .read-bar #read-fullscreen { color: var(--gold); }
 body.read-immersive .read-page-ind { background: transparent; border: 0; color: #fff; }
+
+/* v316 (Adrian: "Settings and Limits are cut by the new menu bar"). Everything
+   that pops up over a screen now sits above the floating bar (z-index 91), and
+   what is pinned to the bottom of the screen sits just above it. */
+.modal-back { z-index: 95; }
+.read-busy { z-index: 95; }
+#toast { bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 100; }
+body.reading #toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+.badge-card.pos-bottom { bottom: calc(92px + env(safe-area-inset-bottom)); }
+
+/* v316: plain banner colours (js/challenge-rules.js PLAIN_BANNERS), painted from
+   data-plain on the Profile card, a visited profile and the Edit preview. A
+   light colour turns the card's ink navy (data-tone="light"). */
+:is(#profile-account.profile-hero, #pubprofile-hero.profile-hero, .pe-preview)[data-plain="c_white"] {
+  color: #102a43; box-shadow: 0 8px 22px rgba(16, 42, 67, .14), inset 0 0 0 1px rgba(212, 169, 74, .45);
+  background: radial-gradient(120% 140% at 90% 0%, rgba(244, 193, 93, .32), transparent 55%), linear-gradient(135deg, #ffffff, #f6f3ec 60%, #ebe5d8);
+}
+:is(#profile-account.profile-hero, #pubprofile-hero.profile-hero, .pe-preview)[data-plain="c_gold"] {
+  color: #102a43; box-shadow: 0 8px 22px rgba(160, 110, 20, .28);
+  background: radial-gradient(120% 140% at 85% 0%, rgba(255, 255, 255, .5), transparent 55%), linear-gradient(135deg, #fbe4a6, #e9b955 55%, #c78d2a);
+}
+:is(#profile-account.profile-hero, #pubprofile-hero.profile-hero, .pe-preview)[data-plain="c_graphite"] {
+  color: #fff;
+  background: radial-gradient(120% 140% at 90% 0%, rgba(244, 193, 93, .26), transparent 55%), linear-gradient(135deg, #4b505a, #2a2e35 55%, #15171b);
+}
+:is(#profile-account, #pubprofile-hero)[data-tone="light"] .elo-card { background: rgba(16, 42, 67, .07); color: rgba(16, 42, 67, .75); box-shadow: inset 0 0 0 1px rgba(16, 42, 67, .12); }
+:is(#profile-account, #pubprofile-hero)[data-tone="light"] .elo-card b { color: #102a43; }
+#profile-account.profile-hero[data-tone="light"] #profile-auth-btn { background: rgba(16, 42, 67, .1); color: #102a43; }
+:is(#profile-account, #pubprofile-hero)[data-tone="light"] .hint { color: rgba(16, 42, 67, .7); }
+
+/* v316: Edit profile — Icon | Banner, a gold switch that follows the swipe. */
+.pe-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; margin: 4px 0 2px; border-radius: 999px; background: var(--panel2); box-shadow: inset 0 0 0 1px rgba(212, 169, 74, .3); }
+.pe-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: linear-gradient(150deg, #ffd77d, #e9a93a); box-shadow: 0 3px 10px rgba(233, 169, 58, .35); transition: transform .08s linear; }
+.pe-seg button { position: relative; z-index: 1; border: 0; background: none; padding: 9px 0; font: inherit; font-weight: 800; font-size: 14px; color: var(--muted); cursor: pointer; transition: color .2s ease; }
+.pe-seg button.on { color: #102a43; }
+.pe-pager { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; overscroll-behavior-x: contain; }
+.pe-pager::-webkit-scrollbar { display: none; }
+.pe-pane { flex: 0 0 100%; box-sizing: border-box; padding: 12px 16px 2px; scroll-snap-align: start; scroll-snap-stop: always; }
+.pe-done { width: 100%; margin-top: 14px; }
+.pe-preview {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; color: #fff; transition: background .3s ease;
+  background: radial-gradient(120% 140% at 90% 0%, rgba(244, 193, 93, .35), transparent 55%), linear-gradient(135deg, #1d4e89, #102a43 60%, #0a1a2c);
+  box-shadow: 0 6px 16px rgba(16, 42, 67, .25);
+}
+.pe-preview.has-banner { background: linear-gradient(90deg, rgba(10, 26, 44, .9) 0%, rgba(10, 26, 44, .5) 45%, rgba(10, 26, 44, 0) 75%), var(--banner) right center / cover no-repeat, #0a1a2c; }
+.pe-av { flex: 0 0 auto; display: grid; }
+.pe-who { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.pe-name { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pe-elos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.pe-elos i { height: 16px; border-radius: 6px; background: rgba(255, 255, 255, .16); }
+.pe-preview[data-tone="light"] .pe-elos i { background: rgba(16, 42, 67, .1); }
+.pe-h { display: flex; align-items: baseline; gap: 8px; margin: 16px 2px 8px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+body.mode-light .pe-h { color: #a8740f; }
+.pe-h small { font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.pe-colours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pe-col, .pe-art { position: relative; border: 0; background: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 5px; align-items: stretch; text-align: center; }
+.pe-col span, .pe-art span { font-size: 12px; font-weight: 700; }
+.pe-sw { display: block; aspect-ratio: 1.35; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(16, 42, 67, .15); transition: transform .2s ease, box-shadow .2s ease; }
+.pe-sw[data-c="navy"] { background: linear-gradient(135deg, #1d4e89, #102a43 60%, #0a1a2c); }
+.pe-sw[data-c="c_white"] { background: linear-gradient(135deg, #ffffff, #f6f3ec 60%, #ebe5d8); }
+.pe-sw[data-c="c_gold"] { background: linear-gradient(135deg, #fbe4a6, #e9b955 55%, #c78d2a); }
+.pe-sw[data-c="c_graphite"] { background: linear-gradient(135deg, #4b505a, #2a2e35 55%, #15171b); }
+.pe-col.on .pe-sw, .pe-art.on i { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--gold); transform: scale(1.03); }
+.pe-col.on::after, .pe-art.on::after {
+  content: '✓'; position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--gold); color: #102a43; font-size: 12px; font-weight: 900; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); animation: nb-pop .35s ease;
+}
+.pe-arts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pe-art i { display: block; aspect-ratio: 2.2; border-radius: 12px; background: #0a1a2c center / cover no-repeat; transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+.pe-art.locked i { filter: grayscale(.75) brightness(.55); }
+.pe-art.locked span { color: var(--muted); }
+.pe-art em { position: absolute; top: 6px; right: 8px; font-style: normal; font-size: 14px; }
+
+/* v316 (Adrian: "premium design in Friends, Leaderboard, Wall of Flames and
+   Openings › My databases, like in all the app"). */
+/* A navy header card with a gold icon tile, as on Home. */
+.cm-hero {
+  position: relative; display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 14px; border-radius: 18px; color: #fff;
+  background: radial-gradient(120% 140% at 95% 0%, rgba(244, 193, 93, .3), transparent 55%), linear-gradient(135deg, #1d4e89, #102a43 60%, #0a1a2c);
+  box-shadow: 0 8px 22px rgba(16, 42, 67, .28), inset 0 0 0 1px rgba(212, 169, 74, .35);
+}
+.cm-hero-ic {
+  flex: 0 0 46px; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #f4c15d;
+  background: rgba(10, 26, 44, .55); box-shadow: inset 0 0 0 1.5px rgba(244, 193, 93, .6);
+}
+.cm-hero-ic.flame img { width: 34px; height: 34px; }
+.cm-hero-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cm-hero-t b { font-size: 19px; letter-spacing: .01em; }
+.cm-hero-t small { font-size: 13px; color: rgba(255, 255, 255, .75); line-height: 1.35; }
+.cm-hero .fr-more { color: #fff; background: rgba(255, 255, 255, .1); width: 36px; height: 36px; border-radius: 12px; }
+/* The switches: the same navy pill with a gold edge as the Openings switch. */
+.seg.cm-seg {
+  display: flex; gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: 16px; background: var(--panel);
+  box-shadow: inset 0 0 0 1px rgba(212, 169, 74, .25), 0 2px 10px rgba(16, 42, 67, .08);
+}
+.seg.cm-seg button {
+  flex: 1 0 auto; border: 0; border-radius: 12px; padding: 10px 12px; background: none; color: var(--muted);
+  font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; transition: background .2s, color .2s, box-shadow .2s;
+}
+.seg.cm-seg button.on { background: linear-gradient(135deg, #1d4e80, #102a43 70%); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(244, 193, 93, .7), 0 4px 12px rgba(16, 42, 67, .28); }
+.seg.cm-seg.scroll { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+.seg.cm-seg.scroll::-webkit-scrollbar { display: none; }
+/* Search fields with a magnifier. */
+#leaderboard-search, #friends-search {
+  padding-left: 40px; border-radius: 14px; background-color: var(--panel); border: 1px solid rgba(212, 169, 74, .3);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 12px center; background-size: 18px;
+}
+#leaderboard-search:focus, #friends-search:focus { outline: 2px solid var(--gold); outline-offset: 0; }
+#leaderboard-status:not(:empty), #wall-status:not(:empty) { text-align: center; padding: 16px 12px; margin: 4px 0 12px; border-radius: 16px; background: var(--panel); color: var(--muted); }
+/* Friends: the friends' ranking as a gold-edged card; Kael on an empty list. */
+#friends-lb-btn {
+  display: flex; align-items: center; gap: 10px; text-align: left; padding: 13px 14px; border-radius: 16px; font-weight: 800;
+  background: var(--panel); color: var(--text); box-shadow: inset 0 0 0 1.5px rgba(212, 169, 74, .55), 0 2px 10px rgba(16, 42, 67, .08);
+}
+#friends-lb-btn::after { content: '›'; margin-left: auto; color: var(--gold); font-size: 24px; line-height: 1; }
+.cm-empty { margin-top: 6px; }
+.cm-empty p { font-size: 14px; line-height: 1.45; }
+/* Wall: "your place" as a card. */
+#wall-me:not(:empty) { padding: 12px; border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1px rgba(212, 169, 74, .3); }
+#wall-me .wall-me-label { color: var(--gold); }
+body.mode-light #wall-me .wall-me-label { color: #a8740f; }
+#wall-me .wall-me-hint { margin: 0 0 0 4px; }
+/* Rows: rounded cards with a soft lift. */
+#leaderboard-list .lb-row, #wall-list .lb-row, #friends-list .fr-row { border-radius: 14px; box-shadow: 0 1px 6px rgba(16, 42, 67, .08); }
+.lb-value, .wall-val { color: var(--gold); }
+body.mode-light .lb-value, body.mode-light .wall-val { color: #a8740f; }
+
+/* Openings › My databases: an info card, a framed picker, king cards for the
+   colour, gold for the chosen level and a gold start button, as on Play. */
+#trainer-setup > .tab-lead {
+  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: var(--panel);
+  box-shadow: inset 0 0 0 1px rgba(212, 169, 74, .3); color: var(--text); line-height: 1.45;
+}
+#trainer-setup > .tab-lead::before { content: 'i'; flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #102a43; font-weight: 900; font-style: italic; font-family: Georgia, serif; }
+#trainer-setup .option-group > label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+body.mode-light #trainer-setup .option-group > label { color: #a8740f; }
+#trainer-base {
+  border-radius: 14px; padding: 12px 40px 12px 14px; background-color: var(--panel); border: 1px solid rgba(212, 169, 74, .4); font-weight: 600;
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 18px;
+}
+#trainer-color { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#trainer-color button {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 14px; padding: 10px 6px; border: 0;
+  background: var(--panel); box-shadow: 0 1px 4px rgba(0, 0, 0, .08); font: inherit; font-weight: 700; color: var(--text);
+}
+#trainer-color button.on { background: var(--gold-bg); color: var(--text); box-shadow: inset 0 0 0 2px var(--gold); }
+#trainer-level { display: flex; flex-wrap: wrap; gap: 6px; }
+#trainer-level button { flex: 0 0 auto; padding: 9px 13px; border-radius: 999px; background: var(--panel); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+#trainer-level button.on { background: linear-gradient(150deg, #ffd77d, #e9a93a); color: #102a43; box-shadow: 0 3px 10px rgba(233, 169, 58, .35); }
+#trainer-start { background: var(--gold); color: #102a43; border-radius: 16px; box-shadow: 0 6px 18px rgba(192, 138, 28, .35); font-weight: 800; }
+/* The Leaderboard's podium in the Wall's style: gold-framed faces on soft
+   gold steps (gold, silver, bronze edges), not flat blocks. */
+.lb-pod .avatar-badge { box-shadow: 0 0 0 3px var(--gold-bg), 0 0 0 4px color-mix(in srgb, var(--gold) 55%, transparent); }
+.lb-pod.p1 .avatar-badge { box-shadow: 0 0 0 3px var(--gold), 0 0 18px -2px var(--gold-glow); }
+.lb-pod .lb-pod-name { margin-top: 6px; font-size: 13px; }
+.lb-pod .lb-pod-bar, .lb-pod.p1 .lb-pod-bar, .lb-pod.p2 .lb-pod-bar, .lb-pod.p3 .lb-pod-bar {
+  color: var(--gold); border-radius: 10px 10px 4px 4px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); border-bottom: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--gold) 34%, var(--panel)), var(--panel));
+}
+.lb-pod.p2 .lb-pod-bar { border-color: rgba(169, 178, 194, .7); background: linear-gradient(to bottom, color-mix(in srgb, #a9b2c2 38%, var(--panel)), var(--panel)); color: var(--text); }
+.lb-pod.p3 .lb-pod-bar { border-color: rgba(196, 120, 60, .7); background: linear-gradient(to bottom, color-mix(in srgb, #c4783c 34%, var(--panel)), var(--panel)); color: var(--text); }
+body.mode-light .lb-pod.p1 .lb-pod-bar { color: #a8740f; }
+#leaderboard-list .lb-row, #wall-list .lb-row { background: var(--panel); }
+#leaderboard-list .lb-row .lb-value { color: var(--gold); }
+body.mode-light #leaderboard-list .lb-row .lb-value { color: #a8740f; }

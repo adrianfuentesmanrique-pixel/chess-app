@@ -23,6 +23,10 @@ export const BANNERS = {
   campeon: { art: true },
   invierno: { art: true, season: 'invierno' },
 };
+// v316: plain colours, free for everyone (Adrian: "white, for the light
+// theme"). The default navy-blue card is "no banner" (null). The value says
+// whether the card's text turns navy ('light') or stays white ('dark').
+export const PLAIN_BANNERS = { c_white: 'light', c_gold: 'light', c_graphite: 'dark' };
 // The icons won here: drawn ones are in AVATAR_OPTIONS (js/avatars.js),
 // unlocked by their challenge. The rest show as "coming soon".
 export const ICONS = ['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago'];
@@ -94,5 +98,6 @@ export function owned(done) {
 
 // The banner to draw: the chosen one, if it is held and drawn.
 export function bannerToShow(bannerId, done) {
+  if (PLAIN_BANNERS[bannerId]) return bannerId;
   return bannerId && BANNERS[bannerId]?.art && owned(done).banners.includes(bannerId) ? bannerId : null;
 }

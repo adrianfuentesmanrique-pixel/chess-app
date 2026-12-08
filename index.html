@@ -901,9 +901,10 @@
       </div>
       <div class="option-group">
         <label data-i18n="color"></label>
+        <!-- v316: king cards like Play's colour choice. -->
         <div class="seg" id="trainer-color">
-          <button data-v="w" class="on" data-i18n="white"></button>
-          <button data-v="b" data-i18n="black"></button>
+          <button data-v="w" class="on"><img class="play-king" src="pieces/wK.svg" alt="" aria-hidden="true"><span data-i18n="white"></span></button>
+          <button data-v="b"><img class="play-king" src="pieces/bK.svg" alt="" aria-hidden="true"><span data-i18n="black"></span></button>
         </div>
       </div>
       <div class="option-group">
@@ -1703,19 +1704,20 @@
   <!-- ══════════ LEADERBOARD ══════════ -->
   <section id="screen-leaderboard" class="screen hidden">
     <img src="icons/logo-mark.png" class="watermark" alt="" loading="lazy">
-    <div class="row screen-head">
-      <button id="leaderboard-back" class="btn" data-i18n="back"></button>
-      <h2 data-i18n="leaderboard_title"></h2>
+    <!-- v316: a navy header card, as in the rest of the app; Back stays for code but is hidden (the bottom bar and Android Back lead out). -->
+    <button id="leaderboard-back" class="btn hidden" data-i18n="back"></button>
+    <div class="cm-hero">
+      <span class="cm-hero-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="9" y="6" width="6" height="15" rx="1"/><rect x="3" y="11" width="6" height="10" rx="1"/><rect x="15" y="14" width="6" height="7" rx="1"/></svg></span>
+      <span class="cm-hero-t"><b data-i18n="leaderboard_title"></b><small data-i18n="lb_sub"></small></span>
     </div>
-    <!-- Two rows: the three ELO boards, then the two points (Rush) boards. -->
-    <div class="seg lb-modes" id="leaderboard-mode">
+    <div class="seg scroll lb-modes cm-seg" id="leaderboard-mode">
       <button data-v="puzzleElo" class="on" data-i18n="lb_puzzle_elo"></button>
       <button data-v="blindfoldElo" data-i18n="lb_blindfold_elo"></button>
       <button data-v="calcElo" data-i18n="lb_calc_elo"></button>
       <button data-v="rushBest180" data-i18n="lb_rush_3min"></button>
       <button data-v="rushBest300" data-i18n="lb_rush_5min"></button>
     </div>
-    <div class="seg lb-period hidden" id="leaderboard-period">
+    <div class="seg lb-period cm-seg hidden" id="leaderboard-period">
       <button data-v="all" class="on" data-i18n="lb_all_time"></button>
       <button data-v="month" data-i18n="lb_this_month"></button>
     </div>
@@ -1727,12 +1729,12 @@
   <!-- ══════════ WALL OF FLAMES (js/wall.js) ══════════ -->
   <section id="screen-wall" class="screen hidden">
     <img src="icons/logo-mark.png" class="watermark" alt="" loading="lazy">
-    <div class="row screen-head">
-      <button id="wall-back" class="btn" data-i18n="back"></button>
-      <h2 class="wall-title"><img src="streaks/flame1.png" alt=""><span data-i18n="wall_title"></span></h2>
+    <button id="wall-back" class="btn hidden" data-i18n="back"></button>
+    <div class="cm-hero">
+      <span class="cm-hero-ic flame"><img src="streaks/flame1.png" alt=""></span>
+      <span class="cm-hero-t"><b data-i18n="wall_title"></b><small id="wall-sub"></small></span>
     </div>
-    <div id="wall-sub" class="wall-sub"></div>
-    <div class="seg" id="wall-mode">
+    <div class="seg cm-seg" id="wall-mode">
       <button data-v="now" class="on">🔥 <span data-i18n="wall_now"></span></button>
       <button data-v="record">🏆 <span data-i18n="wall_record"></span></button>
     </div>
@@ -1747,14 +1749,15 @@
        The Friends and Requests lists are still empty — reading them is
        commits 4 and 5. -->
   <section id="screen-friends" class="screen hidden">
-    <div class="row screen-head">
-      <button id="friends-back" class="btn" data-i18n="back"></button>
-      <h2 data-i18n="friends_title"></h2>
-      <!-- Screen-level menu. Holds the Blocked list; .screen-head is
-           space-between, so it sits at the right edge. -->
+    <img src="icons/logo-mark.png" class="watermark" alt="" loading="lazy">
+    <button id="friends-back" class="btn hidden" data-i18n="back"></button>
+    <div class="cm-hero">
+      <span class="cm-hero-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-6 6.5-6s5.9 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg></span>
+      <span class="cm-hero-t"><b data-i18n="friends_title"></b><small data-i18n="friends_sub"></small></span>
+      <!-- Screen-level menu: the Blocked list. -->
       <button id="friends-more" class="fr-more" aria-label="⋯">⋯</button>
     </div>
-    <div class="seg" id="friends-mode">
+    <div class="seg cm-seg" id="friends-mode">
       <button data-v="list" class="on" data-i18n="friends_tab_list"></button>
       <button data-v="requests" data-i18n="friends_tab_requests"></button>
       <button data-v="find" data-i18n="friends_tab_find"></button>
@@ -1763,7 +1766,11 @@
     <div id="friends-pane-list">
       <button id="friends-lb-btn" class="btn primary btn-wide" data-i18n="friends_lb_btn"></button>
       <div id="friends-list" class="list"></div>
-      <p id="friends-empty" class="hint empty-note hidden" data-i18n="friends_empty"></p>
+      <div id="friends-empty" class="kael-empty cm-empty hidden">
+        <img src="icons/kael/kael-happy.png" alt="Kael">
+        <p data-i18n="friends_empty"></p>
+        <button id="friends-empty-find" class="pzh-btn gold" type="button"><span data-i18n="friends_find_cta"></span></button>
+      </div>
     </div>
 
     <div id="friends-pane-requests" class="hidden">

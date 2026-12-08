@@ -15,7 +15,7 @@ import { showTip } from './tip.js';
 import { ENDGAME_CATEGORIES } from './endgames-data.js';
 import { setAfterLog, LOG_KEY, dayStr } from './activity-log.js';
 import { weekEntry } from './week-plan.js';
-import { CHALLENGES, BANNERS, SEASONS, evaluate, owned, bannerToShow, activeSeason, daysLeft, ICON_ART } from './challenge-rules.js';
+import { CHALLENGES, BANNERS, PLAIN_BANNERS, SEASONS, evaluate, owned, bannerToShow, activeSeason, daysLeft, ICON_ART } from './challenge-rules.js';
 
 const bannerUrl = id => `banners/${id}.webp`;
 // For a CSS variable: a relative url() there would be read against
@@ -124,6 +124,9 @@ export const Challenges = {
   paintBanner(el, id) {
     const on = !!(id && BANNERS[id]?.art);
     el.classList.toggle('has-banner', on);
+    // v316: a plain colour is painted by CSS from data-plain (+ data-tone for the ink).
+    if (PLAIN_BANNERS[id]) { el.dataset.plain = id; el.dataset.tone = PLAIN_BANNERS[id]; }
+    else { delete el.dataset.plain; delete el.dataset.tone; }
     if (on) el.style.setProperty('--banner', bannerVar(id)); else el.style.removeProperty('--banner');
   },
 
