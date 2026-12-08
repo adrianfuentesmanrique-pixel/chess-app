@@ -42,8 +42,10 @@ are in `CLAUDE.md` under "Finish by pushing".
   `instagram/_build-tools/ps-build-v318.py`). Instagram stills P07–P18 + Story
   25 re-rendered with new screens (old in `instagram/anterior-v317/`); NEW posts
   P19 (bar + guide) and P20 (icon/banner + trophy progress), captions in
-  `captions.md` (builder `_build-tools/posts2.py`). **Reels P08, P10, P13, P16
-  NOT re-recorded — they still show the old ☰ menu.**
+  `captions.md` (builder `_build-tools/posts2.py`). Reels P08, P10, P13, P16
+  re-recorded the same day (P13 walks the new bar and ends on ▶ Guía); the
+  recorder `_build-tools/rec.mjs` now scrolls a button clear of the bar
+  before tapping it. **Stories 01–24 still show pre-v311 screens.**
 - **v317 (2026-12-08):** Sort button on Read (kv readSort: recent/az/za/new/old)
   and Bases (kv baseSort, default old) via js/sort-list.js + pickSort() in app.js.
   Rush trophies re-framed bronze→silver→gold (rush3_30 silver, rush3_40 gold,
