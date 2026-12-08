@@ -13,6 +13,7 @@ import { ENDGAME_CATEGORIES } from './endgames-data.js';
 import { LEVELS } from './engine.js';
 import { BadgeCard } from './badge-card.js';
 import { showTip } from './tip.js';
+import { badgeProgress } from './badge-progress.js';
 import { $, esc, activeScreen } from './app.js';
 
 // ═════════════════════ ACHIEVEMENTS / BADGES ═════════════════════
@@ -118,6 +119,16 @@ export function badgeHow(def) {
   return '';
 }
 
+// v316: the bubble's progress line for one trophy.
+function progressView(id, state, got) {
+  const p = badgeProgress(id, state, LEVELS.length);
+  if (!p) return null;
+  const loc = getLang() === 'en' ? 'en-US' : 'es-ES', f = n => n.toLocaleString(loc);
+  if (got) return { pct: 100, count: p.need > 1 ? `${f(p.need)} / ${f(p.need)}` : '', note: '✓ ' + t('prog_done'), done: true };
+  if (p.need === 1) return { pct: 0, count: '', note: t('prog_not_yet') };
+  return { pct: p.have / p.need * 100, count: `${f(p.have)} / ${f(p.need)}`, note: t('prog_left').replace('{n}', f(p.need - p.have)) };
+}
+
 export const Badges = {
   earned: {},   // id -> timestamp
 
@@ -174,6 +185,7 @@ export const Badges = {
     if (!el) return;
     el.innerHTML = '';
     const earnedCount = BADGE_DEFS.filter(d => this.earned[d.id]).length;
+    const state = await this.gatherState();
     $('trophy-count').textContent = `${earnedCount}/${BADGE_DEFS.length}`;
     for (const def of BADGE_DEFS) {
       const got = !!this.earned[def.id];
@@ -183,7 +195,7 @@ export const Badges = {
       cell.title = label;
       cell.tabIndex = 0;
       cell.setAttribute('role', 'button');
-      cell.onclick = () => showTip(cell, { kicker: t(got ? 'how_got' : 'how_locked'), title: label, text: badgeHow(def), img: `icons/badges/${def.id}.png` });
+      cell.onclick = () => showTip(cell, { kicker: t(got ? 'how_got' : 'how_locked'), title: label, text: badgeHow(def), img: `icons/badges/${def.id}.png`, progress: progressView(def.id, state, got) });
       cell.innerHTML = `<div class="badge-icon"><img src="icons/badges/${def.id}.png" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${def.icon}'))"></div><div class="badge-name">${esc(label)}</div>`;
       el.appendChild(cell);
     }

@@ -12,6 +12,7 @@ import { Report } from './report-ui.js';
 import { WeekPlan } from './week-plan-ui.js';
 import { Challenges } from './challenges.js';
 import { Torneos } from './torneos.js';
+import { sortItems } from './sort-list.js';
 import { activeSeason, daysLeft, BANNERS, PLAIN_BANNERS, CHALLENGES, owned, bannerToShow } from './challenge-rules.js';
 // v290: "Adivina la jugada" with classic games (from Puzzles).
 import { Guess } from './guess-move-ui.js';
@@ -308,6 +309,22 @@ export function paintCapCounter(id, used, cap) {
 }
 
 // Bottom-sheet menu; items = [{label, action, danger}]
+// v316: "Sort by" — the choices with a gold tick on the current one.
+// Resolves to the chosen mode, or null when closed.
+export function pickSort(current, modes) {
+  return modal((box, close) => {
+    box.classList.add('sheet', 'sort-sheet');
+    box.innerHTML = `<h3>${esc(t('sort_title'))}</h3>`;
+    for (const m of modes) {
+      const b = document.createElement('button');
+      b.className = 'sheet-btn sort-opt' + (m === current ? ' on' : '');
+      b.innerHTML = `<span>${esc(t('sort_' + m))}</span><i aria-hidden="true">${m === current ? '✓' : ''}</i>`;
+      b.onclick = () => close(m);
+      box.appendChild(b);
+    }
+  });
+}
+
 export function sheet(items) {
   return modal((box, close) => {
     box.classList.add('sheet');
@@ -3575,6 +3592,11 @@ const Base = {
       this.renderGames();
     }, 250));
     $('base-search').addEventListener('input', debounce(() => this.renderBases(), 150));
+    $('base-sort').onclick = async () => {
+      const m = await pickSort(this.sortMode || 'old', ['az', 'za', 'new', 'old']);
+      if (!m) return;
+      this.sortMode = m; await db.kvSet('baseSort', m); this.renderBases();
+    };
     $('game-advanced').onclick = () => this.openAdvanced();
   },
 
@@ -3773,6 +3795,7 @@ const Base = {
     $('base-games-view').classList.add('hidden');
     this.basesCache = await db.listBases();
     this.looks = await db.kvGet('baseLooks', {}) || {};
+    this.sortMode = await db.kvGet('baseSort', 'old');
     this.renderBases();
     // The Masterclass list moved to the Clase tab in v271 (Students.onEnter
     // fetches it); Bases keeps only a link to it (#base-mc-go).
@@ -3790,7 +3813,10 @@ const Base = {
     // many exist, not how many match the box.
     paintCapCounter('base-count', this.basesCache.length, MAX_DATABASES);
     $('bases-empty').classList.toggle('hidden', this.basesCache.some(b => b.count > 0));
-    const bases = this.basesCache.filter(b => !q || normalizeSearch(b.name).includes(q));
+    // v316: the chosen order (oldest first, as before, unless changed).
+    $('base-sort-lbl').textContent = t('sort_s_' + (this.sortMode || 'old'));
+    const bases = sortItems(this.basesCache, this.sortMode || 'old', { added: b => b.createdAt ?? b.id })
+      .filter(b => !q || normalizeSearch(b.name).includes(q));
     bases.forEach(b => {
       const look = this.lookOf(b);
       const item = document.createElement('div');

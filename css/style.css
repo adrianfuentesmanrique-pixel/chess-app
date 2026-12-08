@@ -4639,3 +4639,39 @@ body.mode-light .lb-pod.p1 .lb-pod-bar { color: #a8740f; }
 #leaderboard-list .lb-row, #wall-list .lb-row { background: var(--panel); }
 #leaderboard-list .lb-row .lb-value { color: var(--gold); }
 body.mode-light #leaderboard-list .lb-row .lb-value { color: #a8740f; }
+
+/* v316: the sort button (Read, Bases) and its "Sort" sheet. */
+.sort-btn {
+  display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--panel); color: var(--text); font: inherit; font-size: 12px; font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(212, 169, 74, .45), 0 1px 4px rgba(16, 42, 67, .08);
+}
+.sort-btn svg { color: var(--gold); }
+body.mode-light .sort-btn svg { color: #a8740f; }
+.sort-btn:active { transform: scale(.96); }
+.bases-head .sort-btn { margin-left: auto; margin-right: 8px; }
+.sort-sheet h3 { margin: 0 0 8px; }
+.sort-opt { display: flex; align-items: center; justify-content: space-between; border-radius: 12px; }
+.sort-opt i { font-style: normal; color: var(--gold); font-weight: 900; }
+.sort-opt.on { background: var(--gold-bg); font-weight: 800; box-shadow: inset 0 0 0 1.5px rgba(244, 193, 93, .6); }
+/* The three shelf buttons get the whole first line; "6 books · 6.9 MB · …" goes under them. */
+#read-shelf > .tab-head { flex-wrap: wrap; row-gap: 6px; }
+#read-shelf > .tab-head .read-head-btns { margin-left: auto; }
+#read-shelf > .tab-head #read-storage { order: 2; flex: 1 1 100%; margin: 0; }
+
+/* v316: the trophy bubble's progress — a gold bar that fills in with a shine,
+   the count and what is left. */
+.tip-prog { margin-top: 9px; }
+.tip-bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .3); }
+.tip-bar i {
+  position: relative; display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; overflow: hidden;
+  background: linear-gradient(90deg, #e9a93a, #ffd77d); box-shadow: 0 0 10px rgba(244, 193, 93, .55);
+  animation: tip-fill .9s cubic-bezier(.2, .8, .2, 1) both .1s;
+}
+.tip-bar i::after { content: ''; position: absolute; inset: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .7), transparent); animation: nb-shine 1.2s ease 1s; left: -60%; }
+@keyframes tip-fill { from { width: 0; } }
+.tip-prog-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 5px; }
+.tip-prog-row em { font-style: normal; font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tip-prog-row small { font-size: 12px; font-weight: 700; color: var(--gold); margin-left: auto; }
+.tip-prog.done .tip-bar i { background: linear-gradient(90deg, #f4c15d, #ffe39a); }
+@media (prefers-reduced-motion: reduce) { .tip-bar i, .tip-bar i::after { animation: none; } }

@@ -9,6 +9,12 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v317 (2026-12-08):** Sort button on Read (kv readSort: recent/az/za/new/old)
+  and Bases (kv baseSort, default old) via js/sort-list.js + pickSort() in app.js.
+  Rush trophies re-framed bronze→silver→gold (rush3_30 silver, rush3_40 gold,
+  rush5_30 bronze, rush5_40 silver; rings swapped in the PNGs). A trophy's
+  bubble shows a gold progress bar, "12 / 50" and what is left
+  (js/badge-progress.js, showTip({progress})).
 - **v316 (2026-12-08):** Edit profile = two swipeable pages, Icon | Banner
   (Profile.openEditModal, .pe-*): a live preview, four plain colours for
   everyone (null = navy, PLAIN_BANNERS c_white/c_gold/c_graphite in

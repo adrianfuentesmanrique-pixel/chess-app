@@ -21,7 +21,8 @@
 // figurine fonts; add them only if a real book renders wrong.
 import * as db from './db.js';
 import { t, tn } from './i18n.js';
-import { $, esc, toast, modal, askConfirm, askText, sheet, Setup, BASE_COLORS, BASE_SIGNS } from './app.js';
+import { $, esc, toast, modal, askConfirm, askText, sheet, Setup, BASE_COLORS, BASE_SIGNS, pickSort } from './app.js';
+import { sortItems, folderAdded } from './sort-list.js';
 import { shelfView, newFolder, cleanFolderName, FOLDER_NAME_MAX } from './read-folders.js';
 import { getPieceSet } from './board.js';
 import { START_FEN } from './tree.js';
@@ -105,6 +106,11 @@ export async function refresh() {
   folders = (await db.kvGet('readFolders', [])) || [];
   if (openFolder && !folders.some(f => f.id === openFolder)) openFolder = null;
   const view = shelfView(books, folders, openFolder);
+  // v316: the chosen order (kv readSort; the last opened first unless changed).
+  const mode = await db.kvGet('readSort', 'recent');
+  $('read-sort-lbl').textContent = t('sort_s_' + mode);
+  view.books = sortItems(view.books, mode);
+  view.folders = sortItems(view.folders, mode, { added: folderAdded });
   grid.innerHTML = '';
   $('read-empty').classList.toggle('hidden', books.length > 0 || folders.length > 0 || !!openFolder);
   // v308: inside a folder, its own head (back, name, ⋯) and only its books.
@@ -1491,6 +1497,10 @@ export function init() {
   // Immersive reading: hide the app header + tab bar so the page fills the screen.
   // The reader's own bar stays, so this same button (and Back) always gets you out.
   $('read-fullscreen').onclick = toggleFullscreen;
+  $('read-sort').onclick = async () => {
+    const m = await pickSort(await db.kvGet('readSort', 'recent'), ['recent', 'az', 'za', 'new', 'old']);
+    if (m) { await db.kvSet('readSort', m); refresh(); }
+  };
   $('read-spread').onclick = toggleSpread;
   $('read-training').onclick = toggleTraining;
 

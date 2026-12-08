@@ -14,7 +14,7 @@ export function closeTip() {
 }
 
 // `title` and `text` are plain text; `img` an optional picture beside them.
-export function showTip(anchor, { title, text, img = null, kicker = null }) {
+export function showTip(anchor, { title, text, img = null, kicker = null, progress = null }) {
   const same = open?.anchor === anchor;
   closeTip();
   if (same || !anchor) return;          // a second tap on the same thing closes it
@@ -26,6 +26,17 @@ export function showTip(anchor, { title, text, img = null, kicker = null }) {
   if (kicker) { const k = document.createElement('span'); k.textContent = kicker; box.appendChild(k); }
   const b = document.createElement('b'); b.textContent = title; box.appendChild(b);
   const p = document.createElement('p'); p.textContent = text; box.appendChild(p);
+  // v316: how far along — a gold bar that fills in, the count and what is left.
+  // progress = { pct 0-100, count ('12 / 50' or ''), note ('38 to go'), done }.
+  if (progress) {
+    const g = document.createElement('div');
+    g.className = 'tip-prog' + (progress.done ? ' done' : '');
+    g.innerHTML = '<div class="tip-bar"><i></i></div><div class="tip-prog-row"><em></em><small></small></div>';
+    g.querySelector('i').style.setProperty('--p', Math.max(0, Math.min(100, progress.pct)) + '%');
+    g.querySelector('em').textContent = progress.count || '';
+    g.querySelector('small').textContent = progress.note || '';
+    box.appendChild(g);
+  }
   document.body.appendChild(el);
   // Below the thing when there is room, else above; kept inside the screen.
   const r = anchor.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, m = 10;
@@ -43,5 +54,5 @@ export function showTip(anchor, { title, text, img = null, kicker = null }) {
     document.querySelector('main')?.addEventListener('scroll', away, { passive: true });
   }, 0);
   document.addEventListener('keydown', key);
-  open = { el, anchor, away, key, timer: setTimeout(closeTip, 7000) };
+  open = { el, anchor, away, key, timer: setTimeout(closeTip, progress ? 9000 : 7000) };
 }

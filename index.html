@@ -590,6 +590,8 @@
       </div>
       <div class="bases-head">
         <h3 class="group-head" data-i18n="bases_yours"></h3>
+        <!-- v316: sort the bases (js/sort-list.js). -->
+        <button id="base-sort" class="sort-btn" type="button" data-i18n-aria="sort_title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></svg><span id="base-sort-lbl"></span></button>
         <!-- Live "used/cap" so the 10-database limit is watched, not hit blind.
              Painted by Base.renderBases() in js/app.js. -->
         <span id="base-count" class="cap-counter" aria-live="polite"></span>
@@ -718,6 +720,8 @@
       <div class="screen-head tab-head">
         <p id="read-storage" class="hint read-storage"></p>
         <span class="read-head-btns">
+          <!-- v316: sort the shelf (js/sort-list.js). -->
+          <button id="read-sort" class="sort-btn" type="button" data-i18n-aria="sort_title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></svg><span id="read-sort-lbl"></span></button>
           <button id="read-new-folder" class="btn small read-folder-btn" type="button" data-i18n="read_new_folder"></button>
           <button id="read-add" class="btn primary small" data-i18n="read_add"></button>
         </span>
