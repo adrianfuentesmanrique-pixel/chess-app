@@ -34,7 +34,7 @@ import tempfile
 from collections import deque
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "avatars" / "CTC new arts"
@@ -167,28 +167,43 @@ RUSH_FRAMES = {"rush3_20": "bronze", "rush3_30": "silver", "rush3_40": "gold",
 for _id, _frame in RUSH_FRAMES.items():
     BADGES[_id] = (BADGES[_id][0], _frame)
 # Adrian (2026-12-08): with each mode on its own bronze-silver-gold run, the
-# 3- and 5-minute trophies came out in identical pairs. A small gold coin with
-# the minutes tells them apart at a glance.
+# 3- and 5-minute trophies came out in identical pairs. The minutes, drawn in
+# the bolt's own metal, tell them apart at a glance.
 MARKS = {b: b[4] for b in RUSH_FRAMES}   # "rush3_30" -> "3"
 MARK_FONTS = ("C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf", "DejaVuSans-Bold.ttf")
 
 
-def add_mark(badge: Image.Image, text: str) -> Image.Image:
-    """A gold coin with a navy number, low on the right inside the ring."""
+# The numeral's metal follows the bolt it sits beside (top -> bottom colour).
+MARK_METAL = {"lightningsilver": ((170, 220, 255), (35, 105, 215)),
+              "lightningobsidian": ((255, 130, 140), (140, 18, 38)),
+              "lightninggold": ((255, 232, 150), (196, 136, 28))}
+
+
+def add_mark(badge: Image.Image, text: str, sym_name: str) -> Image.Image:
+    """Design A (Adrian, 2026-12-08): the minutes as a numeral in the bolt's own
+    metal, low on the right beside the bolt, with a thin navy edge. No coin."""
     k = 4                                   # drawn 4x, then scaled down: smooth edges
-    layer = Image.new("RGBA", (SIZE * k, SIZE * k), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    cx, cy, r = int(SIZE * 0.675) * k, int(SIZE * 0.675) * k, int(SIZE * 0.105) * k
-    d.ellipse((cx - r - 3 * k, cy - r - 3 * k, cx + r + 3 * k, cy + r + 3 * k), fill=(16, 42, 67, 255))
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(233, 169, 58, 255))
-    d.ellipse((cx - r + 3 * k, cy - r + 3 * k, cx + r - 3 * k, cy + r - 6 * k), fill=(255, 215, 125, 255))
     font = None
     for f in MARK_FONTS:
         try:
-            font = ImageFont.truetype(f, int(r * 1.45)); break
+            font = ImageFont.truetype(f, int(SIZE * 0.17) * k); break
         except OSError:
             continue
-    d.text((cx, cy + k), text, font=font or ImageFont.load_default(), fill=(16, 42, 67, 255), anchor="mm")
+    font = font or ImageFont.load_default()
+    cx, cy = int(SIZE * 0.70) * k, int(SIZE * 0.665) * k
+    shape = Image.new("L", (SIZE * k, SIZE * k), 0)
+    ImageDraw.Draw(shape).text((cx, cy), text, font=font, fill=255, anchor="mm")
+    top, bottom = MARK_METAL.get(sym_name, MARK_METAL["lightninggold"])
+    x0, y0, x1, y1 = shape.getbbox()
+    metal = Image.new("RGBA", shape.size, (0, 0, 0, 0))
+    dm = ImageDraw.Draw(metal)
+    for y in range(y0, y1):
+        t = (y - y0) / max(1, y1 - y0)
+        dm.line([(x0, y), (x1, y)], fill=tuple(int(top[c] * (1 - t) + bottom[c] * t) for c in range(3)) + (255,))
+    layer = Image.new("RGBA", shape.size, (0, 0, 0, 0))
+    edge = shape.filter(ImageFilter.MaxFilter(4 * k + 1))
+    layer.paste(Image.new("RGBA", shape.size, (10, 22, 38, 255)), (0, 0), edge)
+    layer.paste(metal, (0, 0), shape)
     out = badge.copy()
     out.alpha_composite(layer.resize((SIZE, SIZE), Image.LANCZOS))
     return out
@@ -490,7 +505,7 @@ def main() -> None:
         for badge_id, (sym_name, tier) in BADGES.items():
             badge = compose(load_symbol(sym_name, pieces, symbols), load_frame(tier, frames))
             if badge_id in MARKS:
-                badge = add_mark(badge, MARKS[badge_id])
+                badge = add_mark(badge, MARKS[badge_id], sym_name)
             # Palette PNG: 5x smaller than truecolour and visually identical at
             # this size. 255 rather than 256 colours leaves an index free for
             # the transparent background.

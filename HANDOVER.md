@@ -15,6 +15,13 @@ are in `CLAUDE.md` under "Finish by pushing".
   is deliberately not used in Rush; the obsidian bolt stays on the middle tier.
   The other ladders (puzzles, streak, daily…) are correct as designed —
   symbol AND frame climb together; do not "fix" them.
+- **v320 (2026-12-08):** Rush trophies show the minutes as a "3"/"5" numeral
+  in the bolt's own metal, beside the bolt (Adrian picked design A; the v319
+  gold coin was rejected). Code: `MARKS`, `MARK_METAL`, `add_mark` and
+  `RUSH_FRAMES` in tools/build_badges.py. Obsidian frame is deliberately not
+  used in Rush (bronze-silver-gold per mode); the obsidian bolt stays on the
+  middle tier. The other ladders are correct as designed — symbol AND frame
+  climb together; do not "fix" them.
 - **v318 (2026-12-08):** Guided tour rebuilt (js/tour.js) as 7 CHAPTERS in the
   bar's order — home, train, play, community, goals, profile, settings
   (`CHAPTERS`; i18n `tour2_*`). Each part opens with an intro card (gold icon
