@@ -4788,3 +4788,9 @@ body.mode-light .sort-btn svg { color: #a8740f; }
 .th-ch.seen .th-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #102a43; font-weight: 900; }
 .tour-foot button { white-space: nowrap; }
 .tour-hub .btn.primary { background: linear-gradient(150deg, #ffd77d, #e9a93a); color: #102a43; font-weight: 800; border: 0; }
+
+/* v321: Sealed Moves and Coordinates used to borrow 60px of main's bottom
+   padding (room once kept for Kael's corner). Since v311 that room belongs to
+   the floating bar, so the action rows ended up under it. They now stop where
+   main's padding starts, i.e. just above the bar. */
+#screen-calc:not(.hidden), #screen-endgame.coord-on:not(.hidden) { height: 100%; margin-bottom: 0; min-height: 430px; }

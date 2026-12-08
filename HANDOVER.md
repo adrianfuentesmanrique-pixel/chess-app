@@ -15,6 +15,11 @@ are in `CLAUDE.md` under "Finish by pushing".
   is deliberately not used in Rush; the obsidian bolt stays on the middle tier.
   The other ladders (puzzles, streak, daily…) are correct as designed —
   symbol AND frame climb together; do not "fix" them.
+- **v321 (2026-12-08):** Sealed Moves' action row (Entregar etc.) was hidden
+  under the floating bar — #screen-calc and #screen-endgame.coord-on borrowed
+  60px of main's bottom padding (old Kael-corner room). Now height:100%,
+  margin-bottom:0, min-height:430px (end of style.css). Checked 375×812,
+  360×640, 412×915.
 - **v320 (2026-12-08):** Rush trophies show the minutes as a "3"/"5" numeral
   in the bolt's own metal, beside the bolt (Adrian picked design A; the v319
   gold coin was rejected). Code: `MARKS`, `MARK_METAL`, `add_mark` and
