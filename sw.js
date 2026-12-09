@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v331';
+const CACHE = 'chess-training-center-v332';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -47,15 +47,19 @@ const CACHE_FIRST = /\/(vendor|pieces|pieces2|icons|streaks|avatars)\//;
 // `npm.cmd run test:precache` fails if a file in these folders is not listed.
 // avatars/ is top-level files only: "avatars/CTC new arts" is the 137 MB of
 // source drawings for tools/build_*.py, which the app never loads.
-const ART_CACHE = 'ctc-art-2';
+const ART_CACHE = 'ctc-art-3';
 const ART_RE = /\/(icons\/(badges|kael|pulso)|streaks|avatars|banners)\//;
 // Caches that may hold today's art: what a phone already has is moved across
-// at install instead of being downloaded again. ctc-art-1 holds today's
+// at install instead of being downloaded again. ctc-art-3 (v332): the six Puzzle
+// Rush trophies were redrawn in v317-v320 under the same names and v320 forgot
+// the bump, so phones kept the old ones (Adrian saw no 3 / 5): they are never
+// copied from ctc-art-2, they are downloaded. Before that: ctc-art-1 held today's
 // drawings EXCEPT Kael's bust and welcome, redrawn in v224 under the same
 // names (v224 forgot the bump, so phones kept the old Kael): ART_REDRAWN is
 // never copied, it is downloaded. Versioned caches hold no art since v158.
-const ART_WAS = k => k === 'ctc-art-1';
-const ART_REDRAWN = ['icons/kael/kael-bust.png', 'icons/kael/kael-welcome.png'];
+const ART_WAS = k => k === 'ctc-art-2';
+const ART_REDRAWN = ['icons/badges/rush3_20.png', 'icons/badges/rush3_30.png', 'icons/badges/rush3_40.png',
+  'icons/badges/rush5_30.png', 'icons/badges/rush5_40.png', 'icons/badges/rush5_50.png'];
 const names = (dir, list, ext = 'png') => list.split(' ').map(n => `${dir}/${n}.${ext}`);
 const ART = [
   // The faces are what Kael wears while he speaks (KaelQuotes.setFace in js/app.js).
