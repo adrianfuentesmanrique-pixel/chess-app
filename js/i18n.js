@@ -593,6 +593,7 @@ const DICT = {
   tr_next: { es: 'Jugada siguiente', en: 'Next move' },
   tr_last: { es: 'Última jugada', en: 'Last move' },
   tr_analyze: { es: 'Analizar', en: 'Analyze' },
+  ana_new_game_confirm: { es: '¿Seguro que quieres empezar una partida nueva? Se borrarán las jugadas del tablero.', en: 'Are you sure you want to start a new game? The moves on the board will be cleared.' },
   // Saving to Bases (2026-12-08).
   tr_save: { es: 'Guardar en Bases', en: 'Save to Databases' },
   tr_save_all: { es: 'Guardar todo el torneo en Bases', en: 'Save the whole tournament to Databases' },

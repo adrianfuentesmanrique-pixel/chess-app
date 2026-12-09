@@ -2548,7 +2548,17 @@ export const Analysis = {
       if (b.dataset.v === 'games') { this.showGamesTab(); this.searchAgain(); } else this.showMovesTab();
     });
     $('ana-setup-btn').onclick = () => Setup.open(this.tree.fen());
-    $('ana-new-game-btn').onclick = () => this.loadTree(new GameTree());
+    // New game (Adrian, 2026-12-09): moves on the board (or a set-up position)
+    // ask first; only arrows or marked squares are simply wiped; an empty
+    // board does nothing.
+    $('ana-new-game-btn').onclick = async () => {
+      if (this.tree.root.children.length || this.tree.startFen !== START_FEN) {
+        if (await askConfirm(esc(t('ana_new_game_confirm')))) this.loadTree(new GameTree());
+        return;
+      }
+      const sh = this.board.shapes;
+      if (sh && (sh.arrows.length || sh.squares.length)) this.board.clearShapes();
+    };
     $('ana-undo-btn').onclick = () => this.undoAnnotation();
     $('ana-more').onclick = () => this.moreMenu();
     $('ana-base-back').onclick = () => this.backToBase();
