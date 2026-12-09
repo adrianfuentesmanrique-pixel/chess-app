@@ -153,6 +153,13 @@ are in `CLAUDE.md` under "Finish by pushing".
   (touch-action pan-y) follow the finger and turn the card past 50 px, a short drag springs
   back, a vertical drag scrolls, the click after a swipe is swallowed (Home.newsSwiped).
   '.home-new-viewport' is in SWIPE_SAFE. Tested with real touch events, light and dark.
+- **TORNEOS IS LIVE (2026-12-08).** The Worker `ctc-torneos` is deployed on Adrian's
+  Cloudflare account at https://torneos.chesstrainingcenter.app (custom domain), from
+  tools/torneos/wrangler.toml with an account API token (template "Edit Cloudflare Workers",
+  7-day expiry; Adrian deletes it after). /events answered 200 with the World Championship
+  live; the Torneos tab shows in Comunidad and an event opens. wrangler OAuth login did NOT
+  work for Adrian (he drives the PC remotely; the localhost callback kept mismatching): use a
+  token. To redeploy: new token, `CLOUDFLARE_API_TOKEN=... npx wrangler deploy` in tools/torneos.
 - **v303: TORNEOS / TOURNAMENTS (Adrian, 2026-12-05).** Menu: Comunidad, under Clase. The
   world's top events (Lichess tier 5) live: list, event (games by round / standings / info),
   game (board, clocks, eval bar, step through, Analizar → Analysis). js/torneos.js +

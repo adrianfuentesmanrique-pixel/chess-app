@@ -1,0 +1,7 @@
+# Deploys worker.js as the Worker "ctc-torneos" on torneos.chesstrainingcenter.app.
+#   cd tools/torneos; npx wrangler deploy
+name = "ctc-torneos"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "torneos.chesstrainingcenter.app", custom_domain = true }]

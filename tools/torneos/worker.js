@@ -5,9 +5,11 @@
 // made on the server). Each answer is kept at Cloudflare's edge for a few
 // seconds, so many phones watching the same round cost one Lichess request.
 //
-// THIS FILE IS THE SOURCE: Adrian pastes it into the Cloudflare dashboard
-// (Workers → ctc-torneos → Edit code). Editing it here changes nothing until
-// it is pasted again. tools/torneos/serve-local.mjs runs it on this computer
+// THIS FILE IS THE SOURCE, live since 2026-12-08 as the Worker ctc-torneos.
+// Editing it here changes nothing until it is deployed again:
+//   cd tools/torneos; CLOUDFLARE_API_TOKEN=<token> npx wrangler deploy
+// (wrangler.toml beside it; the token is an account "Edit Cloudflare Workers"
+// token Adrian creates and deletes each time). tools/torneos/serve-local.mjs runs it on this computer
 // for the browser tests.
 //
 // GET /events          the top (tier 5) events: live, upcoming, finished
