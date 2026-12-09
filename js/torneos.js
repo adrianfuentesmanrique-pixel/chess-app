@@ -26,7 +26,9 @@ const api = () => localStorage.getItem('torneosApi') || TORNEOS_API;
 const LIVE_MS = 20000;
 
 async function get(path, text = false) {
-  const r = await fetch(api() + path, { cache: 'no-store' });
+  // A Wi-Fi with no internet can leave a request hanging: give up after 12 s
+  // so the screen shows its "check your connection" message instead.
+  const r = await fetch(api() + path, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw new Error('torneos ' + r.status);
   return text ? r.text() : r.json();
 }
@@ -84,10 +86,10 @@ export const Torneos = {
   tour: null, rounds: [], round: null, games: [], tab: 'games', players: null,
   game: null, ply: -1, follow: true, timer: null,
 
-  // The menu shows Torneos once our Worker answers: before it is set up (and
-  // with no connection) the tab stays out of sight instead of opening on an error.
+  // The tab is always in the menu (Adrian, 2026-12-09); with no connection the
+  // screen says so and offers Try again. This only fills Home's card.
   async probe() {
-    try { this.events = await get('/events'); this.eventsAt = Date.now(); document.querySelector('#tabbar button[data-screen="torneos"]')?.classList.remove('hidden'); } catch { /* next opening */ }
+    try { this.events = await get('/events'); this.eventsAt = Date.now(); } catch { /* next opening */ }
     this.paintHome(false);
   },
 
