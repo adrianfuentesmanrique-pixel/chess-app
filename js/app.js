@@ -9799,10 +9799,20 @@ export const Profile = {
     const light = ColorMode.effective() === 'light';
     const labelColor = light ? '#2a2521' : '#f0ece6';
     const gridColor = light ? 'rgba(42,37,33,0.15)' : 'rgba(240,236,230,0.15)';
+    // A long theme name ("Removing the defender", "Discovered attack") was cut
+    // at the edge of a 375px phone: anything over 11 letters goes on two lines,
+    // split at the space nearest its middle (Chart.js draws an array as lines).
+    const wrap = l => {
+      if (typeof l !== 'string' || l.length <= 11 || !l.includes(' ')) return l;
+      const mid = l.length / 2;
+      let at = -1;
+      for (let i = 0; i < l.length; i++) if (l[i] === ' ' && (at < 0 || Math.abs(i - mid) < Math.abs(at - mid))) at = i;
+      return [l.slice(0, at), l.slice(at + 1)];
+    };
     const cfg = {
       type: 'radar',
       data: {
-        labels,
+        labels: labels.map(wrap),
         datasets: [{
           data,
           backgroundColor: 'rgba(127,166,80,0.25)',

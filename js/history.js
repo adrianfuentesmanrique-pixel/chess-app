@@ -7,7 +7,7 @@
 // those need a migration.
 import * as db from './db.js';
 import { classifyOpening } from './openings-eco.js';
-import { t, tn } from './i18n.js';
+import { t, tn, getLang } from './i18n.js';
 // parsePgn lives in tree.js, not app.js — taken straight from the source so it
 // does not have to travel through the cycle below.
 import { parsePgn } from './tree.js';
@@ -165,7 +165,8 @@ export function formatWhen(ms) {
   const dayMs = 86400000;
   if (ms >= startOfToday.getTime()) return `${t('history_today')} ${time}`;
   if (ms >= startOfToday.getTime() - dayMs) return `${t('history_yesterday')} ${time}`;
-  return `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} ${time}`;
+  // The app's language, not the phone's: "5 ago" in Spanish on an English phone.
+  return `${d.toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' })} ${time}`;
 }
 
 // The engine's name carries the difficulty, and the order of the two names

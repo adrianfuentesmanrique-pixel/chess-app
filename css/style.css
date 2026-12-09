@@ -1514,8 +1514,10 @@ body.mode-light .annotate-btn.active { outline-color: var(--accent); }
 .eg-never .eg-mark { background: none; border: 2px solid var(--eg); }
 
 /* endgame viewer title: "Example 2 — Black to move, draw" under the heading */
-#endgame-pos-title { display: flex; flex-direction: column; gap: 2px; }
-#endgame-pos-title .ttl,
+#endgame-pos-title { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; white-space: normal; font-size: 19px; }
+/* The name wraps to two lines (173 of the 265 names are longer than one line
+   at 375px); only a name longer than that is cut, at the end of line two. */
+#endgame-pos-title .ttl { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.2; }
 #endgame-pos-title .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #endgame-pos-title .sub { color: var(--muted); font-size: 13px; font-weight: 400; }
 

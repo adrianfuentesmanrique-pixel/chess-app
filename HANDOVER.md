@@ -9801,158 +9801,42 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
 
 ## Still to do
 
-### English copy review — COMPLETE (2026-08-08). All ten batches done.
+**Re-checked against the code on 2026-12-08 (v324).** The August notes that
+used to fill this section were out of date; what they listed is done or below.
 
-Every English string in the app now reads like a native speaker who knows chess.
-`docs/STYLE-EN.md` is the rulebook and `docs/EN-REVIEW-PLAN.md` is the full
-record — every batch, every decision Adrian made, and everything deliberately
-left alone. **Read both before touching any English text again.**
+1. **Photo function (the next big feature).** A photo of a real board becomes a
+   position. Only a feasibility test exists (`tools/board-camera/`, see the
+   CAMERA entries above): 85% of squares right, 0/20 whole positions. Plan:
+   build "photo + fix the wrong squares" first, improve recognition behind it.
+2. **Splitting `js/app.js`** (about 293 KB). Started in August on branch
+   `refactor/split-app-js`, which is now hundreds of commits behind `main` and
+   must NOT be merged; the split is redone on `main` in small verified steps
+   (see "Structural debt" below for what moved and the rules).
+3. **Dead write `userLevel`** (Adrian's call, he chose to leave it in August).
+   Onboarding asks the player's strength and saves `userLevel`
+   (`js/app.js`, grep `kvSet('userLevel'`), but nothing reads it, so a strong
+   new player still starts at puzzle ELO 1200. Fix = seed `puzzleElo` from the
+   chosen tier at FIRST RUN ONLY; never rewrite an existing user's rating.
+4. **Repo size** (Adrian's call). `avatars/CTC new arts/` (81 tracked source
+   PNGs, `.git` is ~188 MB) is served publicly by GitHub Pages and is never
+   loaded by the app. The only real fix (move the sources out, or rewrite
+   history) is disruptive. **Ask before touching it; never rewrite history
+   unprompted.**
+5. **Four naming questions** (Adrian's call, from the English review): the
+   `Opening Explorer` badge vs the Analysis panel of the same name; `Daily
+   Mission` vs `Daily Missions`; `STREAK_TIERS` saying `240 months` where
+   English says 20 years; "icon" vs "avatar". Leave unless he raises one.
 
-**Nothing has been pushed.** 24 commits sit on local `main`, from the style guide
-through batch 10 and its follow-up, plus one unrelated crash fix (`58e8e09`).
-`sw.js` is at **v49**. Push straight to `main` — the commits are already linear
-there, individually revertable, and every batch was verified in a real browser at
-375px before it landed. Check the live site after the *deploy* finishes, not
-after the push.
-
-#### What the review left behind — four items, all deliberate
-
-These are recorded, not pending. None of them is a copy problem, which is why no
-batch fixed them.
-
-1. ~~**The plural bug — "1 games".**~~ **FIXED 2026-08-08, `sw.js` v47 → v48.**
-   `tn(key, n)` in `js/i18n.js` picks between `key` (plural) and a new `key_one`
-   (singular) and does the `{n}` substitution, so `adv_matches` no longer needs
-   `.replace('{n}', …)` at its call site. Two forms only — English and Spanish
-   split at exactly one for these nouns, so `Intl.PluralRules` was not needed.
-   Five new keys (`games_one` *partida*, `imported_one` *partida importada ✓*,
-   `history_moves_one` *jugada*, `adv_matches_one` *{n} partida encontrada*,
-   `lessons_count_one` *lección*); no key was renamed. Ten call sites converted:
-   `js/app.js` 254, 1519, 2097, 2130, 2298, 2886, 4332, 4338, 4359 and
-   `js/history.js:247`. **`history_moves_one` and `lessons_count_one` are
-   defensive and cannot be reached at 1** — `HISTORY_MIN_PLIES` rejects games
-   that short, and both lesson categories have many lessons. Verified over CDP
-   at 375px in light and dark, in both languages: the import toast, the
-   advanced-search chip, the Databases list, the save-to-database sheet, the
-   Openings book select and the Learn counts, each at n=1 and n=2+.
-2. ~~**The Spanish repair list — 20 items.**~~ **DONE 2026-08-08 in its own
-   session, `sw.js` v48 → v49.** 18 of 20 fixed across four commits (`14b33c0`
-   factual, `6fc00a8` the *motor* sweep, `850d7cd` the Puzzles naming decision,
-   `3a6b28d` the rest). The three factual errors are gone — h1 is now *clara*,
-   p6 says *se defienden solos*, and r10/r11/r12 say *Torre contra dos peones* —
-   each verified against the entry's own FEN first. Adrian's two calls: the
-   Puzzles feature is **Puzzles** in Spanish everywhere (six sites, including
-   `tab_puzzles`, which the list had missed), and `log_rating` is **`ELO {n}`**.
-   No `en:` value was touched, the DICT key count is 530 before and after, and
-   `history_bot_name` stayed frozen. **Two items were deliberately left alone**,
-   with the reason recorded in place in `docs/EN-REVIEW-PLAN.md`: item 8 (badge
-   voice — the English has the identical mixed voice, so fixing only Spanish
-   would create a new mismatch) and one bullet of item 17 (the `…` → `...`
-   sweep — `…` is correct Spanish typography and STYLE-EN §3 governs English
-   only). Both are one-liners if Adrian ever wants them.
-3. **Three layout bugs no copy edit can fix.** Worst: the endgame study title bar
-   has about **206px** of room and **173 of the 265 names are longer**, so they
-   truncate — even `An Example from New York, 1924` gets cut. Also: the puzzle
-   radar clips its longest theme labels ("Discovered atta"), and the Leaderboard's
-   decorative watermark pushes `document.scrollWidth` to 405. **Shortening the
-   words would not fix any of the three** — it would only move the cut.
-4. **Four naming questions and six dead strings.** The naming calls are Adrian's:
-   the `Opening Explorer` badge sharing a name with the Analysis panel;
-   `Daily Mission` vs `Daily Missions`; `STREAK_TIERS` counting to `240 months`
-   where English says 20 years; and "icon" vs "avatar", where the two buttons say
-   icon and everything else says avatar. The dead strings (`no_bases_yet`,
-   `rush_open`, `rush_result_title`, `rush_wrong_end`, `game_review_move`,
-   `game_review_accuracy`) are defined but never rendered — removing a key is a
-   code change, and they cost nothing. **Leave all of these as they are** unless
-   Adrian raises one.
-
-**`HANDOFFS.md` was rewritten on 2026-08-28 and is current again.** Tasks A–D
-are all done and are kept there only for reference; the queue is now task 1
-(three Bases/move-list bugs Adrian reported on 2026-08-28), task 2 (menu
-navigation replacing the tab bar), task 3 (limits, counters, backup and
-restore) and task 4 (the Read tab). **Ignore the A–D table below** — it is left
-in place as a record of what the work order used to say.
-
-One conversation each:
-
-| | Task | Work order items |
-|---|---|---|
-| **A** | Artwork integration | #2 — *blocked on 2 questions* |
-| **B** | Learn reorganisation + tab reorder | #8 + #12 — must ship together |
-| **C** | Swipe nav + Opening Explorer variations | #10 + #11 |
-| **D** | Button work | #3, #6, #7 |
-
-Lower priority, not in the work order:
-1. ~~Export Firestore security rules to `firestore.rules`~~ — **was already
-   done and this note was stale.** `firestore.rules` has been committed and
-   maintained since `aaa51b0`. Verify a claim like this with `git ls-files`
-   before acting on it.
-2. ~~Test the Firestore WRITE rules.~~ **DONE 2026-08-14.** 30 rules tests now
-   run against the local Firestore emulator — `npm run test:rules`, no network,
-   no production data touched. They cover both existing collections: who may
-   read/write `/users`, and for the world-readable `/leaderboard`, the field
-   allowlist (real name, email and date of birth are all rejected), the
-   private-profile guarantee, forged and out-of-range scores, and oversized
-   text. Tests live in `tests/rules/`. `package.json` is dev tooling only —
-   **the app still has no build step and loads nothing from `node_modules`.**
-   Needs Java 11+; `npm run test:rules` finds the JDK itself.
-   - **The deployed console rules were diffed against `firestore.rules` on
-     2026-08-14: identical, character for character.** No drift. The file is
-     the truth, the tests test what is actually running, and
-     `npm run rules:deploy` is currently a no-op. Re-diff after any console
-     edit — and from now on edit the file and deploy, never the console.
-   - The suspected discrepancy turned out to be a **stale comment, not a rules
-     problem**: `js/firebase.js` claimed leaderboard deletes were
-     permission-denied, which stopped being true when the delete rule landed in
-     `fa39468`. Comment corrected; the tolerant error handling around it was
-     left alone on purpose.
-3. ~~Restrict the Firebase web API key by HTTP referrer in Google Cloud
-   Console.~~ **DONE 2026-08-20 by Adrian — see the top entry. Do not re-open
-   it and do not ask him to re-check it.**
-4. ~~Puzzle difficulty does not scale with ELO~~ — **NOT A BUG ANY MORE. Fixed
-   on 31 Jul in `7bfc92e`; verified empirically 7 Aug, no code changed.** The
-   old cause was that puzzle bands were fetched once at startup, so a rating
-   that climbed during a session kept drawing from the band it started in.
-   `nextPuzzle()` now calls `ensureForRating(target)` every puzzle
-   (`js/app.js:3514`). Measured by seeding `puzzleElo` 2050 with the
-   calibration window spent, then reading the rating the status line prints:
-   Normal served avg **2065** (1999–2122), Harder (+500) served avg **2494**
-   (2457–2549). Theme filters cannot starve it either — the rarest motif
-   (`doubleBishopMate`) still has 17 puzzles within ±100 of 2050, so the
-   ±100→±1200 widening never fires. If this is ever reported again, suspect a
-   **stale service-worker cache** first: the number in parentheses under the
-   board is the puzzle's own rating, so it is checkable on the device in two
-   seconds. Do not "fix" the picker, the K-factor or `DIFFICULTY_LEVELS` —
-   fast calibration (K=192 for the first 10 attempts, `js/app.js:3409`) is
-   already there too.
-5. **Dead write: `userLevel`.** Kael's onboarding asks the player's strength
-   and shows real ELO ranges on the cards (Expert is labelled "ELO 1901-2300"),
-   then saves the answer as `userLevel` (`js/app.js:498`) — and nothing in
-   `js/` ever reads it. So a strong new player tells the app they are 2000 and
-   still starts at `puzzleElo` 1200. The fix is to seed `puzzleElo` from the
-   chosen tier at first run only. Adrian was told and chose to leave it for
-   now; it does nothing for him (he is past onboarding and already rated
-   correctly), it only helps new strong users. **Must stay first-run only —
-   never rewrite an existing user's stored `puzzleElo`.**
-6. History dates older than yesterday show the month in the *device's*
-   language, not the app's — `formatWhen()` in `js/history.js` calls
-   `toLocaleDateString(undefined, …)`. In Spanish on an English phone you get
-   "Aug 5 13:16". Passing `getLang()` instead of `undefined` fixes it. Cosmetic
-   and pre-existing to Task 2; not fixed because it was outside Task 4.
-7. New "Read" tab — PDF reader. **Planned 2026-08-28; the agreed design and the
-   staging are in `HANDOFFS.md` under task 3.** `READ-TAB-PROMPT.md` is the
-   original brief and is superseded by that. It comes AFTER the menu and the
-   limits page, deliberately: the menu removes the 8-tab crowding problem, and
-   the limits page is where the book count and the storage quota get listed.
-8. **Repo is 137 MB, and 138 MB of the working tree is
-   `avatars/CTC new arts/`** — the full-size source PNGs, several over 3 MB
-   (`frame-obsidian.png` 3.6 MB, `flamegold.png` 3.2 MB). Nothing loads them at
-   runtime, but GitHub Pages serves this repo, so every one is publicly
-   downloadable at the site root, and git history is permanent. This is the
-   opposite of the `.gitignore` policy that keeps `icons/Streak Flames/` out.
-   Deciding what to do needs Adrian: leaving it is harmless day to day, and the
-   only real fix (history rewrite, or moving the sources out of the repo) is
-   disruptive. **Ask before touching this — do not rewrite history unprompted.**
+Done in the 2026-12-08 clean-up (v324): the six dead i18n strings removed
+(`no_bases_yet`, `rush_open`, `rush_result_title`, `rush_wrong_end`,
+`game_review_move`, `game_review_accuracy`); History dates use the app's
+language (`formatWhen` in `js/history.js`); the endgame study title wraps to two
+lines (it cut 173 of 265 names at 375px; now only the 4–7 longest end in "…");
+the radar's long theme names ("Removing the defender", "Discovered attack") were
+cut at the screen edge and now go on two lines (`drawRadar`, labels over 11
+letters split at the middle space); the Leaderboard's 405px overflow was already gone.
+The English review record stays in `docs/STYLE-EN.md` and
+`docs/EN-REVIEW-PLAN.md`.
 
 ## Token rules — paste these into every new chess session
 
