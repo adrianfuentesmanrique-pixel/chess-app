@@ -286,7 +286,7 @@ export const Torneos = {
       + `<div class="tr-nav"><button type="button" data-go="first" aria-label="${esc(t('tr_first'))}">⏮</button><button type="button" data-go="prev" aria-label="${esc(t('tr_prev'))}">◀</button>`
       + `<button type="button" data-go="next" aria-label="${esc(t('tr_next'))}">▶</button><button type="button" data-go="last" aria-label="${esc(t('tr_last'))}">⏭</button>`
       + `<button type="button" data-go="engine" id="tr-eng-btn" aria-label="${esc(t('tr_engine'))}" aria-pressed="false">🖥</button>`
-      + `<button type="button" data-go="flip" id="tr-flip-btn" aria-label="${esc(t('flip_board'))}">⇅</button>`
+      + `<button type="button" data-go="flip" id="tr-flip-btn" aria-label="${esc(t('flip_board'))}">🔄</button>`
       + `${g.live ? `<button type="button" data-go="live" id="tr-live-btn" class="tr-live-btn">● ${esc(t('tr_live_btn'))}</button>` : ''}</div>`
       + `<div class="tr-eng hidden" id="tr-eng"></div>`
       + `<div class="tr-var hidden" id="tr-var"><span></span><button type="button" id="tr-var-back">⟲ ${esc(t('tr_var_back'))}</button></div>`
