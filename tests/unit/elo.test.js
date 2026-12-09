@@ -5,16 +5,16 @@
 // Run: npm run test:tree
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { eloAfter, eloExpected, eloK, ELO_FLOOR, ELO_FAST_CEILING } from '../../js/elo.js';
+import { eloAfter, eloExpected, eloK, ELO_FLOOR, ELO_FAST_CEILING, startElo } from '../../js/elo.js';
 
 // Puzzles.recordResult() as it stood at commit 5f7ec9b, word for word, plus the
-// 2200 ceiling on the fast start added 2026-10-22.
+// fast-start ceiling: 2200 from 2026-10-22, 2400 from 2026-12-09.
 function puzzlesInline(elo, rating, win, attemptCount) {
   const K = attemptCount < 10 ? 192 : 24;
   const expected = 1 / (1 + Math.pow(10, (rating - elo) / 400));
   const score = win ? 1 : 0;
   const next = Math.max(600, elo + K * (score - expected));
-  return attemptCount < 10 ? Math.min(next, Math.max(elo, 2200)) : next;
+  return attemptCount < 10 ? Math.min(next, Math.max(elo, 2400)) : next;
 }
 
 test('Puzzles is paid exactly what the inline arithmetic paid', () => {
@@ -45,7 +45,7 @@ test('an even puzzle is a coin toss: +12 or -12 once settled', () => {
 
 // On "Harder" the picker serves puzzles 500 above the player, the fastest climb
 // a new player can make: without the ceiling ten wins from 1200 reached ~3000.
-test('ten straight wins on Harder stop at 2200, then K 24 takes over', () => {
+test('ten straight wins on Harder stop at 2400, then K 24 takes over', () => {
   let elo = 1200;
   for (let n = 0; n < 10; n++) {
     elo = eloAfter({ elo, rating: elo + 500, win: true, attemptCount: n });
@@ -55,8 +55,8 @@ test('ten straight wins on Harder stop at 2200, then K 24 takes over', () => {
   assert.equal(eloAfter({ elo, rating: elo, win: true, attemptCount: 10 }), ELO_FAST_CEILING + 12);
 });
 
-test('even a 3000 puzzle cannot lift a new player past 2200', () => {
-  assert.equal(eloAfter({ elo: 2150, rating: 3000, win: true, attemptCount: 3 }), ELO_FAST_CEILING);
+test('even a 3000 puzzle cannot lift a new player past 2400', () => {
+  assert.equal(eloAfter({ elo: 2350, rating: 3000, win: true, attemptCount: 3 }), ELO_FAST_CEILING);
 });
 
 test('the ceiling never pulls down a rating already above it, and losses still count', () => {
@@ -73,4 +73,23 @@ test('factor scales the move and nothing else', () => {
   assert.equal(eloAfter({ ...base, win: true, factor: 1.25 }), 1515);
   assert.equal(eloAfter({ ...base, win: true, factor: 0.5 }), 1506);
   assert.equal(eloAfter({ ...base, win: true, factor: 1 }), eloAfter({ ...base, win: true }));
+});
+
+test('the welcome level sets the start: 1200 / 1350 / 1500 / 1600', () => {
+  assert.deepEqual(['beginner', 'intermediate', 'expert', 'master'].map(l => startElo(l, 1200, 0)), [1200, 1350, 1500, 1600]);
+});
+
+test('part-way through the first 10 the head start is added; after them nothing changes', () => {
+  assert.equal(startElo('master', 1500, 4), 1900);
+  assert.equal(startElo('master', 2350, 9), 2400);
+  assert.equal(startElo('master', 1500, 10), null);
+  assert.equal(startElo('unknown', 1200, 0), null);
+});
+
+test('faster, not further: ten straight wins never pass 2400 from any start', () => {
+  for (const start of [1200, 1350, 1500, 1600]) {
+    let elo = start;
+    for (let n = 0; n < 10; n++) elo = eloAfter({ elo, rating: elo, win: true, attemptCount: n });
+    assert.ok(elo <= ELO_FAST_CEILING, `${start}: ${elo}`);
+  }
 });

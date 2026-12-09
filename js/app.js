@@ -60,7 +60,7 @@ import { StagesUI } from './stages-ui.js';
 // A course's text in the app's language (the stage data carries {es, en}).
 export const StagesL = o => (o && (o[getLang()] || o.es)) || '';
 import { OpeningLib } from './opening-lib-ui.js';
-import { eloAfter } from './elo.js';
+import { eloAfter, startElo } from './elo.js';
 import { freshState } from './endgame-fresh.js';
 import { Masterclass } from './masterclass.js';
 import { Students } from './students.js';
@@ -647,6 +647,7 @@ const Onboarding = {
           done.onclick = async () => {
             await db.kvSet('onboardingDone', true);
             await db.kvSet('userLevel', chosen);
+            await applyStartLevel().catch(e => console.error('[start level]', e));
             close(null);
           };
           box.appendChild(done);
@@ -656,6 +657,22 @@ const Onboarding = {
     });
   },
 };
+
+// The level picked on the welcome screen sets where the puzzle rating starts
+// (js/elo.js startElo). Once per account (startEloDone is synced, so a second
+// phone does not add it again), and only while the first 10 rated puzzles are
+// not over: a settled rating is never touched (Adrian, 2026-12-09).
+async function applyStartLevel() {
+  if (await db.kvGet('startEloDone', false)) return;
+  const level = await db.kvGet('userLevel', null);
+  if (!level) return;
+  await db.kvSet('startEloDone', true);
+  const next = startElo(level, await db.kvGet('puzzleElo', 1200), await db.kvGet('puzzleAttemptCount', 0));
+  if (next == null) return;
+  await db.kvSet('puzzleElo', next);
+  if (Puzzles.loaded) { Puzzles.elo = next; Puzzles.updateEloBadge(); }
+  if (activeScreen === 'home') Home.refresh();
+}
 
 // ═════════════════════ KAEL QUOTES ═════════════════════
 // A small, non-blocking corner widget — never a modal — so it never
@@ -7109,6 +7126,7 @@ export async function main() {
     $('splash').classList.add('hide');
     window.__bootDone?.();   // the boot guard in index.html stands down
     const onboarded = await Onboarding.maybeShow();
+    await applyStartLevel().catch(e => console.error('[start level]', e));
     // The beta testers' thank-you card, once (js/avatars.js), after Home has settled.
     setTimeout(() => Avatars.thankTester().catch(e => console.error('[tester]', e)), 1500);
     // The icon cards owed to players who held streak or mission icons before

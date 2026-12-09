@@ -9811,10 +9811,12 @@ used to fill this section were out of date; what they listed is done or below.
 2. **Splitting `js/app.js`** — six parts moved on 2026-12-08 (485 → 336 KB),
    see "Structural debt" below. Left: Analysis, Puzzles, Base, Home (optional).
 3. **Dead write `userLevel`** (Adrian's call, he chose to leave it in August).
-   Onboarding asks the player's strength and saves `userLevel`
-   (`js/app.js`, grep `kvSet('userLevel'`), but nothing reads it, so a strong
-   new player still starts at puzzle ELO 1200. Fix = seed `puzzleElo` from the
-   chosen tier at FIRST RUN ONLY; never rewrite an existing user's rating.
+3. **Starting rating by level — DONE (v335, 2026-12-09).** Welcome level sets
+   the puzzle start: 1200 / 1350 / 1500 / 1600 (js/elo.js START_ELO,
+   startElo; js/app.js applyStartLevel). The fast-start ceiling is 2400 for
+   everyone ("faster, not further"). Given once per account (synced
+   `startEloDone`), and to existing players only while their first 10 rated
+   puzzles are not over (the head start is added to what they have).
 4. **Repo size — DONE the safe way (v334, 2026-12-09, Adrian's OK).** The 81
    source drawings moved OUT of the site to `C:\Users\Adrian\CTC-art-sources`
    (byte-checked copy); tools/build_avatars.py and build_badges.py read them

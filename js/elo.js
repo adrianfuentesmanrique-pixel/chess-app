@@ -8,16 +8,31 @@
 //  - The first 10 rated attempts calibrate fast (K 192), so a strong player
 //    starting low is not ground slowly through puzzles far below their level;
 //    after that K is 24.
-//  - The fast start cannot carry anyone past 2200 (Adrian, 2026-10-22: ten
-//    lucky wins took new players far too high). Above that the rating is only
-//    earned at the normal K, against puzzles that get harder as it climbs.
+//  - The fast start cannot carry anyone past 2400 (2200 from 2026-10-22, when
+//    ten lucky wins took new players far too high; 2400 from 2026-12-09, with
+//    the start by level below). Above that the rating is only earned at the
+//    normal K, against puzzles that get harder as it climbs.
+//  - The start depends on the level picked on the welcome screen (Adrian,
+//    2026-12-09): a strong player starts higher, so climbs FASTER, but the
+//    same ceiling holds for everyone, so not FURTHER.
 //  - The rating never goes under 600.
 
 export const ELO_FLOOR = 600;
 export const ELO_K = 24;
 export const ELO_FAST_K = 192;
 export const ELO_FAST_ATTEMPTS = 10;
-export const ELO_FAST_CEILING = 2200;
+export const ELO_FAST_CEILING = 2400;
+export const ELO_START = 1200;
+export const START_ELO = { beginner: 1200, intermediate: 1350, expert: 1500, master: 1600 };
+
+// The rating once the welcome screen's level is applied, or null when it does
+// not apply: an unknown level, or the first 10 rated attempts already over.
+// A player part-way through them keeps what they won or lost: the level's
+// head start is added on top.
+export function startElo(level, elo, attemptCount) {
+  if (!(level in START_ELO) || attemptCount >= ELO_FAST_ATTEMPTS) return null;
+  return Math.max(ELO_FLOOR, Math.min(ELO_FAST_CEILING, elo + START_ELO[level] - ELO_START));
+}
 
 // `attemptCount` is how many rated attempts came BEFORE this one.
 export const eloK = attemptCount => (attemptCount < ELO_FAST_ATTEMPTS ? ELO_FAST_K : ELO_K);
