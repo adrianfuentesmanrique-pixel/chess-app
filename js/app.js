@@ -692,6 +692,15 @@ const Onboarding = {
   },
 };
 
+// A carousel picture. Drawn ones have a Marfil light version (<id>-light.webp,
+// v338); js/appearance.js swaps every [data-light] picture when the theme
+// changes. A season banner (f.img) is the reward itself and has one look.
+function newsImg(f) {
+  if (f.img) return `<img src="${f.img}" alt="" decoding="async">`;
+  const dark = `icons/news/${f.id}.webp`, light = `icons/news/${f.id}-light.webp`;
+  return `<img src="${document.body.classList.contains('mode-light') ? light : dark}" data-dark="${dark}" data-light="${light}" alt="" decoding="async">`;
+}
+
 // The level picked on the welcome screen sets where the puzzle rating starts
 // (js/elo.js startElo). Once per account (startEloDone is synced, so a second
 // phone does not add it again), and only while the first 10 rated puzzles are
@@ -1702,7 +1711,7 @@ export const Home = {
       this.newsAt = Math.min(this.newsAt, list.length - 1);
       $('home-new-track').innerHTML = list.map((f, i) =>
         `<button class="news-card" type="button" data-i="${i}" role="group" aria-label="${i + 1} / ${list.length}: ${esc(t(`news_${f.id}_title`))}">` +
-        `<span class="news-img"><img src="${f.img || `icons/news/${f.id}.webp`}" alt="" decoding="async">` +
+        `<span class="news-img">${newsImg(f)}` +
         (f.sample ? `<span class="news-sample">${esc(t('news_sample'))}</span>` : '') + `</span>` +
         `<span class="news-body"><span class="news-tag hue-${f.hue}">${esc(t(f.tag))}</span>` +
         `<span class="news-cta hue-${f.hue}">${esc(t(`news_${f.id}_btn`))} →</span>` +
@@ -6646,7 +6655,7 @@ export function openSettings() {
     box.append(head,
       card('🎨', '#efe9ff', t('appearance'), row(t('set_theme'), seg0), row(t('language'), seg)),
       card('♟', '#fff4dc', t('set_board'), row(t('board_theme'), seg3), row(t('piece_style'), seg4), row(t('var_color'), segVar)),
-      card('🧩', '#e6f0ff', t('set_game'),
+      card('🧩', '#f3e6cc', t('set_game'),
         row(t('sound_setting'), sw(Sound.enabled, v => Sound.setEnabled(v))),
         row(t('skip_setting'), sw(skipOn, v => db.kvSet('puzzleSkipConfirm', v))),
         row(t('engine_lines'), seg2),

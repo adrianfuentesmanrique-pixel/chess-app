@@ -3,7 +3,9 @@
      from the app's own pieces, icons and colours, so they are sharp and need no
      translation (no words, only numbers). Render: node tools/news-art/render.mjs
      — each scene is <div class="scene" id="<news id>">, 600x300 CSS px, shot at
-     2x into a 1200x600 webp. -->
+     2x into a 1200x600 webp. art.html?light#<id> draws the Marfil light
+     version (v338, Adrian 2026-12-09: light mode keeps nothing of the dark
+     mode's blues): icons/news/<id>-light.webp. -->
 <html><head><meta charset="utf-8">
 <style>
   * { box-sizing: border-box; margin: 0; }
@@ -34,6 +36,12 @@
   .row { position: absolute; display: flex; gap: 8px; }
   .glow { position: absolute; border-radius: 50%; filter: blur(30px); }
   .gold { color: #f4c15d; }
+  /* Marfil light: ivory and champagne instead of navy; softer shadows. */
+  body.light .scene { background: radial-gradient(120% 140% at 85% 0%, rgba(233, 173, 60, .30), transparent 55%),
+                                  linear-gradient(135deg, #fffaf0 0%, #f4ead6 55%, #e6d6b6 100%); }
+  body.light .scene::before { background: conic-gradient(#2a2118 25%, transparent 0 50%, #2a2118 0 75%, transparent 0) 0 0 / 40px 40px; opacity: .05; }
+  body.light .card { box-shadow: 0 12px 28px rgba(80, 60, 20, .22); border: 1px solid rgba(120, 90, 30, .14); }
+  body.light .board { box-shadow: 0 12px 28px rgba(80, 60, 20, .30); }
 </style></head><body>
 
 <!-- Survival: a board mid-puzzle and the run of rated chips, green then red. -->
@@ -246,6 +254,23 @@
     <span style="width:46px; height:46px; border-radius:12px; background:${c}; display:grid; place-items:center; font-size:26px">${e}</span>
     <span style="flex:1; height:12px; border-radius:6px; background:#e8ebf2"><span style="display:block; height:100%; width:${[80, 45, 60][i]}%; border-radius:6px; background:${c}"></span></span>
     <b style="font-size:20px; color:#102a43">${['8/10', '4/10', '6/10'][i]}</b></div>`).join('');
+  // Marfil light: every navy or blue written in the drawings becomes warm ink
+  // or gold (same mapping as css/style.css v338); shadows get lighter.
+  if (location.search.includes('light')) {
+    document.body.classList.add('light');
+    const hls = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+      if (!d) return [0, l, 0]; const s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+      const h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) / 6 : mx === g ? ((b - r) / d + 2) / 6 : ((r - g) / d + 4) / 6; return [h, l, s]; };
+    const map = (r, g, b) => { const [h, l, s] = hls(r, g, b);
+      if (!(h > .52 && h < .70 && s > .2) || l > .9) return null;
+      return l > .42 ? (l > .72 ? [217, 164, 65] : [176, 122, 18]) : l < .13 ? [23, 18, 12] : l < .2 ? [42, 33, 24] : l < .3 ? [61, 48, 34] : [74, 58, 40]; };
+    const fix = str => str.replace(/#([0-9a-f]{6})\b/gi, (m, h) => { const c = map(...[0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16))); return c ? '#' + c.map(v => v.toString(16).padStart(2, '0')).join('') : m; })
+      .replace(/rgba\(0, ?0, ?0, ?\.(3|35|4|45|5)\)/g, 'rgba(80,60,20,.25)');
+    for (const el of document.querySelectorAll('.scene *')) {
+      const st = el.getAttribute('style'); if (st) el.setAttribute('style', fix(st));
+      for (const a of ['fill', 'stroke', 'stop-color']) { const v = el.getAttribute(a); if (v) el.setAttribute(a, fix(v)); }
+    }
+  }
   for (const sc of document.querySelectorAll('.scene')) {
     const w = document.createElement('div'); w.className = 'inner';
     while (sc.firstChild) w.appendChild(sc.firstChild);

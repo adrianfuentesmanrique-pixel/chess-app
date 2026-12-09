@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e131a" media="(prefers-color-scheme: dark)">
 <title>Chess Training Center</title>
 <script>
@@ -200,7 +200,7 @@
     } catch (e) {}
     // Same colours as --bg / the splash title / the gold accent in css/style.css,
     // written out here because the stylesheet may be the file that did not load.
-    var bg = dark ? '#0e131a' : '#f6f7fb', fg = dark ? '#f5f7fa' : '#102a43';
+    var bg = dark ? '#0e131a' : '#f4efe4', fg = dark ? '#f5f7fa' : '#1f1a14';
     panel = document.createElement('div');
     panel.id = 'boot-fail';
     panel.setAttribute('role', 'alert');
@@ -229,7 +229,7 @@
     btn.textContent = isEs ? 'Recargar' : 'Reload';
     btn.setAttribute('style',
       'min-height:48px;padding:12px 32px;border-radius:12px;border:none;font:inherit;font-size:16px;' +
-      'font-weight:700;cursor:pointer;background:' + (dark ? '#f4c15d' : '#102a43') + ';color:' + (dark ? '#0e131a' : '#fff') + ';');
+      'font-weight:700;cursor:pointer;background:' + (dark ? '#f4c15d' : '#2a2118') + ';color:' + (dark ? '#0e131a' : '#fffdf8') + ';');
     btn.onclick = function () {
       btn.disabled = true;
       btn.style.opacity = '.6';
@@ -574,7 +574,7 @@
       <!-- v276 (design audit "A"): the two ways to make a base as big tiles. -->
       <div class="bases-acts tab-lead">
         <button id="base-new" class="bases-act" type="button"><i style="--tint:#fff4dc">＋</i><b data-i18n="new_base"></b><span data-i18n="bases_new_sub"></span></button>
-        <button id="base-import-new" class="bases-act" type="button"><i style="--tint:#e6f0ff">⬇</i><b data-i18n="import_pgn"></b><span data-i18n="bases_import_sub"></span></button>
+        <button id="base-import-new" class="bases-act" type="button"><i style="--tint:#f3e6cc">⬇</i><b data-i18n="import_pgn"></b><span data-i18n="bases_import_sub"></span></button>
       </div>
       <input type="file" id="pgn-file-new" accept=".pgn,.txt,application/x-chess-pgn,text/plain" hidden>
       <!-- v271: Masterclass moved to the Clase tab (Adrian chose design A);

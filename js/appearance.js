@@ -65,9 +65,11 @@ export const ColorMode = {
     // once JS is running it is the authority, not the media query. These must
     // stay equal to --bg in css/style.css — Android paints the status bar with
     // this, and Bubblewrap bakes the manifest's colours into the TWA splash.
-    const eff_bg = eff === 'light' ? '#f6f7fb' : '#0e131a';
+    const eff_bg = eff === 'light' ? '#f4efe4' : '#0e131a';
     document.querySelectorAll('meta[name="theme-color"]')
       .forEach(m => m.setAttribute('content', eff_bg));
+    // Pictures with a light and a dark version (the Home carousel) follow.
+    document.querySelectorAll('img[data-light]').forEach(i => { const src = eff === 'light' ? i.dataset.light : i.dataset.dark; if (i.getAttribute('src') !== src) i.src = src; });
     if (activeScreen === 'profile') Profile.refresh();
   },
 };

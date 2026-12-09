@@ -9853,6 +9853,20 @@ Working on C:\Users\Adrian\chess-app. Read HANDOVER.md first.
   decide (see CLAUDE.md, "Finish by pushing").
 ```
 
+## Light mode is "Marfil" (v338, Adrian 2026-12-09)
+Light mode shares NOTHING blue with dark mode except the gold. css/style.css:
+every navy/blue is a named colour (`--nv-<hex>`, `--nvr-<r-g-b>` for rgba);
+`:root, body.mode-dark` holds today's exact values (dark is pixel-identical,
+checked), `body.mode-light` the Marfil ones: ivory #f4efe4 / #fffdf8, ink
+#1f1a14, espresso #2a2118 where navy cards were, bronze #b07a12 where blues
+were. NEW CSS: never write a navy/blue literal, use the `--nv-` names or the
+theme variables. Carousel: each drawn picture has `icons/news/<id>-light.webp`
+(tools/news-art/art.html?light#<id>; challenges-light is composed from the
+banners and icons); `newsImg()` in js/app.js picks it and js/appearance.js
+swaps `img[data-light]` on a theme change. Kept as they are: Kael (his
+clothes), reward art (banners, icons, badges), the player-picked blue
+variation colour and board themes.
+
 ## Structural debt — splitting js/app.js (IN PROGRESS)
 
 **2026-12-08 (v325–v331), redone on `main`:** six objects moved VERBATIM out of

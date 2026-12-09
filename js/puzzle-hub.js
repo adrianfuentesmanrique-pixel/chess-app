@@ -16,8 +16,8 @@ import { dueItems, nextDue, dayStr } from './review-schedule.js';
 
 // [mode, icon, tint] in the order of the old buttons.
 const MODES = [
-  ['puzzles', '🧩', '#e6f0ff'], ['blind', '🙈', '#efe9ff'], ['rush', '⚡', '#fff1e6'],
-  ['survival', '🛡️', '#e6f0ff'], ['pulso', '⚔️', '#fff4dc'], ['calc', '✉️', '#e8f7f0'],
+  ['puzzles', '🧩', '#f3e6cc'], ['blind', '🙈', '#efe9ff'], ['rush', '⚡', '#fff1e6'],
+  ['survival', '🛡️', '#f3e6cc'], ['pulso', '⚔️', '#fff4dc'], ['calc', '✉️', '#e8f7f0'],
 ];
 const PIECE = { puzzles: '♞', blind: '♛', rush: '♜', survival: '♝', pulso: '♚', calc: '♟' };
 

@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v337';
+const CACHE = 'chess-training-center-v338';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -168,6 +168,8 @@ const ASSETS = [
   'js/account-notice.js',
   'icons/news/guess.webp', 'icons/news/plan.webp', 'icons/news/tree.webp', 'icons/news/report.webp',
   'icons/news/explain.webp', 'icons/news/spaced.webp', 'icons/news/silence.webp', 'icons/news/myproblems.webp', 'icons/news/challenges.webp', 'icons/news/torneos.webp',
+  // Marfil light versions (v338), shown in light mode.
+  'icons/news/guess-light.webp', 'icons/news/plan-light.webp', 'icons/news/tree-light.webp', 'icons/news/report-light.webp', 'icons/news/explain-light.webp', 'icons/news/spaced-light.webp', 'icons/news/silence-light.webp', 'icons/news/myproblems-light.webp', 'icons/news/challenges-light.webp', 'icons/news/torneos-light.webp',
   'js/activity-rules.js',
   'js/friends.js',
   'js/masterclass.js',
