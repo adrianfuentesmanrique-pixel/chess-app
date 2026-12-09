@@ -1,16 +1,22 @@
 // Torneos (v303, Adrian 2026-12-05): the world's top events, live. The list,
 // one event (games / standings / info), one game (board, clocks, evaluation,
 // step through it, open it in Analysis). Menu: Comunidad, under Clase.
+// v337 (Adrian, 2026-12-09, design B): the game is a real board with the
+// Analysis move list. Your own moves become YOUR variations (node.official
+// false, drawn apart); the players' moves stay the main line, and new live
+// moves always join it. 🖥 runs the engine; DIRECTO goes back to the live move.
 //
 // Everything comes from OUR Worker (tools/torneos/worker.js), never from
 // Lichess directly: TORNEOS_API. A live round is asked again every 20 s while
 // it is on screen. Rules in js/torneos-rules.js.
 // Imports from js/app.js (cycle): used inside functions only.
 import { t, getLang } from './i18n.js';
-import { $, esc, showScreen, activeScreen, Analysis, toast, chooseBase } from './app.js';
+import { $, esc, showScreen, activeScreen, Analysis, toast, chooseBase, engine } from './app.js';
 import * as db from './db.js';
-import { miniBoardHtml } from './board.js';
-import { parsePgn } from './tree.js';
+import { miniBoardHtml, Board } from './board.js';
+import { parsePgn, GameTree } from './tree.js';
+import { renderMoveList } from './movelist.js';
+import { pvWithNumbers } from './engine.js';
 import { splitPgn, parseGame, clocksAt, evalAt, evalPct, resultMarks, halfScore, pickRound, roundShort, isMatch, surname, liveOne } from './torneos-rules.js';
 
 export const TORNEOS_API = 'https://torneos.chesstrainingcenter.app';
@@ -113,7 +119,8 @@ export const Torneos = {
     if (box && ps.length === 2) box.innerHTML = `<span>${esc(surname(ps[0].name))}<small>${esc(ps[0].rating ?? '')}</small></span><em>${halfScore(ps[0].score)} – ${halfScore(ps[1].score)}</em><span>${esc(surname(ps[1].name))}<small>${esc(ps[1].rating ?? '')}</small></span>`;
   },
 
-  onEnter() { this.view === 'list' ? this.list() : this.view === 'event' ? this.paintEvent() : this.paintGame(); this.tick(); },
+  // Leaving the screen stops the app's engine (showScreen): start it again here.
+  onEnter() { this.engineRunning = false; this.view === 'list' ? this.list() : this.view === 'event' ? this.paintEvent() : this.paintGame(); this.tick(); },
 
   body() { return $('tr-body'); },
   state(msg, retry = true) {
@@ -239,50 +246,163 @@ export const Torneos = {
 
   // ── One game ──
   openGame(i) {
-    this.view = 'game'; this.gameIdx = i; this.game = this.games[i]; this.ply = this.game.plies.length - 1; this.follow = true;
+    this.view = 'game'; this.gameIdx = i; this.game = this.games[i];
+    this.tree = new GameTree();
+    this.tree.headers = { ...this.game.h };
+    this.merge(this.game);
+    this.tree.current = this.liveNode(); this.follow = true;
     document.querySelector('main').scrollTop = 0;
     this.paintGame();
   },
+  // The players' moves into the tree: each one marked official and put first
+  // among its brothers, so a move of mine at the live end turns into a
+  // variation the moment the real one arrives.
+  merge(g) {
+    let n = this.tree.root;
+    for (const p of g.plies) {
+      let c = n.children.find(x => x.san === p.san);
+      if (!c) { const keep = this.tree.current; this.tree.current = n; c = this.tree.play(p.san); this.tree.current = keep; if (!c) break; }
+      c.official = true;
+      const sib = n.children;
+      if (sib[0] !== c) { sib.splice(sib.indexOf(c), 1); sib.unshift(c); }
+      n = c;
+    }
+    this.game = g;
+  },
+  // The last move the players made.
+  liveNode() { let n = this.tree.root; while (n.children[0]?.official) n = n.children[0]; return n; },
+  // The players' move a node hangs from (itself when it is one).
+  officialOf(node) { let n = node; while (n.parent && !n.official) n = n.parent; return n; },
+  plyOf(node) { let k = -1, n = this.officialOf(node); while (n.parent) { k++; n = n.parent; } return k; },
+
   paintGame() {
     const g = this.game; if (this.view !== 'game' || !g) return;
-    const n = g.plies.length, p = this.ply, cur = g.plies[p];
-    const fen = (cur?.fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR').split(' ')[0];
-    const c = clocksAt(g, p), ev = evalAt(g, p), toMove = p % 2 === 0 ? 'b' : 'w';
-    const moves = g.plies.map((m, k) => `${k % 2 === 0 ? `<b>${k / 2 + 1}.</b>` : ''}<span data-k="${k}" class="${k === p ? 'on' : ''}">${esc(m.san)}</span>`).join(' ');
     const [ra, rb] = resultMarks(g.result);
     this.body().innerHTML = `${this.back()}<div class="tr-ev tr-ev-head small"><span class="k">${esc(this.tour?.name || '')} · ${esc(rname(this.round?.name))}</span>`
       + `<b>${esc(surname(g.white))} – ${esc(surname(g.black))}${g.live ? '' : ` · ${ra}–${rb}`}</b>${g.live ? `<span class="tr-live">${esc(t('tr_playing'))}</span>` : ''}</div>`
-      + `<div class="tr-pl"><span>${pl(g.blackTitle, g.black, g.blackElo)}</span><span class="tr-clk${g.live && toMove === 'b' && p === n - 1 ? ' on' : ''}">${esc(c.b || '–')}</span></div>`
-      + `<div class="tr-bd"><div class="tr-ev-bar" title="${ev == null ? '' : (ev > 0 ? '+' : '') + ev}"><i style="height:${evalPct(ev)}%"></i></div><div class="mini-board">${miniBoardHtml(fen, { last: cur ? { from: cur.from, to: cur.to } : null })}</div></div>`
-      + `<div class="tr-pl"><span>${pl(g.whiteTitle, g.white, g.whiteElo)}</span><span class="tr-clk${g.live && toMove === 'w' && p === n - 1 ? ' on' : ''}">${esc(c.w || '–')}</span></div>`
+      + `<div class="tr-pl"><span>${pl(g.blackTitle, g.black, g.blackElo)}</span><span class="tr-clk" id="tr-clk-b">–</span></div>`
+      + `<div class="tr-bd"><div class="tr-ev-bar" id="tr-evbar"><i></i></div><div id="tr-board-slot"></div></div>`
+      + `<div class="tr-pl"><span>${pl(g.whiteTitle, g.white, g.whiteElo)}</span><span class="tr-clk" id="tr-clk-w">–</span></div>`
       + `<div class="tr-nav"><button type="button" data-go="first" aria-label="${esc(t('tr_first'))}">⏮</button><button type="button" data-go="prev" aria-label="${esc(t('tr_prev'))}">◀</button>`
-      + `<button type="button" data-go="next" aria-label="${esc(t('tr_next'))}">▶</button><button type="button" data-go="last" aria-label="${esc(t('tr_last'))}">⏭</button></div>`
-      + `<div class="tr-mv">${moves || esc(t('tr_not_started'))}</div>`
-      + `<div class="tr-acts"><button type="button" class="btn big tr-analyze" id="tr-analyze">🔍 ${esc(t('tr_analyze'))}</button>`
-      + `${n ? `<button type="button" class="btn big tr-save" id="tr-save">📚 ${esc(t('tr_save'))}</button>` : ''}</div>`
+      + `<button type="button" data-go="next" aria-label="${esc(t('tr_next'))}">▶</button><button type="button" data-go="last" aria-label="${esc(t('tr_last'))}">⏭</button>`
+      + `<button type="button" data-go="engine" id="tr-eng-btn" aria-label="${esc(t('tr_engine'))}" aria-pressed="false">🖥</button>`
+      + `${g.live ? `<button type="button" data-go="live" id="tr-live-btn" class="tr-live-btn">● ${esc(t('tr_live_btn'))}</button>` : ''}</div>`
+      + `<div class="tr-eng hidden" id="tr-eng"></div>`
+      + `<div class="tr-var hidden" id="tr-var"><span></span><button type="button" id="tr-var-back">⟲ ${esc(t('tr_var_back'))}</button></div>`
+      + `<div class="tr-mvs"><div class="tr-mvs-h"><span>${esc(t('tr_moves'))}</span><span class="tr-mvs-acts">`
+      + `<button type="button" class="tr-analyze" id="tr-analyze" aria-label="${esc(t('tr_open_ana_aria'))}">🔍 ${esc(t('tr_open_ana'))}</button>`
+      + `${g.plies.length ? `<button type="button" class="tr-save" id="tr-save">📚 ${esc(t('tr_save_short'))}</button>` : ''}</span></div>`
+      + `<div class="movelist tr-moves" id="tr-moves">${g.plies.length ? '' : esc(t('tr_not_started'))}</div></div>`
       + `<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
-    $('tr-back').onclick = () => { this.view = 'event'; this.paintEvent(); };
+    // One board for the whole visit, moved into each new page: a new Board per
+    // paint would pile up (board.js keeps every board it made).
+    if (!this.board) {
+      const el = document.createElement('div');
+      el.className = 'tr-board';
+      this.board = new Board(el, { onMove: mv => { if (this.tree.play(mv)) { this.follow = false; this.update(); } } });
+    }
+    $('tr-board-slot').replaceWith(this.board.el);
+    $('tr-back').onclick = () => { this.stopEngine(); this.view = 'event'; this.paintEvent(); };
     this.body().querySelector('.tr-nav').onclick = e => {
       const b = e.target.closest('[data-go]'); if (!b) return;
-      const k = b.dataset.go;
-      this.ply = k === 'first' ? -1 : k === 'prev' ? Math.max(-1, this.ply - 1) : k === 'next' ? Math.min(n - 1, this.ply + 1) : n - 1;
-      this.follow = this.ply === n - 1;
-      this.paintGame();
+      const k = b.dataset.go, tr = this.tree;
+      if (k === 'engine') return this.toggleEngine();
+      if (k === 'first') tr.toStart(); else if (k === 'prev') tr.prev(); else if (k === 'next') tr.next();
+      else if (k === 'last') tr.toEnd(); else if (k === 'live') tr.current = this.liveNode();
+      this.follow = tr.current === this.liveNode();
+      this.update();
     };
-    this.body().querySelector('.tr-mv').onclick = e => {
-      const s = e.target.closest('[data-k]'); if (!s) return;
-      this.ply = +s.dataset.k; this.follow = this.ply === n - 1; this.paintGame();
+    $('tr-moves').onclick = e => {
+      const s = e.target.closest('[data-node]'); if (!s) return;
+      const n = this.tree.findById(+s.dataset.node); if (!n) return;
+      this.tree.goto(n); this.follow = n === this.liveNode(); this.update();
     };
-    this.body().querySelector('.tr-mv .on')?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
-    $('tr-analyze').onclick = () => {
-      const tree = parsePgn(g.pgn.replace(/\{[^}]*\}/g, ''));
-      Analysis.loadTree(tree, { baseId: null, gameId: null, fromGameReview: true, showHead: true });
+    $('tr-var-back').onclick = () => {
+      this.tree.current = this.game.live ? this.liveNode() : this.officialOf(this.tree.current);
+      this.follow = this.tree.current === this.liveNode(); this.update();
     };
+    $('tr-analyze').onclick = () => this.toAnalysis();
     const sv = $('tr-save');
     if (sv) sv.onclick = async () => {
       const baseId = await chooseBase(true, this.tour?.name); if (!baseId) return;
       try { toast(savedMsg(await saveRecs(baseId, [gameRec(baseId, g.pgn)]))); } catch { toast(t('tr_save_fail')); }
     };
+    this.update();
+  },
+
+  // Everything that follows the current move, without rebuilding the page.
+  update() {
+    const g = this.game, tr = this.tree; if (this.view !== 'game' || !g || !tr || !$('tr-moves')) return;
+    const cur = tr.current, live = this.liveNode(), mine = !cur.official && cur !== tr.root;
+    this.board.setPosition(cur.fen, cur.san ? { from: cur.from, to: cur.to } : null);
+    this.board.setLiveShapes(null);
+    const p = this.plyOf(cur), c = clocksAt(g, p), toMove = cur.fen.split(' ')[1];
+    for (const side of ['w', 'b']) {
+      const el = $('tr-clk-' + side);
+      el.textContent = c[side] || '–';
+      el.classList.toggle('on', g.live && cur === live && toMove === side);
+    }
+    if (!this.engineOn) this.setBar(mine ? null : evalAt(g, p));
+    const box = $('tr-moves');
+    if (g.plies.length || tr.root.children.length) {
+      renderMoveList(box, tr, cur);
+      for (const s of box.querySelectorAll('[data-node]')) if (!tr.findById(+s.dataset.node)?.official) s.classList.add('mine');
+      const ce = box.querySelector('.mv.current');
+      if (ce) {
+        const cr = ce.getBoundingClientRect(), er = box.getBoundingClientRect();
+        if (cr.top < er.top) box.scrollTop -= er.top - cr.top; else if (cr.bottom > er.bottom) box.scrollTop += cr.bottom - er.bottom;
+      }
+    }
+    const v = $('tr-var');
+    v.classList.toggle('hidden', !mine);
+    v.querySelector('span').innerHTML = t(g.live ? 'tr_var_live' : 'tr_var_done');
+    $('tr-live-btn')?.classList.toggle('on', cur === live);
+    if (this.engineOn) this.runEngine();
+  },
+  setBar(ev) { const i = $('tr-evbar')?.querySelector('i'); if (i) i.style.height = evalPct(ev) + '%'; },
+
+  // ── The engine (🖥): the app's one Stockfish, one line, an arrow ──
+  toggleEngine() {
+    this.engineOn = !this.engineOn;
+    if (!this.engineOn) this.stopEngine(false);
+    this.update();
+  },
+  stopEngine(off = true) {
+    if (off) this.engineOn = false;
+    if (this.engineRunning) { engine.stop(); this.engineRunning = false; }
+    $('tr-eng')?.classList.add('hidden');
+    $('tr-eng-btn')?.classList.remove('on');
+    $('tr-eng-btn')?.setAttribute('aria-pressed', 'false');
+    this.board?.setLiveShapes(null);
+  },
+  runEngine() {
+    const fen = this.tree.current.fen, box = $('tr-eng');
+    $('tr-eng-btn').classList.add('on'); $('tr-eng-btn').setAttribute('aria-pressed', 'true');
+    box.classList.remove('hidden');
+    if (this.engineFen === fen && this.engineRunning) return;
+    this.engineFen = fen; this.engineRunning = true;
+    box.innerHTML = `<span class="m">${esc(t('loading'))}</span>`;
+    engine.onLine = lines => {
+      if (!this.engineOn || this.view !== 'game' || activeScreen !== 'torneos' || this.tree.current.fen !== fen) return;
+      const l = lines[0]; if (!l) return;
+      box.innerHTML = `<b>${esc(l.scoreText)}</b><span>${esc(pvWithNumbers(fen, l.pvSan.slice(0, 8)))}</span><small>${esc(t('tr_depth').replace('{n}', l.depth))}</small>`;
+      this.setBar(Math.abs(l.scoreNum) >= 9000 ? (l.scoreNum > 0 ? 10 : -10) : Math.max(-10, Math.min(10, l.scoreNum / 100)));
+      const u = l.firstUci;
+      this.board.setLiveShapes(u ? { squares: [], arrows: [{ from: u.slice(0, 2), to: u.slice(2, 4), color: 'green' }] } : null);
+    };
+    engine.analyse(fen, 1).catch(() => { box.innerHTML = `<span class="m">⚠️ ${esc(t('engine_timeout'))}</span>`; this.engineRunning = false; });
+  },
+
+  // Into Analysis for everything else, with my variations and at the same move.
+  toAnalysis() {
+    const tr = this.tree, path = [];
+    for (let n = tr.current; n.parent; n = n.parent) path.unshift(n.parent.children.indexOf(n));
+    this.stopEngine();
+    const copy = parsePgn(tr.toPgn());
+    Analysis.loadTree(copy, { baseId: null, gameId: null, fromGameReview: true, showHead: true });
+    let n = copy.root;
+    for (const i of path) n = n.children[i] || n;
+    copy.goto(n); Analysis.refresh();
   },
 
   // A live round is read again every 20 s while Torneos is on screen; a game
@@ -298,7 +418,8 @@ export const Torneos = {
           else if (this.view === 'game') {
             const g = this.games[this.gameIdx];
             if (g && g.white === this.game.white && g.black === this.game.black) {
-              this.game = g; if (this.follow) this.ply = g.plies.length - 1; this.paintGame();
+              const was = this.game.live; this.merge(g); if (this.follow) this.tree.current = this.liveNode();
+              if (was !== g.live) this.paintGame(); else this.update();
             }
           }
         } catch { /* try again next time */ }
