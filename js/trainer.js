@@ -19,6 +19,7 @@ import { logActivity } from './activity-log.js';
 import { renderMoveList } from './movelist.js';
 import { $, Analysis, DailyMissions, KaelQuotes, NOMINAL_PRACTICE_RATING, Puzzles, askConfirm, buildLevelSeg, debounce, engine, esc, gameRowHtml, modal, normalizeSearch, noteStreakMove, openingFlavorMsg, recordEloHistory, segInit, segValue, sheet, sleep, toast, treeFromHistory } from './app.js';
 
+// ═════════════════════ OPENING TRAINER ═════════════════════
 export const Trainer = {
   board: null,
   chess: null,

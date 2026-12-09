@@ -9808,10 +9808,8 @@ used to fill this section were out of date; what they listed is done or below.
    position. Only a feasibility test exists (`tools/board-camera/`, see the
    CAMERA entries above): 85% of squares right, 0/20 whole positions. Plan:
    build "photo + fix the wrong squares" first, improve recognition behind it.
-2. **Splitting `js/app.js`** (about 293 KB). Started in August on branch
-   `refactor/split-app-js`, which is now hundreds of commits behind `main` and
-   must NOT be merged; the split is redone on `main` in small verified steps
-   (see "Structural debt" below for what moved and the rules).
+2. **Splitting `js/app.js`** — six parts moved on 2026-12-08 (485 → 336 KB),
+   see "Structural debt" below. Left: Analysis, Puzzles, Base, Home (optional).
 3. **Dead write `userLevel`** (Adrian's call, he chose to leave it in August).
    Onboarding asks the player's strength and saves `userLevel`
    (`js/app.js`, grep `kvSet('userLevel'`), but nothing reads it, so a strong
@@ -9855,6 +9853,22 @@ Working on C:\Users\Adrian\chess-app. Read HANDOVER.md first.
 ```
 
 ## Structural debt — splitting js/app.js (IN PROGRESS)
+
+**2026-12-08 (v325–v331), redone on `main`:** six objects moved VERBATIM out of
+`js/app.js` (485 KB → 336 KB), one commit each, each played through in the
+browser first: `Rush` → `js/rush.js`, `Blind` → `js/blind.js`, `Endgame` (the
+Learn page + endgame studies) → `js/endgame.js`, `Profile` → `js/profile.js`,
+`Play` → `js/play.js`, `Trainer` → `js/trainer.js`. app.js still exports each
+name (`export { Rush }` …), so no other module changed. The only non-verbatim
+line: Profile sets `radarSelection` through `setRadarSelection()` (an imported
+`let` is read-only). Proof run before the last commit: every moved file equals
+its old text line for line, all 417 names of the old app.js still exist, every
+mode played through, the offline-open check passes. Rules for the next moves:
+new files go in sw.js ASSETS (tests/unit/precache.test.js checks); watch for
+names declared together (`const A = 1, B = 2`) and for writes to app.js `let`s.
+**Not moved, on purpose:** `Analysis`, `Puzzles`, `Base`, `Home` — the core,
+tied to everything; move only with a full play-through of each.
+The August branch `refactor/split-app-js` is obsolete: never merge it.
 
 The dedicated session happened on 2026-08-07. **`js/app.js` went from 255 KB to
 235 KB (~8%).** Five modules are out, each its own commit, each verified in a

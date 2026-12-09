@@ -4323,8 +4323,6 @@ async function restoreBackup(file) {
   }
 }
 
-// ═════════════════════ PLAY vs ENGINE ═════════════════════
-
 
 // ═════════════════════ GAME REVIEW ═════════════════════
 
@@ -4495,8 +4493,6 @@ export function treeFromHistory(startFen, sanList) {
   for (const san of sanList) tree.play(san);
   return tree;
 }
-
-// ═════════════════════ OPENING TRAINER ═════════════════════
 
 
 export function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -5619,18 +5615,6 @@ export const Puzzles = {
   },
 };
 
-// ═════════════════════ PUZZLE RUSH ═════════════════════
-
-
-// ═════════════════════ BLIND PUZZLES ═════════════════════
-// Look at the position for the chosen time (1-20 s, default 10), then the
-// pieces vanish — moves still work normally (Board only hides the <img>, it
-// never gates interaction on visibility). "Peek" is the equivalent of a hint:
-// reveal pieces for 5s. The rating maths lives in js/blind-elo.js.
-//
-// List mode (`mode === 'list'`) never shows the position: the player reads it
-// as a written list (js/blind-list.js) for up to 60 s, and a peek brings the
-// list back for 30 s — never the pieces. Same rating, paid as a 2-second look.
 
 
 // ═════════════════════ ENDGAME STUDY ═════════════════════

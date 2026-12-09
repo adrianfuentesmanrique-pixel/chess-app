@@ -16,6 +16,7 @@ import { timeLeft } from './play-clock.js';
 import { uciToMove } from './engine.js';
 import { $, KaelQuotes, PuzzleLog, STREAK_MIN_RUSH_SOLVED, Streak, engine, monthStr, segInit, segValue, shareStatCard, showScreen, toast } from './app.js';
 
+// ═════════════════════ PUZZLE RUSH ═════════════════════
 export const Rush = {
   board: null,
   chess: null,

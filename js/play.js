@@ -19,6 +19,7 @@ import { getLang, t } from './i18n.js';
 import { renderMoveList } from './movelist.js';
 import { $, Analysis, DailyMissions, GameReview, activeScreen, askConfirm, buildLevelSeg, engine, engineErrorText, esc, main, noteStreakMove, segInit, segValue, showScreen, sleep, todayStr, treeFromHistory } from './app.js';
 
+// ═════════════════════ PLAY vs ENGINE ═════════════════════
 export const Play = {
   board: null,
   chess: null,

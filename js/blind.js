@@ -20,6 +20,15 @@ import { paintModeStats } from './puzzle-hub.js';
 import { uciToMove } from './engine.js';
 import { $, KaelQuotes, PuzzleLog, Puzzles, Streak, activeScreen, engine, esc, modal, paintHwBar, pickKael, recordEloHistory, shareStatCard, showScreen, sleep, toast } from './app.js';
 
+// ═════════════════════ BLIND PUZZLES ═════════════════════
+// Look at the position for the chosen time (1-20 s, default 10), then the
+// pieces vanish — moves still work normally (Board only hides the <img>, it
+// never gates interaction on visibility). "Peek" is the equivalent of a hint:
+// reveal pieces for 5s. The rating maths lives in js/blind-elo.js.
+//
+// List mode (`mode === 'list'`) never shows the position: the player reads it
+// as a written list (js/blind-list.js) for up to 60 s, and a peek brings the
+// list back for 30 s — never the pieces. Same rating, paid as a 2-second look.
 export const Blind = {
   board: null,
   current: null,
