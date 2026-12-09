@@ -562,6 +562,7 @@ const DICT = {
   tr_hero: { es: 'Los grandes eventos del ajedrez, en directo. Mira las partidas y analízalas.', en: 'The biggest chess events, live. Watch the games and analyze them.' },
   tr_live: { es: 'EN DIRECTO', en: 'LIVE' },
   tr_playing: { es: 'EN JUEGO', en: 'PLAYING' },
+  tr_ongoing: { es: 'En curso', en: 'In progress' },
   tr_upcoming: { es: 'Próximos', en: 'Upcoming' },
   tr_past: { es: 'Terminados', en: 'Finished' },
   tr_event: { es: 'Torneo', en: 'Event' },

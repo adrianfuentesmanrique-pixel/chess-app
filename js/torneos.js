@@ -151,7 +151,11 @@ export const Torneos = {
     const sec = (title, list, live, live0) => list.length ? `<h3 class="tr-sec">${live0 ? `<span class="tr-live">${esc(t('tr_live'))}</span>` : esc(title)}</h3>${list.map(b => card(b, live)).join('')}` : '';
     body.innerHTML = `<div class="tr-hero"><b>${esc(t('tab_torneos'))}</b><small>${esc(t('tr_hero'))}</small></div>`
       + (d.active.length + d.upcoming.length + d.past.length ? '' : `<div class="tr-state"><span aria-hidden="true">🏆</span><p>${esc(t('tr_none'))}</p></div>`)
-      + sec('', d.active, true, true) + sec(t('tr_upcoming'), d.upcoming, false) + sec(t('tr_past'), d.past, false)
+      // LIVE only while a game is being played; an event between rounds is
+      // "in progress" (Adrian, 2026-12-09).
+      + sec('', d.active.filter(b => b.round?.ongoing), true, true)
+      + sec(t('tr_ongoing'), d.active.filter(b => !b.round?.ongoing), true)
+      + sec(t('tr_upcoming'), d.upcoming, false) + sec(t('tr_past'), d.past, false)
       + `<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
     body.querySelectorAll('.tr-ev').forEach(b => { b.onclick = () => this.openEvent(b.dataset.id); });
     // A match shows its score: the standings of its two players.
