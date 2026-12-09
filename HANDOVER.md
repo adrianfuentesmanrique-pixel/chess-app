@@ -9810,7 +9810,6 @@ used to fill this section were out of date; what they listed is done or below.
    build "photo + fix the wrong squares" first, improve recognition behind it.
 2. **Splitting `js/app.js`** — six parts moved on 2026-12-08 (485 → 336 KB),
    see "Structural debt" below. Left: Analysis, Puzzles, Base, Home (optional).
-3. **Dead write `userLevel`** (Adrian's call, he chose to leave it in August).
 3. **Starting rating by level — DONE (v335, 2026-12-09).** Welcome level sets
    the puzzle start: 1200 / 1350 / 1500 / 1600 (js/elo.js START_ELO,
    startElo; js/app.js applyStartLevel). The fast-start ceiling is 2400 for

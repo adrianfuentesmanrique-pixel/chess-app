@@ -354,6 +354,40 @@ export function sheet(items) {
   });
 }
 
+// A small menu attached to an element (Adrian, 2026-12-09: the move menu in
+// Analysis should come out of the move, not cover the bottom of the screen).
+// Built on modal(), so Back and a tap outside close it like any sheet. It sits
+// under the element, or above it when there is no room below, inside the
+// screen; its little arrow points at the element.
+export function popMenu(anchor, items) {
+  return modal((box, close) => {
+    box.classList.add('pop-menu');
+    box.parentElement.classList.add('pop-back');
+    // Opened on a finger LIFT: the click the phone sends right after lands on
+    // this see-through backdrop and would close the menu at once. Ignore it.
+    const t0 = performance.now();
+    box.parentElement.addEventListener('click', e => { if (performance.now() - t0 < 450) e.stopImmediatePropagation(); }, true);
+    for (const it of items) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pop-btn' + (it.danger ? ' danger' : '');
+      b.textContent = it.label;
+      b.onclick = () => { close(null); it.action(); };
+      box.appendChild(b);
+    }
+    requestAnimationFrame(() => {
+      const r = anchor.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+      const vw = window.innerWidth, vh = window.innerHeight, gap = 10;
+      const left = Math.max(8, Math.min(vw - w - 8, r.left + r.width / 2 - 34));
+      const below = r.bottom + gap + h <= vh - 8 || r.top - gap - h < 8;
+      box.style.left = left + 'px';
+      box.style.top = (below ? r.bottom + gap : r.top - gap - h) + 'px';
+      box.style.setProperty('--ax', Math.max(14, Math.min(w - 28, r.left + r.width / 2 - left - 7)) + 'px');
+      box.classList.add(below ? 'below' : 'above', 'shown');
+    });
+  });
+}
+
 // Exported for js/masterclass.js, which picks a base to take a chapter from.
 // One word, no behaviour change — same as askText() in Masterclass commit 2.
 // `suggest`: the name a new base starts with (Torneos offers the event's).
@@ -2618,24 +2652,43 @@ export const Analysis = {
       const node = this.tree.findById(+span.dataset.node);
       if (node) { this.tree.goto(node); this.refresh(); }
     });
+    // Hold a move: after half a second it lights up gold (and the phone gives
+    // a short buzz); the menu opens when the finger LIFTS, next to the move
+    // (Adrian, 2026-12-09: it used to open under a still-pressing finger).
+    // Moving the finger more than 10 px first is a scroll: nothing happens.
+    const unheld = () => { this._heldSpan?.classList.remove('held'); this._heldSpan = null; this._heldNode = null; };
     $('ana-moves').addEventListener('pointerdown', e => {
       const span = e.target.closest('.mv[data-node]');
       if (!span) return;
       const node = this.tree.findById(+span.dataset.node);
       if (!node) return;
+      unheld();
       this._holdXY = { x: e.clientX, y: e.clientY };
       clearTimeout(this._holdTimer);
       this._holdTimer = setTimeout(() => {
         this._holdTimer = null;
-        this._justHeld = true;
-        this.tree.goto(node);
-        this.refresh();
-        this.moveContextMenu(node);
+        this._heldSpan = span; this._heldNode = node;
+        span.classList.add('held');
+        try { navigator.vibrate?.(15); } catch {}
       }, 500);
     });
-    const cancelHold = () => { clearTimeout(this._holdTimer); this._holdTimer = null; this._holdXY = null; };
-    $('ana-moves').addEventListener('pointerup', cancelHold);
-    $('ana-moves').addEventListener('pointercancel', cancelHold);
+    const release = () => {
+      clearTimeout(this._holdTimer); this._holdTimer = null; this._holdXY = null;
+      const node = this._heldNode, span = this._heldSpan;
+      if (!node) return;
+      this._justHeld = true;
+      unheld();
+      this.tree.goto(node);
+      this.refresh();
+      // refresh() redraws the list: anchor to the move's new element.
+      this.moveContextMenu(node, $('ana-moves').querySelector(`.mv[data-node="${node.id}"]`) || span);
+    };
+    const cancelHold = () => { clearTimeout(this._holdTimer); this._holdTimer = null; this._holdXY = null; unheld(); };
+    $('ana-moves').addEventListener('pointerup', release);
+    // A long press can end in pointercancel on some phones: once the move is
+    // lit, the finger did hold, so the menu still opens.
+    $('ana-moves').addEventListener('pointercancel', () => (this._heldNode ? release() : cancelHold()));
+    $('ana-moves').addEventListener('contextmenu', e => { if (e.target.closest('.mv[data-node]')) e.preventDefault(); });
     $('ana-moves').addEventListener('pointermove', e => {
       if (!this._holdXY) return;
       if (Math.abs(e.clientX - this._holdXY.x) > 10 || Math.abs(e.clientY - this._holdXY.y) > 10) cancelHold();
@@ -3421,17 +3474,17 @@ export const Analysis = {
   },
 
   // Long-press on a move in the list — quick edit actions for that move.
-  moveContextMenu(node) {
+  moveContextMenu(node, anchor = null) {
     const items = [
       { label: '💬 ' + t('text_before_move'), action: () => this.editComment(node.parent) },
       { label: '💬 ' + t('text_after_move'), action: () => this.editComment(node) },
       { label: '⬆️ ' + t('promote_var'), action: () => { this.pushUndo(); this.tree.promote(node); this.refresh(); } },
-      { label: '🗑 ' + t('delete'), action: () => this.deleteSubmenu(node) },
+      { label: '🗑 ' + t('delete') + '…', action: () => this.deleteSubmenu(node, anchor), danger: true },
     ];
-    sheet(items);
+    if (anchor?.isConnected) popMenu(anchor, items); else sheet(items);
   },
 
-  deleteSubmenu(node) {
+  deleteSubmenu(node, anchor = null) {
     const items = [];
     if (this.tree.isInVariation(node)) {
       items.push({ label: '🗑 ' + t('delete_variation'), action: () => { this.pushUndo(); this.tree.deleteVariation(node); this.refresh(); }, danger: true });
@@ -3440,7 +3493,7 @@ export const Analysis = {
     if (node.parent && node.parent !== this.tree.root) {
       items.push({ label: '🗑 ' + t('delete_previous'), action: () => { this.pushUndo(); this.tree.truncateBefore(node); this.refresh(); }, danger: true });
     }
-    sheet(items);
+    if (anchor?.isConnected) popMenu(anchor, items); else sheet(items);
   },
 
   async moreMenu() {
