@@ -9815,11 +9815,11 @@ used to fill this section were out of date; what they listed is done or below.
    (`js/app.js`, grep `kvSet('userLevel'`), but nothing reads it, so a strong
    new player still starts at puzzle ELO 1200. Fix = seed `puzzleElo` from the
    chosen tier at FIRST RUN ONLY; never rewrite an existing user's rating.
-4. **Repo size** (Adrian's call). `avatars/CTC new arts/` (81 tracked source
-   PNGs, `.git` is ~188 MB) is served publicly by GitHub Pages and is never
-   loaded by the app. The only real fix (move the sources out, or rewrite
-   history) is disruptive. **Ask before touching it; never rewrite history
-   unprompted.**
+4. **Repo size — DONE the safe way (v334, 2026-12-09, Adrian's OK).** The 81
+   source drawings moved OUT of the site to `C:\Users\Adrian\CTC-art-sources`
+   (byte-checked copy); tools/build_avatars.py and build_badges.py read them
+   there. They are no longer served. Old commits still hold them (`.git` stays
+   ~190 MB): Adrian chose NOT to rewrite history — never do it.
 5. **Four naming questions** (Adrian's call, from the English review): the
    `Opening Explorer` badge vs the Analysis panel of the same name; `Daily
    Mission` vs `Daily Missions`; `STREAK_TIERS` saying `240 months` where

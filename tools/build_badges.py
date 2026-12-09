@@ -14,8 +14,8 @@ it cannot drift away from the rest.
 
 Layout
 ------
-    avatars/CTC new arts/frame-{bronze,silver,obsidian,gold}.png   the four frames
-    avatars/CTC new arts/<symbol>.png                              the symbols
+    C:/Users/Adrian/CTC-art-sources/frame-{bronze,silver,obsidian,gold}.png   the four frames
+    C:/Users/Adrian/CTC-art-sources/<symbol>.png                              the symbols
     pieces/*.svg                                                   endgame piece symbols
     icons/badges/<badge-id>.png                                    <- written here
 
@@ -37,7 +37,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-ART = ROOT / "avatars" / "CTC new arts"
+ART = ROOT.parent / "CTC-art-sources"   # outside the site since v334
 PIECES = ROOT / "pieces"
 OUT = ROOT / "icons" / "badges"
 

@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v333';
+const CACHE = 'chess-training-center-v334';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -45,8 +45,8 @@ const CACHE_FIRST = /\/(vendor|pieces|pieces2|icons|streaks|avatars)\//;
 // (the old art cache is then deleted in `activate`) AND make ART_WAS return
 // false, or a phone coming from an old version would carry the old drawing in.
 // `npm.cmd run test:precache` fails if a file in these folders is not listed.
-// avatars/ is top-level files only: "avatars/CTC new arts" is the 137 MB of
-// source drawings for tools/build_*.py, which the app never loads.
+// avatars/ is top-level files only. The 139 MB of source drawings for
+// tools/build_*.py live OUTSIDE the site since v334 (C:/Users/Adrian/CTC-art-sources).
 const ART_CACHE = 'ctc-art-3';
 const ART_RE = /\/(icons\/(badges|kael|pulso)|streaks|avatars|banners)\//;
 // Caches that may hold today's art: what a phone already has is moved across

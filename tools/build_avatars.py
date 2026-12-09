@@ -19,7 +19,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-ART = ROOT / "avatars" / "CTC new arts" / "avatars"
+ART = ROOT.parent / "CTC-art-sources" / "avatars"   # outside the site since v334
 OUT = ROOT / "avatars"
 
 # 56 CSS px is the largest use (the profile header), which is 168 device px on
