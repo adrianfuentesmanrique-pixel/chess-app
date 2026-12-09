@@ -3487,7 +3487,8 @@ export const Analysis = {
     const items = [
       { label: '💬 ' + t('text_before_move'), action: () => this.editComment(node.parent) },
       { label: '💬 ' + t('text_after_move'), action: () => this.editComment(node) },
-      { label: '⬆️ ' + t('promote_var'), action: () => { this.pushUndo(); this.tree.promote(node); this.refresh(); } },
+      // Only a move inside a variation can be promoted (Adrian, 2026-12-09).
+      ...(this.tree.isInVariation(node) ? [{ label: '⬆️ ' + t('promote_var'), action: () => { this.pushUndo(); this.tree.promote(node); this.refresh(); } }] : []),
       { label: '🗑 ' + t('delete') + '…', action: () => this.deleteSubmenu(node, anchor), danger: true },
     ];
     if (anchor?.isConnected) popMenu(anchor, items); else sheet(items);
@@ -3516,7 +3517,7 @@ export const Analysis = {
       { label: '🤖 ' + t('play_from_here'), action: () => Play.startFromFen(this.tree.fen()) },
     ];
     if (this.tree.current.san) {
-      items.push({ label: '⬆️ ' + t('promote_var'), action: () => { this.pushUndo(); this.tree.promote(this.tree.current); this.refresh(); } });
+      if (this.tree.isInVariation(this.tree.current)) items.push({ label: '⬆️ ' + t('promote_var'), action: () => { this.pushUndo(); this.tree.promote(this.tree.current); this.refresh(); } });
       items.push({ label: '🗑 ' + t('delete'), action: () => this.deleteSubmenu(this.tree.current) });
     }
     if (this.ctx.historyId) {
