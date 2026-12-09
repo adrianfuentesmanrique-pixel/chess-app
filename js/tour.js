@@ -83,7 +83,7 @@ export const CHAPTERS = [
     ],
   },
   {
-    id: 'community', icon: 'nav:community', title: 'nav_community', chips: ['tab_students', 'tab_friends', 'tab_leaderboard', 'tab_wall'],
+    id: 'community', icon: 'nav:community', title: 'nav_community', chips: ['tab_students', 'tab_torneos', 'tab_friends', 'tab_leaderboard', 'tab_wall'],
     steps: [
       { key: 'comOpen', screen: 'home', ...barTap('community') },
       { key: 'clsTap', screen: 'home', group: 'community', ...panelTap('students', '#screen-students') },

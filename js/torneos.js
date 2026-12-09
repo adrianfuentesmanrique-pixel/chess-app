@@ -7,7 +7,8 @@
 // it is on screen. Rules in js/torneos-rules.js.
 // Imports from js/app.js (cycle): used inside functions only.
 import { t, getLang } from './i18n.js';
-import { $, esc, showScreen, activeScreen, Analysis } from './app.js';
+import { $, esc, showScreen, activeScreen, Analysis, toast, chooseBase } from './app.js';
+import * as db from './db.js';
 import { miniBoardHtml } from './board.js';
 import { parsePgn } from './tree.js';
 import { splitPgn, parseGame, clocksAt, evalAt, evalPct, resultMarks, halfScore, pickRound, roundShort, isMatch, surname, liveOne } from './torneos-rules.js';
@@ -38,6 +39,38 @@ function when(ms) {
 const dateRange = dates => (dates?.length ? dates.map(x => new Date(x).toLocaleDateString(loc(), { day: 'numeric', month: 'short' })).join(' – ') : '');
 // The feed names rounds in English: "Round 5", "Game 10".
 const rname = n => String(n || '').replace(/^Round\b/i, t('tr_round')).replace(/^Game\b/i, t('tr_game'));
+// ── Saving to Bases (2026-12-08, Adrian) ──
+// A broadcast game as a Bases record, with every header the feed sends
+// (players, ratings, event, round, opening…) and without the clock/eval
+// comments. `src` is the game's own address on the feed: saving the same game
+// again finds it by that and updates it instead of adding a copy.
+export function gameRec(baseId, pgnRaw) {
+  const tree = parsePgn(pgnRaw.replace(/\{[^}]*\}/g, ''));
+  const H = tree.headers;
+  return { baseId, white: H['White'] ?? '?', black: H['Black'] ?? '?', event: H['Event'] ?? '', date: H['Date'] ?? '',
+    result: H['Result'] ?? '*', pgn: tree.toPgn(), src: H['GameURL'] || '', orientation: 'w', updatedAt: Date.now() };
+}
+// Adds the new ones, updates the ones already there whose moves or result
+// changed (a game still being played), leaves the rest. → { added, updated }
+export async function saveRecs(baseId, recs) {
+  const known = new Map();
+  for (const ev of new Set(recs.map(r => r.event))) {
+    const sums = await db.findGamesBy(baseId, 'event', { equals: ev }, { limit: 100000 });
+    for (const g of await Promise.all(sums.map(x => db.getGame(x.id)))) if (g?.src) known.set(g.src, g);
+  }
+  const fresh = []; let updated = 0;
+  for (const r of recs) {
+    const old = r.src && known.get(r.src);
+    if (!old) { fresh.push(r); if (r.src) known.set(r.src, r); continue; }
+    if (old.id && (old.pgn !== r.pgn || old.result !== r.result)) { await db.updateGame({ ...old, ...r, id: old.id, orientation: old.orientation }); updated++; }
+  }
+  if (fresh.length) await db.addGamesBatch(fresh);
+  return { added: fresh.length, updated };
+}
+const savedMsg = ({ added, updated }) => (added || updated
+  ? t('tr_saved').replace('{n}', added) + (updated ? ' ' + t('tr_saved_upd').replace('{n}', updated) : '')
+  : t('tr_saved_none'));
+
 const pl = (title, name, elo) => `${title ? `<i>${esc(title)}</i>` : ''}${esc(surname(name))}${elo ? `<small>${esc(elo)}</small>` : ''}`;
 
 export const Torneos = {
@@ -52,22 +85,32 @@ export const Torneos = {
     this.paintHome(false);
   },
 
-  // ── Home's "live now" strip (v305, Adrian) ──
-  // Shown only while a top event has a round being played, from the same
-  // /events answer the tab uses (asked again at most every 2 minutes). Hidden
-  // when nothing is live, offline, or before our server is set up.
-  events: null, eventsAt: 0,
+  // ── Home's tournament card (v305 strip; design "B", Adrian 2026-12-08) ──
+  // The current top event, from the same /events answer the tab uses (asked
+  // again at most every 2 minutes): a live round first, else the next one of an
+  // event under way. A match shows its score. Hidden when there is none,
+  // offline, or before our server answers.
+  events: null, eventsAt: 0, homeScore: null,
   async paintHome(fetchIfOld = true) {
     const el = $('home-live'); if (!el) return;
     if (fetchIfOld && this.eventsAt && Date.now() - this.eventsAt > 120000) {
       try { this.events = await get('/events'); this.eventsAt = Date.now(); } catch { this.events = null; }
     }
-    const b = this.events && liveOne(this.events);
+    const b = this.events && (liveOne(this.events) || (this.events.active || []).find(x => x.round && x.tour?.id));
     el.classList.toggle('hidden', !b);
     if (!b) return;
-    el.innerHTML = `<span class="tr-live">${esc(t('tr_live'))}</span><span class="hl-txt"><b>${esc(b.tour.name)}</b>`
-      + `<small>${esc(rname(b.round.name))}</small></span><span class="hl-go">${esc(t('tr_open'))} →</span>`;
-    el.onclick = () => { showScreen('torneos'); this.openEvent(b.tour.id); };
+    const tr = b.tour, r = b.round, live = !!r.ongoing, place = tr.info?.location;
+    const foot = live ? `${esc(rname(r.name))} · ${esc(t('tr_now'))}` : `${esc(rname(r.name))}${r.startsAt ? ` · ${esc(when(r.startsAt))}` : ''}`;
+    el.innerHTML = `<span class="k">${live ? `<span class="tr-live">${esc(t('tr_live'))}</span>` : '🏆'} ${esc(t('tab_torneos'))}${place ? ` · ${esc(place)}` : ''}</span>`
+      + `<b>${esc(tr.name)}</b>${isMatch(tr) ? '<span class="tr-score" id="home-live-score"></span>' : ''}`
+      + `<span class="row2"><span>${foot}</span><span class="tr-go">${esc(t('tr_open'))} →</span></span>`;
+    el.onclick = () => { showScreen('torneos'); this.openEvent(tr.id); };
+    if (!isMatch(tr)) return;
+    const hs = this.homeScore;
+    let ps = hs && hs.id === tr.id && Date.now() - hs.at < 120000 ? hs.ps : null;
+    if (!ps) { try { ps = await get('/players/' + tr.id); this.homeScore = { id: tr.id, ps, at: Date.now() }; } catch { return; } }
+    const box = $('home-live-score');
+    if (box && ps.length === 2) box.innerHTML = `<span>${esc(surname(ps[0].name))}<small>${esc(ps[0].rating ?? '')}</small></span><em>${halfScore(ps[0].score)} – ${halfScore(ps[1].score)}</em><span>${esc(surname(ps[1].name))}<small>${esc(ps[1].rating ?? '')}</small></span>`;
   },
 
   onEnter() { this.view === 'list' ? this.list() : this.view === 'event' ? this.paintEvent() : this.paintGame(); this.tick(); },
@@ -137,7 +180,8 @@ export const Torneos = {
     if (this.tab === 'games') {
       inner = `<div class="tr-rounds" role="tablist">${this.rounds.map(r => `<button type="button" data-r="${esc(r.id)}" class="${r.id === this.round?.id ? 'on' : ''}${r.ongoing ? ' lv' : ''}" title="${esc(rname(r.name))}">${esc(roundShort(r.name, t('tr_game_short')))}</button>`).join('')}</div>`
         + `<p class="tr-round-name">${esc(rname(this.round?.name))}${this.round?.startsAt && !this.round.finished && !this.round.ongoing ? ` · ${esc(when(this.round.startsAt))}` : ''}</p>`
-        + (this.games.length ? this.games.map((g, i) => this.gameRow(g, i)).join('') : `<div class="tr-state small"><p>${esc(t('tr_no_games'))}</p></div>`);
+        + (this.games.length ? this.games.map((g, i) => this.gameRow(g, i)).join('') : `<div class="tr-state small"><p>${esc(t('tr_no_games'))}</p></div>`)
+        + (this.rounds.some(r => r.ongoing || r.finished) ? `<button type="button" class="btn tr-save-all" id="tr-save-all">📚 ${esc(t('tr_save_all'))}</button>` : '');
     } else if (this.tab === 'standings') {
       inner = this.players ? (this.players.length ? `<div class="tr-table">${this.players.map(p => `<div><span class="n">${esc(p.rank ?? '')}</span><span class="p">${pl(p.title, p.name, p.rating)}</span><b>${halfScore(p.score)}</b><small>/${esc(p.played)}</small></div>`).join('')}</div>`
         : `<div class="tr-state small"><p>${esc(t('tr_no_standings'))}</p></div>`) : `<p class="tr-loading">${esc(t('loading'))}</p>`;
@@ -165,7 +209,23 @@ export const Torneos = {
       this.paintEvent();
     });
     this.body().querySelectorAll('.tr-g').forEach(row => { row.onclick = () => this.openGame(+row.dataset.i); });
+    const all = $('tr-save-all'); if (all) all.onclick = () => this.saveAll(all);
     this.body().querySelector('.tr-rounds .on')?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
+  },
+  // Every round that has started, every game with at least one move.
+  async saveAll(btn) {
+    const tour = this.tour, baseId = await chooseBase(true, tour.name); if (!baseId) return;
+    const rounds = this.rounds.filter(r => r.ongoing || r.finished);
+    const label = btn.innerHTML; btn.disabled = true;
+    try {
+      const recs = [];
+      for (const [k, r] of rounds.entries()) {
+        btn.textContent = t('tr_saving').replace('{k}', k + 1).replace('{n}', rounds.length);
+        for (const pgn of splitPgn(await get('/round/' + r.id, true))) if (parseGame(pgn).plies.length) recs.push(gameRec(baseId, pgn));
+      }
+      toast(savedMsg(await saveRecs(baseId, recs)), 3500);
+    } catch { toast(t('tr_save_fail')); }
+    if (btn.isConnected) { btn.disabled = false; btn.innerHTML = label; }
   },
   gameRow(g, i) {
     const last = g.plies.at(-1), fen = (last?.fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR').split(' ')[0];
@@ -198,7 +258,8 @@ export const Torneos = {
       + `<div class="tr-nav"><button type="button" data-go="first" aria-label="${esc(t('tr_first'))}">⏮</button><button type="button" data-go="prev" aria-label="${esc(t('tr_prev'))}">◀</button>`
       + `<button type="button" data-go="next" aria-label="${esc(t('tr_next'))}">▶</button><button type="button" data-go="last" aria-label="${esc(t('tr_last'))}">⏭</button></div>`
       + `<div class="tr-mv">${moves || esc(t('tr_not_started'))}</div>`
-      + `<button type="button" class="btn big tr-analyze" id="tr-analyze">🔍 ${esc(t('tr_analyze'))}</button>`
+      + `<div class="tr-acts"><button type="button" class="btn big tr-analyze" id="tr-analyze">🔍 ${esc(t('tr_analyze'))}</button>`
+      + `${n ? `<button type="button" class="btn big tr-save" id="tr-save">📚 ${esc(t('tr_save'))}</button>` : ''}</div>`
       + `<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
     $('tr-back').onclick = () => { this.view = 'event'; this.paintEvent(); };
     this.body().querySelector('.tr-nav').onclick = e => {
@@ -215,7 +276,12 @@ export const Torneos = {
     this.body().querySelector('.tr-mv .on')?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
     $('tr-analyze').onclick = () => {
       const tree = parsePgn(g.pgn.replace(/\{[^}]*\}/g, ''));
-      Analysis.loadTree(tree, { baseId: null, gameId: null, fromGameReview: true });
+      Analysis.loadTree(tree, { baseId: null, gameId: null, fromGameReview: true, showHead: true });
+    };
+    const sv = $('tr-save');
+    if (sv) sv.onclick = async () => {
+      const baseId = await chooseBase(true, this.tour?.name); if (!baseId) return;
+      try { toast(savedMsg(await saveRecs(baseId, [gameRec(baseId, g.pgn)]))); } catch { toast(t('tr_save_fail')); }
     };
   },
 

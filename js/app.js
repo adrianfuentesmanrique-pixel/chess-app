@@ -344,7 +344,8 @@ export function sheet(items) {
 
 // Exported for js/masterclass.js, which picks a base to take a chapter from.
 // One word, no behaviour change — same as askText() in Masterclass commit 2.
-export async function chooseBase(allowCreate = true) {
+// `suggest`: the name a new base starts with (Torneos offers the event's).
+export async function chooseBase(allowCreate = true, suggest = '') {
   let bases = await db.listBases();
   if (!bases.length) {
     const id = await db.createBase(t('my_games'));
@@ -364,7 +365,7 @@ export async function chooseBase(allowCreate = true) {
       nb.className = 'sheet-btn';
       nb.textContent = '＋ ' + t('new_base');
       nb.onclick = async () => {
-        const name = await askText(t('base_name'));
+        const name = await askText(t('base_name'), suggest || '');
         if (name) { const id = await db.createBase(name); close(id); } else close(null);
       };
       box.appendChild(nb);
@@ -1708,6 +1709,7 @@ export const Home = {
     }
     else if (f.id === 'teachers') showScreen('students');
     else if (f.id === 'challenges' || f.season) showScreen('challenges');
+    else if (f.id === 'torneos') { Torneos.view = 'list'; showScreen('torneos'); }
   },
 
   // ── "Tu entrenamiento": homework, book, game ──
@@ -2702,7 +2704,10 @@ export const Analysis = {
       $('ana-base-next').disabled = idx === -1 || idx >= list.length - 1;
     }
     // The game's particulars beside the board's buttons, as its row in the list.
-    const head = inBase && (Base.visibleGames().find(g => g.id === this.ctx.gameId) ?? Base.gamesCache?.find(g => g.id === this.ctx.gameId));
+    // A Torneos game (ctx.showHead) shows the same line, from its own headers.
+    const H = this.tree.headers;
+    const head = inBase ? (Base.visibleGames().find(g => g.id === this.ctx.gameId) ?? Base.gamesCache?.find(g => g.id === this.ctx.gameId))
+      : this.ctx.showHead ? { white: H['White'] ?? '?', black: H['Black'] ?? '?', result: H['Result'], event: H['BroadcastName'] || H['Event'], date: H['Date'] } : null;
     $('ana-game-head').innerHTML = head ? `<b>${esc(head.white)} – ${esc(head.black)}</b><span class="sub">` +
       [`<span class="result">${esc(head.result ?? '*')}</span>`, ...[head.event, head.date].filter(x => x && x !== '?').map(esc)].join(' · ') + '</span>' : '';
     $('ana-game-head').classList.toggle('hidden', !head);
@@ -3506,6 +3511,8 @@ export const Analysis = {
       orientation: this.board.orientation === 'b' ? 'b' : 'w',
       updatedAt: Date.now(),
     };
+    // A Torneos game keeps its address, so Torneos' "save" finds it later.
+    if (H['GameURL']) rec.src = H['GameURL'];
     if (gameId) { rec.id = gameId; await db.updateGame(rec); }
     else { const id = await db.addGame(rec); this.ctx = { baseId, gameId: id }; }
     toast(t('saved'));

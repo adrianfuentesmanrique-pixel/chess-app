@@ -153,6 +153,18 @@ are in `CLAUDE.md` under "Finish by pushing".
   (touch-action pan-y) follow the finger and turn the card past 50 px, a short drag springs
   back, a vertical drag scrolls, the click after a swipe is swallowed (Home.newsSwiped).
   '.home-new-viewport' is in SWIPE_SAFE. Tested with real touch events, light and dark.
+- **v323: TORNEOS ON HOME, IN THE CAROUSEL, SAVED TO BASES (Adrian, 2026-12-08).**
+  Home: `#home-live` is now a `.tr-ev` card (Adrian's design "B"): the current top event,
+  live round first, else the next round of an event under way, a match's score from
+  /players (cached 2 min) — `Torneos.paintHome`. Carousel: NEWS card `torneos` (picture
+  icons/news/torneos.webp from tools/news-art/art.html#torneos; opens the list). Game:
+  "📚 Guardar en Bases" beside Analizar; event: "Guardar todo el torneo en Bases" (every
+  started round, games with moves). `gameRec`/`saveRecs` in js/torneos.js: a record keeps
+  every header and gets `src` = the GameURL header; saving again updates changed games and
+  adds only new ones (checked: 1 + all + all again = 12 games, 12 sources). `chooseBase(allow,
+  suggest)` offers the event name for a new base. Analysis shows the players/result/event
+  line for a Torneos game (`ctx.showHead`), and `saveToBase` keeps `src`. Tour: Comunidad's
+  intro lists Torneos; its step says games can be saved.
 - **TORNEOS IS LIVE (2026-12-08).** The Worker `ctc-torneos` is deployed on Adrian's
   Cloudflare account at https://torneos.chesstrainingcenter.app (custom domain), from
   tools/torneos/wrangler.toml with an account API token (template "Edit Cloudflare Workers",
