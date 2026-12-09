@@ -250,7 +250,7 @@ export const Torneos = {
     this.tree = new GameTree();
     this.tree.headers = { ...this.game.h };
     this.merge(this.game);
-    this.tree.current = this.liveNode(); this.follow = true;
+    this.tree.current = this.liveNode(); this.follow = true; this.flipped = false;
     document.querySelector('main').scrollTop = 0;
     this.paintGame();
   },
@@ -286,6 +286,7 @@ export const Torneos = {
       + `<div class="tr-nav"><button type="button" data-go="first" aria-label="${esc(t('tr_first'))}">⏮</button><button type="button" data-go="prev" aria-label="${esc(t('tr_prev'))}">◀</button>`
       + `<button type="button" data-go="next" aria-label="${esc(t('tr_next'))}">▶</button><button type="button" data-go="last" aria-label="${esc(t('tr_last'))}">⏭</button>`
       + `<button type="button" data-go="engine" id="tr-eng-btn" aria-label="${esc(t('tr_engine'))}" aria-pressed="false">🖥</button>`
+      + `<button type="button" data-go="flip" id="tr-flip-btn" aria-label="${esc(t('flip_board'))}">⇅</button>`
       + `${g.live ? `<button type="button" data-go="live" id="tr-live-btn" class="tr-live-btn">● ${esc(t('tr_live_btn'))}</button>` : ''}</div>`
       + `<div class="tr-eng hidden" id="tr-eng"></div>`
       + `<div class="tr-var hidden" id="tr-var"><span></span><button type="button" id="tr-var-back">⟲ ${esc(t('tr_var_back'))}</button></div>`
@@ -302,11 +303,13 @@ export const Torneos = {
       this.board = new Board(el, { onMove: mv => { if (this.tree.play(mv)) { this.follow = false; this.update(); } } });
     }
     $('tr-board-slot').replaceWith(this.board.el);
+    this.applyFlip();
     $('tr-back').onclick = () => { this.stopEngine(); this.view = 'event'; this.paintEvent(); };
     this.body().querySelector('.tr-nav').onclick = e => {
       const b = e.target.closest('[data-go]'); if (!b) return;
       const k = b.dataset.go, tr = this.tree;
       if (k === 'engine') return this.toggleEngine();
+      if (k === 'flip') { this.flipped = !this.flipped; return this.applyFlip(); }
       if (k === 'first') tr.toStart(); else if (k === 'prev') tr.prev(); else if (k === 'next') tr.next();
       else if (k === 'last') tr.toEnd(); else if (k === 'live') tr.current = this.liveNode();
       this.follow = tr.current === this.liveNode();
@@ -358,6 +361,15 @@ export const Torneos = {
     v.querySelector('span').innerHTML = t(g.live ? 'tr_var_live' : 'tr_var_done');
     $('tr-live-btn')?.classList.toggle('on', cur === live);
     if (this.engineOn) this.runEngine();
+  },
+  // Turned board: Black at the bottom, so the players' rows and the
+  // evaluation bar turn with it.
+  applyFlip() {
+    const f = !!this.flipped, bd = this.body().querySelector('.tr-bd');
+    this.board.setOrientation(f ? 'b' : 'w');
+    bd.before($(f ? 'tr-clk-w' : 'tr-clk-b').parentElement);
+    bd.after($(f ? 'tr-clk-b' : 'tr-clk-w').parentElement);
+    bd.classList.toggle('flip', f);
   },
   setBar(ev) { const i = $('tr-evbar')?.querySelector('i'); if (i) i.style.height = evalPct(ev) + '%'; },
 
