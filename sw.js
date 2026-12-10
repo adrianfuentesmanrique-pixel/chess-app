@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v350';
+const CACHE = 'chess-training-center-v351';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -189,6 +189,7 @@ const ASSETS = [
   // only gets cached on a second online visit, and each CACHE bump throws it
   // out again. `npm.cmd run test:precache` fails if this list falls behind.
   'js/learning-data.js',
+  'js/stage-notes.js',
   'js/quotes-data.js',
   'js/legal-data.js',
   'js/openings-eco.js',

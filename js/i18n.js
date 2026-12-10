@@ -116,6 +116,7 @@ const DICT = {
   stage_also_title: { es: '¡También gana!', en: 'That wins too!' },
   stage_also_kael: { es: 'Bien visto. Hay otra jugada igual de buena con esta táctica.', en: 'Well spotted. There is another move just as good with this tactic.' },
   stage_line_good: { es: '¡Bien! Mira qué responde el negro…', en: 'Good! Watch how Black answers…' },
+  stage_black_k: { es: 'Negro: {m}', en: 'Black: {m}' },
   stage_line_your_turn: { es: 'Te toca: remata la táctica.', en: 'Your move: finish the tactic.' },
   stage_line_next: { es: '¡Bien jugado! Ahora gana el material.', en: 'Well played! Now win the material.' },
   stage_retry: { es: 'Reintentar', en: 'Try again' },

@@ -22,6 +22,7 @@ import { PUZZLES, PUZZLE_THEMES, PUZZLE_PATTERNS, TRACKED_THEMES,
          puzzlesInBand } from './puzzles.js';
 import { ENDGAMES, ENDGAME_CATEGORIES } from './endgames-data.js';
 import { LEARNING_CATEGORIES } from './learning-data.js';
+import { LESSON_NOTES } from './stage-notes.js';
 import { blindEloResult, blindExtraPreview, blindExtraFactor, blindLongLookFactor, clampBlindSeconds, BLIND_SECONDS_DEFAULT, BLIND_LIST_PAY_SECONDS, BLIND_LIST_READ_SECONDS, BLIND_LIST_PEEK_SECONDS } from './blind-elo.js';
 import { blindPieceList, blindSanLocal } from './blind-list.js';
 import { blindPick, BLIND_PICK_MIN } from './blind-pick.js';
@@ -6095,6 +6096,7 @@ Endgame.Lessons = {
         show: 'learn-walk-show', counter: 'learn-walk-counter',
         status: 'learn-practice-status',
       },
+      onStep: idx => this.moveNote(idx, true),
       onStart: () => {
         this.practicing = false;
         this.vsEngine = false;
@@ -6144,7 +6146,7 @@ Endgame.Lessons = {
     const lesson = this.lessons[idx];
     Endgame.showView('learn-lesson-view');
     $('learn-lesson-title').textContent = lesson.title[getLang()];
-    $('learn-lesson-text').textContent = lesson.text[getLang()];
+    this.sayLesson();
     this.practicing = false;
     this.vsEngine = false;
     this.walker.stop();
@@ -6162,7 +6164,7 @@ Endgame.Lessons = {
     $('learn-next-lesson').disabled = idx === this.lessons.length - 1;
     if (lesson.demo) {
       $('learn-demo-nav').classList.remove('hidden');
-      $('learn-demo-play').textContent = '▶️';
+      $('learn-demo-play').textContent = '▷';
       this.demoIdx = 0;
       this.renderDemoStep();
     } else {
@@ -6179,6 +6181,33 @@ Endgame.Lessons = {
     }
   },
 
+  // v351: Kael's bubble. The lesson's own text, until a move is on show.
+  sayLesson() {
+    const lesson = this.lessons[this.lessonIdx];
+    $('learn-bub-k').textContent = '';
+    $('learn-lesson-text').textContent = lesson.text[getLang()];
+  },
+  // Kael's note for one of the player's moves (LESSON_NOTES, js/stage-notes.js):
+  // "Jugada 3 · Rd3" and what it does. The walk-through names the move it is
+  // about to ask for (ply = the next one); the replay, the last one played.
+  moveNote(ply, next) {
+    const lesson = this.lessons[this.lessonIdx];
+    const notes = LESSON_NOTES[lesson.id];
+    const line = lesson.demo?.moves || [];
+    let p = next ? ply : ply - 1;
+    if (p % 2) p += next ? 1 : -1;
+    // The walk-through over: the last move (the mate) stays explained.
+    if (next && p >= line.length) p = (line.length - 1) - ((line.length - 1) % 2);
+    if (!notes || p < 0 || p >= line.length) { this.sayLesson(); return; }
+    const c = new Chess(lesson.fen);
+    for (let i = 0; i < p; i++) c.move(uciToMove(line[i]));
+    const san = c.move(uciToMove(line[p]))?.san || '';
+    const loc = getLang() === 'es' ? san.replace(/[KQRBN]/g, x => ({ K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' })[x]) : san;
+    const n = notes[p];
+    $('learn-bub-k').textContent = t('eg_walk_k').replace('{i}', p / 2 + 1).replace('{m}', loc);
+    $('learn-lesson-text').textContent = n ? n[getLang() === 'es' ? 0 : 1] : lesson.text[getLang()];
+  },
+
   renderDemoStep() {
     const lesson = this.lessons[this.lessonIdx];
     const demo = lesson.demo;
@@ -6186,6 +6215,7 @@ Endgame.Lessons = {
     let last = null;
     for (let i = 0; i < this.demoIdx; i++) last = c.move(uciToMove(demo.moves[i]));
     this.board.setPosition(c.fen(), last ? { from: last.from, to: last.to } : null);
+    this.moveNote(this.demoIdx, false);
     $('learn-demo-counter').textContent = `${this.demoIdx} / ${demo.moves.length}`;
     $('learn-demo-prev').disabled = this.demoIdx === 0;
     $('learn-demo-next').disabled = this.demoIdx === demo.moves.length;
@@ -6198,7 +6228,7 @@ Endgame.Lessons = {
     if (next < 0 || next > lesson.demo.moves.length) {
       clearInterval(this.demoTimer);
       this.demoTimer = null;
-      $('learn-demo-play').textContent = '▶️';
+      $('learn-demo-play').textContent = '▷';
       return;
     }
     this.demoIdx = next;
@@ -6206,7 +6236,7 @@ Endgame.Lessons = {
     if (this.demoIdx === lesson.demo.moves.length) {
       clearInterval(this.demoTimer);
       this.demoTimer = null;
-      $('learn-demo-play').textContent = '▶️';
+      $('learn-demo-play').textContent = '▷';
     }
   },
 
@@ -6214,10 +6244,10 @@ Endgame.Lessons = {
     if (this.demoTimer) {
       clearInterval(this.demoTimer);
       this.demoTimer = null;
-      $('learn-demo-play').textContent = '▶️';
+      $('learn-demo-play').textContent = '▷';
       return;
     }
-    $('learn-demo-play').textContent = '⏸️';
+    $('learn-demo-play').textContent = '❚❚';
     this.demoTimer = setInterval(() => this.demoStep(1), 900);
   },
 
@@ -6228,6 +6258,7 @@ Endgame.Lessons = {
     this.demoTimer = null;
     this.walker.stop();
     this.practicing = true;
+    this.sayLesson();
     this.practiceFen = lesson.practice.fen || lesson.fen;
     this.board.setShapes({ squares: [], arrows: [] });
     $('learn-practice-status').classList.remove('hidden');

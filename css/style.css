@@ -3300,6 +3300,9 @@ body.mode-light .stage-st .off, body.mode-light .stage-stars .off, body.mode-lig
   background: var(--panel); border-radius: 12px 12px 12px 2px; padding: 8px 11px;
   font-size: 14px; line-height: 1.35;
 }
+/* v351: the move Kael is talking about, above his words. */
+.stage-say-k { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: .2px; color: var(--gold); margin-bottom: 2px; }
+body.mode-light .stage-say-k { color: #b07a12; }
 /* Hint and Next sit in the goal bar so the whole level fits 375x667. */
 .stage-retry-row { display: flex; gap: 8px; }
 .stage-retry-row.hidden { display: none; }
@@ -4969,8 +4972,8 @@ body.mode-light .news-cta.hue-blue { color: #2a2118; }
 body.mode-light .cls-grp.hue-blue { background: linear-gradient(135deg, #4a3a28, #2a2118); }
 
 /* ── v345: the endgame study screen (Adrian, 2026-12-10, mockup m5) ── */
-#endgame-viewer-view { --eg-gold: var(--gold); --eg-ok: var(--success); --eg-bad: var(--danger); }
-body.mode-light #endgame-viewer-view, body.mode-light .eg-res { --eg-gold: #b07a12; --eg-ok: #2f8f5b; --eg-bad: #c4473b; }
+#endgame-viewer-view, #learn-lesson-view { --eg-gold: var(--gold); --eg-ok: var(--success); --eg-bad: var(--danger); }
+body.mode-light #endgame-viewer-view, body.mode-light #learn-lesson-view, body.mode-light .eg-res { --eg-gold: #b07a12; --eg-ok: #2f8f5b; --eg-bad: #c4473b; }
 .eg-res { --eg-gold: var(--gold); --eg-ok: var(--success); }
 .eg-head { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; }
 .eg-ib { flex: none; width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--panel); color: var(--text); font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
@@ -4989,6 +4992,7 @@ body.mode-light #endgame-viewer-view, body.mode-light .eg-res { --eg-gold: #b07a
 .eg-bub.ok .eg-bub-k { color: var(--eg-ok); }
 .eg-bub.bad .eg-bub-k { color: var(--eg-bad); }
 .eg-bub-k:empty { display: none; }
+.learn-kael { margin: 10px 0 12px; }
 .eg-say { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .eg-say.good { color: var(--eg-ok); }
 .eg-say.bad { color: var(--eg-bad); }

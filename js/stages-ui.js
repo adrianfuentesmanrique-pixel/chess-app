@@ -10,12 +10,17 @@ import * as db from './db.js';
 import { Sound } from './sound.js';
 import { Chess } from '../vendor/chess.js';
 import { STAGE_SECTIONS } from './stages-data.js';
+import { STAGE_NOTES } from './stage-notes.js';
 import { levelVerdict, punishMove, linePunish, lineDone, levelStars, recordLevel, stageStars, sectionSummary, nextStageIdx, firstOpenLevel, cleanProgress } from './stages.js';
 import { $, modal, esc, Endgame, Streak } from './app.js';
 
 const PROGRESS_KEY = 'learnProgress';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const L = o => o[getLang()] || o.es;
+// v351: Kael's note for a move ([es, en], js/stage-notes.js) and a move in the
+// player's own letters (Spanish R D T A C).
+const N = n => (n ? (getLang() === 'es' ? n[0] : n[1]) : '');
+const M = san => (getLang() === 'es' ? san.replace(/[KQRBN]/g, c => ({ K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' })[c]) : san);
 const starRow = (n, of = 3) => `${'★'.repeat(n)}<span class="off">${'★'.repeat(of - n)}</span>`;
 const kaelImg = mood => `icons/kael/kael-${mood}.png`;
 
@@ -200,11 +205,21 @@ export const StagesUI = {
     }).join('');
   },
 
-  say(mood, text) {
+  // kicker: the line above the words, naming the move ("✓ Cc7+ · ¡Exacto!").
+  say(mood, text, kicker = '') {
     const img = $('stage-kael-img');
     if (img.getAttribute('src') !== kaelImg(mood)) img.src = kaelImg(mood);
-    $('stage-say').textContent = text;
+    const bub = $('stage-say');
+    bub.replaceChildren();
+    if (kicker) {
+      const k = document.createElement('b');
+      k.className = 'stage-say-k';
+      k.textContent = kicker;
+      bub.appendChild(k);
+    }
+    bub.append(text);
   },
+  note(ply) { return STAGE_NOTES[this.stage.id]?.[this.levelIdx]?.[ply]; },
 
   move(mv) {
     if (this.busy || !this.stage) return;
@@ -227,7 +242,9 @@ export const StagesUI = {
   reply(result, chess) {
     const lv = this.stage.levels[this.levelIdx];
     this.board.setShapes({ squares: [{ sq: result.to, color: 'green' }], arrows: [] });
-    this.say('happy', t('stage_line_good'));
+    // Kael says what the move does, and gives time to read it before Black answers.
+    const mine = this.note(this.ply), theirs = this.note(this.ply + 1);
+    this.say('happy', mine ? N(mine) : t('stage_line_good'), t('eg_ok_exact').replace('{m}', M(result.san)));
     this.timer = setTimeout(() => {
       const uci = lv.line[this.ply + 1];
       const m = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
@@ -235,10 +252,10 @@ export const StagesUI = {
       this.board.setShapes({ squares: [], arrows: [] });
       this.ply += 2;
       this.paintGoal('', t('stage_level').replace('{n}', this.levelIdx + 1).replace('{m}', this.stage.levels.length), t('stage_line_next'));
-      this.say('encouraging', t('stage_line_your_turn'));
+      this.say('encouraging', theirs ? N(theirs) : t('stage_line_your_turn'), t('stage_black_k').replace('{m}', M(m.san)));
       this.busy = false;
       this.board.interactive = true;
-    }, 700);
+    }, mine ? 2600 : 700);
   },
 
   // A first move that wins just as much with the same tactic (the level's
@@ -261,7 +278,12 @@ export const StagesUI = {
     // The level's stars fill in one after another (no movement under reduce motion: CSS).
     $('stage-stars').innerHTML = Array.from({ length: 3 }, (_, i) =>
       i < stars ? `<span class="pop" style="animation-delay:${i * 150}ms">★</span>` : '<span class="off">★</span>').join('');
-    this.say('happy', lv.say ? L(lv.say) : t('stage_good_' + (1 + Math.floor(Math.random() * 3))));
+    // The level's own words, else Kael's note when the move is the level's own
+    // solution (another check or escape may have been played), else a cheer.
+    const uci = result.from + result.to + (result.promotion || '');
+    const note = lv.goal !== 'line' && uci === lv.solution ? this.note(0) : null;
+    const words = lv.say ? L(lv.say) : note ? N(note) : '';
+    this.say('happy', words || t('stage_good_' + (1 + Math.floor(Math.random() * 3))), t('eg_ok_exact').replace('{m}', M(result.san)));
     $('stage-hint').classList.add('hidden');
     const before = stageStars(this.progress, stage).complete;
     this.progress = recordLevel(this.progress, stage.id, idx, stars, stage.levels.length);
@@ -276,7 +298,7 @@ export const StagesUI = {
     }
     $('stage-next').classList.remove('hidden');
     // A level that says something gives time to read it.
-    this.timer = setTimeout(() => this.next(), lv.say ? 3200 : 1600);
+    this.timer = setTimeout(() => this.next(), words ? 3200 : 1600);
   },
 
   wrong(result, why, after) {

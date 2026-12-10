@@ -1520,7 +1520,7 @@
       <div id="learn-board" class="board-wrap"></div>
       <div id="learn-demo-nav" class="row hidden" style="justify-content:center; align-items:center; gap:10px; margin:8px 0;">
         <button id="learn-demo-prev" class="tool-btn">◀</button>
-        <button id="learn-demo-play" class="tool-btn">▶️</button>
+        <button id="learn-demo-play" class="tool-btn">▷</button>
         <span id="learn-demo-counter" class="hint" style="min-width:64px; text-align:center;"></span>
         <button id="learn-demo-next" class="tool-btn">▶</button>
       </div>
@@ -1530,7 +1530,15 @@
         <button id="learn-walk-show" class="btn" data-i18n="learn_walk_show"></button>
       </div>
       <div id="learn-practice-status" class="status-bar hidden"></div>
-      <p id="learn-lesson-text" class="hint learn-text"></p>
+      <!-- v351: Kael explains the lesson, and each move of its walk-through,
+           in the same bubble as Endgames. -->
+      <div class="eg-kael learn-kael">
+        <img id="learn-kael" src="icons/kael/kael-bust.png" alt="" aria-hidden="true">
+        <div class="eg-bub" aria-live="polite">
+          <div id="learn-bub-k" class="eg-bub-k"></div>
+          <div id="learn-lesson-text"></div>
+        </div>
+      </div>
       <button id="learn-practice-btn" class="btn primary big hidden" data-i18n="learn_practice_btn"></button>
       <button id="learn-walk-btn" class="btn big hidden" data-i18n="learn_walk_btn"></button>
       <div class="row" id="learn-lesson-nav">
