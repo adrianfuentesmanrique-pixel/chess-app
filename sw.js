@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v345';
+const CACHE = 'chess-training-center-v346';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -207,6 +207,7 @@ const ASSETS = [
   // all 5 MB into install would be slow and mostly unused.
   'puzzles/puzzles-3.json',
   'js/endgames-data.js',
+  'js/endgame-notes.js',
   'js/tree.js',
   'js/movelist.js',
   'js/explore-index.js',

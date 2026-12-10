@@ -4965,7 +4965,7 @@ body.mode-light #endgame-viewer-view, body.mode-light .eg-res { --eg-gold: #b07a
 .eg-bub { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--input-border); border-radius: 4px 16px 16px 16px; padding: 10px 12px; font-size: 14px; line-height: 1.42; }
 .eg-bub.ok { border-left: 4px solid var(--eg-ok); }
 .eg-bub.bad { border-left: 4px solid var(--eg-bad); }
-.eg-bub-k { font-size: 11.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--eg-gold); margin-bottom: 2px; }
+.eg-bub-k { font-size: 12.5px; font-weight: 800; letter-spacing: .2px; color: var(--eg-gold); margin-bottom: 2px; }
 .eg-bub.ok .eg-bub-k { color: var(--eg-ok); }
 .eg-bub.bad .eg-bub-k { color: var(--eg-bad); }
 .eg-bub-k:empty { display: none; }

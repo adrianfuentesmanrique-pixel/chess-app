@@ -6,6 +6,7 @@ import { Board } from './board.js';
 import { Chess } from '../vendor/chess.js';
 import { CoordUI } from './coord-ui.js';
 import { ENDGAMES, ENDGAME_CATEGORIES } from './endgames-data.js';
+import { NOTES } from './endgame-notes.js';
 import { LEARNING_CATEGORIES } from './learning-data.js';
 import { REPLY_MS, THINK_MS } from './move-feel.js';
 import * as Read from './read.js';
@@ -31,7 +32,9 @@ const FINISH_SURE = 400;      // a finish line counts once the engine agrees it 
 const QR_STUDY = 'q16';       // "A Solitary Rook": how to win queen against a lone rook
 const KAEL = f => `icons/kael/kael-${f}.png`;
 const fenKey = fen => fen.split(' ').slice(0, 4).join(' ');
-const L = o => (o ? o[getLang()] ?? o.en : '');
+// A move in the reader's letters: Spanish names the pieces R D T A C.
+const M = san => (getLang() === 'es' ? san.replace(/[KQRBN]/g, c => ({ K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' })[c]) : san);
+const L = o => (!o ? '' : Array.isArray(o) ? (getLang() === 'es' ? o[0] : o[1]) : o[getLang()] ?? o.en);
 const plural = (key, n) => t(key + (n === 1 ? '_1' : '_n')).replace('{n}', n);
 
 // Each side's pieces, kings left out.
@@ -160,8 +163,7 @@ export const Endgame = {
     $('endgame-chips').innerHTML = h;
   },
   // The walkthrough's note for the move it is about to show: the study's own
-  // per-move note when it has one (pos.notes[ply], filled category by
-  // category), else the study's explanation, which stays up as the plan.
+  // per-move note when it has one (NOTES[id][ply] in endgame-notes.js), else the study's explanation, which stays up as the plan.
   walkNote(idx) {
     const pos = this.current, line = pos.moves, w = this.walker;
     const mine = line.map((_, i) => w.isMine(i));
@@ -173,7 +175,7 @@ export const Endgame = {
     for (let i = 0; i < p; i++) c.move(uciToMove(line[i]));
     const san = c.move(uciToMove(line[p]))?.san || '';
     this.chips('walk', t('eg_walk_n').replace('{i}', k).replace('{n}', total));
-    this.say('', t('eg_walk_k').replace('{i}', k).replace('{m}', san), L(pos.notes?.[p]) || L(pos.comment), 'bust');
+    this.say('', t('eg_walk_k').replace('{i}', k).replace('{m}', M(san)), L(NOTES[pos.id]?.[p]) || L(pos.comment), 'bust');
     $('endgame-prog').querySelector('i').style.width = `${Math.round(((k - 1) / total) * 100)}%`;
   },
 
@@ -456,7 +458,7 @@ export const Endgame = {
   yourTurn() { this.setStatus(`${t('practice_you_are')} ${t(this.playerColor === 'w' ? 'white' : 'black')}`); },
   sign() { return this.playerColor === 'w' ? 1 : -1; },
   isDrawStudy() { return this.current.result === 'draw'; },
-  note(ply) { return L(this.current.notes?.[ply]); },
+  note(ply) { return L(NOTES[this.current.id]?.[ply]); },
   remember() { const k = fenKey(this.chess.fen()); this.seen.set(k, (this.seen.get(k) || 0) + 1); },
   holdLeft() { return t('eg_hold_left').replace('{n}', Math.max(0, HOLD_MOVES - this.freeMoves)); },
   practiceChips() { this.chips('practice', this.isDrawStudy() && !this.bookMode ? this.holdLeft() : ''); },
@@ -501,7 +503,7 @@ export const Endgame = {
       this.board.setPosition(afterFen, { from: m.from, to: m.to });
       this.refreshEngine();
       Sound.play('puzzle-correct');
-      this.say('ok', t('eg_ok_exact').replace('{m}', m.san), this.note(this.moveIdx - 1) || t(this.isDrawStudy() ? 'eg_ok_hold_t' : 'eg_ok_good_t'), 'happy');
+      this.say('ok', t('eg_ok_exact').replace('{m}', M(m.san)), this.note(this.moveIdx - 1) || t(this.isDrawStudy() ? 'eg_ok_hold_t' : 'eg_ok_good_t'), 'happy');
       if (this.moveIdx >= this.current.moves.length) { this.afterBook(); return; }
       this.playBookReply();
       return;
@@ -529,7 +531,7 @@ export const Endgame = {
       this.freeMoves = 1;
       Sound.play('puzzle-correct');
       const draw = this.isDrawStudy();
-      this.say('ok', t(draw ? 'eg_ok_hold' : 'eg_ok_also').replace('{m}', m.san), t(draw ? 'eg_ok_hold_t' : 'eg_ok_also_t'), 'happy');
+      this.say('ok', t(draw ? 'eg_ok_hold' : 'eg_ok_also').replace('{m}', M(m.san)), t(draw ? 'eg_ok_hold_t' : 'eg_ok_also_t'), 'happy');
       await this.continueFree();
     } else {
       this.takeBack(this.isDrawStudy() ? 'loss' : 'win', m.san);
@@ -543,7 +545,7 @@ export const Endgame = {
     this.board.setPosition(this.chess.fen());
     Sound.play('puzzle-wrong');
     const K = { win: ['eg_bad_win', 'eg_bad_win_t'], loss: ['eg_bad_draw', 'eg_bad_draw_t'], rep: ['eg_bad_rep', 'eg_bad_rep_t'], drawn: ['eg_bad_drawn', 'eg_bad_drawn_t'] }[why];
-    this.say('bad', t(K[0]).replace('{m}', san), t(K[1]), 'thinking');
+    this.say('bad', t(K[0]).replace('{m}', M(san)), t(K[1]), 'thinking');
     this.practiceChips();
     this.yourTurn();
     $('endgame-board').classList.add('shake');
@@ -580,8 +582,8 @@ export const Endgame = {
     // The most useful word first: a repetition, then no progress, then praise.
     if (!draw && times === 2) this.say('', t('eg_warn_rep'), t('eg_warn_rep_t'), 'thinking');
     else if (!draw && this.noProgress(now)) this.say('', t('eg_nudge'), t('eg_nudge_t'), 'thinking');
-    else if (draw) this.say('ok', t('eg_ok_hold').replace('{m}', m.san), this.holdLeft(), 'happy');
-    else this.say('ok', t(exact ? 'eg_ok_exact' : 'eg_ok_also').replace('{m}', m.san), t(exact ? 'eg_ok_good_t' : 'eg_ok_also_t'), 'happy');
+    else if (draw) this.say('ok', t('eg_ok_hold').replace('{m}', M(m.san)), this.holdLeft(), 'happy');
+    else this.say('ok', t(exact ? 'eg_ok_exact' : 'eg_ok_also').replace('{m}', M(m.san)), t(exact ? 'eg_ok_good_t' : 'eg_ok_also_t'), 'happy');
     await this.continueFree();
   },
 
