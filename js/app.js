@@ -5850,6 +5850,7 @@ export function createWalker(cfg) {
       $(c.ids.counter).textContent = `${this.idx} / ${c.line().length}`;
       $(c.ids.back).disabled = this.busy || this.idx < (this.cfg.playerFirst() ? 2 : 3);
       $(c.ids.show).disabled = this.busy;
+      c.onStep?.(this.idx);   // v345: Endings paints Kael's note for this move
     },
 
     // Walk forward over any moves that are not the player's, then show theirs.

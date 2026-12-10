@@ -4947,3 +4947,56 @@ body.mode-light .hue-blue { background: #3d3022; }
 body.mode-light .news-tag.hue-blue, body.mode-light .news-timer .hue-blue { background: #2a2118; }
 body.mode-light .news-cta.hue-blue { color: #2a2118; }
 body.mode-light .cls-grp.hue-blue { background: linear-gradient(135deg, #4a3a28, #2a2118); }
+
+/* ── v345: the endgame study screen (Adrian, 2026-12-10, mockup m5) ── */
+#endgame-viewer-view { --eg-gold: var(--gold); --eg-ok: var(--success); --eg-bad: var(--danger); }
+body.mode-light #endgame-viewer-view, body.mode-light .eg-res { --eg-gold: #b07a12; --eg-ok: #2f8f5b; --eg-bad: #c4473b; }
+.eg-res { --eg-gold: var(--gold); --eg-ok: var(--success); }
+.eg-head { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; }
+.eg-ib { flex: none; width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--panel); color: var(--text); font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.eg-title { flex: 1; min-width: 0; margin: 0; font-size: 17px; line-height: 1.15; }
+.eg-title .ttl { display: block; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.eg-title .sub { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eg-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+.eg-chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--input-border); white-space: nowrap; }
+.eg-chip.g { color: var(--eg-gold); border-color: var(--eg-gold); }
+.eg-kael { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; }
+.eg-kael img { flex: none; width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, #10213a, #0d1828); border: 2px solid var(--eg-gold); }
+.eg-bub { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--input-border); border-radius: 4px 16px 16px 16px; padding: 10px 12px; font-size: 14px; line-height: 1.42; }
+.eg-bub.ok { border-left: 4px solid var(--eg-ok); }
+.eg-bub.bad { border-left: 4px solid var(--eg-bad); }
+.eg-bub-k { font-size: 11.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--eg-gold); margin-bottom: 2px; }
+.eg-bub.ok .eg-bub-k { color: var(--eg-ok); }
+.eg-bub.bad .eg-bub-k { color: var(--eg-bad); }
+.eg-bub-k:empty { display: none; }
+.eg-say { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.eg-say.good { color: var(--eg-ok); }
+.eg-say.bad { color: var(--eg-bad); }
+.eg-prog { height: 5px; border-radius: 3px; background: var(--panel2); margin-top: 8px; overflow: hidden; }
+.eg-prog i { display: block; height: 100%; width: 0; background: var(--eg-gold); transition: width .3s; }
+.eg-ways { display: flex; gap: 8px; margin-top: 12px; }
+.eg-way { flex: 1; min-width: 0; border-radius: 16px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; cursor: pointer; background: var(--panel); color: var(--text); border: 1.5px solid var(--eg-gold); font: inherit; }
+.eg-way span { font-size: 24px; line-height: 1.1; }
+.eg-way b { font-size: 15.5px; }
+.eg-way small { font-size: 12px; opacity: .85; }
+.eg-way.gold { background: linear-gradient(180deg, #f7cf72, #e0a63a); color: #1b1408; border-color: transparent; box-shadow: 0 3px 0 #a8761f; }
+.eg-tools { display: flex; gap: 6px; margin-top: 12px; }
+.eg-tools > button { flex: 1; min-width: 0; height: 56px; border-radius: 12px; background: var(--panel); border: 1px solid var(--input-border); color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 700 11px/1.1 inherit; font-family: inherit; cursor: pointer; padding: 0 2px; }
+.eg-tools > button b { font-size: 18px; color: var(--text); font-weight: 400; }
+.eg-tools > button.hi { border-color: var(--eg-gold); color: var(--eg-gold); }
+.eg-tools > button:disabled { opacity: .4; }
+.eg-tools > button.hidden { display: none; }
+/* The result card (a modal). */
+.eg-res { text-align: center; }
+.eg-res-k { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; margin: -6px auto 0; display: block; background: linear-gradient(135deg, #10213a, #0d1828); border: 3px solid var(--eg-gold); }
+.eg-res h3 { margin: 8px 0 2px; font-size: 22px; }
+.eg-stars { font-size: 30px; letter-spacing: 4px; color: var(--eg-gold); }
+.eg-stars i { font-style: normal; opacity: .25; }
+.eg-res p { margin: 6px 0 10px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+.eg-res .up { color: var(--eg-ok); font-weight: 800; }
+.eg-res .down { color: var(--danger); font-weight: 800; }
+.eg-qr { background: var(--panel2); border-radius: 12px; padding: 10px; margin: 0 0 10px; font-size: 13.5px; }
+.eg-qr b { display: block; margin-bottom: 2px; }
+.eg-res .eg-way.gold { width: 100%; flex-direction: row; justify-content: center; padding: 12px; }
+.eg-res-row { display: flex; gap: 8px; margin-top: 8px; }
+.eg-res-row .btn { flex: 1; margin: 0; min-width: 0; }

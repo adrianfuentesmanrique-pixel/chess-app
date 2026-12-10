@@ -9852,7 +9852,22 @@ used to fill this section were out of date; what they listed is done or below.
      until mate, too long"), with Kael asking "¿Sabes convertir dama contra
      torre?" and a button to the study that teaches it: q16 "Una torre
      solitaria / A Solitary Rook" (the only Q-v-R study in endgames-data.js).
-   - Mockups SHOWN 2026-12-10, Adrian's OK still owed: goal chips, Kael bubble,
+   - **BUILT in v345 (2026-12-10)**, js/endgame.js: say()/chips()/walkNote(),
+     gradeFree() (engine-judged moves, takeBack() auto undo, repetition,
+     noProgress()), finishKind() + reachedFinish() (finish line, checked with
+     the engine ≥ +400 before believing it), afterBook(), hint(), showResult()
+     (stars = done + no hints + no mistakes; "Siguiente final"; Q-v-R link).
+     Thresholds at the top of the file (WIN_KEEP 250, WIN_LOST 120, LOSS_AT
+     -250, HOLD_MOVES 10). Tested on r14, p1, p4 (draw), p15 (loss).
+   - **STILL TO DO: the per-move notes (Phase B).** Format ready: an optional
+     `notes` array on each study in js/endgames-data.js, indexed by ply of
+     `moves`, each entry `{ es, en }` or null; walkNote() and the practice's
+     "✓ Exacto" bubble already read it, else they show `comment`. Pawns (54)
+     first, for Adrian to review, then the other categories.
+   - Mockups approved 2026-12-10. Deviation, on purpose: the button rows sit
+     right under the board and Kael's bubble below them (the real comments
+     are longer than the mockup's and pushed the buttons under the bottom
+     bar). The mockup's goal chips, Kael bubble,
      Paso a paso / Contra el motor side by side, green/red move bubbles with
      auto take-back, 💡 Pista · ↩ Deshacer · 👣 Paso a paso · ⟲ Empezar, flip /
      engine / resign in ⋯, result card with stars + "Siguiente final →".

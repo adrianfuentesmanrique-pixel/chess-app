@@ -1560,33 +1560,48 @@
       <div id="endgame-pos-list" class="list"></div>
     </div>
     <div id="endgame-viewer-view" class="hidden">
-      <div class="row screen-head">
-        <button id="endgame-back-pos" class="btn" data-i18n="back"></button>
-        <h2 id="endgame-pos-title" class="ellipsis"></h2>
+      <!-- v345: the study screen redesigned (Adrian, 2026-12-10, mockup m5):
+           goal chips, two ways in / one button row per mode right under the
+           board (always in reach), then Kael's bubble. -->
+      <div class="eg-head">
+        <button id="endgame-back-pos" class="eg-ib" data-i18n-aria="back">←</button>
+        <h2 id="endgame-pos-title" class="eg-title"></h2>
+        <button id="endgame-flip" class="eg-ib" data-i18n-aria="flip_board">🔄</button>
+        <button id="endgame-engine-toggle" class="eg-ib" data-i18n-aria="tr_engine">🖥️</button>
+        <button id="endgame-more" class="eg-ib hidden" aria-haspopup="menu">⋯</button>
       </div>
+      <div id="endgame-chips" class="eg-chips"></div>
       <div id="endgame-board" class="board-wrap"></div>
-      <div id="endgame-walk-nav" class="row hidden" style="justify-content:center; align-items:center; gap:10px; margin:8px 0;">
-        <button id="endgame-walk-back" class="tool-btn">◀</button>
-        <span id="endgame-walk-counter" class="hint" style="min-width:64px; text-align:center;"></span>
-        <button id="endgame-walk-show" class="btn" data-i18n="learn_walk_show"></button>
-      </div>
-      <div id="endgame-status" class="status-bar hidden"></div>
-      <div class="row" id="endgame-study-actions">
-        <button id="endgame-flip" class="tool-btn">🔄</button>
-        <button id="endgame-engine-toggle" class="tool-btn">🖥️</button>
-        <button id="endgame-practice-start" class="btn primary" data-i18n="practice_start"></button>
-      </div>
-      <div class="row hidden" id="endgame-walk-row">
-        <button id="endgame-walk-btn" class="btn big" data-i18n="learn_walk_btn"></button>
-      </div>
       <div id="endgame-engine" class="engine-panel hidden">
         <div class="engine-lines" id="endgame-engine-lines"></div>
       </div>
-      <p id="endgame-comment" class="hint"></p>
-      <div class="row" id="endgame-practice-actions" style="display:none">
-        <button id="endgame-undo" class="btn" data-i18n="undo_move"></button>
-        <button id="endgame-resign" class="btn danger" data-i18n="resign"></button>
-        <button id="endgame-share" class="btn hidden">📤</button>
+      <div id="endgame-study-actions" class="eg-ways">
+        <button id="endgame-walk-btn" class="eg-way gold"><span aria-hidden="true">👣</span><b data-i18n="eg_cta_walk"></b><small data-i18n="eg_cta_walk_sub"></small></button>
+        <button id="endgame-practice-start" class="eg-way"><span aria-hidden="true">🎯</span><b data-i18n="eg_cta_play"></b><small data-i18n="eg_cta_play_sub"></small></button>
+      </div>
+      <span id="endgame-walk-row" class="hidden"></span>
+      <div id="endgame-walk-nav" class="eg-tools hidden">
+        <button id="endgame-walk-back"><b aria-hidden="true">◀</b><span data-i18n="eg_back"></span></button>
+        <button id="endgame-walk-show"><b aria-hidden="true">👁</b><span data-i18n="eg_show"></span></button>
+        <button id="endgame-walk-restart"><b aria-hidden="true">⟲</b><span data-i18n="eg_restart"></span></button>
+        <span id="endgame-walk-counter" class="hidden"></span>
+      </div>
+      <div id="endgame-practice-actions" class="eg-tools" style="display:none">
+        <button id="endgame-hint" class="hi"><b aria-hidden="true">💡</b><span data-i18n="eg_hint"></span></button>
+        <button id="endgame-undo"><b aria-hidden="true">↩</b><span data-i18n="eg_undo"></span></button>
+        <button id="endgame-to-walk"><b aria-hidden="true">👣</b><span data-i18n="eg_cta_walk"></span></button>
+        <button id="endgame-restart"><b aria-hidden="true">⟲</b><span data-i18n="eg_restart"></span></button>
+        <button id="endgame-resign" class="hidden"></button>
+        <button id="endgame-share" class="hidden"></button>
+      </div>
+      <div class="eg-kael">
+        <img id="endgame-kael" src="icons/kael/kael-bust.png" alt="" aria-hidden="true">
+        <div id="endgame-bub" class="eg-bub" aria-live="polite">
+          <div id="endgame-bub-k" class="eg-bub-k"></div>
+          <div id="endgame-comment" class="eg-bub-t"></div>
+          <div id="endgame-status" class="eg-say hidden"></div>
+          <div id="endgame-prog" class="eg-prog hidden"><i></i></div>
+        </div>
       </div>
     </div>
   </section>
