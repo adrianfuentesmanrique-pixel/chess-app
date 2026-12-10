@@ -12,7 +12,7 @@ const tok = (s, map) => [...s.matchAll(/(?<![A-Za-z0-9])(?:\.\.\.)?([KQRBNDTAC]?
 // after the line ends, a king's starting square, a threat that is parried.
 const ALLOW = {
   'p7:12': ['Kc6'], 'p10:12': ['b8=Q'], 'p23:0': ['Kd1'], 'p38:2': ['Kf3'], 'p39:12': ['a8=Q'],
-  'n1:2': ['Nxd1'], 'b20:7': ['Bxa8'],
+  'n1:2': ['Nxd1'], 'b20:7': ['Bxa8'], 'r50:10': ['Rc4'],
 };
 let bad = 0, n = 0;
 for (const [id, plies] of Object.entries(NOTES)) {

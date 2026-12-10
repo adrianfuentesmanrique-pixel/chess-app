@@ -9859,11 +9859,16 @@ used to fill this section were out of date; what they listed is done or below.
      (stars = done + no hints + no mistakes; "Siguiente final"; Q-v-R link).
      Thresholds at the top of the file (WIN_KEEP 250, WIN_LOST 120, LOSS_AT
      -250, HOLD_MOVES 10). Tested on r14, p1, p4 (draw), p15 (loss).
-   - **STILL TO DO: the per-move notes (Phase B).** Format ready: an optional
-     `notes` array on each study in js/endgames-data.js, indexed by ply of
-     `moves`, each entry `{ es, en }` or null; walkNote() and the practice's
-     "✓ Exacto" bubble already read it, else they show `comment`. Pawns (54)
-     first, for Adrian to review, then the other categories.
+   - **Per-move notes DONE (v346-v348, 2026-12-10)**: all 265 studies, 1,187
+     notes, in js/endgame-notes.js as NOTES[id][ply] = [es, en] (kept out of
+     the 212 KB data file). A ply with no note shows the study's `comment`.
+     `node tools/check-endgame-notes.mjs` must pass after any edit: it
+     replays every line and fails if a note names a move not played (ALLOW
+     lists the few deliberate exceptions) or if es and en name different
+     moves. Several original `comment`s describe a move wrongly (e.g. n14
+     "Nb5 attacks c5", q9 "Qd3 takes the queening square", b17/b18 "wrong
+     color" squares that are the bishop's color); the notes are right, the
+     comments were left as they are.
    - Mockups approved 2026-12-10. Deviation, on purpose: the button rows sit
      right under the board and Kael's bubble below them (the real comments
      are longer than the mockup's and pushed the buttons under the bottom
