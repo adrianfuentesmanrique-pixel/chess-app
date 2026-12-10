@@ -404,6 +404,7 @@ const DICT = {
   history_simul: { es: 'Simultánea', en: 'Simul' },
   history_end_draw: { es: 'Tablas', en: 'Draw' },
   history_end_abandoned: { es: 'Sin terminar', en: 'Unfinished' },
+  play_abandon_q: { es: '¿Abandonar la partida?', en: 'Abandon the game?' },
   history_end_timeout: { es: 'Tiempo agotado', en: 'Time forfeit' },
   history_end_timeoutDraw: { es: 'Tablas: tiempo agotado sin mate posible', en: 'Draw: out of time, no mate possible' },
   history_load_more: { es: 'Cargar más', en: 'Load more' },

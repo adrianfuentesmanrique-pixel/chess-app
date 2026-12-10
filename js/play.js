@@ -108,7 +108,10 @@ export const Play = {
       if (this.over) return;
       if (await askConfirm(t('resign') + '?')) this.finish(t('you_resigned'));
     };
-    $('play-back').onclick = () => {
+    // v344 (Adrian): leaving a game still in play abandons it, so ask first,
+    // from this button and from Back alike (Back presses this button).
+    $('play-back').onclick = async () => {
+      if (!this.over && this.chess?.history().length && !(await askConfirm(t('play_abandon_q')))) return;
       engine.stop();
       this.closeOpening();
       if (!this.over) this.saveToHistory({ abandoned: true });

@@ -9825,6 +9825,37 @@ used to fill this section were out of date; what they listed is done or below.
    `Opening Explorer` badge vs the Analysis panel of the same name; `Daily
    Mission` vs `Daily Missions`; `STREAK_TIERS` saying `240 months` where
    English says 20 years; "icon" vs "avatar". Leave unless he raises one.
+6. **Seasons calendar, 2027–2030 (Adrian, 2026-12-10: "keep it in the records,
+   we work on it in the future").** One theme per month, the same every year:
+   Jan Norse winter · Feb Chinese New Year (all month) · Mar Japan in spring ·
+   Apr Ancient Egypt · May Knights and castles · Jun Football fever (World Cup
+   2030, Euro 2028) · Jul Summer (beach, pirates) · Aug Summer Games (LA 2028) ·
+   Sep Greek mythology · Oct Halloween · Nov Day of the Dead · Dec Winter and
+   Christmas (the current Winter season). On the art: "Fútbol" / "Juegos de
+   verano", never the trademarked "World Cup" / "Olympics". Not built yet.
+7. **Endgames rework — decisions (Adrian, 2026-12-10).** Facts: 265 studies
+   (116 win, 19 "side to move loses", 130 draw); lines are at most 14 plies and
+   only 3 of the 135 winning lines end in mate. Decided:
+   - Walk-through gets per-move notes (Kael), built from the existing
+     `comment` + extra; notes on the player's moves plus the defender's key
+     replies only. Category by category, Pawns first for Adrian to review.
+   - Practice never leaves the player unguided: after every move off/past the
+     book, engine-graded — best ✓, "also wins", "no progress" nudge, a move that
+     throws the win (or loses, in a draw study) is TAKEN BACK AUTOMATICALLY,
+     repetition warned on the 2nd time and blocked on the 3rd.
+   - Buttons in practice: 💡 Hint (counts as half a mistake in the rating),
+     👣 Step by step, ⟲ Start again (back to the study's first screen).
+   - Finish line: play on past the book until mate or an ELEMENTARY MATE is
+     reached: lone king against K+Q, K+R, K+B+B or K+B+N. Draw studies succeed
+     on a draw by rule or after 10 more holding moves.
+   - Queen against a lone rook also ENDS the practice as won (Adrian: not "play
+     until mate, too long"), with Kael asking "¿Sabes convertir dama contra
+     torre?" and a button to the study that teaches it: q16 "Una torre
+     solitaria / A Solitary Rook" (the only Q-v-R study in endgames-data.js).
+   - Mockups SHOWN 2026-12-10, Adrian's OK still owed: goal chips, Kael bubble,
+     Paso a paso / Contra el motor side by side, green/red move bubbles with
+     auto take-back, 💡 Pista · ↩ Deshacer · 👣 Paso a paso · ⟲ Empezar, flip /
+     engine / resign in ⋯, result card with stars + "Siguiente final →".
 
 Done in the 2026-12-08 clean-up (v324): the six dead i18n strings removed
 (`no_bases_yet`, `rush_open`, `rush_result_title`, `rush_wrong_end`,

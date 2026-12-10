@@ -2108,11 +2108,46 @@ window.addEventListener('popstate', () => {
     if (tabStack.length > 1) { try { history.pushState({ tab: tabStack[tabStack.length - 1] }, ''); } catch {} }
     return;
   }
+  // v344: inside a screen, Back first climbs its own levels (book → folder →
+  // Read), and leaves the screen only from its first page.
+  if (tabStack.length > 1 && innerBack()) {
+    try { history.pushState({ tab: tabStack[tabStack.length - 1] }, ''); } catch {}
+    return;
+  }
   if (tabStack.length <= 1) return; // nothing of ours left — the system back exits
   tabStack.pop();
   poppingTab = true;
   try { showScreen(tabStack[tabStack.length - 1]); } finally { poppingTab = false; }
 });
+
+// v344 (Adrian, 2026-12-10): Back steps up one level inside a screen, the way
+// the screen's own back button does, by pressing that button. Per screen, its
+// level buttons deepest first; only the one on show counts (a hidden view's
+// button has no offsetParent). Step-back buttons that move along a line (the
+// walk-throughs' ◀, the opening tree's ←) are not levels and are not listed.
+// Jugar: Back in a running game asks first (PlayGame's own button does too).
+const INNER_BACK = {
+  read: ['#read-back', '#read-folder-back'],
+  endgame: ['#endgame-back-pos', '#endgame-back-cat', '#endgame-back-sections', '#learn-back-lessons', '#learn-back-cat',
+    '#coord-back', '#stage-back', '#stage-back-list'],
+  trainer: ['#trainer-back', '#tree-p-back', '#lib-preview-back', '#lib-opening-back'],
+  base: ['#base-back'],
+  torneos: ['#tr-back'],
+  students: ['#cls-back'],
+  guess: ['#guess-back'],
+  play: ['#play-back'],
+};
+function innerBack() {
+  for (const sel of INNER_BACK[activeScreen] || []) {
+    const b = document.querySelector(sel);
+    if (!b || !b.offsetParent || b.disabled) continue;
+    // Guess: its Back leaves the screen when no game is open.
+    if (b.id === 'guess-back' && $('guess-play').classList.contains('hidden')) continue;
+    b.click();
+    return true;
+  }
+  return false;
+}
 
 // v315: a screen's own Back button passes where to go when there is no
 // history left (the screen was the first one opened).
@@ -2362,7 +2397,7 @@ document.addEventListener('pointerup', e => {
   const dx = e.clientX - s.x, dy = e.clientY - s.y;
   if (Date.now() - s.t > 700) return; // a slow drag is not a swipe
   if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 2) return;
-  if (s.edge && Math.sign(dx) === s.edge) goBackTab();
+  if (s.edge && Math.sign(dx) === s.edge) { if (!innerBack()) goBackTab(); }
   else if (!s.edge) goSubView(dx < 0 ? 1 : -1);
 });
 
