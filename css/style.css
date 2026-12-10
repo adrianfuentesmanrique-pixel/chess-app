@@ -1583,6 +1583,26 @@ body.mode-light .annotate-btn.active { outline-color: var(--accent); }
 /* A dot; an empty ring when it was never solved (a shape, not only a colour). */
 .eg-mark { flex: none; box-sizing: border-box; width: 11px; height: 11px; border-radius: 50%; background: var(--eg); }
 .eg-never .eg-mark { background: none; border: 2px solid var(--eg); }
+/* v350: the long categories in named groups that open in place. */
+.eg-group { display: flex; flex-direction: column; gap: 8px; }
+.eg-group + .eg-group { margin-top: 2px; }
+.eg-group-head {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: var(--text);
+  background: var(--panel); border: 1px solid transparent; border-left: 4px solid transparent;
+  border-radius: var(--radius); padding: 13px 14px 13px 12px; cursor: pointer; scroll-margin-top: 70px;
+}
+.eg-group-head:active { background: var(--panel2); }
+.eg-group.open > .eg-group-head { border-left-color: var(--gold); background: var(--gold-bg); }
+.eg-group-t { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.eg-group-t b { font-size: 15.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.eg-group-t .sub { color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.eg-group-bar { display: block; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 22%, transparent); overflow: hidden; margin-top: 2px; }
+.eg-group-bar i { display: block; height: 100%; background: var(--success); border-radius: 2px; }
+.eg-group-chev { flex: none; font-size: 24px; line-height: 1; color: var(--gold); transition: transform .2s; }
+.eg-group.open .eg-group-chev { transform: rotate(90deg); }
+.eg-group-rows { display: flex; flex-direction: column; gap: 8px; padding-left: 10px; }
+.eg-group-rows:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .eg-group-chev { transition: none; } }
 
 /* endgame viewer title: "Example 2 — Black to move, draw" under the heading */
 #endgame-pos-title { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; white-space: normal; font-size: 19px; }

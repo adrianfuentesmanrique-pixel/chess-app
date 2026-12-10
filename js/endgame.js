@@ -7,6 +7,7 @@ import { Chess } from '../vendor/chess.js';
 import { CoordUI } from './coord-ui.js';
 import { ENDGAMES, ENDGAME_CATEGORIES } from './endgames-data.js';
 import { NOTES } from './endgame-notes.js';
+import { ENDGAME_GROUPS, orderedIds } from './endgame-groups.js';
 import { LEARNING_CATEGORIES } from './learning-data.js';
 import { REPLY_MS, THINK_MS } from './move-feel.js';
 import * as Read from './read.js';
@@ -310,7 +311,7 @@ export const Endgame = {
     legend.innerHTML = `<span>${esc(t('eg_legend'))}</span>` + key('green', t('eg_k_green')) + key('orange', t('eg_k_orange'))
       + key('red', t('eg_k_red')) + key('never', t('eg_k_never'));
     const today = todayStr();
-    for (const pos of ENDGAMES.filter(e => e.category === cat)) {
+    const row = pos => {
       const item = document.createElement('button');
       const f = freshState(this.solvedAt[pos.id], today);
       item.className = 'list-item eg-item eg-' + f.state;
@@ -323,11 +324,64 @@ export const Endgame = {
       item.innerHTML = `<span class="eg-mark" aria-hidden="true"></span><span class="eg-text"><b>${esc(pos.name[getLang()])}</b>${sub}</span>`
         + `<span class="eg-age">${esc(age)}</span>`;
       item.onclick = () => this.openPosition(pos);
-      el.appendChild(item);
+      return item;
+    };
+    const groups = ENDGAME_GROUPS[cat];
+    if (!groups) {
+      for (const pos of ENDGAMES.filter(e => e.category === cat)) el.appendChild(row(pos));
+      return;
+    }
+    // v350: the long categories in named groups that open in place. The one
+    // holding the endgame last opened starts open; the others show a summary.
+    const byId = new Map(ENDGAMES.map(e => [e.id, e]));
+    this.openGroups ??= {};
+    if (!(cat in this.openGroups)) {
+      const g = this.current && groups.find(x => x.ids.includes(this.current.id));
+      this.openGroups[cat] = g ? g.id : null;
+    }
+    for (const g of groups) {
+      const list = g.ids.map(id => byId.get(id));
+      const green = list.filter(p => freshState(this.solvedAt[p.id], today).state === 'green').length;
+      const box = document.createElement('section');
+      box.className = 'eg-group';
+      box.dataset.group = g.id;
+      const open = this.openGroups[cat] === g.id;
+      box.classList.toggle('open', open);
+      const head = document.createElement('button');
+      head.className = 'eg-group-head';
+      head.setAttribute('aria-expanded', String(open));
+      const pct = Math.round((green / list.length) * 100);
+      head.innerHTML = `<span class="eg-group-t"><b>${esc(g.title[getLang()])}</b>`
+        + `<span class="sub">${list.length} ${tn('games', list.length)} · <span class="eg-key eg-green"><span class="eg-mark" aria-hidden="true"></span>${green} ${t('eg_green_n')}</span></span>`
+        + `<span class="eg-group-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></span>`
+        + `<span class="eg-group-chev" aria-hidden="true">›</span>`;
+      const rows = document.createElement('div');
+      rows.className = 'eg-group-rows';
+      if (open) list.forEach(p => rows.appendChild(row(p)));
+      head.onclick = () => {
+        const now = !box.classList.contains('open');
+        // One group open at a time, so the list never grows past a screen or two.
+        el.querySelectorAll('.eg-group.open').forEach(b => {
+          b.classList.remove('open');
+          b.querySelector('.eg-group-head').setAttribute('aria-expanded', 'false');
+          b.querySelector('.eg-group-rows').innerHTML = '';
+        });
+        this.openGroups[cat] = now ? g.id : null;
+        if (!now) return;
+        box.classList.add('open');
+        head.setAttribute('aria-expanded', 'true');
+        list.forEach(p => rows.appendChild(row(p)));
+        box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      };
+      box.append(head, rows);
+      el.appendChild(box);
     }
   },
 
   openPosition(pos) {
+    // Back in the list, the group holding this endgame is the open one (v350).
+    const grp = ENDGAME_GROUPS[pos.category]?.find(x => x.ids.includes(pos.id));
+    if (grp) (this.openGroups ??= {})[pos.category] = grp.id;
     this.current = pos;
     this.mode = 'study';
     this.over = false;
@@ -792,8 +846,9 @@ export const Endgame = {
   // that teaches it (Adrian: "do you know how to convert this endgame?").
   showResult(success, how, before, after) {
     const pos = this.current, draw = this.isDrawStudy();
-    const list = ENDGAMES.filter(e => e.category === pos.category);
-    const next = list[(list.indexOf(pos) + 1) % list.length];
+    // The next one in the order the list shows them (group by group, v350).
+    const ids = orderedIds(pos.category, ENDGAMES);
+    const next = ENDGAMES.find(e => e.id === ids[(ids.indexOf(pos.id) + 1) % ids.length]);
     const stars = success ? 1 + (this.hints === 0) + (this.mistakes === 0) : 0;
     const d = Math.round(after) - Math.round(before);
     const qr = how === 'qr' && pos.id !== QR_STUDY ? ENDGAMES.find(e => e.id === QR_STUDY) : null;
