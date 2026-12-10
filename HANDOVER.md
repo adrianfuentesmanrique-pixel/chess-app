@@ -9869,6 +9869,17 @@ used to fill this section were out of date; what they listed is done or below.
      "Nb5 attacks c5", q9 "Qd3 takes the queening square", b17/b18 "wrong
      color" squares that are the bishop's color); the notes are right, the
      comments were left as they are.
+   - **v349-v351 (2026-12-10)**: v349 Back on Android: every inner level and
+     dialog gets its own history entry right after the tap that opens it
+     (syncInner in js/app.js, INNER_BACK now maps each level button to its
+     depth); Back only removes entries. Re-pushing in popstate made Chrome
+     skip the entry below and the 2nd Back closed the app. v350 endgame
+     groups: js/endgame-groups.js (rook 7, queen 4, bishop 3, knight 2,
+     pawn 4 groups; minor stays one list), accordion in openCategory, "Next
+     endgame" follows orderedIds. v351 "Your path": js/stage-notes.js holds
+     STAGE_NOTES (course levels; tactic lines get ply 0 + Black's reply) and
+     LESSON_NOTES (the 5 Basic Checkmates walk-throughs, every player move);
+     the lesson screen uses Kael's bubble (#learn-bub-k / #learn-lesson-text).
    - Mockups approved 2026-12-10. Deviation, on purpose: the button rows sit
      right under the board and Kael's bubble below them (the real comments
      are longer than the mockup's and pushed the buttons under the bottom
