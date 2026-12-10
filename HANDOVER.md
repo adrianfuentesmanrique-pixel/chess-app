@@ -9880,6 +9880,18 @@ used to fill this section were out of date; what they listed is done or below.
      STAGE_NOTES (course levels; tactic lines get ply 0 + Black's reply) and
      LESSON_NOTES (the 5 Basic Checkmates walk-throughs, every player move);
      the lesson screen uses Kael's bubble (#learn-bub-k / #learn-lesson-text).
+   - **v352 (2026-12-10)**: inside a base redesigned (Adrian: "premium design
+     inside the bases tab", nothing removed). Base.paintHero(): cover (tap =
+     customise), game count, 1-0 / ½-½ / 0-1 totals over the whole base.
+     Import PGN + New game as .bases-act tiles; Report / Share / Rename /
+     Delete as .base-tool; search with icon + .base-adv filter button (gold
+     fill while a filter is on). gameRowHtml() now draws a result badge,
+     White over Black with the winner bold. All button ids unchanged.
+   - Seasons calendar 2027-2030 (not in the app yet): Adrian's PDF with 192
+     image prompts is in his Downloads (Seasons-calendar-2027-2030.pdf). Rules
+     he set: only worldwide events (no Euros), general topics (anime, dinos,
+     ocean...) fill the rest, each topic its own art style and colours (not
+     navy-based). He makes the art; the build waits for it.
    - Mockups approved 2026-12-10. Deviation, on purpose: the button rows sit
      right under the board and Kael's bubble below them (the real comments
      are longer than the mockup's and pushed the buttons under the bottom

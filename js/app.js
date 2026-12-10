@@ -3753,6 +3753,12 @@ const Base = {
       if (name) { await db.createBase(name); this.refresh(); }
     };
     $('base-back').onclick = () => this.showList();
+    $('base-hero-cover').onclick = async () => {
+      const base = await db.getBase(this.currentBaseId);
+      if (!base) return;
+      await this.customise(base);
+      this.paintHero(base);
+    };
     $('base-import').onclick = () => $('pgn-file').click();
     $('pgn-file').addEventListener('change', e => this.importFile(e.target.files[0]));
     // List-view import: take the file first and name the database after it,
@@ -3974,6 +3980,7 @@ const Base = {
   renderFilterChip() {
     const el = $('game-filter-chip');
     el.classList.toggle('hidden', !this.filter);
+    $('game-advanced').classList.toggle('on', !!this.filter);
     if (!this.filter) return;
     const f = this.filter;
     const bits = [];
@@ -4112,6 +4119,7 @@ const Base = {
     this.gamesCache = await db.listGameSummaries(id);
     this.gamesCache.sort((a, b) => b.updatedAt - a.updatedAt);
     this.gamesShown = 0;
+    this.paintHero(base);
     if (sameBase) {
       // Keep the search text and the filter, but RE-RUN the filter against the
       // freshly loaded gamesCache via applyFilter() rather than reusing the old
@@ -4126,6 +4134,20 @@ const Base = {
       this.renderFilterChip();
       this.renderGames();
     }
+  },
+
+  // v352: the top of an open base — its cover (tap it to change it), how many
+  // games, and how they ended, counted over the whole base, not the search.
+  paintHero(base) {
+    const look = this.lookOf(base), cover = $('base-hero-cover');
+    cover.style.setProperty('--c', look.c);
+    cover.textContent = look.i;
+    const n = this.gamesCache.length;
+    $('base-hero-count').textContent = `${n} ${tn('games', n)}`;
+    const c = { '1-0': 0, '1/2-1/2': 0, '0-1': 0 };
+    for (const g of this.gamesCache) if (g.result in c) c[g.result]++;
+    $('base-hero-stats').innerHTML = [['1-0', 'w', 'base_res_w'], ['1/2-1/2', 'd', 'base_res_d'], ['0-1', 'b', 'base_res_b']]
+      .map(([r, k, key]) => `<span class="base-st ${k}" title="${esc(t(key))}" aria-label="${esc(t(key))}: ${c[r]}"><i>${resultShort(r)}</i><b>${c[r]}</b></span>`).join('');
   },
 
   // The one source of truth for what the game list is showing, in display
@@ -4162,7 +4184,7 @@ const Base = {
     const page = games.slice(0, this.gamesShown);
     for (const g of page) {
       const item = document.createElement('button');
-      item.className = 'list-item';
+      item.className = 'list-item game-row';
       item.innerHTML = gameRowHtml(g);
       item.onclick = () => this.openGame(g);
       item.oncontextmenu = (e) => { e.preventDefault(); this.gameMenu(g); };
@@ -4315,9 +4337,16 @@ export function esc(s) {
 // One game as a .list-item's contents: "White – Black  result" over
 // "event · date". Shared by the Bases game list and the Openings game picker so
 // a game reads the same wherever it is listed.
+// v352: a game in a base — its result as a badge on the left, White over
+// Black (the winner in bold), then the event and the date.
+const resultShort = r => r === '1/2-1/2' ? '½–½' : r === '1-0' ? '1–0' : r === '0-1' ? '0–1' : (r || '*');
 export function gameRowHtml(g) {
   const sub = [g.event, g.date].filter(x => x && x !== '?').join(' · ');
-  return `<b>${esc(g.white)} – ${esc(g.black)}  <span class="result">${esc(g.result ?? '*')}</span></b><span class="sub">${esc(sub)}</span>`;
+  const r = g.result ?? '*', k = r === '1-0' ? 'w' : r === '0-1' ? 'b' : r === '1/2-1/2' ? 'd' : 'u';
+  return `<span class="gr-res ${k}" aria-label="${esc(r)}">${esc(resultShort(r))}</span>`
+    + `<span class="gr-txt"><span class="gr-p${k === 'w' ? ' win' : ''}"><i class="gr-dot w"></i>${esc(g.white)}</span>`
+    + `<span class="gr-p${k === 'b' ? ' win' : ''}"><i class="gr-dot b"></i>${esc(g.black)}</span>`
+    + (sub ? `<span class="sub">${esc(sub)}</span>` : '') + `</span><span class="gr-chev" aria-hidden="true">›</span>`;
 }
 
 // ═════════════════════ LIMITS & STORAGE ═════════════════════

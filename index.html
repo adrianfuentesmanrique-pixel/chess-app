@@ -601,21 +601,36 @@
       <p class="bases-cbh"><span data-i18n="bases_cbh_q"></span> <button id="bases-cbh" class="play-link" type="button" data-i18n="bases_cbh_link"></button></p>
     </div>
     <div id="base-games-view" class="hidden">
-      <div class="row screen-head">
+      <!-- v352: inside a base, in the same look as the list of bases: the
+           book's cover and its results on top, the two ways to add games as
+           big tiles, the other four as a row of tools. Base.paintHero(). -->
+      <div class="row screen-head base-gv-head">
         <button id="base-back" class="btn" data-i18n="back"></button>
-        <h2 id="base-games-title"></h2>
       </div>
-      <div class="row wrap" id="base-actions">
-        <button id="base-import" class="btn" data-i18n="import_pgn"></button>
-        <button id="base-newgame" class="btn" data-i18n="new_game"></button>
-        <button id="base-report" class="btn" data-i18n="report_base_btn"></button>
-        <button id="base-share" class="btn" data-i18n="export_base"></button>
-        <button id="base-rename" class="btn" data-i18n="rename"></button>
-        <button id="base-delete" class="btn danger" data-i18n="delete_base"></button>
+      <div class="base-hero">
+        <button id="base-hero-cover" class="base-cover big" type="button" data-i18n-aria="base_customise"></button>
+        <div class="base-hero-txt">
+          <h2 id="base-games-title"></h2>
+          <span id="base-hero-count" class="base-hero-count"></span>
+          <div id="base-hero-stats" class="base-hero-stats"></div>
+        </div>
       </div>
-      <div class="row" style="gap:6px">
-        <input type="text" id="game-search" class="input" data-i18n-ph="search" style="margin:0">
-        <button id="game-advanced" class="btn ico" data-i18n-aria="adv_search">⚙</button>
+      <div class="bases-acts">
+        <button id="base-import" class="bases-act" type="button"><i style="--tint:#f3e6cc">⬇</i><b data-i18n="import_pgn"></b><span data-i18n="bases_import_sub"></span></button>
+        <button id="base-newgame" class="bases-act" type="button"><i style="--tint:#fff4dc">＋</i><b data-i18n="new_game"></b><span data-i18n="base_newgame_sub"></span></button>
+      </div>
+      <div class="base-tools" id="base-actions">
+        <button id="base-report" class="base-tool" type="button"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></i><span data-i18n="base_tool_report"></span></button>
+        <button id="base-share" class="base-tool" type="button"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7 8l5-5 5 5"/></svg></i><span data-i18n="export_base"></span></button>
+        <button id="base-rename" class="base-tool" type="button"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></i><span data-i18n="rename"></span></button>
+        <button id="base-delete" class="base-tool danger" type="button"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></i><span data-i18n="delete_base"></span></button>
+      </div>
+      <div class="base-search-row">
+        <div class="base-search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input type="text" id="game-search" class="input" data-i18n-ph="search">
+        </div>
+        <button id="game-advanced" class="base-adv" type="button" data-i18n-aria="adv_search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
       </div>
       <div id="game-filter-chip" class="filter-chip hidden"></div>
       <div id="game-list" class="list"></div>
