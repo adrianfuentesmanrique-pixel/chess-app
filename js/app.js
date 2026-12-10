@@ -2099,61 +2099,107 @@ window.addEventListener('popstate', () => {
   }
   // Android back with the menu open closes the menu and nothing else.
   if (menuOpen) { closeMenu(true); return; }
-  // v312: Back with a dialog open closes that dialog and stays on this screen.
-  // The browser has already stepped back one entry, so it is put back.
-  // (A dialog some code removed by hand no longer counts.)
   for (let i = openModals.length - 1; i >= 0; i--) if (!openModals[i].back.isConnected) openModals.splice(i, 1);
-  if (openModals.length) {
-    openModals[openModals.length - 1].close(null);
-    if (tabStack.length > 1) { try { history.pushState({ tab: tabStack[tabStack.length - 1] }, ''); } catch {} }
+  // v349: an entry made for a level or a dialog (syncInner): Back takes it and
+  // climbs one step. Nothing is pushed back, so no entry is ever left that
+  // Chrome would skip. A stale one (its level already left) passes Back on.
+  if (tabStack.length > 1 && tabStack[tabStack.length - 1] === INNER) {
+    tabStack.pop();
+    if (openModals.length) openModals[openModals.length - 1].close(null);
+    else if (!innerBack() && tabStack.length > 1) history.back();
     return;
   }
-  // v344: inside a screen, Back first climbs its own levels (book → folder →
-  // Read), and leaves the screen only from its first page.
+  // The older way, for a level or dialog that has no entry of its own: close
+  // or climb it and put the entry back.
+  if (openModals.length) {
+    openModals[openModals.length - 1].close(null);
+    if (tabStack.length > 1) { try { history.pushState({ tab: topScreen() }, ''); } catch {} }
+    return;
+  }
   if (tabStack.length > 1 && innerBack()) {
-    try { history.pushState({ tab: tabStack[tabStack.length - 1] }, ''); } catch {}
+    try { history.pushState({ tab: topScreen() }, ''); } catch {}
     return;
   }
   if (tabStack.length <= 1) return; // nothing of ours left — the system back exits
   tabStack.pop();
   poppingTab = true;
-  try { showScreen(tabStack[tabStack.length - 1]); } finally { poppingTab = false; }
+  try { showScreen(topScreen()); } finally { poppingTab = false; }
 });
 
 // v344 (Adrian, 2026-12-10): Back steps up one level inside a screen, the way
 // the screen's own back button does, by pressing that button. Per screen, its
-// level buttons deepest first; only the one on show counts (a hidden view's
-// button has no offsetParent). Step-back buttons that move along a line (the
-// walk-throughs' ◀, the opening tree's ←) are not levels and are not listed.
-// Jugar: Back in a running game asks first (PlayGame's own button does too).
+// level buttons deepest first, each with how deep its level is; only the one
+// on show counts (a hidden view's button has no offsetParent). Step-back
+// buttons that move along a line (the walk-throughs' ◀) are not levels.
 const INNER_BACK = {
-  read: ['#read-back', '#read-folder-back'],
-  endgame: ['#endgame-back-pos', '#endgame-back-cat', '#endgame-back-sections', '#learn-back-lessons', '#learn-back-cat',
-    '#coord-back', '#stage-back', '#stage-back-list'],
-  trainer: ['#trainer-back', '#tree-p-back', '#lib-preview-back', '#lib-opening-back'],
-  base: ['#base-back'],
-  torneos: ['#tr-back'],
-  students: ['#cls-back'],
-  guess: ['#guess-back'],
-  play: ['#play-back'],
+  read: { '#read-back': 2, '#read-folder-back': 1 },
+  endgame: { '#endgame-back-pos': 3, '#endgame-back-cat': 2, '#endgame-back-sections': 1, '#learn-back-lessons': 2, '#learn-back-cat': 1,
+    '#coord-back': 1, '#stage-back': 2, '#stage-back-list': 1 },
+  trainer: { '#tree-p-back': 2, '#lib-preview-back': 2, '#trainer-back': 1, '#lib-opening-back': 1 },
+  base: { '#base-back': 1 },
+  torneos: { '#tr-back': 1 },
+  students: { '#cls-back': 1 },
+  guess: { '#guess-back': 1 },
+  play: { '#play-back': 1 },
 };
-function innerBack() {
-  for (const sel of INNER_BACK[activeScreen] || []) {
+function levelButton() {
+  for (const [sel, depth] of Object.entries(INNER_BACK[activeScreen] || {})) {
     const b = document.querySelector(sel);
     if (!b || !b.offsetParent || b.disabled) continue;
     // Guess: its Back leaves the screen when no game is open.
     if (b.id === 'guess-back' && $('guess-play').classList.contains('hidden')) continue;
-    b.click();
-    return true;
+    return { b, depth };
   }
-  return false;
+  return null;
 }
+function innerBack() {
+  const l = levelButton();
+  if (l) l.b.click();
+  return !!l;
+}
+
+// v349 (Adrian: Back in the Endgames lists left the app). Android does not
+// count the back gesture as a tap, and Chrome skips, on the next Back, an entry
+// the page left by pushing a new one without a tap — so climbing a level and
+// pushing the entry back made the second Back close the app. Now every level
+// and dialog gets its own entry right after the tap that opened it, and Back
+// only ever takes entries away. INNER marks those entries in tabStack.
+const INNER = '>';
+function topScreen() {
+  for (let i = tabStack.length - 1; i >= 0; i--) if (tabStack[i] !== INNER) return tabStack[i];
+  return HOME_SCREEN;
+}
+function innerCount() {
+  let k = 0;
+  for (let i = tabStack.length - 1; i > 0 && tabStack[i] === INNER; i--) k++;
+  return k;
+}
+function syncInner() {
+  if (menuOpen || rewinding || closingMenu || poppingTab || topScreen() !== activeScreen) return;
+  const want = (levelButton()?.depth || 0) + openModals.filter(m => m.back.isConnected).length;
+  const have = innerCount();
+  if (want > have) {
+    for (let i = have; i < want; i++) {
+      try { history.pushState({ tab: activeScreen, inner: true }, ''); } catch { return; }
+      tabStack.push(INNER);
+    }
+  } else if (want < have) {
+    tabStack.length -= have - want;
+    rewinding = true;
+    try { history.go(want - have); } catch { rewinding = false; }
+  }
+}
+document.addEventListener('click', () => setTimeout(syncInner, 350));
 
 // v315: a screen's own Back button passes where to go when there is no
 // history left (the screen was the first one opened).
 export function goBackTab(fallback) {
-  if (tabStack.length > 1) history.back(); // the popstate handler above does the work
-  else if (fallback) showScreen(fallback);
+  // The screen's own level entries go with it, in the same step.
+  const k = innerCount();
+  if (tabStack.length - k > 1) {
+    tabStack.length -= k;
+    history.go(-(k + 1)); // the popstate handler above does the work
+  } else if (fallback) showScreen(fallback);
 }
 
 // ── menu drawer ─────────────────────────────────────────────────────────────
@@ -2269,6 +2315,17 @@ function closeMenu(byBack) {
 // entry is in play the navigation is deferred until the back lands (popstate),
 // so the menu entry is swapped for the destination's instead of left behind.
 function navigateFromMenu(name) {
+  // v349: a screen opened from the menu takes over the menu's own entry, so no
+  // entry is pushed after the tap is gone (Chrome would skip the one below).
+  if (menuOpen && menuPushed && name !== HOME_SCREEN && name !== activeScreen && activeScreen !== 'pulso'
+    && !['friends', 'leaderboard', 'wall'].includes(name)) {
+    closeMenu(true);
+    try { history.replaceState({ tab: name }, ''); } catch {}
+    tabStack.push(name);
+    poppingTab = true;
+    try { showScreen(name); } finally { poppingTab = false; }
+    return;
+  }
   if (menuOpen && menuPushed) {
     pendingNav = name;
     closeMenu(false);
@@ -2397,7 +2454,7 @@ document.addEventListener('pointerup', e => {
   const dx = e.clientX - s.x, dy = e.clientY - s.y;
   if (Date.now() - s.t > 700) return; // a slow drag is not a swipe
   if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 2) return;
-  if (s.edge && Math.sign(dx) === s.edge) { if (!innerBack()) goBackTab(); }
+  if (s.edge && Math.sign(dx) === s.edge) { if (tabStack.length > 1) history.back(); else if (!innerBack()) goBackTab(); }
   else if (!s.edge) goSubView(dx < 0 ? 1 : -1);
 });
 
