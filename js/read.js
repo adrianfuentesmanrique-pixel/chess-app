@@ -20,6 +20,7 @@
 // cmaps/ and standard_fonts/ folders — chess books are Latin text with
 // figurine fonts; add them only if a real book renders wrong.
 import * as db from './db.js';
+import { NATIVE } from './native.js';
 import { t, tn } from './i18n.js';
 import { $, esc, toast, modal, askConfirm, askText, sheet, Setup, BASE_COLORS, BASE_SIGNS, pickSort } from './app.js';
 import { sortItems, folderAdded } from './sort-list.js';
@@ -139,7 +140,9 @@ export async function refresh() {
   // Quiet, ambient line only while storage is NOT persistent and there is
   // something to lose. Not a toast, not repeated — one line on the shelf.
   let notPersisted = false;
-  if (books.length && navigator.storage && navigator.storage.persisted) {
+  // In the Android app (2.0) the books are the app's own data: Android never
+  // clears them on its own, so there is nothing to warn about.
+  if (!NATIVE && books.length && navigator.storage && navigator.storage.persisted) {
     try { notPersisted = !(await navigator.storage.persisted()); } catch {}
   }
   $('read-persist-warn').classList.toggle('hidden', !notPersisted);

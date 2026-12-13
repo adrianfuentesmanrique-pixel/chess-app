@@ -9896,6 +9896,64 @@ used to fill this section were out of date; what they listed is done or below.
      Planner notes: js/plan-notes.js, kv planNotes (this phone only, not in
      SYNCED_KEYS - Adrian's choice), tags tactics/endgames/openings/games/
      other, one pinned open note shows on Home's Hoy card (#home-note).
+   - **v357 (2026-12-13)**: Goals shortcut. CHALLENGES[].go (js/challenge-rules.js)
+     says where each challenge is trained; Challenges.go opens it; showTip
+     (js/tip.js) takes an optional action { label, run } = gold .tip-go button.
+     No button once won or after its season.
+   - **ANDROID APP 2.0 (2026-12-13, web v358)** - Adrian: "the app still works
+     like a website" (Brave's logo on a white screen at start; 20 windows after
+     opening books one by one). Cause: the 1.x app is a TWA, i.e. the phone's
+     default browser (Brave) showing the site; Brave has no TWA splash, and
+     "Open with" started a new copy in the sender's task. Adrian chose a real
+     app (option 2), also as the road to iPhone.
+     NEW PROJECT `C:\Users\Adrian\chess-app-native` (local git, no remote;
+     android.keystore copied in, git-ignored). Plain Android, NO Capacitor
+     (its bridge is injected only into pages fetched from the network, so it
+     would vanish when the service worker serves the page offline):
+     MainActivity = the site in its own WebView, singleTask (one window; files,
+     links and the widget arrive in onNewIntent), androidx splash (icon on
+     navy until the page draws), edge-to-edge insets incl. keyboard, Back =
+     page history then background, non-CTC links open in the browser, file
+     chooser, element full screen. CtcBridge = window.CTCNative (see
+     js/native.js): googleSignIn (Credential Manager, web client id
+     250476356665-i6mr...), shareFiles / shareText (share sheet), saveFile
+     (Downloads), takeIncomingFile (+ 'ctc-incoming' event), setBars,
+     notifyPermission / requestNotifyPermission, setReminder. Reminder.java:
+     the daily streak reminder ON THE PHONE (AlarmManager, same rule and words
+     as the GitHub job + sw.js; no account, no Web Push) + Boot/Replaced
+     receiver. Streak widgets copied over unchanged (tap -> MainActivity).
+     Same package com.chesstrainingcenter.app, versionCode 9, versionName
+     2.0.0, user agent ends "CTCApp/2.0.0". Build: JAVA_HOME = Temurin 17
+     (C:\Program Files\Eclipse Adoptium\jdk-17.0.20.8-hotspot; the bubblewrap
+     JDK cannot reserve the heap), `gradlew.bat assembleDebug`; release
+     signing reads CTC_KEYSTORE_PASSWORD (+ CTC_KEY_PASSWORD) from the
+     environment, alias chesstrainingcenter.
+     WEB v358: js/native.js (NATIVE flag + helpers); firebase.js sign-in and
+     re-auth via signInWithCredential / reauthenticateWithCredential;
+     shareTextFile / shareCanvas / shareStatCard and duel / simul links via
+     the share sheet; handleIncomingFiles takes the app's file; Notifications
+     has a NATIVE branch (pushNative); Appearance.apply paints the app's bars.
+     All inert in browsers (NATIVE false).
+     v359: Read's "Android may delete your books" line hidden in the app (the
+     books are the app's own data there).
+     VERIFIED on the API 36.1 emulator (debug build, live site v358): own
+     window with the CTC splash, no browser; window.CTCNative present, UA
+     CTCApp/2.0.0; 3 shares + 2 "Open with" from the Files app -> ONE task
+     (Recent list) and the page receives them (PGN -> Bases "1 partida
+     importada", PDF -> Read "Libro añadido"); export PGN -> Android share
+     sheet; Back = Rush -> Puzzles -> Home; lichess link -> Chrome, the app
+     stays; light mode -> cream bars with dark icons; the reminder fired at
+     the set minute ("Tu racha te espera / ... 12 días ...") and re-armed
+     for the next day.
+     NOT DONE / OWED: (1) Google sign-in in the app needs the Android app
+     registered in Firebase with SHA-1s: debug BC:AA:ED:85:6F:08:87:CE:E2:48:
+     FD:CE:D8:C7:C1:26:9E:74:97:BB, upload F2:10:54:62:7C:46:3D:2F:FA:D8:4A:CA:
+     57:C4:0C:63:7A:FA:EA:AA, and the Play app-signing SHA-1 (Play Console ->
+     App integrity; NOT the SHA-256 AC:D4... in assetlinks). Email sign-in
+     works without it. (2) Release AAB: Adrian runs build-release.ps1 (asks
+     the keystore password), uploads ctc-2.0.0.aab to Closed testing.
+     (3) Local progress never synced stays in Brave's copy: sign in on the
+     old app before updating.
    - Seasons calendar 2027-2030 (not in the app yet): Adrian's PDF with 192
      image prompts is in his Downloads (Seasons-calendar-2027-2030.pdf). Rules
      he set: only worldwide events (no Euros), general topics (anime, dinos,
