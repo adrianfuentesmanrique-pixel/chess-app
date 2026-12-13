@@ -129,6 +129,15 @@ function atMainLineEnd(tree) {
   return true;
 }
 
+// v354: the drawings on the four kinds of homework (gold, from currentColor).
+const SVG = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const HW_KIND_ICON = {
+  puzzles: SVG('<path d="M9 3h3v2.5a1.5 1.5 0 0 0 3 0V3h6v6h-2.5a1.5 1.5 0 0 0 0 3H21v9h-6v-2.5a1.5 1.5 0 0 0-3 0V21H3v-9h2.5a1.5 1.5 0 0 0 0-3H3V3z"/>'),
+  chapter: SVG('<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5v-15zM4 19.5A1.5 1.5 0 0 0 5.5 21H20M8 7h8M8 11h6"/>'),
+  endgame: SVG('<path d="M12 3v3M10.5 4.5h3M8 21h8M9 21l1-8M15 21l-1-8M7.5 13h9M9 13c-2-1.5-2.5-4 0-5.5 1-.6 2-.5 3 .3 1-.8 2-.9 3-.3 2.5 1.5 2 4 0 5.5"/>'),
+  position: SVG('<path d="M4 4h16v16H4zM4 9.33h16M4 14.67h16M9.33 4v16M14.67 4v16"/>'),
+};
+
 export const Students = {
   asTeacher: [],      // coaching links where I am the teacher
   asStudent: [],      // coaching links where I am the student
@@ -2165,9 +2174,13 @@ export const Students = {
       box.classList.add('hw-sheet');
       box.innerHTML =
         `<h3>${esc(t('hw_assign_to').replace('{n}', p.profileName))}</h3>` +
+        `<p class="hw-lead">${esc(t('hw_lead'))}</p>` +
+        // v354: the four kinds as cards with a gold drawing each (the labels'
+        // own emoji are dropped here: the robot one is blue).
         `<div class="seg hw-kind">` +
         ['puzzles', 'chapter', 'endgame', 'position'].map(k =>
-          `<button data-v="${k}"${k === top0 ? ' class="on"' : ''}>${esc(t('hw_kind_' + k))}</button>`).join('') +
+          `<button type="button" data-v="${k}"${k === top0 ? ' class="on"' : ''}><i aria-hidden="true">${HW_KIND_ICON[k]}</i>` +
+          `<span>${esc(t('hw_kind_' + k).replace(/^\S+\s+/u, ''))}</span></button>`).join('') +
         `</div>` +
         `<div class="seg hw-mode">` +
         [['puzzles', 'hw_mode_theme'], ['list', 'hw_mode_list'], ['mine', 'hw_mode_mine']].map(([k, key]) =>
@@ -2216,17 +2229,28 @@ export const Students = {
         `<p class="hint hw-cu-eng-hint"></p>` +
         `</div>` +
         `<div class="hw-pz">` +
-        `<label class="hw-label">${esc(t('hw_f_count'))}<input class="input hw-count" type="number" inputmode="numeric" min="1" max="100" value="10"></label>` +
-        `<div class="hw-label">${esc(t('hw_f_band'))}<div class="hw-band">` +
+        `<div class="hw-label">${esc(t('hw_f_count'))}<div class="hw-step">` +
+        `<button type="button" class="hw-step-b" data-d="-1" aria-label="−">−</button>` +
+        `<input class="input hw-count" type="number" inputmode="numeric" min="1" max="100" value="10" aria-label="${esc(t('hw_f_count'))}">` +
+        `<button type="button" class="hw-step-b" data-d="1" aria-label="+">+</button></div></div>` +
+        `<div class="hw-label">${esc(t('hw_f_band'))}` +
+        (typeof r.puzzleElo === 'number' ? `<span class="hw-sub">${esc(t('hw_f_band_level').replace('{n}', p.profileName).replace('{v}', Math.round(r.puzzleElo)))}</span>` : '') +
+        `<div class="hw-band">` +
         `<label>${esc(t('hw_f_from'))}<input class="input hw-min" type="number" inputmode="numeric" min="0" max="4000" step="50" value="${lo0}"></label>` +
         `<label>${esc(t('hw_f_to'))}<input class="input hw-max" type="number" inputmode="numeric" min="0" max="4000" step="50" value="${lo0 + 300}"></label>` +
         `</div></div>` +
         `<div class="hw-label">${esc(t('hw_f_themes'))}<span class="hw-sub">${esc(t('hw_f_themes_hint'))}</span>` +
         `<div class="hw-chips"></div></div>` +
         `</div>` +
+        `<div class="hw-details"><div class="hw-sec">${esc(t('hw_details'))}</div>` +
         `<label class="hw-label"><span class="hw-title-lab">${esc(t('hw_f_title_auto'))}</span><input class="input hw-title" maxlength="80"></label>` +
         `<label class="hw-label">${esc(t('hw_f_note'))}<textarea class="input hw-note-in" maxlength="500" rows="2"></textarea></label>` +
-        `<label class="hw-label">${esc(t('hw_f_due'))}<input class="input hw-due" type="date"></label>`;
+        `<label class="hw-label">${esc(t('hw_f_due'))}<input class="input hw-due" type="date"></label></div>`;
+      // − / + beside the number of puzzles, kept inside 1–100.
+      box.querySelectorAll('.hw-step-b').forEach(b => b.onclick = () => {
+        const inp = box.querySelector('.hw-count');
+        inp.value = Math.max(1, Math.min(100, (parseInt(inp.value, 10) || 0) + +b.dataset.d));
+      });
       const $$ = sel => box.querySelector(sel);
       let kind = kind0;
       const showKind = v => {
@@ -2469,9 +2493,9 @@ export const Students = {
       showKind(kind0);
 
       const actions = document.createElement('div');
-      actions.className = 'row';
+      actions.className = 'row hw-actions';
       const ok = document.createElement('button');
-      ok.className = 'btn primary'; ok.textContent = t('hw_send');
+      ok.className = 'btn primary hw-send'; ok.textContent = t('hw_send');
       const ca = document.createElement('button');
       ca.className = 'btn'; ca.textContent = t('cancel');
       ca.onclick = () => close(null);
