@@ -9954,6 +9954,21 @@ used to fill this section were out of date; what they listed is done or below.
      the keystore password), uploads ctc-2.0.0.aab to Closed testing.
      (3) Local progress never synced stays in Brave's copy: sign in on the
      old app before updating.
+     UPDATE same day: Firebase Android app registered (1:250476356665:android:
+     1db554b54fda09567799e8) with SHA-1s debug, old upload F2:10..., new
+     upload 58:E6:63:04:D4:39:FE:15:E5:C8:92:D1:F2:E6:B2:83:8E:6A:F6:FA. The old
+     keystore password was not at hand and Adrian has no access to the
+     computer, so a NEW upload key was made: chess-app-native/upload-2026.jks,
+     alias upload, password in upload-keystore-password.txt (both git-ignored);
+     app/build.gradle signs with it. ctc-2.0.0.aab / .apk built and sent to
+     Adrian with upload_certificate.pem. The release APK runs on the emulator.
+     ADRIAN OWES: (a) Play Console -> App integrity -> App signing: the "App
+     signing key certificate" SHA-1 -> add it with `firebase
+     apps:android:sha:create <app id> <sha1>` (Google sign-in from the Play
+     build needs it); (b) "Request upload key reset" with upload_certificate.pem;
+     (c) after Google approves (~48 h) upload ctc-2.0.0.aab to Closed testing.
+     On the emulator the Google sign-in sheet opens (no account there, so it
+     asks to add one): the token path is untested until his phone.
    - Seasons calendar 2027-2030 (not in the app yet): Adrian's PDF with 192
      image prompts is in his Downloads (Seasons-calendar-2027-2030.pdf). Rules
      he set: only worldwide events (no Euros), general topics (anime, dinos,
