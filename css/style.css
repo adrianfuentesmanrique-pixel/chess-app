@@ -5242,3 +5242,8 @@ body.mode-light .pn-more { color: #8f640c; }
 .home-note small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
 .hn-pin { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--gold); background: var(--panel2); }
 body.mode-light .hn-pin { color: #8f640c; }
+
+/* v357: the shortcut at the bottom of a goal's bubble (showTip action). */
+.tip-pop .tip-go { display: block; width: 100%; margin-top: 10px; padding: 9px 12px; border: 0; border-radius: 10px; background: var(--gold); color: #0b1526;
+  font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; text-align: center; }
+.tip-pop .tip-go:active { transform: scale(.97); }

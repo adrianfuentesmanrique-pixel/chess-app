@@ -48,22 +48,23 @@ export function bestWindow(log, span = 30) {
 }
 
 // `emoji` is what the row wears; `reward` is [kind, id].
+// `go` (v357) is where it is trained: the bubble's shortcut (Challenges.go).
 export const CHALLENGES = [
-  { id: 'constancia', emoji: '📅', target: 20, reward: ['banner', 'gala'], val: s => bestWindow(s.log, 30) },
-  { id: 'tormenta', emoji: '🧩', target: 300, reward: ['banner', 'tormenta'], val: s => s.solved },
-  { id: 'velocista', emoji: '⚡', target: 35, reward: ['icon', 'rayo'], val: s => s.rush5 },
-  { id: 'finales', emoji: '🏁', target: 6, reward: ['icon', 'torre_marfil'], val: s => s.endgames },
-  { id: 'repertorio', emoji: '📖', target: 5, reward: ['banner', 'biblioteca'], val: s => s.openings1400 },
-  { id: 'ciegas', emoji: '🙈', target: 25, reward: ['icon', 'ojo_vendado'], val: s => s.blind },
-  { id: 'plan', emoji: '🗓️', target: 4, reward: ['icon', 'reloj_arena'], val: s => s.planWeeks },
-  { id: 'misiones', emoji: '🎯', target: 14, reward: ['icon', 'estrella_polar'], val: s => s.bestMissions },
-  { id: 'analista', emoji: '🔍', target: 10, reward: ['icon', 'lupa'], val: s => s.analyzed },
-  { id: 'campeon', emoji: '👑', target: 2500, reward: ['banner', 'campeon'], val: s => s.maxElo },
+  { id: 'constancia', go: 'pzhub', emoji: '📅', target: 20, reward: ['banner', 'gala'], val: s => bestWindow(s.log, 30) },
+  { id: 'tormenta', go: 'puzzles', emoji: '🧩', target: 300, reward: ['banner', 'tormenta'], val: s => s.solved },
+  { id: 'velocista', go: 'rush5', emoji: '⚡', target: 35, reward: ['icon', 'rayo'], val: s => s.rush5 },
+  { id: 'finales', go: 'endings', emoji: '🏁', target: 6, reward: ['icon', 'torre_marfil'], val: s => s.endgames },
+  { id: 'repertorio', go: 'trainer', emoji: '📖', target: 5, reward: ['banner', 'biblioteca'], val: s => s.openings1400 },
+  { id: 'ciegas', go: 'blind', emoji: '🙈', target: 25, reward: ['icon', 'ojo_vendado'], val: s => s.blind },
+  { id: 'plan', go: 'plan', emoji: '🗓️', target: 4, reward: ['icon', 'reloj_arena'], val: s => s.planWeeks },
+  { id: 'misiones', go: 'home', emoji: '🎯', target: 14, reward: ['icon', 'estrella_polar'], val: s => s.bestMissions },
+  { id: 'analista', go: 'play', emoji: '🔍', target: 10, reward: ['icon', 'lupa'], val: s => s.analyzed },
+  { id: 'campeon', go: 'pzhub', emoji: '👑', target: 2500, reward: ['banner', 'campeon'], val: s => s.maxElo },
   // Invierno
-  { id: 'inv_20', season: 'invierno', emoji: '❄️', target: 7, reward: ['banner', 'invierno'], val: s => daysWhere(s.log, 'invierno', d => (d.puzzle?.ok || 0) >= 20) },
-  { id: 'inv_12', season: 'invierno', emoji: '🦌', target: 12, reward: ['icon', 'caballo_reno'], val: s => daysWhere(s.log, 'invierno', trained) },
-  { id: 'inv_nieve', season: 'invierno', emoji: '⛄', target: 25, reward: ['icon', 'peon_nieve'], val: s => s.season?.invierno?.rush3 || 0 },
-  { id: 'inv_reyes', season: 'invierno', emoji: '👑', target: 5, reward: ['icon', 'rey_mago'], val: s => daysWhere(s.log, 'invierno', d => (d.endgame?.ok || 0) >= 1) },
+  { id: 'inv_20', go: 'puzzles', season: 'invierno', emoji: '❄️', target: 7, reward: ['banner', 'invierno'], val: s => daysWhere(s.log, 'invierno', d => (d.puzzle?.ok || 0) >= 20) },
+  { id: 'inv_12', go: 'pzhub', season: 'invierno', emoji: '🦌', target: 12, reward: ['icon', 'caballo_reno'], val: s => daysWhere(s.log, 'invierno', trained) },
+  { id: 'inv_nieve', go: 'rush3', season: 'invierno', emoji: '⛄', target: 25, reward: ['icon', 'peon_nieve'], val: s => s.season?.invierno?.rush3 || 0 },
+  { id: 'inv_reyes', go: 'endings', season: 'invierno', emoji: '👑', target: 5, reward: ['icon', 'rey_mago'], val: s => daysWhere(s.log, 'invierno', d => (d.endgame?.ok || 0) >= 1) },
 ];
 
 // 'soon' before its season, 'open' during it (or always), 'gone' after it.

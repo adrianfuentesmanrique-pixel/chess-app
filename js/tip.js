@@ -14,7 +14,8 @@ export function closeTip() {
 }
 
 // `title` and `text` are plain text; `img` an optional picture beside them.
-export function showTip(anchor, { title, text, img = null, kicker = null, progress = null }) {
+// v357: `action` { label, run } adds a gold button at the bottom (closes the bubble, then runs).
+export function showTip(anchor, { title, text, img = null, kicker = null, progress = null, action = null }) {
   const same = open?.anchor === anchor;
   closeTip();
   if (same || !anchor) return;          // a second tap on the same thing closes it
@@ -37,6 +38,13 @@ export function showTip(anchor, { title, text, img = null, kicker = null, progre
     g.querySelector('small').textContent = progress.note || '';
     box.appendChild(g);
   }
+  if (action) {
+    const go = document.createElement('button');
+    go.type = 'button'; go.className = 'tip-go';
+    go.textContent = action.label + ' →';
+    go.onclick = e => { e.stopPropagation(); closeTip(); action.run(); };
+    box.appendChild(go);
+  }
   document.body.appendChild(el);
   // Below the thing when there is room, else above; kept inside the screen.
   const r = anchor.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, m = 10;
@@ -54,5 +62,5 @@ export function showTip(anchor, { title, text, img = null, kicker = null, progre
     document.querySelector('main')?.addEventListener('scroll', away, { passive: true });
   }, 0);
   document.addEventListener('keydown', key);
-  open = { el, anchor, away, key, timer: setTimeout(closeTip, progress ? 9000 : 7000) };
+  open = { el, anchor, away, key, timer: setTimeout(closeTip, action ? 12000 : progress ? 9000 : 7000) };
 }

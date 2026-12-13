@@ -9,7 +9,7 @@
 // Imports from js/app.js (cycle): used inside functions only.
 import { t, getLang } from './i18n.js';
 import * as db from './db.js';
-import { $, esc, showScreen, toast } from './app.js';
+import { $, esc, showScreen, toast, openPuzzleMode } from './app.js';
 import { BadgeCard } from './badge-card.js';
 import { showTip } from './tip.js';
 import { ENDGAME_CATEGORIES } from './endgames-data.js';
@@ -210,7 +210,26 @@ export const Challenges = {
       kicker: t(done?.[c.id] ? 'how_got' : 'how_locked'), title: t(`ch_${c.id}`),
       text: `${goal}. ${rw}. ${state}`,
       img: kind === 'banner' ? bannerUrl(rid) : ICON_ART.has(rid) ? `avatars/${rid}.png` : null,
+      // v357 (Adrian): a shortcut to where it is trained, while it can still be won.
+      action: c.go && !done?.[c.id] && when !== 'gone' ? { label: t('ch_go_' + c.go), run: () => this.go(c.go) } : null,
     });
+  },
+
+  // Opens the tab / sub-tab where a challenge is trained (CHALLENGES[].go).
+  async go(where) {
+    if (where === 'rush3' || where === 'rush5') {
+      await openPuzzleMode('rush');
+      document.querySelector(`#rush-duration button[data-v="${where === 'rush5' ? 300 : 180}"]`)?.click();
+    } else if (where === 'puzzles' || where === 'blind') openPuzzleMode(where);
+    else if (where === 'endings') {
+      showScreen('endgame');
+      const { Endgame } = await import('./endgame.js');
+      Endgame.showCategories();
+    } else if (where === 'trainer') {
+      showScreen('trainer');
+      const { OpeningLib } = await import('./opening-lib-ui.js');
+      OpeningLib.setView('library');
+    } else showScreen(where);
   },
 
   async tipFor(anchor, id) { this.tip(anchor, id, await db.kvGet('chDone', {})); },
