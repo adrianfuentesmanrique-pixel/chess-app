@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v352';
+const CACHE = 'chess-training-center-v353';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -207,6 +207,10 @@ const ASSETS = [
   // fetched on demand and cached by the network-first handler below — bundling
   // all 5 MB into install would be slow and mostly unused.
   'puzzles/puzzles-3.json',
+  // v353: band 0 holds the puzzle of the day for everyone under 1800 (most
+  // players). Fetched on demand it was lost at every update, and offline the
+  // puzzle of the day could not be had.
+  'puzzles/puzzles-0.json',
   'js/endgames-data.js',
   'js/endgame-notes.js',
   'js/endgame-groups.js',

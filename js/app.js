@@ -1545,7 +1545,9 @@ export const DailyMissions = {
     showScreen('puzzles');
     await Puzzles.ensureLoaded();
     const elo = await db.kvGet('puzzleElo', 1200);
-    const daily = await puzzleOfDay(elo);
+    // Only its own band, as Home's board: a stand-in from other bands (what
+    // happened offline) is not the puzzle of the day.
+    const daily = await puzzleOfDay(elo, { onlyItsBand: true });
     if (!daily) { toast(t('puzzles_unavailable')); return; }
     if (Puzzles.review) { Puzzles.review = false; Puzzles.paintReview(); }
     Puzzles.loadPuzzle(daily);
@@ -5518,12 +5520,18 @@ export const Puzzles = {
     }
     const target = hw ? Math.max(hw.minRating, Math.min(hw.maxRating, this.targetRating()))
       : this.targetRating();
+    // v353 (Adrian: "I open the puzzle of the day and get another one, mainly
+    // without internet"): the waits below are slow offline, and the first
+    // visit's pick used to land AFTER the puzzle of the day and replace it.
+    // Any puzzle loaded meanwhile wins; this pick then gives up.
+    const pick = this.picks;
     // Bands used to be fetched once, at the rating the app started with. If the
     // rating then moved — climbing through a session, or arriving from the
     // cloud after sign-in — the pool stayed where it was, and the picker could
     // only serve puzzles hundreds of points below the player. Ask for the band
     // that matches the target every time; loadBand() is a no-op once cached.
     try { await ensureForRating(target); } catch { /* keep playing what we have */ }
+    if (this.picks !== pick) return;
     let pool = this.pool();
     if (!pool.length) return;
     let fresh = pool.filter(p => !this.solved[p.id]);
@@ -5531,6 +5539,7 @@ export const Puzzles = {
     // files before serving one again (a solved one moves nothing anyway).
     if (!fresh.length && !hw) {
       try { await ensureForRating(target, PUZZLE_BANDS.length); } catch { /* play what is there */ }
+      if (this.picks !== pick) return;
       pool = this.pool();
       fresh = pool.filter(p => !this.solved[p.id]);
     }
@@ -5545,7 +5554,9 @@ export const Puzzles = {
     this.loadPuzzle(candidates[Math.floor(Math.random() * candidates.length)]);
   },
 
+  picks: 0,        // bumped by every loadPuzzle(); see nextPuzzle()
   loadPuzzle(puzzle) {
+    this.picks++;
     $('puzzle-analyze').classList.add('hidden');
     this.setDone(false);
     this.board.clearPremove();
