@@ -10,6 +10,7 @@ import { explainMove, dangers, isSlip, describe } from './move-explain.js';
 import { Report } from './report-ui.js';
 // v289: the weekly plan; WeekPlan.note() ticks its tasks from each mode.
 import { WeekPlan } from './week-plan-ui.js';
+import { PlanNotes } from './plan-notes.js';
 import { Challenges } from './challenges.js';
 import { Torneos } from './torneos.js';
 import { sortItems } from './sort-list.js';
@@ -2031,10 +2032,10 @@ export function showScreen(name) {
   if (name === 'trainer') { Trainer.refreshBases(); OpeningLib.onEnter(); }
   if (name === 'puzzles') Puzzles.ensureLoaded();
   if (name === 'pzhub') PzHub.render();
-  if (name === 'home') { WeekPlan.paintHome(); Challenges.paintHome(); }
+  if (name === 'home') { WeekPlan.paintHome(); Challenges.paintHome(); PlanNotes.paintHome(); }
   if (name === 'challenges') Challenges.onEnter();
   if (name === 'torneos') Torneos.onEnter();
-  if (name === 'plan') WeekPlan.onEnter();
+  if (name === 'plan') { WeekPlan.onEnter(); PlanNotes.paint(); }
   if (name === 'rush' || name === 'survival' || name === 'blind') paintModeStats(name);
   if (name === 'play') Play.drawRecent?.();
   if (name === 'endgame') Endgame.ensureLoaded();
@@ -7235,6 +7236,7 @@ export async function main() {
   PzHub.init();
   Report.init();
   WeekPlan.init();
+  PlanNotes.paintHome();
   Challenges.init();
   setTimeout(() => Torneos.probe(), 3000);
   Guess.init();

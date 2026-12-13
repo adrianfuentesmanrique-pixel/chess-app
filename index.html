@@ -368,6 +368,8 @@
         <h3 data-i18n="home_today"></h3>
         <span id="home-today-chip" class="home-chip"></span>
       </div>
+      <!-- v356: the pinned Planner note, as a reminder (PlanNotes.paintHome); hidden with none. -->
+      <button id="home-note" class="home-note hidden" type="button"></button>
       <!-- The board is filled in after the page is drawn (Home.drawPuzzle):
            without the puzzle file it stays hidden and the row is title and
            button, as it was before the board. -->
@@ -2078,6 +2080,8 @@
       <h2 data-i18n="plan_title"></h2>
     </div>
     <div id="plan-body"></div>
+    <!-- v356: "Notas para la próxima sesión" (js/plan-notes.js), under the plan; this phone only. -->
+    <div id="plan-notes" class="plan-notes"></div>
   </section>
 
   <!-- v299: Desafíos, the challenges and their rewards (js/challenges.js). -->

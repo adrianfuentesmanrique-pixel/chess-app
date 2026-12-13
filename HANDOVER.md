@@ -9887,6 +9887,15 @@ used to fill this section were out of date; what they listed is done or below.
      Delete as .base-tool; search with icon + .base-adv filter button (gold
      fill while a filter is on). gameRowHtml() now draws a result badge,
      White over Black with the winner bold. All button ids unchanged.
+   - **v353-v356 (2026-12-13)**: v353 puzzle of the day opens its own puzzle
+     offline (nextPuzzle pick guard + puzzles-0.json precached). v354 homework
+     sheet premium (Students.assignSheet). v355 audit: dark --accent is gold
+     (no blue anywhere), Puzzles top bar drawn gold icons + .pz-theme pill,
+     the green/red session strip (PuzzleLog.render) is a card with totals and
+     tinted chips, toolbar emoji -> .tb-ico SVGs, Survival 🛡️ -> 🧗. v356
+     Planner notes: js/plan-notes.js, kv planNotes (this phone only, not in
+     SYNCED_KEYS - Adrian's choice), tags tactics/endgames/openings/games/
+     other, one pinned open note shows on Home's Hoy card (#home-note).
    - Seasons calendar 2027-2030 (not in the app yet): Adrian's PDF with 192
      image prompts is in his Downloads (Seasons-calendar-2027-2030.pdf). Rules
      he set: only worldwide events (no Euros), general topics (anime, dinos,
