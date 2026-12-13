@@ -492,6 +492,8 @@ const DICT = {
   // Sharing one string made the button truncate now that it sits beside the
   // icon actions on a 375px phone.
   select_theme_short: { es: '🎯 Temas', en: '🎯 Themes' },
+  select_theme_word: { es: 'Temas', en: 'Themes' },
+  plog_session: { es: 'Esta sesión', en: 'This session' },
   // v274: the Puzzles tab's home (js/puzzle-hub.js).
   // v275: the Learn tab as a path (design audit "A").
   learn_continue: { es: 'Continúa donde lo dejaste', en: 'Continue where you left off' },
@@ -2173,14 +2175,14 @@ const DICT = {
   rush_score_label: { es: 'resueltos', en: 'solved' },
   card_rush_title: { es: '¡Puzzle Rush!', en: 'Puzzle Rush!' },
   // Survival (v259, js/survival.js): puzzles until the first miss.
-  mode_survival: { es: '🛡️ Supervivencia', en: '🛡️ Survival' },
+  mode_survival: { es: '🧗 Supervivencia', en: '🧗 Survival' },
   survival_title: { es: 'Supervivencia', en: 'Survival' },
   survival_lead: { es: 'Problemas uno tras otro, cada uno un poco más difícil. ¿Hasta dónde llegas?', en: 'Puzzles one after another, each a little harder. How far can you go?' },
   survival_rule_miss: { es: 'Un fallo termina la ronda', en: 'One miss ends the run' },
   survival_rule_skip: { es: 'Puedes saltar un problema por ronda', en: 'You can skip one puzzle per run' },
   survival_rule_calm: { es: 'Sin reloj, y no cambia tu ELO', en: 'No clock, and your ELO does not change' },
   survival_best: { es: 'Tu récord', en: 'Your record' },
-  survival_start: { es: '🛡️ Empezar', en: '🛡️ Start' },
+  survival_start: { es: '🧗 Empezar', en: '🧗 Start' },
   survival_skip: { es: 'Saltar', en: 'Skip' },
   survival_missed: { es: '¡Error! Fin de la ronda', en: "That wasn't it — the run is over" },
   survival_over: { es: 'Ronda terminada', en: 'Run over' },

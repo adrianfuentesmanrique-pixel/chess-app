@@ -495,11 +495,11 @@
       <button id="ana-prev" class="tool-btn">◀</button>
       <button id="ana-next" class="tool-btn">▶</button>
       <button id="ana-last" class="tool-btn">⏭</button>
-      <button id="ana-engine-toggle" class="tool-btn">🖥️</button>
-      <button id="ana-explore" class="tool-btn">🔎</button>
-      <button id="ana-annotate-toggle" class="tool-btn">🎨</button>
+      <button id="ana-engine-toggle" class="tool-btn"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></button>
+      <button id="ana-explore" class="tool-btn"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11M12 11L6 5M12 11l6-6M6 5H3M6 5V2M18 5h3M18 5V2"/></svg></button>
+      <button id="ana-annotate-toggle" class="tool-btn"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16l-1 4zM14 7l3 3"/></svg></button>
       <!-- v286: "Kael explica" — only on a tap; glows after a move that gave something away. -->
-      <button id="ana-explain" class="tool-btn kx-btn" data-i18n-aria="kx_title">💡</button>
+      <button id="ana-explain" class="tool-btn kx-btn" data-i18n-aria="kx_title"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
       <button id="ana-flip" class="tool-btn">🔄</button>
       <button id="ana-more" class="tool-btn">⋯</button>
     </div>
@@ -539,17 +539,17 @@
       <button data-v="games" data-i18n="games_tab"></button>
     </div>
     <span class="ana-list-sp"></span>
-      <button id="ana-undo-btn" class="tool-btn" data-i18n-aria="undo_annotation">↩️</button>
+      <button id="ana-undo-btn" class="tool-btn" data-i18n-aria="undo_annotation"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
       <button id="ana-new-game-btn" class="tool-btn" data-i18n-aria="new_game">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="1" y="1" width="8" height="8" rx="1.5" fill="currentColor"/>
           <rect x="10.5" y="1" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
           <rect x="1" y="10.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
           <circle cx="17.5" cy="17.5" r="6" fill="var(--accent)"/>
-          <path d="M17.5 14.7v5.6M14.7 17.5h5.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M17.5 14.7v5.6M14.7 17.5h5.6" stroke="var(--btn-text)" stroke-width="1.7" stroke-linecap="round"/>
         </svg>
       </button>
-      <button id="ana-setup-btn" class="tool-btn" data-i18n-aria="setup_position">✏️</button>
+      <button id="ana-setup-btn" class="tool-btn" data-i18n-aria="setup_position"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>
     </div>
     <div id="ana-moves" class="movelist"></div>
     <div id="ana-games-view" class="hidden">
@@ -692,14 +692,14 @@
       <!-- Icon-only actions: the accessible name lives on title/aria-label via
            data-i18n-aria, matching the Openings toolbar. -->
       <div class="toolbar" id="play-actions">
-        <button id="play-undo" class="tool-btn" data-i18n-aria="undo_move">↩️</button>
+        <button id="play-undo" class="tool-btn" data-i18n-aria="undo_move"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
         <button id="play-resign" class="tool-btn danger" data-i18n-aria="resign">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M6 3.5v17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M7.5 4.5h10l-2.4 3.6 2.4 3.6h-10z" fill="currentColor"/>
           </svg>
         </button>
-        <button id="play-analyze" class="tool-btn" data-i18n-aria="analyze_game">🔬</button>
+        <button id="play-analyze" class="tool-btn" data-i18n-aria="analyze_game"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16l4-5 3 3 5-7"/></svg></button>
       </div>
       <div id="play-moves" class="movelist small"></div>
     </div>
@@ -949,7 +949,7 @@
         <button id="trainer-prev" class="tool-btn">◀</button>
         <button id="trainer-next" class="tool-btn">▶</button>
         <button id="trainer-last" class="tool-btn">⏭</button>
-        <button id="trainer-hint" class="tool-btn" data-i18n-aria="hint">🔎</button>
+        <button id="trainer-hint" class="tool-btn" data-i18n-aria="hint"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
         <button id="trainer-resign" class="tool-btn danger" data-i18n-aria="resign">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M6 3.5v17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -1028,12 +1028,12 @@
          board below the fold on a phone; the icons carry a title/aria-label so
          they are still announced and still show a tooltip on desktop. -->
     <div class="row" id="puzzle-actions">
-      <button id="puzzle-theme-btn" class="btn ellipsis" data-i18n="select_theme_short" data-i18n-aria="select_theme"></button>
-      <button id="puzzle-options" class="btn ico" data-i18n-aria="puzzle_options">⚙</button>
-      <button id="puzzle-hint" class="btn ico" data-i18n-aria="hint">🔍</button>
-      <button id="puzzle-solution" class="btn ico" data-i18n-aria="show_solution">💡</button>
-      <button id="puzzle-share" class="btn ico" data-i18n-aria="share">📤</button>
-      <button id="puzzle-analyze" class="btn ico hidden" data-i18n-aria="analyze_short">📈</button>
+      <button id="puzzle-theme-btn" class="btn pz-theme" data-i18n-aria="select_theme"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg><span class="ellipsis" data-i18n="select_theme_word"></span><i aria-hidden="true">›</i></button>
+      <button id="puzzle-options" class="btn ico" data-i18n-aria="puzzle_options"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
+      <button id="puzzle-hint" class="btn ico" data-i18n-aria="hint"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+      <button id="puzzle-solution" class="btn ico" data-i18n-aria="show_solution"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+      <button id="puzzle-share" class="btn ico" data-i18n-aria="share"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M12 3v12M7 8l5-5 5 5"/></svg></button>
+      <button id="puzzle-analyze" class="btn ico hidden" data-i18n-aria="analyze_short"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16l4-5 3 3 5-7"/></svg></button>
     </div>
     <!-- The status line and Next share one bar, so the button costs the board
          no height. Navy while the puzzle is in play (it skips), and once the
@@ -1127,7 +1127,7 @@
         <button data-v="pulso" data-i18n="mode_pulso"></button>
         <button data-v="calc" data-i18n="mode_calc"></button>
       </div>
-      <div class="sv-hero mode-hero"><span class="sv-shield mode-hero-ic" aria-hidden="true">🛡️</span><b data-i18n="mode_hero_survival"></b><p data-i18n="survival_lead"></p></div>
+      <div class="sv-hero mode-hero"><span class="sv-shield mode-hero-ic" aria-hidden="true">🧗</span><b data-i18n="mode_hero_survival"></b><p data-i18n="survival_lead"></p></div>
       <div id="survival-stats" class="mode-stats"></div>
       <div class="sv-ladder" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <ul class="sv-rules">

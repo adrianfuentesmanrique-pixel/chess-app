@@ -4747,11 +4747,21 @@ export const PuzzleLog = {
     const el = $(this.containers[mode]);
     if (!el) return;
     el.innerHTML = '';
-    this.logs[mode].forEach((entry, i) => {
+    // v355 (audit): a card with "This session" and the two totals on top, and
+    // each attempt as a soft green or red chip with a tick or a cross.
+    const list = this.logs[mode], ok = list.filter(e => e.solved).length;
+    el.classList.toggle('has', list.length > 0);
+    if (list.length) {
+      const head = document.createElement('div');
+      head.className = 'plog-head';
+      head.innerHTML = `<span>${esc(t('plog_session'))}</span><span><b class="ok">✓ ${ok}</b><b class="miss">✗ ${list.length - ok}</b></span>`;
+      el.appendChild(head);
+    }
+    list.forEach((entry, i) => {
       const b = document.createElement('button');
       b.className = 'plog-dot ' + (entry.solved ? 'ok' : 'miss');
-      b.textContent = (entry.note ? entry.note.icon : '') +
-        (entry.text ?? (entry.delta == null ? String(i + 1) : eloDeltaText(entry.delta)));
+      b.innerHTML = `<i class="plog-i" aria-hidden="true">${entry.solved ? '✓' : '✗'}</i>` + esc((entry.note ? entry.note.icon : '') +
+        (entry.text ?? (entry.delta == null ? String(i + 1) : eloDeltaText(entry.delta))));
       const label = `${t('log_review_title').replace('{n}', i + 1)} — ${t(entry.solved ? 'log_solved' : 'log_missed')}` +
         (entry.text ? ` — ${entry.text}` : '') +
         (entry.delta == null ? '' : ` — ${t(mode === 'calc' ? 'calc_elo' : 'puzzle_elo')} ${eloDeltaText(entry.delta)}`) +

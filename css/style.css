@@ -4,8 +4,8 @@
   --panel2: #212b39;
   --text: #f5f7fa;
   --muted: #b3bece;
-  --accent: #5b8cff;
-  --accent2: #84a8ff;
+  --accent: #f4c15d;   /* v355: was blue #5b8cff — the Kael gold everywhere (audit) */
+  --accent2: #d9a63d;
   --gold: #f4c15d;
   --success: #31d487;
   --warning: #ffb15e;
@@ -352,6 +352,23 @@ main { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; touch-action: pan-y
 }
 #puzzle-actions::-webkit-scrollbar { display: none; }
 #puzzle-theme-btn { flex: 1 1 auto; min-width: 84px; font-size: 13px; padding: 9px 10px; }
+/* v355 (audit): the theme picker as a gold-outlined pill with its own drawing
+   and a chevron; the actions as matching square buttons with gold line
+   drawings instead of emoji. */
+.btn.pz-theme {
+  display: inline-flex; align-items: center; gap: 8px; justify-content: flex-start; margin: 0;
+  border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background: var(--gold-bg);
+  color: var(--text); font-weight: 800; font-size: 14px; padding: 0 12px; min-height: 42px;
+}
+.btn.pz-theme svg { color: var(--gold); flex: 0 0 auto; }
+.btn.pz-theme span { flex: 1; text-align: left; }
+.btn.pz-theme i { font-style: normal; color: var(--gold); font-size: 20px; line-height: 1; }
+body.mode-light .btn.pz-theme svg, body.mode-light .btn.pz-theme i { color: #8f640c; }
+#puzzle-actions .btn.ico { width: 42px; min-height: 42px; margin: 0; border-radius: 12px; color: var(--gold); background: var(--panel); box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+body.mode-light #puzzle-actions .btn.ico { color: #8f640c; }
+#puzzle-progress { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--text); background: var(--panel); border-radius: 999px; padding: 3px 10px 3px 6px; }
+#puzzle-progress::before { content: '✓'; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--success); color: #fff; font-size: 11px; font-weight: 900; }
+#puzzle-progress:empty { display: none; }
 
 /* Square, label-free action button. The accessible name lives on
    title/aria-label via data-i18n-aria, so screen readers and desktop
@@ -399,6 +416,21 @@ main { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; touch-action: pan-y
 .plog-dot.miss { background: var(--danger); }
 .plog-dot:active { transform: scale(.9); }
 .plog-empty { color: var(--muted); font-size: 12px; }
+/* v355 (audit): the strip as a card — "This session", the totals, and soft
+   tinted chips instead of solid blobs. */
+.plog.has { background: var(--panel); border-radius: 16px; padding: 10px 12px 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, .1); gap: 6px; }
+.plog-head { flex: 0 0 100%; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.plog-head b { margin-left: 10px; letter-spacing: 0; font-size: 13px; }
+.plog-head b.ok { color: var(--success); }
+.plog-head b.miss { color: var(--danger); }
+.plog .plog-dot { height: 28px; border-radius: 10px; padding: 0 9px 0 5px; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.plog .plog-dot.ok { background: color-mix(in srgb, var(--success) 15%, var(--panel)); color: var(--success); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--success) 45%, transparent); }
+.plog .plog-dot.miss { background: color-mix(in srgb, var(--danger) 13%, var(--panel)); color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent); }
+.plog-i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; color: #fff; }
+.plog-dot.ok .plog-i { background: var(--success); }
+.plog-dot.miss .plog-i { background: var(--danger); }
+body.mode-light .plog .plog-dot.ok { color: #1d7a3e; }
+body.mode-light .plog .plog-dot.miss { color: #b3261e; }
 
 /* ── advanced search ───────────────────── */
 .filter-chip {
@@ -607,6 +639,10 @@ h2 { margin: 4px 0 10px; font-size: 20px; }
   display: flex; align-items: center; justify-content: center;
 }
 .tool-btn.on { background: var(--accent2); }
+/* v355 (audit): drawn gold icons in place of the blue emoji. */
+.tool-btn .tb-ico { color: var(--gold); }
+body.mode-light .tool-btn .tb-ico { color: #8f640c; }
+.tool-btn.on .tb-ico { color: var(--btn-text); }
 .tool-btn:active { transform: scale(.96); }
 /* Keeps the "this ends the game" cue on an icon-only resign button. */
 .tool-btn.danger { color: var(--danger); }
@@ -801,7 +837,7 @@ body.coord-running #kael-corner #kael-fab { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .coord-bar i { transition: none; } }
 
 .elo-badge {
-  background: var(--accent2); color: #fff; font-weight: 700;
+  background: var(--accent2); color: var(--btn-text); font-weight: 700;
   padding: 4px 12px; border-radius: 20px; font-size: 14px;
 }
 /* The rating an attempt moved, beside the ELO badge: green for a gain, red for
@@ -862,7 +898,7 @@ body.coord-running #kael-corner #kael-fab { pointer-events: none; }
 .avatar-edit-wrap { position: relative; flex: 0 0 auto; display: inline-flex; }
 .avatar-edit-btn {
   position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px;
-  border-radius: 50%; background: var(--accent); color: #fff; border: 2px solid var(--panel);
+  border-radius: 50%; background: var(--accent); color: var(--btn-text); border: 2px solid var(--panel);
   display: flex; align-items: center; justify-content: center; font-size: 11px;
   padding: 0; cursor: pointer; line-height: 1;
 }
@@ -1465,7 +1501,7 @@ body.mode-light .home-row-ico { color: var(--accent); }
 .mv-row > .mv { justify-self: start; }
 .mv-num { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 .mv { cursor: pointer; padding: 2px 3px; border-radius: 5px; white-space: nowrap; }
-.mv.current { background: var(--accent2); color: #fff; }
+.mv.current { background: var(--accent2); color: var(--btn-text); }
 .mv-brilliant { color: #1fb6a6; font-weight: 700; }
 .mv-mistake { color: var(--warning); font-weight: 700; }
 .mv-blunder { color: var(--danger); font-weight: 700; }
@@ -1501,7 +1537,7 @@ body.mode-light.varcol-gold { --var-col: #8a6100; }
   flex: 0 0 auto; min-width: 30px; background: var(--panel2); color: var(--text);
   border: none; border-radius: 7px; font-size: 14px; padding: 6px 5px; cursor: pointer;
 }
-.nag-bar button.on { background: var(--accent2); color: #fff; }
+.nag-bar button.on { background: var(--accent2); color: var(--btn-text); }
 .nag-bar button:active { transform: scale(.94); }
 
 /* ── annotate toolbar (arrows/squares) ─── */
@@ -3706,7 +3742,7 @@ body.mode-light .gr-res.d { color: #8f640c; }
   flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700; color: var(--muted);
   padding: 8px 2px; border-radius: 999px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.ptabs button.on { background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+.ptabs button.on { background: var(--accent); color: var(--btn-text); box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
 body:not(.mode-light) .ptabs button.on { background: var(--gold); color: var(--nv-102a43); }
 .ptab-pane.hidden { display: none; }
 .ptab-pane[data-ptab="sum"] .btn-duo { margin-top: 10px; }
@@ -4084,7 +4120,7 @@ body.mode-light .ana-game-card .ana-game-head .result { color: #8f640c; }
 body:not(.mode-light) .nag-q [data-nag="3"] { color: #3fd6c6; } body:not(.mode-light) .nag-q [data-nag="1"] { color: #4fd1a0; }
 body:not(.mode-light) .nag-q [data-nag="5"] { color: var(--nv-84a8ff); } body:not(.mode-light) .nag-q [data-nag="6"] { color: #f4c84a; }
 body:not(.mode-light) .nag-q [data-nag="2"] { color: #ff9a55; } body:not(.mode-light) .nag-q [data-nag="4"] { color: #ff6b6b; }
-#ana-nag-bar button.on { background: var(--accent2); color: #fff; }
+#ana-nag-bar button.on { background: var(--accent2); color: var(--btn-text); }
 
 /* ── v295 the Planner: "Mi horario" (js/week-schedule-ui.js) ── */
 
@@ -5143,3 +5179,14 @@ body.mode-light #endgame-viewer-view, body.mode-light #learn-lesson-view, body.m
 .eg-res .eg-way.gold { width: 100%; flex-direction: row; justify-content: center; padding: 12px; }
 .eg-res-row { display: flex; gap: 8px; margin-top: 8px; }
 .eg-res-row .btn { flex: 1; margin: 0; min-width: 0; }
+
+/* v355 (audit): every plain "Back" at the head of a screen as the same pill
+   with an arrow (Profile's screens and Bases already had it). */
+.screen-head > .btn[data-i18n="back"] {
+  border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; background: var(--panel2); color: var(--text);
+  margin: 0; flex: 0 0 auto; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+.screen-head > .btn[data-i18n="back"]::before { content: '← '; color: var(--gold); }
+body.mode-light .screen-head > .btn[data-i18n="back"]::before { color: #8f640c; }
+.screen-head:has(> .btn[data-i18n="back"]) { justify-content: flex-start; gap: 12px; }
+.screen-head:has(> .btn[data-i18n="back"]) > h2 { font-size: 19px; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

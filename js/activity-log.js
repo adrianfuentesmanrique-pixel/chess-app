@@ -15,7 +15,7 @@ import { dayBefore } from './streak-rules.js';
 export const LOG_KEY = 'activityLog';
 const FIRST_DAYS = 3;     // days shown before "Show more"
 const MORE_DAYS = 7;      // and added by each tap
-const ICONS = { joined: '<img src="icons/logo-mark.png" alt="">', puzzle: '🧩', survival: '🛡️', rush: '⚡', blind: '🙈', calc: '✉️', endgame: '🏁', opening: '📖', games: '♟️' };
+const ICONS = { joined: '<img src="icons/logo-mark.png" alt="">', puzzle: '🧩', survival: '🧗', rush: '⚡', blind: '🙈', calc: '✉️', endgame: '🏁', opening: '📖', games: '♟️' };
 
 const p2 = n => String(n).padStart(2, '0');
 export const dayStr = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;

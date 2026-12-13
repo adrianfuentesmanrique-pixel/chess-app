@@ -204,7 +204,7 @@ export const Report = {
       h += `<h3 class="rp-h">${esc(t('report_train'))}</h3>` + r.recs.map((x, i) => {
         const [ic, title, sub] = x.k === 'opening' ? ['📖', t('report_rec_opening').replace('{o}', opName(x.name)), t('report_rec_opening_sub').replace('{l}', x.l).replace('{n}', x.n)]
           : x.k === 'clock' ? ['⏱️', t('report_rec_clock'), t('report_rec_clock_sub').replace('{n}', x.n)]
-          : x.theme === 'mateIn1' ? ['🛡️', t('report_rec_mate'), t('report_rec_mate_sub')]
+          : x.theme === 'mateIn1' ? ['👑', t('report_rec_mate'), t('report_rec_mate_sub')]
           : x.theme === 'hangingPiece' ? ['🧩', t('report_rec_hang'), t('report_rec_hang_sub')]
           : ['🧩', t('report_rec_theme'), ''];
         return `<div class="rp-rec"><span class="rp-ic">${ic}</span><div><b>${esc(title)}</b><span>${esc(sub)}</span></div><button class="btn primary" data-rec="${i}">${esc(t('report_go'))}</button></div>`;

@@ -102,7 +102,7 @@ export const Survival = {
 
   paintHud() {
     const g = this.game;
-    $('survival-score').textContent = `🛡️ ${g.score}`;
+    $('survival-score').textContent = `🧗 ${g.score}`;
     $('survival-rating').textContent = g.current ? `≈ ${g.current.rating}` : '';
     const skip = $('survival-skip');
     skip.innerHTML = `⏭ <span>${t('survival_skip')}</span> <small>${this.skips}</small>`;
@@ -153,7 +153,7 @@ export const Survival = {
     if (isNew) await db.kvSet(BEST_KEY, score);
     logActivity('survival', { best: score });
     if (score >= STREAK_MIN_RUSH_SOLVED) Streak.recordActivity();
-    $('survival-result-title').textContent = `🛡️ ${t('survival_over')}`;
+    $('survival-result-title').textContent = `🧗 ${t('survival_over')}`;
     $('survival-result-new').classList.toggle('hidden', !isNew || score === 0);
     $('survival-result-score').textContent = score;
     $('survival-result-label').textContent = tn('survival_in_row_label', score);
@@ -175,7 +175,7 @@ export const Survival = {
 
   share() {
     shareStatCard({
-      emoji: '🛡️',
+      emoji: '🧗',
       title: t('card_survival_title'),
       subtitle: tn('survival_in_row', this.game.score),
     }, 'survival.png');
