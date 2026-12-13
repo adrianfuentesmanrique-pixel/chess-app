@@ -39,6 +39,7 @@
 //
 // Imports from js/app.js and js/students.js are cycles: every binding from
 // them is touched inside a function only.
+import { NATIVE, nativeShareText } from './native.js';
 import { t, getLang } from './i18n.js';
 import { avatarHtml } from './avatars.js';
 import { Board, getPieceSet } from './board.js';
@@ -590,6 +591,7 @@ export const SimulUI = {
   async tell() {
     const me = await db.kvGet('profileName', '') || t('simul_tell_teacher');
     const text = named('simul_tell_text', me).replace('{u}', LINK + Students.uid);
+    if (NATIVE) { nativeShareText(text); return; }
     if (navigator.share) {
       try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }

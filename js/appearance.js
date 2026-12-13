@@ -6,6 +6,7 @@
 // read inside a method — never at module top level. See "The module boundary"
 // in docs/superpowers/plans/2026-08-07-stockfish-game-history.md.
 import * as db from './db.js';
+import { NATIVE } from './native.js';
 import { setPieceSet } from './board.js';
 import { Setup, Profile, activeScreen } from './app.js';
 
@@ -68,6 +69,8 @@ export const ColorMode = {
     const eff_bg = eff === 'light' ? '#f4efe4' : '#0e131a';
     document.querySelectorAll('meta[name="theme-color"]')
       .forEach(m => m.setAttribute('content', eff_bg));
+    // The Android app (2.0) paints its status and navigation bars itself.
+    if (NATIVE) window.CTCNative.setBars(eff_bg, eff === 'light');
     // Pictures with a light and a dark version (the Home carousel) follow.
     document.querySelectorAll('img[data-light]').forEach(i => { const src = eff === 'light' ? i.dataset.light : i.dataset.dark; if (i.getAttribute('src') !== src) i.src = src; });
     if (activeScreen === 'profile') Profile.refresh();

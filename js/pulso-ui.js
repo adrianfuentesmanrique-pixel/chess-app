@@ -18,6 +18,7 @@
 //
 // Imports from js/app.js (cycle) — every app.js binding used here is touched
 // inside a function only, never at module top level.
+import { NATIVE, nativeShareText } from './native.js';
 import { t, getLang } from './i18n.js';
 import { avatarHtml } from './avatars.js';
 import { PUZZLES, ensureBand } from './puzzles.js';
@@ -474,6 +475,7 @@ export const PulsoUI = {
   // instead.
   async tell() {
     const text = named('pulso_tell_text', this.nameOf(this.uid)).replace('{u}', LINK + this.uid);
+    if (NATIVE) { nativeShareText(text); return; }
     if (navigator.share) {
       try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }

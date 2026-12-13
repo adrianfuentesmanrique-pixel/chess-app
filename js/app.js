@@ -11,6 +11,7 @@ import { Report } from './report-ui.js';
 // v289: the weekly plan; WeekPlan.note() ticks its tasks from each mode.
 import { WeekPlan } from './week-plan-ui.js';
 import { PlanNotes } from './plan-notes.js';
+import { NATIVE, nativeShareFiles, nativeIncomingFile } from './native.js';
 import { Challenges } from './challenges.js';
 import { Torneos } from './torneos.js';
 import { sortItems } from './sort-list.js';
@@ -876,6 +877,7 @@ export function pickKael(dict) {
 // backup — so they all behave identically.
 export async function shareTextFile(filename, text, mime = 'application/x-chess-pgn') {
   const file = new File([text], filename, { type: mime });
+  if (NATIVE) { await nativeShareFiles([file], filename); return; }   // the Android app's share sheet
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: filename }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
@@ -1011,6 +1013,7 @@ export async function shareCanvas(canvas, filename) {
   const names = list.length === 1 ? [filename] : list.map((_, i) => filename.replace(/\.png$/, `-${i + 1}.png`));
   const blobs = await Promise.all(list.map(c => new Promise(res => c.toBlob(res, 'image/png'))));
   const files = blobs.map((b, i) => new File([b], names[i], { type: 'image/png' }));
+  if (NATIVE) { await nativeShareFiles(files, filename); return; }
   if (navigator.canShare && navigator.canShare({ files })) {
     try { await navigator.share({ files, title: filename }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
@@ -1028,6 +1031,7 @@ export async function shareStatCard(cardOpts, filename) {
   const canvas = renderStatCard(cardOpts);
   const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
   const file = new File([blob], filename, { type: 'image/png' });
+  if (NATIVE) { await nativeShareFiles([file], filename); return; }
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: filename }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
@@ -7150,6 +7154,19 @@ const Lichess = {
 // ?shared=1. Open with / Set as default: the File Handling API hands us the file
 // through launchQueue instead. Both feed routeIncomingFile. Run once on boot.
 async function handleIncomingFiles() {
+  // The Android app (2.0): a file shared or opened with CTC waits in the app;
+  // it says so on boot and whenever another arrives (one window, no reload).
+  if (NATIVE) {
+    const take = async () => {
+      let f = null;
+      try { f = nativeIncomingFile(); } catch (e) { console.error('[share] native', e); }
+      if (!f) return;
+      toast(t('share_receiving'));
+      try { await routeIncomingFile(f); } catch (e) { console.error('[share] native', e); toast(t('import_failed')); }
+    };
+    window.addEventListener('ctc-incoming', take);
+    take();
+  }
   const params = new URLSearchParams(location.search);
   const openWith = params.has('open-file');   // launched via the file handler (?open-file=1)
   let gotFile = false;

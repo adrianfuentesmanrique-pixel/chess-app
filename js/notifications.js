@@ -11,6 +11,16 @@ import { Auth, saveReminderPrefs, savePushSub, deletePushSub, prunePushSubs, dro
 import { utcHourFor, hourLabel, keyBytes, sameBytes } from './remind-time.js';
 import { VAPID_PUBLIC_KEY } from './vapid-public.js';
 import { MAX_ASKS } from './remind-invite.js';
+import { NATIVE, nativeNotifyPermission, nativeAskNotify, nativeSetReminder } from './native.js';
+
+// The Android app (2.0) has no Web Push: the phone itself shows the reminder
+// at the hour (chess-app-native Reminder.java), with the same rule as the
+// GitHub job (streak alive, today not credited) and the same words as sw.js.
+// It needs no account and no server; the page keeps it up to date.
+const NATIVE_TEXT = {
+  es: { title: 'Tu racha te espera', body: n => n === 1 ? 'Mantén viva tu racha de 1 día: entrena hoy.' : `Mantén viva tu racha de ${n} días: entrena hoy.` },
+  en: { title: 'Your streak is waiting', body: n => `Keep your ${n}-day streak alive: train today.` },
+};
 
 const DEFAULT_HOUR = 19;
 const KEY = keyBytes(VAPID_PUBLIC_KEY);
@@ -49,12 +59,17 @@ export const Notifications = {
 
   // Feature detection, never a browser-name check.
   supported() {
+    if (NATIVE) return true;
     return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
   },
 
   // One of: ios-needs-install, unsupported, signed-out, denied, failed, on, off.
   // The two the user cannot fix by signing in come first.
   state() {
+    if (NATIVE) {
+      if (nativeNotifyPermission() === 'denied') return 'denied';
+      return this.on ? 'on' : 'off';
+    }
     if (iosNeedsInstall()) return 'ios-needs-install';
     if (!this.supported()) return 'unsupported';
     if (!Auth.user) return 'signed-out';
@@ -104,6 +119,10 @@ export const Notifications = {
   // MUST be called from a tap: the permission prompt needs a user gesture.
   async enable() {
     this.failed = false;
+    if (NATIVE) {
+      if ((await nativeAskNotify()) === 'granted') { this.on = true; await db.kvSet('remindOn', true); await this.pushNative(); }
+      return this.state();
+    }
     if (!this.canSwitch()) return this.state();
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') return this.state();
@@ -128,6 +147,7 @@ export const Notifications = {
   async disable() {
     this.failed = false;
     this.on = false;
+    if (NATIVE) { await db.kvSet('remindOn', false); await this.pushNative(); return this.state(); }
     await dropThisDevicePush();
     try {
       // Another device may still want it: the switch is per device, the pref
@@ -141,6 +161,7 @@ export const Notifications = {
   async setHour(h) {
     this.hour = h;
     await db.kvSet('remindHourLocal', h);
+    if (NATIVE) { await this.pushNative(); return; }
     if (!this.on) return;
     try {
       await within(saveReminderPrefs(this.prefs(true)));
@@ -154,6 +175,7 @@ export const Notifications = {
   // the UTC hour true (daylight saving, travel, a browser that rotated the
   // endpoint). Writes only when something changed.
   async refresh() {
+    if (NATIVE) { await this.pushNative(); return; }
     if (!this.on || !Auth.user || !this.supported() || !navigator.onLine) return;
     if (Notification.permission !== 'granted') { await this.disable(); return; }
     const sub = await within(this.subscription());
@@ -167,11 +189,20 @@ export const Notifications = {
 
   // Today got credited: a reminder still on screen is now wrong.
   async clearDaily() {
+    // The app: tell the phone today is done (after Streak has stored the day).
+    if (NATIVE) { setTimeout(() => this.pushNative(), 1500); return; }
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
       const list = await reg?.getNotifications({ tag: 'daily' });
       (list || []).forEach(n => n.close());
     } catch (_) {}
+  },
+
+  // The app's reminder as the phone should hold it now.
+  async pushNative() {
+    const text = NATIVE_TEXT[getLang()] || NATIVE_TEXT.es;
+    const n = Math.max(1, +(await db.kvGet('streakCount', 0)) || 1);
+    nativeSetReminder({ on: this.on, hour: this.hour, lastDate: (await db.kvGet('streakLastDate', null)) || '', title: text.title, body: text.body(n) });
   },
 
   hintKey() {

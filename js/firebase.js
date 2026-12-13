@@ -8,7 +8,7 @@ import { initializeApp } from '../vendor/firebase-10.14.1/firebase-app.js';
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile,
-  deleteUser, reauthenticateWithPopup, reauthenticateWithCredential, EmailAuthProvider,
+  deleteUser, reauthenticateWithPopup, reauthenticateWithCredential, EmailAuthProvider, signInWithCredential,
   connectAuthEmulator,
 } from '../vendor/firebase-10.14.1/firebase-auth.js';
 import {
@@ -25,6 +25,7 @@ import {
 } from '../vendor/firebase-10.14.1/firebase-firestore.js';
 import { initializeAppCheck, ReCaptchaV3Provider } from '../vendor/firebase-10.14.1/firebase-app-check.js';
 import * as db from './db.js';
+import { NATIVE, nativeGoogleIdToken } from './native.js';
 import { mergeSolved, solvedNewer } from './endgame-fresh.js';
 import { mergeStreak } from './streak-rules.js';
 import { PULSO, applySolve, applyMistake, decideResult, unpackIds, clockOffset } from './pulso.js';
@@ -192,6 +193,9 @@ export const Auth = {
   _notify() { for (const fn of this.listeners) fn(this.user); },
 
   async signInWithGoogle() {
+    // The Android app: Google refuses its web sign-in inside an app, so Android's
+    // own Google sign-in gives the token and Firebase signs in with it.
+    if (NATIVE) { await signInWithCredential(auth, GoogleAuthProvider.credential(await nativeGoogleIdToken())); return; }
     await signInWithPopup(auth, new GoogleAuthProvider());
   },
 
@@ -261,7 +265,8 @@ export const Auth = {
     if (!user) return;
     const providerId = user.providerData[0]?.providerId;
     if (providerId === 'google.com') {
-      await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      if (NATIVE) await reauthenticateWithCredential(user, GoogleAuthProvider.credential(await nativeGoogleIdToken()));
+      else await reauthenticateWithPopup(user, new GoogleAuthProvider());
     } else {
       await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
     }
