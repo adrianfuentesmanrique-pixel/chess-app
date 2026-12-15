@@ -9962,10 +9962,10 @@ used to fill this section were out of date; what they listed is done or below.
      alias upload, password in upload-keystore-password.txt (both git-ignored);
      app/build.gradle signs with it. ctc-2.0.0.aab / .apk built and sent to
      Adrian with upload_certificate.pem. The release APK runs on the emulator.
-     ADRIAN OWES: (a) Play Console -> App integrity -> App signing: the "App
-     signing key certificate" SHA-1 -> add it with `firebase
-     apps:android:sha:create <app id> <sha1>` (Google sign-in from the Play
-     build needs it); (b) "Request upload key reset" with upload_certificate.pem;
+     (a) DONE 2026-12-15: Play signing SHA-1s added to Firebase (current
+     classical 8A:92..., post-quantum 07:F0..., previous 7B:EB...); site
+     assetlinks.json already lists the new signing SHA-256 31:65:2A...
+     ADRIAN OWES: (b) "Request upload key reset" with upload_certificate.pem;
      (c) after Google approves (~48 h) upload ctc-2.0.0.aab to Closed testing.
      On the emulator the Google sign-in sheet opens (no account there, so it
      asks to add one): the token path is untested until his phone.
