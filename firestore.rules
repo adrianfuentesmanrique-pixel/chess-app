@@ -1027,6 +1027,10 @@ service cloud.firestore {
     // 'position' (a position the teacher set up, played against the computer on
     // a given side and level; done when the game ends, whatever the result)
     // since v218.
+    // 'opening' (ONE line of the Openings library, by its moves in SAN; the
+    // student plays it from memory on `color`, the engine at `level` takes
+    // over when the line ends; done when the whole line is played without
+    // leaving it) since v362.
     //
     // Progress is reported by the student's own phone (plan Part 1, point 2):
     // these clauses reject impossible values, they cannot prove the puzzles
@@ -1083,6 +1087,15 @@ service cloud.firestore {
             && d.params.keys().hasAll(['fen', 'color', 'level'])
             && d.params.fen is string
             && d.params.fen.matches('[1-8pnbrqkPNBRQK/]{15,71} [wb] [-KQkq]{1,4} [-a-h1-8]{1,2} [0-9]{1,3} [0-9]{1,4}')
+            && d.params.color in ['w', 'b']
+            && d.params.level is int && d.params.level >= 0 && d.params.level <= 7)
+        // v362: the line as SAN moves, space-separated, ≤ 60 plies — ONE
+        // regex (no loops). Only ever compared as text, never used in a path.
+        || (d.kind == 'opening' && d.params is map
+            && d.params.keys().hasOnly(['line', 'color', 'level'])
+            && d.params.keys().hasAll(['line', 'color', 'level'])
+            && d.params.line is string && d.params.line.size() <= 600
+            && d.params.line.matches('[A-Za-z0-9+#=-]{2,7}( [A-Za-z0-9+#=-]{2,7}){0,59}')
             && d.params.color in ['w', 'b']
             && d.params.level is int && d.params.level >= 0 && d.params.level <= 7);
     }
@@ -1196,14 +1209,14 @@ service cloud.firestore {
     function hwTargetOk(d, n) {
       return (d.kind == 'puzzles' && n <= d.params.count)
         || (d.kind == 'list' && n <= d.params.puzzles.size())
-        || (d.kind in ['text', 'chapter', 'endgame', 'position'] && n <= 1);
+        || (d.kind in ['text', 'chapter', 'endgame', 'position', 'opening'] && n <= 1);
     }
     // …and 'done' only once it is reached exactly (the rules auditor's
     // finding: without this a text task could be 'done' with done == 0).
     function hwTargetReached(d, n) {
       return (d.kind == 'puzzles' && n == d.params.count)
         || (d.kind == 'list' && n == d.params.puzzles.size())
-        || (d.kind in ['text', 'chapter', 'endgame', 'position'] && n == 1);
+        || (d.kind in ['text', 'chapter', 'endgame', 'position', 'opening'] && n == 1);
     }
 
     match /homework/{hwId} {
@@ -1230,7 +1243,7 @@ service cloud.firestore {
         && after().studentUid.size() > 0 && after().studentUid.size() <= 128
         && after().studentUid != me()
         && get(coachingPath(me() + '_' + after().studentUid)).data.status == 'active'
-        && after().kind in ['puzzles', 'text', 'chapter', 'list', 'endgame', 'position']
+        && after().kind in ['puzzles', 'text', 'chapter', 'list', 'endgame', 'position', 'opening']
         && after().title is string && after().title.size() >= 1 && after().title.size() <= 80
         && (!('note' in after()) || (after().note is string && after().note.size() <= 500))
         && (!('dueDate' in after())
@@ -1280,7 +1293,7 @@ service cloud.firestore {
         // A practice-mode chapter carries `mistakes` too (wrong moves + 👁
         // Show me of the run that reached the end), never `tries`.
         && (!('tries' in after().diff(resource.data).affectedKeys())
-            || (resource.data.kind == 'endgame'
+            || (resource.data.kind in ['endgame', 'opening']
                 && after().tries is int && after().tries <= 1000
                 && after().tries >= resource.data.get('tries', 0)))
         && (!('mistakes' in after().diff(resource.data).affectedKeys())

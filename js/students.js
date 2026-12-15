@@ -137,6 +137,8 @@ const HW_KIND_ICON = {
   chapter: SVG('<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5v-15zM4 19.5A1.5 1.5 0 0 0 5.5 21H20M8 7h8M8 11h6"/>'),
   endgame: SVG('<path d="M12 3v3M10.5 4.5h3M8 21h8M9 21l1-8M15 21l-1-8M7.5 13h9M9 13c-2-1.5-2.5-4 0-5.5 1-.6 2-.5 3 .3 1-.8 2-.9 3-.3 2.5 1.5 2 4 0 5.5"/>'),
   position: SVG('<path d="M4 4h16v16H4zM4 9.33h16M4 14.67h16M9.33 4v16M14.67 4v16"/>'),
+  // v362: an open book
+  opening: SVG('<path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13"/>'),
 };
 
 export const Students = {
@@ -1480,6 +1482,11 @@ export const Students = {
       const name = pos.name[getLang()] + (pos.subtitle ? ' · ' + pos.subtitle[getLang()] : '');
       return t(forTeacher ? 'hw_what_endgame_t' : 'hw_what_endgame').replace('{n}', name);
     }
+    if (h.kind === 'opening' && this.hwOpening(h)) {
+      const op = this.hwOpening(h);
+      return t(forTeacher ? 'hw_what_opening_t' : 'hw_what_opening')
+        .replace('{c}', t('hw_pos_' + op.color)).replace('{l}', t('level_names')[op.level]);
+    }
     if (h.kind === 'position' && this.hwPosition(h)) {
       const pos = this.hwPosition(h);
       return t(forTeacher ? 'hw_what_position_t' : 'hw_what_position')
@@ -1565,7 +1572,7 @@ export const Students = {
   // one that solved it. Written by the student's phone, like all progress.
   // A practice-mode chapter reports its mistakes the same way (no tries).
   hwEndgameDetail(h) {
-    if (h.kind !== 'endgame' && !this.hwPracticeSide(h)) return '';
+    if (h.kind !== 'endgame' && h.kind !== 'opening' && !this.hwPracticeSide(h)) return '';
     let s = '';
     if (h.tries > 0) s += ' · ' + t(h.tries === 1 ? 'hw_eg_try' : 'hw_eg_tries').replace('{n}', h.tries);
     if (h.status === 'done' && Number.isInteger(h.mistakes)) {
@@ -1584,7 +1591,7 @@ export const Students = {
   },
 
   hwRowHtml(h, who, forTeacher) {
-    const ico = { puzzles: '🧩', list: '🎯', chapter: '📖', endgame: '♟', position: '🤖' }[h.kind] || '📝';
+    const ico = { puzzles: '🧩', list: '🎯', chapter: '📖', endgame: '♟', position: '🤖', opening: '♘' }[h.kind] || '📝';
     return `<span class="hw-ico" aria-hidden="true">${ico}</span>` +
       `<span class="fr-name">${esc(h.title)}<span class="fr-sub">${esc(this.hwSub(h, who))}</span></span>` +
       `<p class="hw-what">${esc(this.hwWhat(h, forTeacher))}</p>` +
@@ -1647,6 +1654,9 @@ export const Students = {
     } else if (h.kind === 'endgame' && this.hwEndgame(h)) {
       btn.textContent = t('hw_open_chapter');
       btn.onclick = () => this.hwOpenEndgame(h);
+    } else if (h.kind === 'opening' && this.hwOpening(h)) {
+      btn.textContent = t('hw_op_play');
+      btn.onclick = () => this.hwOpenOpening(h);
     } else if (this.hwPosition(h)) {
       btn.textContent = t('hw_pos_play');
       btn.onclick = () => this.hwOpenPosition(h);
@@ -1716,6 +1726,7 @@ export const Students = {
   // homework's chapter on the Analysis board, or its endgame open in Learn.
   hwOnTask(run) {
     if (run.kind === 'position') return activeScreen === 'play' && Play.hwId === run.id && !Play.over;
+    if (run.kind === 'opening') return activeScreen === 'trainer' && $('screen-trainer').dataset.view === 'study';
     if (run.kind === 'endgame') {
       return activeScreen === 'endgame' && !!Endgame.current && Endgame.current.id === run.endgameId
         && !$('endgame-viewer-view').classList.contains('hidden');
@@ -1960,6 +1971,61 @@ export const Students = {
     }
   },
 
+  // ── opening homework (v362) ──
+  // Played as the Openings tab's Study: the line from memory on the
+  // teacher's side, the engine at the teacher's level once it ends. Done the
+  // first time the whole line is played without leaving it (Adrian chose
+  // "A", 2026-12-15); a try that leaves it is counted and the task stays open.
+  hwOpening(h) {
+    const p = h.params;
+    if (!p || typeof p.line !== 'string' || !p.line || !['w', 'b'].includes(p.color)) return null;
+    const level = Number.isInteger(p.level) && p.level >= 0 && p.level <= 7 ? p.level : 2;
+    return { line: p.line, color: p.color, level };
+  },
+  hwOpenOpenings(line, color) {
+    return this.homework.filter(h => h.status === 'open' && h.kind === 'opening'
+      && !!h.params && h.params.line === line && h.params.color === color);
+  },
+  async hwOpenOpening(h) {
+    const op = this.hwOpening(h);
+    if (!op) { this.render(); return; }
+    const run = this.hwBegin(h);
+    run.line = op.line;
+    showScreen('trainer');
+    const { OpeningLib } = await import('./opening-lib-ui.js');
+    await OpeningLib.startHomework(op);
+    toast(t('hw_op_go'), 3500);
+  },
+  // OpeningLib.startStudy() calls this: one more try.
+  hwOpeningTry(line, color) {
+    const h = this.hwOpenOpenings(line, color)[0];
+    if (!h) return;
+    const run = this.hwBegin(h);
+    run.line = line;
+    if ((h.tries || 0) >= 999) return;      // the rules stop at 1000
+    h.tries = (h.tries || 0) + 1;
+    run.addTries++;
+    this.writeCache();
+  },
+  // …and this when the game leaves the book: ok = the whole line was played.
+  hwOpeningResult(line, color, ok) {
+    const open = this.hwOpenOpenings(line, color);
+    if (!open.length) return;
+    if (!ok) {
+      toast(t('hw_op_missed'), 4500);
+      if (this.hwRun && this.hwRun.kind === 'opening') this.hwSave();
+      return;
+    }
+    for (const h of open) {
+      const run = this.hwBegin(h);
+      run.line = line;
+      if (!h.tries) { h.tries = 1; run.addTries = 1; }
+      h.done = 1;
+      run.addDone = 1;
+      this.hwFinish(h);
+    }
+  },
+
   // ── position homework ──
   // Play = that position against the computer, on the teacher's side and level
   // (Play.startHomework): no clock, no taking back. Done when the game ENDS —
@@ -2166,7 +2232,7 @@ export const Students = {
     const ordered = [...weak, ...themes.filter(x => !weak.includes(x))];
     // Four buttons on top; Puzzles holds both "by theme and level" and "chosen
     // by me". The stored kinds do not change: the second one is still 'list'.
-    if (!['chapter', 'list', 'endgame', 'position'].includes(kind0)) kind0 = 'puzzles';
+    if (!['chapter', 'list', 'endgame', 'position', 'opening'].includes(kind0)) kind0 = 'puzzles';
     const top0 = kind0 === 'list' ? 'puzzles' : kind0;
     const lang = getLang();
     let mode = kind0 === 'list' ? 'list' : 'puzzles';
@@ -2179,7 +2245,7 @@ export const Students = {
         // v354: the four kinds as cards with a gold drawing each (the labels'
         // own emoji are dropped here: the robot one is blue).
         `<div class="seg hw-kind">` +
-        ['puzzles', 'chapter', 'endgame', 'position'].map(k =>
+        ['puzzles', 'chapter', 'endgame', 'opening', 'position'].map(k =>
           `<button type="button" data-v="${k}"${k === top0 ? ' class="on"' : ''}><i aria-hidden="true">${HW_KIND_ICON[k]}</i>` +
           `<span>${esc(t('hw_kind_' + k).replace(/^\S+\s+/u, ''))}</span></button>`).join('') +
         `</div>` +
@@ -2201,6 +2267,19 @@ export const Students = {
         `<div class="hw-eg hidden">` +
         `<label class="hw-label">${esc(t('hw_f_eg_cat'))}<select class="input hw-egc"></select></label>` +
         `<label class="hw-label">${esc(t('hw_f_eg'))}<select class="input hw-egs"></select></label>` +
+        `</div>` +
+        // v362: one line of the Openings library, my starred openings first.
+        `<div class="hw-op hidden">` +
+        `<label class="hw-label">${esc(t('hw_f_op'))}<select class="input hw-opo"><option>${esc(t('loading'))}</option></select></label>` +
+        `<label class="hw-label">${esc(t('hw_f_op_line'))}<select class="input hw-opl"></select></label>` +
+        `<p class="hint hw-op-moves"></p>` +
+        `<div class="hw-label">${esc(t('hw_f_pos_color'))}<div class="seg hw-op-color">` +
+        ['w', 'b'].map(c => `<button type="button" data-v="${c}">${esc(t(c === 'w' ? 'white' : 'black'))}</button>`).join('') +
+        `</div></div>` +
+        `<label class="hw-label">${esc(t('hw_f_op_level'))}<select class="input hw-op-lv">` +
+        t('level_names').map((n, i) => `<option value="${i}"${i === 2 ? ' selected' : ''}>${i + 1} · ${esc(n)}</option>`).join('') +
+        `</select></label>` +
+        `<p class="hint">${esc(t('hw_op_hint'))}</p>` +
         `</div>` +
         `<div class="hw-ps hidden">` +
         `<span class="mini-board hw-ps-board"></span>` +
@@ -2266,6 +2345,8 @@ export const Students = {
         $$('.hw-cu').classList.toggle('hidden', v !== 'mine');
         if (v === 'mine') loadBases();
         $$('.hw-ps').classList.toggle('hidden', v !== 'position');
+        $$('.hw-op').classList.toggle('hidden', v !== 'opening');
+        if (v === 'opening') loadOpenings();
         if (v === 'chapter') loadClasses();
         if (v === 'list') drawList();
       };
@@ -2317,6 +2398,39 @@ export const Students = {
       };
       egCat.onchange = fillEndgames;
       fillEndgames();
+
+      // ── Opening (v362): the library is loaded the first time the tab shows.
+      let opLines = [], opsLoaded = false;
+      const opSel = $$('.hw-opo'), opLine = $$('.hw-opl'), opColor = $$('.hw-op-color');
+      segInit(opColor);
+      const paintMoves = () => {
+        const x = opLines[+opLine.value];
+        $$('.hw-op-moves').textContent = x ? x.moves : '';
+      };
+      const fillLines = async () => {
+        const { OpeningLib } = await import('./opening-lib-ui.js');
+        const o = +opSel.value;
+        opLines = OpeningLib.hwLines(o);
+        opLine.innerHTML = opLines.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('');
+        const side = OpeningLib.sideOf(o);
+        opColor.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === side));
+        paintMoves();
+      };
+      const loadOpenings = async () => {
+        if (opsLoaded) return;
+        opsLoaded = true;
+        const { OpeningLib } = await import('./opening-lib-ui.js');
+        const all = await OpeningLib.hwOpenings();
+        if (!all.length) { opSel.innerHTML = `<option>${esc(t('lib_load_failed'))}</option>`; opsLoaded = false; return; }
+        const opt = x => `<option value="${x.o}">${esc(x.name)}</option>`;
+        const favs = all.filter(x => x.fav), rest = all.filter(x => !x.fav);
+        opSel.innerHTML = favs.length
+          ? `<optgroup label="★ ${esc(t('fav_title'))}">${favs.map(opt).join('')}</optgroup><optgroup label="${esc(t('hw_op_all'))}">${rest.map(opt).join('')}</optgroup>`
+          : rest.map(opt).join('');
+        await fillLines();
+      };
+      opSel.onchange = fillLines;
+      opLine.onchange = paintMoves;
 
       // ── Chapter: my OWN classes (only an owner can add a viewer), then
       // that class's chapters. Fetched when the tab is first shown.
@@ -2530,6 +2644,13 @@ export const Students = {
           if (!pos) return;
           close({ kind, title: (title || pos.name[lang]).slice(0, 80), note, dueDate,
             params: { endgameId: pos.id } });
+          return;
+        }
+        if (kind === 'opening') {
+          const x = opLines[+opLine.value], color = segValue(opColor), level = Number($$('.hw-op-lv').value);
+          if (!x || !color) { toast(t('hw_op_pick')); return; }
+          close({ kind, title: (title || x.name).slice(0, 80), note, dueDate,
+            params: { line: x.line, color, level } });
           return;
         }
         if (kind === 'position') {

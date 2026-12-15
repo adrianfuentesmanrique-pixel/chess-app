@@ -1172,3 +1172,61 @@ describe('/homework — reading', () => {
       where('teacherUid', '==', TEACH))));
   });
 });
+
+// v362: one line of the Openings library, played from memory.
+const openingTask = (extra = {}, params = {}) => ({
+  teacherUid: TEACH, studentUid: STU, kind: 'opening',
+  title: 'Ruy Lopez',
+  params: { line: 'e4 e5 Nf3 Nc6 Bb5 a6 O-O', color: 'w', level: 2, ...params },
+  status: 'open', done: 0, seconds: 0, createdAt: serverTimestamp(),
+  ...extra,
+});
+
+describe('/homework — an opening line (v362)', () => {
+  it('CAN assign an opening line, with or without a note and a date', async () => {
+    await active();
+    await assertSucceeds(setDoc(doc(asTeacher(), 'homework/a'), openingTask()));
+    await assertSucceeds(setDoc(doc(asTeacher(), 'homework/b'),
+      openingTask({ note: 'Know it cold', dueDate: '2026-12-20' }, { line: 'd4 Nf6 c4 e6 Nc3 Bb4', color: 'b', level: 7 })));
+    await assertSucceeds(setDoc(doc(asTeacher(), 'homework/c'),
+      openingTask({}, { line: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5 g5 b4 Ne2 Ne8 f4 a5 f5 a4 Nbd4 exd4 Nxd4 b3 Kb1 bxc2+ Nxc2 Bb3 axb3 axb3 Na3 Rxa3 bxa3 Qa5 Qb2 Qxg5 h4 Qxh4 Rxh4 Bxh4 Bd3 Nef6 Bc4 d5 exd5 Nxd5 Bxd5 Rb8 Bxb3 Rxb3' })));
+  });
+
+  it('CANNOT assign an opening without an active link', async () => {
+    await assertFails(setDoc(doc(asTeacher(), `homework/${HW}`), openingTask()));
+  });
+
+  it('opening params are exactly {line, color, level}, each bounded', async () => {
+    await active();
+    await assertFails(setDoc(doc(asTeacher(), 'homework/a'), openingTask({ params: {} })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/b'), openingTask({}, { extra: 1 })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/c'), openingTask({}, { line: '' })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/d'), openingTask({}, { line: 'e4/e5' })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/e'), openingTask({}, { line: 'e4  e5' })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/f'), openingTask({}, { line: Array(61).fill('e4').join(' ') })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/g'), openingTask({}, { color: 'x' })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/h'), openingTask({}, { level: 8 })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/i'), openingTask({}, { level: 1.5 })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/j'), openingTask({ params: { endgameId: 'r12' } })));
+    await assertFails(setDoc(doc(asTeacher(), 'homework/k'), endgameTask({ params: { line: 'e4', color: 'w', level: 2 } })));
+  });
+
+  it('a missed try counts, the line played through finishes it in ONE write', async () => {
+    await active();
+    await seed(`homework/${HW}`, stored(openingTask()));
+    await assertSucceeds(updateDoc(doc(asStudent(), `homework/${HW}`), { tries: increment(1), seconds: increment(30) }));
+    await assertSucceeds(updateDoc(doc(asStudent(), `homework/${HW}`), {
+      done: increment(1), seconds: increment(40), tries: increment(1), status: 'done', completedAt: serverTimestamp(),
+    }));
+  });
+
+  it('done is bounded to 1 and an opening carries no mistakes or game', async () => {
+    await active();
+    await seed(`homework/${HW}`, stored(openingTask()));
+    await assertFails(updateDoc(doc(asStudent(), `homework/${HW}`), { done: 2 }));
+    await assertFails(updateDoc(doc(asStudent(), `homework/${HW}`),
+      { done: increment(1), mistakes: 1, status: 'done', completedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(asStudent(), `homework/${HW}`),
+      { done: increment(1), game: 'x', status: 'done', completedAt: serverTimestamp() }));
+  });
+});

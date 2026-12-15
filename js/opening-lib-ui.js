@@ -474,8 +474,67 @@ export const OpeningLib = {
     Trainer.begin({ color, level, host: this.host, played });
     // v284: a forgotten line joins the spaced review; a line played through
     // moves on in it. A game put back half-way says nothing new.
-    if (!played) Trainer.onBookResult = ok => this.noteReview({ line, color }, ok);
+    if (!played) {
+      Trainer.onBookResult = ok => this.noteReview({ line, color }, ok);
+      // v362: an opening homework on this line and side is judged on THIS
+      // line's moves (hwJudge, after every move), however the student got
+      // here: the homework card or the Library. The book itself goes on into
+      // deeper lines, so its end is not the end of the homework's line.
+      this.game.judge = { line: line.split(' '), color, sent: false };
+      import('./students.js').then(m => m.Students.hwOpeningTry(line, color)).catch(() => {});
+    }
     this.saveStudy();
+  },
+
+  // ── v362: opening homework ──
+  // After every move: one of my moves that is not the line's → missed; the
+  // whole line on the board, every move as written → done. Said once a game.
+  hwJudge() {
+    const j = this.game?.judge;
+    if (!j || j.sent) return;
+    const sans = Trainer.chess.history();
+    const mine = j.color === 'w' ? 0 : 1;
+    let ok = null;
+    for (let i = 0; i < sans.length && i < j.line.length; i++) {
+      if (sans[i] !== j.line[i] && i % 2 === mine) { ok = false; break; }
+    }
+    if (ok === null && sans.length >= j.line.length) ok = true;
+    if (ok === null) return;
+    j.sent = true;
+    import('./students.js').then(m => m.Students.hwOpeningResult(j.line.join(' '), j.color, ok)).catch(() => {});
+  },
+  // The teacher's form: every opening, my starred ones first.
+  //   [{ o, name, fav }]
+  async hwOpenings() {
+    await this.ensure();
+    if (!this.lib) return [];
+    const all = this.lib.map((op, o) => ({ o, name: shown(op.name), fav: Fav.has('opening', op.name) }));
+    all.sort((a, b) => b.fav - a.fav || a.name.localeCompare(b.name, getLang()));
+    return all;
+  },
+  // That opening's lines, as on its page: [{ line, name }] (line = SAN moves).
+  hwLines(o) {
+    const op = this.lib?.[o];
+    if (!op) return [];
+    return op.lines.map(l => ({ line: l[2], name: shown(fullName(op, l)), moves: numbered(l[2]) }));
+  },
+  sideOf(o) { return this.lib?.[o]?.side || 'w'; },
+  // The name of a line, or null when the library does not have it (any more).
+  lineName(line) {
+    const hit = this.byMoves?.get(line);
+    return hit ? shown(fullName(this.lib[hit.o], this.lib[hit.o].lines[hit.l])) : null;
+  },
+  // The student's card: the line's preview (so the game's back button has a
+  // page to return to), then the study game on the teacher's side and level.
+  async startHomework({ line, color, level }) {
+    if ($('screen-trainer').dataset.view === 'study') Trainer.leave();
+    this.view = 'library';
+    $('screen-trainer').dataset.view = 'library';
+    await this.ensure();
+    if (!this.lib) return;
+    const hit = this.byMoves.get(line);
+    if (hit) this.openPreview(hit.o, hit.l, 'list');
+    this.startStudy({ line, color, level });
   },
 
   // ── v284: spaced review of opening lines (kv openingReview, this phone) ──
@@ -535,6 +594,7 @@ export const OpeningLib = {
   // and a finished game leave nothing to come back to.
   saveStudy() {
     if (!this.game) return;
+    this.hwJudge();
     const sans = Trainer.chess.history();
     this.saved = Trainer.over || !sans.length ? null
       : { line: this.game.line, color: Trainer.playerColor, level: Trainer.level, sans, inBook: Trainer.posHistory.slice(1).map(p => p.inBook) };
