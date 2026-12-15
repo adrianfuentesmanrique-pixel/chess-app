@@ -12,10 +12,15 @@
 | `puzzles/*.json` | 5.1 MB total | Grep only |
 | `graphify-out/graph.json` | 292 KB | Read `graphify-out/GRAPH_REPORT.md` (8 KB) instead |
 
-## One task per conversation
-Do the task, verify it, commit, then tell me to start a new conversation.
-Do not drift into a second task. If I ask for something unrelated, say so and
-suggest a fresh session.
+## One task per conversation — EXCEPT when I am remote
+At the computer: do the task, verify it, commit, then tell me to start a new
+conversation. Do not drift into a second task.
+
+**When I am working remotely (from my phone), I cannot open new conversations.**
+Then do every task I ask for in the same conversation, one after another: verify,
+commit and push each one before starting the next. Never tell me to start a new
+chat while I am remote, and never hand me a prompt to paste instead of doing the
+work. If unsure whether I am remote, assume I am.
 
 ## Finish by pushing (my rule since 2026-10-08)
 When the work is verified and committed, **push to `main` without asking me** —
