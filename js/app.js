@@ -310,6 +310,22 @@ export function askConfirm(msg) {
   });
 }
 
+// v360: every button that costs rating (a hint, the solution, giving up, a
+// peek) asks first, so a stray tap never takes ELO (Adrian, 2026-12-15: the
+// hint's magnifying glass read as "search"). Every time, no "don't ask again".
+// kind -> i18n cost_<kind>_q / cost_<kind>_ok. Resolves true to go ahead.
+export function confirmCost(kind) {
+  return modal((box, close) => {
+    box.innerHTML = `<h3>${esc(t('cost_' + kind + '_t'))}</h3><p>${esc(t('cost_' + kind + '_q'))}</p>`;
+    const row = document.createElement('div'); row.className = 'row';
+    const ok = document.createElement('button'); ok.className = 'btn primary'; ok.textContent = t('cost_' + kind + '_ok');
+    const ca = document.createElement('button'); ca.className = 'btn'; ca.textContent = t('cancel');
+    ok.onclick = () => close(true); ca.onclick = () => close(false);
+    row.append(ca, ok);
+    box.append(row);
+  }).then(v => v === true);
+}
+
 // Paints a live "used/cap" pill in a screen header, so a limit is watched
 // climbing instead of hit blind. Turns gold when one slot is left (or none).
 // Pass used=null when the count is genuinely unknown — Masterclass while signed
@@ -5788,8 +5804,19 @@ export const Puzzles = {
     PuzzleLog.add('puzzles', this.current, solved, this.lastDelta);
   },
 
-  hint() {
+  // Would a hint or the solution still cost rating? Not once the puzzle is
+  // failed or rated, nor on a teacher's own problem (never rated).
+  costsRating() {
+    return !!this.current && !this.failedThis && !this.eloRecorded && !isCustom(this.current);
+  },
+
+  async hint() {
     if (!this.current || this.offBook || this.moveIdx >= this.current.moves.length) return;
+    if (this.costsRating()) {
+      const p = this.current;
+      if (!await confirmCost('hint') || p !== this.current) return;
+      if (this.offBook || this.moveIdx >= this.current.moves.length) return;
+    }
     this.markFailed();
     const u = this.current.moves[this.moveIdx];
     const sq = this.board.squares[u.slice(0, 2)];
@@ -5798,6 +5825,10 @@ export const Puzzles = {
 
   async showSolution() {
     if (!this.current) return;
+    if (this.costsRating()) {
+      const p = this.current;
+      if (!await confirmCost('solution') || p !== this.current) return;
+    }
     this.disarmCheckin();
     this.stopTimer();
     this.markFailed();
@@ -5843,7 +5874,7 @@ export const Puzzles = {
         <div class="kael-bubble"><p>${esc(msg.text)}</p></div>`;
       const okBtn = document.createElement('button');
       okBtn.className = 'btn primary big'; okBtn.textContent = msg.okBtn;
-      okBtn.onclick = () => { this.hint(); close(null); };
+      okBtn.onclick = () => { close(null); this.hint(); };
       const dismissBtn = document.createElement('button');
       dismissBtn.className = 'btn'; dismissBtn.style.marginTop = '8px';
       dismissBtn.textContent = msg.dismissBtn;

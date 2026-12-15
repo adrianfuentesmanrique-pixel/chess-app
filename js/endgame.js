@@ -21,7 +21,7 @@ import { getLang, t, tn } from './i18n.js';
 import { logActivity } from './activity-log.js';
 import { numbered } from './opening-lib.js';
 import { pvWithNumbers, uciToMove } from './engine.js';
-import { $, Analysis, NOMINAL_PRACTICE_RATING, StagesL, Streak, VIEWS, askConfirm, createWalker, engine, esc, modal, popMenu, practiceColor, recordEloHistory, shareStatCard, sleep, todayStr } from './app.js';
+import { $, confirmCost, Analysis, NOMINAL_PRACTICE_RATING, StagesL, Streak, VIEWS, askConfirm, createWalker, engine, esc, modal, popMenu, practiceColor, recordEloHistory, shareStatCard, sleep, todayStr } from './app.js';
 
 // v345 (Adrian, 2026-12-10): practice never leaves the player unguided, and it
 // ends where the win is plain to see. See HANDOVER "Endgames rework".
@@ -764,6 +764,8 @@ export const Endgame = {
   async hint() {
     if (this.mode !== 'practice' || this.over || this.thinking) return;
     if (this.chess.turn() !== this.playerColor) return;
+    if (!await confirmCost('eg_hint')) return;
+    if (this.mode !== 'practice' || this.over || this.thinking || this.chess.turn() !== this.playerColor) return;
     let uci = this.bookMode ? this.current.moves[this.moveIdx] : null;
     if (!uci) {
       this.thinking = true;

@@ -18,7 +18,7 @@ import { isCustom, judgeMove } from './custom-puzzles.js';
 import { logActivity } from './activity-log.js';
 import { paintModeStats } from './puzzle-hub.js';
 import { uciToMove } from './engine.js';
-import { $, KaelQuotes, PuzzleLog, Puzzles, Streak, activeScreen, engine, esc, modal, paintHwBar, pickKael, recordEloHistory, shareStatCard, showScreen, sleep, toast } from './app.js';
+import { $, confirmCost, KaelQuotes, PuzzleLog, Puzzles, Streak, activeScreen, engine, esc, modal, paintHwBar, pickKael, recordEloHistory, shareStatCard, showScreen, sleep, toast } from './app.js';
 
 // ═════════════════════ BLIND PUZZLES ═════════════════════
 // Look at the position for the chosen time (1-20 s, default 10), then the
@@ -494,9 +494,9 @@ export const Blind = {
       toast(t('blind_no_peeks_toast'));
       return;
     }
-    if (!this.hintWarningSeen) {
-      this.hintWarningSeen = true;
-      db.kvSet('blindfoldHintWarningSeen', true);
+    // v360: asked on every peek while the puzzle is still rated (it was once
+    // ever), so a stray tap never costs the bonus.
+    if (!this.eloRecorded) {
       const proceed = await modal((box, close) => {
         const msg = KAEL_HINT_WARNING[getLang()];
         box.innerHTML = `<h3>🦉 Kael</h3><p>${esc(msg.text)}</p>`;
@@ -678,6 +678,10 @@ export const Blind = {
 
   async showSolution() {
     if (!this.current) return;
+    if (!this.failedThis && !this.eloRecorded && !isCustom(this.current)) {
+      const p = this.current;
+      if (!await confirmCost('solution') || p !== this.current) return;
+    }
     // Stops the memorising countdown and a peek as well — either would hide
     // the pieces again in the middle of the solution.
     this.cleanup();

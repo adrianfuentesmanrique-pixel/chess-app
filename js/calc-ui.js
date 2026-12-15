@@ -51,7 +51,7 @@ import { calcMainLine, calcNewTree, calcIsMine, calcEnter, calcGrade, calcVerdic
 import { logActivity } from './activity-log.js';
 import { isCustom } from './custom-puzzles.js';
 import { Students } from './students.js';
-import { $, toast, modal, esc, showScreen, activeScreen, Puzzles, PuzzleLog, Streak, Analysis, recordEloHistory, eloDeltaText, openEloHistoryModal, paintHwBar } from './app.js';
+import { $, confirmCost, toast, modal, esc, showScreen, activeScreen, Puzzles, PuzzleLog, Streak, Analysis, recordEloHistory, eloDeltaText, openEloHistoryModal, paintHwBar } from './app.js';
 
 // The engine's time on one search. A judged move takes two at most: the
 // position it was played in, then the position after it.
@@ -513,8 +513,12 @@ export const CalcUI = {
   // Which piece moves, for the selected empty step of the main line. It costs
   // the "perfect" mark. Off the main line there is nothing to point at: the
   // puzzle has no move for a position it never reaches.
-  hint() {
+  async hint() {
     if (this.phase !== 'write' || !this.ready) return;
+    if (!this.hinted) {
+      const p = this.main;
+      if (!await confirmCost('calc_hint') || p !== this.main || this.phase !== 'write') return;
+    }
     const at = this.tree.current, line = this.main.line, path = [];
     for (let n = at; n.parent; n = n.parent) path.unshift(n);
     const step = path.length % 2 === 0 && path.length < line.length && !at.children.length &&
@@ -550,8 +554,10 @@ export const CalcUI = {
   },
 
   // The Solution button: a failed puzzle, with whatever was written graded.
-  giveUp() {
+  async giveUp() {
     if (this.phase !== 'write') return;
+    const p = this.main;
+    if (!await confirmCost('calc_giveup') || p !== this.main || this.phase !== 'write') return;
     this.finish('failed', calcGrade(this.tree, this.main.line), true);
   },
 

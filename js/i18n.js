@@ -2826,6 +2826,22 @@ const DICT = {
   // Puzzles: Next on a puzzle not solved yet asks first (Puzzles.askSkip).
   // The switch in Settings reuses sound_on / sound_off.
   skip_setting: { es: 'Preguntar antes de saltar un puzzle', en: 'Ask before skipping a puzzle' },
+  // v360: confirmation before a button that costs rating
+  cost_hint_t: { es: '¿Ver una pista?', en: 'Show a hint?' },
+  cost_hint_q: { es: 'Este puzzle contará como fallado y perderás ELO.', en: 'This puzzle will count as failed and you will lose ELO.' },
+  cost_hint_ok: { es: 'Ver pista', en: 'Show hint' },
+  cost_solution_t: { es: '¿Ver la solución?', en: 'Show the solution?' },
+  cost_solution_q: { es: 'Este puzzle contará como fallado y perderás ELO.', en: 'This puzzle will count as failed and you will lose ELO.' },
+  cost_solution_ok: { es: 'Ver solución', en: 'Show solution' },
+  cost_calc_hint_t: { es: '¿Ver una pista?', en: 'Show a hint?' },
+  cost_calc_hint_q: { es: 'Con una pista este ejercicio solo te dará la mitad de ELO.', en: 'With a hint this exercise only pays half the ELO.' },
+  cost_calc_hint_ok: { es: 'Ver pista', en: 'Show hint' },
+  cost_calc_giveup_t: { es: '¿Rendirte?', en: 'Give up?' },
+  cost_calc_giveup_q: { es: 'Verás la solución y el ejercicio contará como fallado: perderás ELO.', en: 'You will see the solution and the exercise counts as failed: you will lose ELO.' },
+  cost_calc_giveup_ok: { es: 'Rendirme', en: 'Give up' },
+  cost_eg_hint_t: { es: '¿Ver una pista?', en: 'Show a hint?' },
+  cost_eg_hint_q: { es: 'Cada pista reduce el ELO que ganas en este final.', en: 'Each hint lowers the ELO you earn in this endgame.' },
+  cost_eg_hint_ok: { es: 'Ver pista', en: 'Show hint' },
   skip_confirm_q: { es: '¿Seguro que quieres saltar este puzzle?', en: 'Are you sure you want to skip this puzzle?' },
   skip_motiv_1: { es: 'Mira otra vez las piezas que atacan: la respuesta suele estar ahí.', en: 'Look again at the pieces that attack: the answer is often right there.' },
   skip_motiv_2: { es: 'Los puzzles difíciles son los que más te hacen crecer.', en: 'The hard puzzles are the ones that make you grow the most.' },
