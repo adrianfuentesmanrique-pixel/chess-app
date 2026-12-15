@@ -85,6 +85,7 @@ import { numbered } from './opening-lib.js';
 import { Rush } from './rush.js';
 import { Blind } from './blind.js';
 import { Endgame } from './endgame.js';
+import { Fav, starHtml, onStarClick } from './favorites.js';
 import { Profile } from './profile.js';
 import { Play } from './play.js';
 import { Trainer } from './trainer.js';
@@ -3764,6 +3765,7 @@ const Base = {
   filter: null,          // structured advanced-search criteria, or null
   filterResults: null,   // summaries matching `filter`, or null when unfiltered
   filterCapped: false,   // true when the result hit the row cap
+  favOnly: false,        // v361: the ★ button — only my starred games
 
   init() {
     $('base-new').onclick = async () => {
@@ -3837,6 +3839,13 @@ const Base = {
       this.sortMode = m; await db.kvSet('baseSort', m); this.renderBases();
     };
     $('game-advanced').onclick = () => this.openAdvanced();
+    $('game-fav').onclick = () => {
+      this.favOnly = !this.favOnly;
+      $('game-fav').classList.toggle('on', this.favOnly);
+      $('game-fav').setAttribute('aria-pressed', String(this.favOnly));
+      this.gamesShown = 0;
+      this.renderGames();
+    };
   },
 
   // Structured filter over the fields a PGN header actually gives us. Elo, ECO
@@ -4187,8 +4196,8 @@ const Base = {
   visibleGames() {
     const q = normalizeSearch($('game-search').value);
     const source = this.filterResults ?? this.gamesCache;
-    return source.filter(g =>
-      !q || normalizeSearch(`${g.white} ${g.black}`).includes(q));
+    return source.filter(g => (!this.favOnly || Fav.has('game', g.id)) &&
+      (!q || normalizeSearch(`${g.white} ${g.black}`).includes(q)));
   },
 
   renderGames() {
@@ -4196,7 +4205,7 @@ const Base = {
     el.innerHTML = '';
     const games = this.visibleGames();
     if (!games.length) {
-      el.innerHTML = `<p class="hint">${t('no_games')}</p>`;
+      el.innerHTML = `<p class="hint">${esc(t(this.favOnly ? 'fav_none_game' : 'no_games'))}</p>`;
       return;
     }
     // Draw a page at a time. One <button> per game meant a large base built
@@ -4208,8 +4217,11 @@ const Base = {
     for (const g of page) {
       const item = document.createElement('button');
       item.className = 'list-item game-row';
-      item.innerHTML = gameRowHtml(g);
-      item.onclick = () => this.openGame(g);
+      item.innerHTML = gameRowHtml(g).replace('<span class="gr-chev"', starHtml('game', g.id) + '<span class="gr-chev"');
+      item.onclick = e => {
+        if (onStarClick(e, on => { if (!on && this.favOnly) item.remove(); })) return;
+        this.openGame(g);
+      };
       item.oncontextmenu = (e) => { e.preventDefault(); this.gameMenu(g); };
       // long-press for mobile
       let timer = null;
@@ -4236,7 +4248,7 @@ const Base = {
           if (full) sharePgnText(gameFilename({ White: g.white, Black: g.black }), full.pgn);
         } },
       { label: '🗑 ' + t('delete'), action: async () => {
-          if (await askConfirm(t('delete_game_confirm'))) { await db.deleteGame(g.id); this.openBase(this.currentBaseId); }
+          if (await askConfirm(t('delete_game_confirm'))) { await db.deleteGame(g.id); Fav.forget('game', g.id); this.openBase(this.currentBaseId); }
         }, danger: true },
     ]);
   },
@@ -7249,6 +7261,7 @@ export async function main() {
   const splashStart = Date.now();
   await ColorMode.init();
   await Sound.init();
+  await Fav.load();   // v361: before any list draws its stars
   applyStatic();
   Analysis.init();
   Base.init();
@@ -7341,6 +7354,8 @@ export async function main() {
     }
     await CalcUI.reload();
     await CoordUI.reload();
+    await Fav.load();   // the account's starred endgames and openings
+    if (OpeningLib.lib && activeScreen === 'trainer') OpeningLib.renderList();
     Endgame.elo = await db.kvGet('endgameElo', {});
     await Endgame.loadSolved();
     if (Blind.loaded) {

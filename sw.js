@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v360';
+const CACHE = 'chess-training-center-v361';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -125,6 +125,7 @@ const ASSETS = [
   'js/week-plan.js',
   'js/week-plan-ui.js',
   'js/plan-notes.js',
+  'js/favorites.js',
   'js/native.js',
   'js/classic-games.js',
   'js/guess-move.js',

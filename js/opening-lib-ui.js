@@ -36,6 +36,7 @@ import Tour from './tour.js';
 // v288: the third view, "Mi árbol".
 import { OpeningTree } from './opening-tree-ui.js';
 import { WeekPlan } from './week-plan-ui.js';
+import { Fav, starHtml, onStarClick } from './favorites.js';
 import { $, esc, segInit, segValue, buildLevelSeg, modal, Trainer, Analysis, showScreen, toast } from './app.js';
 
 const FILES = 'abcdefgh';
@@ -99,6 +100,7 @@ export const OpeningLib = {
   page: 'list',       // 'list' | 'opening' | 'preview'
   side: 'both',
   group: null,
+  favOnly: false,     // v361: the ★ chip — only my starred openings
   query: '',
   opening: -1,        // index of the opening whose page is open
   from: 'list',       // where the preview was opened from
@@ -134,12 +136,24 @@ export const OpeningLib = {
       for (const x of $('lib-first').querySelectorAll('button')) x.classList.toggle('on', x.dataset.v === this.group);
       this.renderList();
     });
+    $('lib-fav').onclick = () => {
+      this.favOnly = !this.favOnly;
+      $('lib-fav').classList.toggle('on', this.favOnly);
+      $('lib-fav').setAttribute('aria-pressed', String(this.favOnly));
+      this.renderList();
+    };
+    $('lib-opening-fav').onclick = () => {
+      const on = Fav.toggle('opening', this.lib[this.opening].name);
+      this.paintOpeningFav(on);
+      this.renderList();
+    };
     let timer = 0;
     $('lib-search').addEventListener('input', e => {
       clearTimeout(timer);
       timer = setTimeout(() => { this.query = e.target.value; this.renderList(); }, 140);
     });
     $('lib-cards').addEventListener('click', e => {
+      if (onStarClick(e, () => { if (this.favOnly) this.renderList(); })) return;
       const b = e.target.closest('button[data-o]');
       if (!b) return;
       if (b.dataset.l !== undefined) this.openPreview(+b.dataset.o, +b.dataset.l, 'list');
@@ -243,10 +257,11 @@ export const OpeningLib = {
     const el = $('lib-cards'), count = $('lib-count');
     const filters = { side: this.side, group: this.group };
     const searching = !!fold(this.query).trim();
-    const items = searching ? searchLines(this.index, this.query, filters) : filterCards(this.cards, filters);
+    let items = searching ? searchLines(this.index, this.query, filters) : filterCards(this.cards, filters);
+    if (this.favOnly) items = items.filter(x => Fav.has('opening', searching ? this.lib[x.o].name : this.lib[x.index].name));
     count.classList.toggle('hidden', !searching || !items.length);
     count.textContent = tn('lib_variations', items.length);
-    if (!items.length) { el._io?.disconnect(); el.innerHTML = `<p class="hint">${esc(t('lib_none'))}</p>`; return; }
+    if (!items.length) { el._io?.disconnect(); el.innerHTML = `<p class="hint">${esc(t(this.favOnly && !Fav.count('opening') ? 'fav_none_op' : 'lib_none'))}</p>`; return; }
     if (searching) {
       paged(el, items, e => {
         const line = this.lib[e.o].lines[e.l];
@@ -264,7 +279,8 @@ export const OpeningLib = {
       + `<span class="lib-card-text"><span class="lib-card-name">${esc(shown(c.name))}</span>`
       + `<span class="sub">${sideHtml(c.side)}</span>`
       + `<span class="sub moves">${esc(numbered(c.moves))}</span>`
-      + `<span class="sub">${esc(tn('lib_variations', c.count))}</span></span>`;
+      + `<span class="sub">${esc(tn('lib_variations', c.count))}</span></span>`
+      + starHtml('opening', this.lib[c.index].name);
     return b;
   },
 
@@ -289,10 +305,18 @@ export const OpeningLib = {
   renderOpening() {
     const opening = this.lib[this.opening];
     $('lib-opening-name').textContent = shown(opening.name);
+    this.paintOpeningFav(Fav.has('opening', opening.name));
     $('lib-opening-sub').innerHTML = `${sideHtml(opening.side)} · ${esc(tn('lib_variations', opening.lines.length))}`;
     // A one-line opening has nothing to filter.
     $('lib-filter').classList.toggle('hidden', opening.lines.length < 8);
     this.renderRows();
+  },
+
+  paintOpeningFav(on) {
+    const b = $('lib-opening-fav');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', t(on ? 'fav_remove' : 'fav_add'));
   },
 
   renderRows() {

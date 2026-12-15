@@ -58,6 +58,8 @@ const SYNCED_KEYS = [
   'rushMonth180', 'rushMonth300', 'rushMonthKey', 'puzzleAttemptCount', 'radarThemes',
   'blindfoldElo', 'blindfoldEloHistory', 'blindfoldHintWarningSeen', 'soundEnabled',
   'puzzleSkipConfirm',
+  // v361: starred endgames and openings (js/favorites.js; base games stay local)
+  'favEndgames', 'favOpenings',
   // The welcome level's head start is given once per account (js/app.js applyStartLevel).
   'startEloDone',
   // Baby Kael, the beta testers' avatar (js/avatars.js): once earned it goes

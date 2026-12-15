@@ -2826,6 +2826,15 @@ const DICT = {
   // Puzzles: Next on a puzzle not solved yet asks first (Puzzles.askSkip).
   // The switch in Settings reuses sound_on / sound_off.
   skip_setting: { es: 'Preguntar antes de saltar un puzzle', en: 'Ask before skipping a puzzle' },
+  // v361: favourites
+  fav_title: { es: 'Favoritos', en: 'Favourites' },
+  fav_add: { es: 'Añadir a favoritos', en: 'Add to favourites' },
+  fav_remove: { es: 'Quitar de favoritos', en: 'Remove from favourites' },
+  fav_none_eg: { es: 'Toca la ★ de un final para guardarlo aquí', en: 'Tap the ★ on an endgame to keep it here' },
+  fav_none_eg_long: { es: 'Aún no tienes finales favoritos. Abre una categoría y toca la ★ de los que quieras tener a mano.', en: 'No favourite endgames yet. Open a category and tap the ★ on the ones you want at hand.' },
+  fav_none_op: { es: 'Aún no tienes aperturas favoritas. Toca la ★ de una apertura para verla aquí.', en: 'No favourite openings yet. Tap the ★ on an opening to see it here.' },
+  fav_none_game: { es: 'No hay partidas favoritas en esta base. Toca la ★ de una partida para marcarla.', en: 'No favourite games in this base. Tap the ★ on a game to mark it.' },
+  hw_fav_first: { es: '★ = tus favoritas, primero en la lista', en: '★ = your favourites, first in the list' },
   // v360: confirmation before a button that costs rating
   cost_hint_t: { es: '¿Ver una pista?', en: 'Show a hint?' },
   cost_hint_q: { es: 'Este puzzle contará como fallado y perderás ELO.', en: 'This puzzle will count as failed and you will lose ELO.' },

@@ -17,6 +17,7 @@ import { Students } from './students.js';
 import { WeekPlan } from './week-plan-ui.js';
 import * as db from './db.js';
 import { freshState } from './endgame-fresh.js';
+import { Fav, starHtml, onStarClick } from './favorites.js';
 import { getLang, t, tn } from './i18n.js';
 import { logActivity } from './activity-log.js';
 import { numbered } from './opening-lib.js';
@@ -283,6 +284,14 @@ export const Endgame = {
     const el = $('endgame-cat-list');
     el.innerHTML = '';
     const today = todayStr();
+    // v361: my starred endgames, from every category, first.
+    const nFav = Fav.count('endgame');
+    const fav = document.createElement('button');
+    fav.className = 'list-item fav-cat';
+    fav.dataset.cat = 'fav';
+    fav.innerHTML = `<b><span class="fav-star on" aria-hidden="true">★</span> ${esc(t('fav_title'))}</b><span class="sub">${esc(nFav ? `${nFav} ${tn('games', nFav)}` : t('fav_none_eg'))}</span>`;
+    fav.onclick = () => this.openCategory('fav');
+    el.appendChild(fav);
     for (const cat of ENDGAME_CATEGORIES) {
       const inCat = ENDGAMES.filter(e => e.category === cat);
       const count = inCat.length;
@@ -302,7 +311,7 @@ export const Endgame = {
   openCategory(cat) {
     this.category = cat;
     this.showView('endgame-positions-view');
-    $('endgame-cat-title').textContent = t('cat_' + cat);
+    $('endgame-cat-title').textContent = cat === 'fav' ? '★ ' + t('fav_title') : t('cat_' + cat);
     const el = $('endgame-pos-list');
     el.innerHTML = '';
     // The line that explains the four colours, with the same dots as the rows.
@@ -322,10 +331,20 @@ export const Endgame = {
       // Any practice that ends in success counts (Adrian, 2026-10-13).
       const age = f.days === null ? '' : f.days === 0 ? t('eg_today') : `${f.days} ${t('eg_d')}`;
       item.innerHTML = `<span class="eg-mark" aria-hidden="true"></span><span class="eg-text"><b>${esc(pos.name[getLang()])}</b>${sub}</span>`
-        + `<span class="eg-age">${esc(age)}</span>`;
-      item.onclick = () => this.openPosition(pos);
+        + `<span class="eg-age">${esc(age)}</span>` + starHtml('endgame', pos.id);
+      item.onclick = e => {
+        // Unstarred in the Favourites list: it leaves the list at once.
+        if (onStarClick(e, on => { if (!on && cat === 'fav') item.remove(); })) return;
+        this.openPosition(pos);
+      };
       return item;
     };
+    if (cat === 'fav') {
+      const mine = ENDGAMES.filter(e => Fav.has('endgame', e.id));
+      if (!mine.length) el.innerHTML = `<p class="hint">${esc(t('fav_none_eg_long'))}</p>`;
+      for (const pos of mine) el.appendChild(row(pos));
+      return;
+    }
     const groups = ENDGAME_GROUPS[cat];
     if (!groups) {
       for (const pos of ENDGAMES.filter(e => e.category === cat)) el.appendChild(row(pos));

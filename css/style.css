@@ -5247,3 +5247,25 @@ body.mode-light .hn-pin { color: #8f640c; }
 .tip-pop .tip-go { display: block; width: 100%; margin-top: 10px; padding: 9px 12px; border: 0; border-radius: 10px; background: var(--gold); color: #0b1526;
   font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; text-align: center; }
 .tip-pop .tip-go:active { transform: scale(.97); }
+
+/* ── v361: favourites (js/favorites.js) ── */
+.fav-star {
+  flex: 0 0 auto; display: inline-grid; place-items: center; width: 34px; height: 34px; margin: -6px -4px -6px 0;
+  border-radius: 50%; font-size: 20px; line-height: 1; color: var(--muted); opacity: .45; cursor: pointer;
+  transition: color .15s, opacity .15s, transform .15s;
+}
+.fav-star.on { color: var(--gold); opacity: 1; text-shadow: 0 0 8px var(--gold-glow); }
+body.mode-light .fav-star.on { color: #c08a1c; text-shadow: none; }
+.fav-star:active { transform: scale(.85); }
+.fav-star:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+button.fav-star { border: 0; background: none; padding: 0; font: inherit; font-size: 20px; }
+.fav-star.fav-big { width: 42px; height: 42px; margin: 0 0 0 auto; font-size: 24px; }
+.list-item.eg-item .fav-star { margin-left: 2px; }
+.lib-card { position: relative; }
+.lib-card > .fav-star { align-self: flex-start; margin-left: auto; }
+.fav-cat b .fav-star { width: auto; height: auto; margin: 0; font-size: inherit; display: inline; }
+.lib-filters { grid-template-columns: 1.15fr 1fr 42px; }
+.fav-chip { min-height: 42px; border-radius: 13px; border: 1px solid var(--gold); background: transparent; color: var(--gold);
+  font-size: 19px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+body.mode-light .fav-chip { color: #8f640c; border-color: #c99a3a; }
+.fav-chip.on { background: var(--gold); color: #1b1407; }

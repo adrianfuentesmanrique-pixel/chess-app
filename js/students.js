@@ -14,6 +14,7 @@
 //
 // Imports from js/app.js (cycle) — every app.js binding used here is touched
 // inside a function only, never at module top level.
+import { Fav } from './favorites.js';
 import { t, getLang } from './i18n.js';
 import { avatarHtml } from './avatars.js';
 import * as db from './db.js';
@@ -2306,10 +2307,12 @@ export const Students = {
       // ── Endgame: a category of the Learn tab, then ONE of its studies, by
       // name and subtitle as the Learn tab lists them. All of it is in the app.
       const egCat = $$('.hw-egc'), egSel = $$('.hw-egs');
-      egCat.innerHTML = ENDGAME_CATEGORIES.map(c =>
+      // v361: my starred endgames as the first "category", when I have any.
+      egCat.innerHTML = (Fav.count('endgame') ? `<option value="fav">★ ${esc(t('fav_title'))}</option>` : '') +
+        ENDGAME_CATEGORIES.map(c =>
         `<option value="${esc(c)}">${esc(t('cat_' + c))}</option>`).join('');
       const fillEndgames = () => {
-        egSel.innerHTML = ENDGAMES.filter(e => e.category === egCat.value).map(e =>
+        egSel.innerHTML = ENDGAMES.filter(e => egCat.value === 'fav' ? Fav.has('endgame', e.id) : e.category === egCat.value).map(e =>
           `<option value="${esc(e.id)}">${esc(e.name[lang] + (e.subtitle ? ' — ' + e.subtitle[lang] : ''))}</option>`).join('');
       };
       egCat.onchange = fillEndgames;
@@ -2430,14 +2433,18 @@ export const Students = {
         const want = cuSel.value;
         const base = (bases || []).find(b => String(b.id) === want);
         problems = [];
+        cuNote.textContent = t('hw_cu_hint');
         cuRows.innerHTML = `<p class="hint">${esc(t('loading'))}</p>`;
         let games = [];
         try { games = base ? (await db.listGameSummaries(base.id)).slice(0, 200) : []; } catch { games = []; }
         for (const g of games) {
           const full = await db.getGame(g.id).catch(() => null);
           const pz = full && full.pgn ? gameToPuzzle(full.pgn) : null;
-          if (pz) problems.push({ pz, name: [g.white, g.black].filter(x => x && x !== '?').join(' – ') || g.event || t('hw_cu_problem') });
+          if (pz) problems.push({ pz, fav: Fav.has('game', g.id), name: (Fav.has('game', g.id) ? '★ ' : '') + ([g.white, g.black].filter(x => x && x !== '?').join(' – ') || g.event || t('hw_cu_problem')) });
         }
+        // v361: my starred games first.
+        problems.sort((a, b) => b.fav - a.fav);
+        if (problems.some(x => x.fav)) cuNote.textContent = t('hw_cu_hint') + ' ' + t('hw_fav_first');
         if (cuSel.value !== want) return;
         drawProblems();
       };

@@ -633,6 +633,8 @@
           <input type="text" id="game-search" class="input" data-i18n-ph="search">
         </div>
         <button id="game-advanced" class="base-adv" type="button" data-i18n-aria="adv_search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+        <!-- v361: only my starred games (js/favorites.js). -->
+        <button id="game-fav" class="base-adv fav-chip" type="button" aria-pressed="false" data-i18n-aria="fav_title"><span aria-hidden="true">★</span></button>
       </div>
       <div id="game-filter-chip" class="filter-chip hidden"></div>
       <div id="game-list" class="list"></div>
@@ -863,6 +865,8 @@
               <button data-v="d4">1.d4</button>
               <button data-v="other" data-i18n="lib_other"></button>
             </div>
+            <!-- v361: only my starred openings (js/favorites.js). -->
+            <button id="lib-fav" class="fav-chip" type="button" aria-pressed="false" data-i18n-aria="fav_title"><span aria-hidden="true">★</span></button>
           </div>
         </div>
         <div id="lib-count" class="hint hidden"></div>
@@ -876,6 +880,7 @@
             </svg>
           </button>
           <div class="lib-name"><b id="lib-opening-name"></b><span id="lib-opening-sub"></span></div>
+          <button id="lib-opening-fav" class="fav-star fav-big" type="button" aria-pressed="false">★</button>
         </div>
         <input id="lib-filter" class="input" type="search" autocomplete="off" data-i18n-ph="lib_filter" data-i18n-aria="lib_filter">
         <div id="lib-rows" class="list"></div>
