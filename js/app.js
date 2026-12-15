@@ -89,6 +89,7 @@ import { Fav, starHtml, onStarClick } from './favorites.js';
 import { Profile } from './profile.js';
 import { Play } from './play.js';
 import { Trainer } from './trainer.js';
+import { initIcons } from './ui-icons.js';
 export { Trainer };   // moved to js/trainer.js; still exported here for the modules that import it from app.js
 export { Play };   // moved to js/play.js; still exported here for the modules that import it from app.js
 export { Profile };   // moved to js/profile.js; still exported here for the modules that import it from app.js
@@ -4575,7 +4576,9 @@ async function restoreBackup(file) {
 
 const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const GR_CATEGORY_COLOR = { brilliant: '#1fb6a6', best: 'var(--success)', good: 'var(--accent)', mistake: 'var(--warning)', blunder: 'var(--danger)' };
-const GR_CATEGORY_ICON = { brilliant: '💎', best: '⭐', good: '👍', mistake: '❓', blunder: '❌' };
+// v363: the move-quality marks are coloured chess signs, not emoji.
+const GR_MARK = { brilliant: ['!!', '#1fa774'], best: ['!', '#2e9d5a'], good: ['✓', '#8a9a5b'], mistake: ['?', '#e08a2a'], blunder: ['??', '#e04848'] };
+const GR_CATEGORY_ICON = Object.fromEntries(Object.entries(GR_MARK).map(([k, [m, c]]) => [k, `<span class="gr-mark" style="background:${c}">${m}</span>`]));
 const GR_CATEGORIES = ['brilliant', 'best', 'good', 'mistake', 'blunder'];
 
 function grClassify(cpLoss, isSac) {
@@ -7259,6 +7262,7 @@ async function handleIncomingFiles() {
 
 export async function main() {
   const splashStart = Date.now();
+  initIcons();   // v363: CTC's own gold icons in place of emoji on buttons
   await ColorMode.init();
   await Sound.init();
   await Fav.load();   // v361: before any list draws its stars

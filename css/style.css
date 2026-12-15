@@ -5274,3 +5274,10 @@ body.mode-light .fav-chip { color: #8f640c; border-color: #c99a3a; }
 .hw-sheet .hw-kind { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .hw-sheet .hw-kind button span { font-size: 11px; }
 .hw-op-moves { font-variant-numeric: tabular-nums; }
+
+/* v363: CTC's own button icons (js/ui-icons.js). One gold for both modes. */
+.ui-ico { width: 1.2em; height: 1.2em; vertical-align: -0.22em; color: #c9962e; flex: none; }
+body.mode-light .ui-ico.ico-d, body:not(.mode-light) .ui-ico.ico-l { display: none; }
+/* On a gold button the icon takes the button's own text colour. */
+.btn.primary .ui-ico, .eg-way.gold .ui-ico, .tool-btn.on .ui-ico, .btn-primary .ui-ico { color: currentColor; }
+.gr-mark { display: inline-block; min-width: 1.6em; padding: 1px 4px; border-radius: 6px; color: #fff; font-weight: 800; font-size: .85em; text-align: center; }
