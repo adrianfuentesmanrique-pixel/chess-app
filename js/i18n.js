@@ -2570,7 +2570,7 @@ const DICT = {
   wall_private: { es: 'Tu perfil es privado: los demás no te ven en el muro.', en: 'Your profile is private: other players don\'t see you on the wall.' },
   tester_thanks_title: { es: '¡Gracias por tu ayuda!', en: 'Thank you for your help!' },
   tester_thanks_text: { es: 'Fuiste de las primeras personas en probar Chess Training Center, antes de que llegara a Google Play. Tus pruebas y comentarios nos ayudaron a mejorarla. Como agradecimiento, este ícono de perfil es tuyo:', en: 'You were one of the first people to try Chess Training Center, before it reached Google Play. Your testing and feedback helped make it better. As a thank-you, this profile icon is yours:' },
-  tester_thanks_name: { es: 'Kael bebé 🐴', en: 'Baby Kael 🐴' },
+  tester_thanks_name: { es: 'Kael bebé', en: 'Baby Kael' },
   tester_thanks_only: { es: 'Solo lo tienen quienes probaron la beta.', en: 'Only our beta testers have it.' },
   tester_thanks_use: { es: 'Usarlo ahora', en: 'Use it now' },
   tester_thanks_later: { es: 'Más tarde', en: 'Later' },

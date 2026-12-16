@@ -499,7 +499,7 @@ export const Blind = {
     if (!this.eloRecorded) {
       const proceed = await modal((box, close) => {
         const msg = KAEL_HINT_WARNING[getLang()];
-        box.innerHTML = `<h3>🦉 Kael</h3><p>${esc(msg.text)}</p>`;
+        box.innerHTML = `<h3 class="kael-mini-head"><img src="icons/kael/kael-thinking.png" alt="" width="36" height="36"> Kael</h3><p>${esc(msg.text)}</p>`;
         const row = document.createElement('div'); row.className = 'row';
         const ok = document.createElement('button'); ok.className = 'btn primary'; ok.textContent = msg.okBtn;
         const ca = document.createElement('button'); ca.className = 'btn'; ca.textContent = msg.dismissBtn;
