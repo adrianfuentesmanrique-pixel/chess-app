@@ -42,8 +42,26 @@ const plural = (key, n) => t(key + (n === 1 ? '_1' : '_n')).replace('{n}', n);
 // Each side's pieces, kings left out.
 function material(chess) {
   const m = { w: [], b: [] };
-  chess.board().forEach((row, r) => row.forEach((p, f) => { if (p && p.type !== 'k') m[p.color].push({ ...p, shade: (r + f) % 2 }); }));
+  chess.board().forEach((row, r) => row.forEach((p, f) => { if (p && p.type !== 'k') m[p.color].push({ ...p, sq: 'abcdefgh'[f] + (8 - r), shade: (r + f) % 2 }); }));
   return m;
+}
+
+// v376 (Adrian, p13 "A Passed Bishop's Pawn on the Same Wing"): a queen or a
+// rook against pawns that are stuck — each blocked by one of our pawns, none
+// able to move or take — is already won; the practice ended only once that
+// pawn was gone. With a queen, pawns not yet past their fifth rank are just
+// as harmless. The caller still asks the engine before believing it.
+function pawnsHarmless(chess, pawns, side, queen) {
+  const parts = chess.fen().split(' ');
+  parts[1] = side; parts[3] = '-';
+  const x = new Chess();
+  try { x.load(parts.join(' '), { skipValidation: true }); } catch { return false; }
+  const stuck = !x.moves({ verbose: true }).some(m => m.piece === 'p') && pawns.every(p => {
+    const ahead = chess.get(p.sq[0] + (+p.sq[1] + (side === 'w' ? 1 : -1)));
+    return ahead && ahead.type === 'p' && ahead.color !== side;
+  });
+  if (stuck) return true;
+  return queen && pawns.every(p => (side === 'w' ? +p.sq[1] : 9 - +p.sq[1]) <= 5);
 }
 
 // Has the winning side reached a position where the rest is plain? Elementary
@@ -61,6 +79,8 @@ export function finishKind(chess, me) {
     return null;
   }
   if (theirs.length === 1 && theirs[0].type === 'r' && has('q')) return 'qr';
+  if ((has('q') || has('r')) && theirs.every(p => p.type === 'p')
+    && pawnsHarmless(chess, theirs, me === 'w' ? 'b' : 'w', has('q'))) return 'pawns';
   return null;
 }
 
@@ -579,6 +599,13 @@ export const Endgame = {
       Sound.play('puzzle-correct');
       this.say('ok', t('eg_ok_exact').replace('{m}', M(m.san)), this.note(this.moveIdx - 1) || t(this.isDrawStudy() ? 'eg_ok_hold_t' : 'eg_ok_good_t'), 'happy');
       if (this.moveIdx >= this.current.moves.length) { this.afterBook(); return; }
+      // v376: a line that goes on past the point where the win is plain
+      // ends there (r60, r116, r121).
+      if (!this.isDrawStudy() && finishKind(this.chess, this.playerColor)) {
+        this.board.interactive = false;
+        if (await this.reachedFinish()) return;
+        if (this.over || this.mode !== 'practice') return;
+      }
       this.playBookReply();
       return;
     }

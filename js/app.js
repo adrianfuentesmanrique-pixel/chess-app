@@ -731,7 +731,7 @@ const canWave = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
 // its first frame (which is the still) is on screen. No sway any more.
 function loadWave() {
   if (!waveBlob && canWave()) {
-    waveBlob = fetch('icons/kael/kael-wave2.webm')
+    waveBlob = fetch('icons/kael/kael-wave3.webm')
       .then(r => r.ok ? r.blob() : Promise.reject(new Error('wave ' + r.status)))
       .then(b => {
         const v = $('home-hello-kael').querySelector('video');

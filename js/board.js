@@ -418,7 +418,9 @@ export class Board {
       rank.textContent = flipped ? (i + 1) : (8 - i);
       const file = document.createElement('span');
       file.className = 'coord file';
-      file.style.left = i * 12.5 + 9.5 + '%';
+      // The turn circle sits in the bottom-right corner (v376), so that
+      // square's letter steps left to stay clear of it.
+      file.style.left = i * 12.5 + (this.turnDot && i === 7 ? 6.2 : 9.5) + '%';
       file.textContent = flipped ? FILES[7 - i] : FILES[i];
       this.coordsEl.append(rank, file);
     }

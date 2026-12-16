@@ -17,6 +17,7 @@ import { uciToMove } from './engine.js';
 import { ENDGAMES } from './endgames-data.js';
 import { getLang } from './i18n.js';
 import { paintModeStats } from './puzzle-hub.js';
+import { finishKind } from './endgame.js';
 import { $, KaelQuotes, PuzzleLog, STREAK_MIN_RUSH_SOLVED, Streak, engine, monthStr, segInit, segValue, shareStatCard, showScreen, toast } from './app.js';
 
 // ═════════════════════ PUZZLE RUSH ═════════════════════
@@ -396,6 +397,15 @@ export const Rush = {
       this.board.setPosition(this.chess.fen(), { from: m.from, to: m.to });
       if (this.moveIdx >= line.length || isMate) { this.onSolve(run); return; }
       this.board.interactive = false;
+      // v376: solved as soon as the win is plain (a basic mate, or a queen
+      // against harmless pawns), the engine agreeing — not at the line's end.
+      if (this.current.result === 'win' && finishKind(this.chess, this.chess.turn() === 'w' ? 'b' : 'w')) {
+        this.checking = true;
+        const r = await engine.evaluateBest(this.chess.fen(), 300).catch(() => ({ ok: false }));
+        this.checking = false;
+        if (!this.live(run)) return;
+        if (r.ok && (this.chess.turn() === 'w' ? -1 : 1) * r.score >= 400) { this.onSolve(run); return; }
+      }
       this.board.armPremove();
       setTimeout(() => {
         if (!this.live(run)) return;
