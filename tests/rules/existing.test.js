@@ -245,6 +245,17 @@ describe('/leaderboard/{uid} — forged scores', () => {
       { ...validPublic, rushBest180: 100000 }));
   });
 
+  // v375: Endgame Rush's boards.
+  it('CAN write Endgame Rush scores', async () => {
+    await assertSucceeds(setDoc(doc(asAlice(), `leaderboard/${ALICE}`),
+      { ...validPublic, egRushBest180: 14, egRushBest300: 22, egRushMonth180: 9, egRushMonth300: 0 }));
+  });
+
+  it('CANNOT write an impossible Endgame Rush score', async () => {
+    await assertFails(setDoc(doc(asAlice(), `leaderboard/${ALICE}`),
+      { ...validPublic, egRushBest300: 5000 }));
+  });
+
   it('CANNOT write a puzzle ELO as a string', async () => {
     await assertFails(setDoc(doc(asAlice(), `leaderboard/${ALICE}`),
       { ...validPublic, puzzleElo: '9999' }));

@@ -154,6 +154,7 @@ service cloud.firestore {
           'openingElo', 'endgameElo', 'streakCount', 'rushBestScore',
           'rushBest180', 'rushBest300',
           'rushMonth180', 'rushMonth300', 'rushMonthKey',
+          'egRushBest180', 'egRushBest300', 'egRushMonth180', 'egRushMonth300',
           'blindfoldElo', 'calcElo', 'openingEloAvg', 'endgameEloAvg',
           'streakLastDate', 'bestStreak', 'bannerId',
           'profileVisibility', 'updatedAt'
@@ -204,6 +205,11 @@ service cloud.firestore {
         && (!('rushBest300' in after())  || num(after().rushBest300, 0, 1000))
         && (!('rushMonth180' in after()) || num(after().rushMonth180, 0, 1000))
         && (!('rushMonth300' in after()) || num(after().rushMonth300, 0, 1000))
+        // v375: Endgame Rush's boards (js/rush.js, kind 'endgames').
+        && (!('egRushBest180' in after())  || num(after().egRushBest180, 0, 1000))
+        && (!('egRushBest300' in after())  || num(after().egRushBest300, 0, 1000))
+        && (!('egRushMonth180' in after()) || num(after().egRushMonth180, 0, 1000))
+        && (!('egRushMonth300' in after()) || num(after().egRushMonth300, 0, 1000))
         && (!('rushMonthKey' in after()) ||
             (after().rushMonthKey is string && after().rushMonthKey.size() <= 7))
         && (!('streakCount' in after())  || num(after().streakCount, 0, 30000))

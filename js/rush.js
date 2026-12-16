@@ -14,6 +14,9 @@ import { logActivity } from './activity-log.js';
 import { t } from './i18n.js';
 import { timeLeft } from './play-clock.js';
 import { uciToMove } from './engine.js';
+import { ENDGAMES } from './endgames-data.js';
+import { getLang } from './i18n.js';
+import { paintModeStats } from './puzzle-hub.js';
 import { $, KaelQuotes, PuzzleLog, STREAK_MIN_RUSH_SOLVED, Streak, engine, monthStr, segInit, segValue, shareStatCard, showScreen, toast } from './app.js';
 
 // ═════════════════════ PUZZLE RUSH ═════════════════════
@@ -38,10 +41,17 @@ export const Rush = {
   // second mode can run the same engine over its own screen by changing this.
   prefix: 'rush',
   el(name) { return $(this.prefix + '-' + name); },
+  // v375 (Adrian): 'endgames' runs the same clock and strikes over our own
+  // endgame studies (js/endgames-data.js) — practice only, no ELO, with its
+  // own 3 and 5 minute boards. Survival and the Duel clone this object, so
+  // each sets kind 'puzzles' for itself.
+  kind: 'puzzles',
+  eg() { return this.kind === 'endgames'; },
 
   init() {
     this.board = new Board(this.el('board'), { turnDot: true, onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
     segInit(this.el('duration'), () => this.showBest());
+    segInit(this.el('kind'), v => this.setKind(v));
     this.el('start').onclick = () => this.start();
     this.el('again').onclick = () => this.openIntro();
     // The result screen was a dead end — "play again" or "share" only, with no
@@ -54,10 +64,25 @@ export const Rush = {
   // best score and its own leaderboard. 'rushBestScore' stays as the best
   // across both, since the achievements are phrased "N in a row" regardless
   // of clock and shouldn't be lost when the boards split.
-  bestKey(duration = +segValue(this.el('duration'))) { return 'rushBest' + duration; },
+  bestKey(duration = +segValue(this.el('duration'))) { return (this.eg() ? 'egRushBest' : 'rushBest') + duration; },
 
   async showBest() {
     this.el('best-score').textContent = await db.kvGet(this.bestKey(), 0);
+    paintModeStats('rush');
+  },
+
+  // The two kinds share the screen: the switch at the top, the header's words
+  // and icon, and the best scores under it change with it.
+  setKind(kind) {
+    this.kind = kind === 'endgames' ? 'endgames' : 'puzzles';
+    const eg = this.eg();
+    this.el('kind').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === this.kind));
+    this.el('hero').classList.toggle('eg', eg);
+    this.el('hero-title').textContent = t(eg ? 'egr_hero' : 'mode_hero_rush');
+    this.el('hero-text').textContent = t(eg ? 'egr_explain' : 'rush_explain');
+    const name = document.querySelector('#screen-rush .pz-mode-name');
+    if (name) { name.dataset.puzzles ??= name.textContent; name.textContent = eg ? t('egr_entry_title') : name.dataset.puzzles; }
+    this.showBest();
   },
 
   // Monthly boards give newer players something reachable: an all-time board
@@ -67,16 +92,18 @@ export const Rush = {
   async recordSeasonScore() {
     const period = monthStr();
     if (await db.kvGet('rushMonthKey', null) !== period) {
-      await db.kvSet('rushMonth180', 0);
-      await db.kvSet('rushMonth300', 0);
+      // One month key for both kinds (the boards filter on it), so a new
+      // month clears all four together.
+      for (const k of ['rushMonth180', 'rushMonth300', 'egRushMonth180', 'egRushMonth300']) await db.kvSet(k, 0);
       await db.kvSet('rushMonthKey', period);
     }
-    const key = 'rushMonth' + this.duration;
+    const key = (this.eg() ? 'egRushMonth' : 'rushMonth') + this.duration;
     if (this.score > await db.kvGet(key, 0)) await db.kvSet(key, this.score);
   },
 
-  async openIntro() {
+  async openIntro(kind) {
     showScreen('rush');
+    if (kind) this.setKind(kind);
     this.el('intro').classList.remove('hidden');
     this.el('game').classList.add('hidden');
     this.el('result').classList.add('hidden');
@@ -90,6 +117,7 @@ export const Rush = {
   target() { return Math.min(2400, 900 + this.score * 55); },
 
   pickNext() {
+    if (this.eg()) return this.pickEndgame();
     const target = this.target();
     // A run climbs from ~900 to 2400, crossing most bands. Fetch the next one
     // ahead of time without blocking — the pool already loaded stays playable
@@ -112,7 +140,7 @@ export const Rush = {
   async start() {
     this.el('start').disabled = true;
     try {
-      await ensureForRating(1000);            // where every run begins
+      if (!this.eg()) await ensureForRating(1000);            // where every run begins
     } catch {
       toast(t('puzzles_unavailable'));
       this.el('start').disabled = false;
@@ -199,6 +227,7 @@ export const Rush = {
   },
 
   loadNext() {
+    if (this.eg()) { this.loadEndgame(); return; }
     this.board.clearPremove();
     this.current = this.pickNext();
     this.chess = new Chess(this.current.fen);
@@ -231,6 +260,7 @@ export const Rush = {
 
   userMove(mv) {
     if (!this.running || !this.current) return;
+    if (this.eg()) { this.endgameMove(mv); return; }
     const run = this.run;
     const expected = this.current.moves[this.moveIdx];
     const tryUci = mv.from + mv.to + (mv.promotion ?? '');
@@ -268,14 +298,14 @@ export const Rush = {
   // `run` is the token to hand to live() before any delayed step.
   onSolve(run) {
     this.score++;
-    PuzzleLog.add('rush', this.current, true);
+    if (!this.eg()) PuzzleLog.add('rush', this.current, true);
     this.updateHud();
     setTimeout(() => { if (this.live(run)) this.loadNext(); }, REPLY_MS.rushNext);
   },
 
   onMistake(run) {
     this.strikes++;
-    PuzzleLog.add('rush', this.current, false);
+    if (!this.eg()) PuzzleLog.add('rush', this.current, false);
     this.updateHud();
     Sound.play('puzzle-wrong');
     if (this.strikes >= this.MAX_STRIKES) { this.finish(t('rush_strikes_out')); return; }
@@ -300,12 +330,15 @@ export const Rush = {
     const best = await db.kvGet(key, 0);
     const isNewBest = this.score > best;
     if (isNewBest) await db.kvSet(key, this.score);
-    const overall = await db.kvGet('rushBestScore', 0);
-    if (this.score > overall) await db.kvSet('rushBestScore', this.score);
     await this.recordSeasonScore();
-    if (this.duration === 180) Challenges.noteRush3(this.score);
-    logActivity('rush', { best: this.score });
-    Badges.checkNew();
+    // Badges, challenges and the activity log count Puzzle Rush only.
+    if (!this.eg()) {
+      const overall = await db.kvGet('rushBestScore', 0);
+      if (this.score > overall) await db.kvSet('rushBestScore', this.score);
+      if (this.duration === 180) Challenges.noteRush3(this.score);
+      logActivity('rush', { best: this.score });
+      Badges.checkNew();
+    }
     // A run that scores 0 or 1 is a run you bailed out of; three solved is a
     // real one. Starting a run and letting the clock die no longer counts.
     if (this.score >= STREAK_MIN_RUSH_SOLVED) Streak.recordActivity();
@@ -314,6 +347,98 @@ export const Rush = {
     this.el('result-title').textContent = reason;
     this.el('result-score').textContent = this.score;
     this.el('result-best').textContent = isNewBest ? t('rush_new_best') : `${t('rush_best')}: ${Math.max(best, this.score)}`;
+  },
+
+  // ── Endgame Rush (v375) ──
+  // Each study is played to the end of its line: the lines stop where the win
+  // is plain (a queen, mate, or the drawn position held), so finishing the
+  // line is making the result real, not "three moves and done" (Adrian).
+  // Short studies come first and longer ones as the score grows.
+  pickEndgame() {
+    const pool = ENDGAMES.filter(e => e.result === 'win' || e.result === 'draw');
+    const len = e => Math.ceil(e.moves.length / 2);
+    const max = Math.min(8, 2 + Math.floor(this.score * 0.75));
+    let left = pool.filter(e => !this.usedIds.has(e.id));
+    if (!left.length) { this.usedIds.clear(); left = pool; }
+    let pick = left.filter(e => len(e) <= max && len(e) >= max - 2);
+    if (!pick.length) pick = left.filter(e => len(e) <= max);
+    if (!pick.length) pick = left;
+    const e = pick[Math.floor(Math.random() * pick.length)];
+    this.usedIds.add(e.id);
+    return e;
+  },
+
+  loadEndgame() {
+    this.board.clearPremove();
+    this.current = this.pickNext();
+    this.chess = new Chess(this.current.fen);
+    this.moveIdx = 0;
+    const me = this.chess.turn();
+    this.board.setOrientation(me);
+    this.board.setPosition(this.chess.fen());
+    const name = this.current.name?.[getLang()] ?? this.current.name?.en ?? '';
+    this.prompt = t(me === 'w' ? 'white' : 'black') + ' ' + t(this.current.result === 'win' ? 'egr_to_win' : 'egr_to_draw') + (name ? ' · ' + name : '');
+    if (!this.countingIn) this.el('status').textContent = this.prompt;
+    this.board.interactive = !this.countingIn;
+  },
+
+  async endgameMove(mv) {
+    if (this.checking) return;
+    const run = this.run, line = this.current.moves;
+    const expected = line[this.moveIdx];
+    const tryUci = mv.from + mv.to + (mv.promotion ?? '');
+    const pre = this.chess.fen();
+    let m;
+    try { m = this.chess.move(mv); } catch { return; }
+    const isMate = this.chess.isCheckmate();
+    if (tryUci === expected || isMate) {
+      this.moveIdx++;
+      this.board.setPosition(this.chess.fen(), { from: m.from, to: m.to });
+      if (this.moveIdx >= line.length || isMate) { this.onSolve(run); return; }
+      this.board.interactive = false;
+      this.board.armPremove();
+      setTimeout(() => {
+        if (!this.live(run)) return;
+        const r = this.applyUci(line[this.moveIdx]);
+        this.moveIdx++;
+        this.board.setPosition(this.chess.fen(), r ? { from: r.from, to: r.to } : null);
+        if (this.moveIdx >= line.length) { this.onSolve(run); return; }
+        this.board.interactive = true;
+        this.board.firePremove();
+      }, REPLY_MS.rushReply);
+      return;
+    }
+    // Not the line's move. A move that keeps the result just as well is not a
+    // mistake: it is taken back without a strike and the line's move is asked
+    // for (the line is the shortest way). The clock keeps running meanwhile.
+    this.checking = true;
+    this.board.interactive = false;
+    this.board.setPosition(this.chess.fen(), { from: m.from, to: m.to });
+    this.el('status').textContent = t('checking_move');
+    const after = this.chess.fen();
+    const book = new Chess(pre);
+    let bookFen = null;
+    try { book.move(uciToMove(expected)); bookFen = book.fen(); } catch { }
+    let fine = false;
+    try {
+      const sign = this.chess.turn() === 'w' ? -1 : 1;   // the player is the side that just moved
+      const mine = await engine.evaluateBest(after, 300);
+      const best = bookFen ? await engine.evaluateBest(bookFen, 300) : mine;
+      if (mine.ok && best.ok) {
+        const a = sign * mine.score, b = sign * best.score;
+        fine = this.current.result === 'win' ? (a >= 250 || b - a <= 50) : (a >= -100 || b - a <= 50);
+      }
+    } catch { }
+    this.checking = false;
+    if (!this.live(run)) return;
+    this.chess.undo();
+    this.board.setPosition(this.chess.fen());
+    if (fine) {
+      this.el('status').textContent = t(this.current.result === 'win' ? 'egr_also_win' : 'egr_also_draw').replace('{m}', m.san);
+      this.board.interactive = true;
+      return;
+    }
+    this.onMistake(run);
   },
 
   stop() {
@@ -325,7 +450,7 @@ export const Rush = {
   share() {
     shareStatCard({
       emoji: '⚡',
-      title: t('card_rush_title'),
+      title: t(this.eg() ? 'egr_card_title' : 'card_rush_title'),
       subtitle: `${this.score} ${t('rush_score_label')}`,
     }, 'puzzle-rush.png');
   },

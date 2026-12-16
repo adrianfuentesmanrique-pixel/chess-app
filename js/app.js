@@ -1838,6 +1838,7 @@ export const Home = {
     else if (f.id === 'wall') Wall.open();
     else if (f.id === 'restore') toProfile('profile-streak-ladder');
     else if (f.id === 'guess') Guess.open();
+    else if (f.id === 'egrush') Rush.openIntro('endgames');
     else if (f.id === 'plan') WeekPlan.open();
     // The tab restores the last view as it opens: make that view "My tree".
     else if (f.id === 'tree') db.kvSet('trainerView', 'tree').then(() => { showScreen('trainer'); OpeningLib.setView('tree'); });

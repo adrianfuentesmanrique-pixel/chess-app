@@ -40,7 +40,9 @@ const fmt = n => String(Math.round(n));   // as ratings read everywhere else in 
 export async function paintModeStats(mode) {
   const tile = (n, key) => `<div class="mode-stat"><b>${esc(String(n))}</b><span>${esc(t(key))}</span></div>`;
   if (mode === 'rush') {
-    const [a, b] = await Promise.all([db.kvGet('rushBest180', 0), db.kvGet('rushBest300', 0)]);
+    // v375: the Endgames switch shows Endgame Rush's own bests.
+    const eg = $('rush-kind')?.querySelector('.on')?.dataset.v === 'endgames' ? 'egRushBest' : 'rushBest';
+    const [a, b] = await Promise.all([db.kvGet(eg + '180', 0), db.kvGet(eg + '300', 0)]);
     $('rush-stats').innerHTML = tile(a || 0, 'mode_stat_rush3') + tile(b || 0, 'mode_stat_rush5');
   } else if (mode === 'survival') {
     const best = await db.kvGet('survivalBest', 0);

@@ -55,7 +55,8 @@ const SYNCED_KEYS = [
   'puzzleEloHistory', 'openingEloHistory', 'endgameEloHistory', 'avatarId',
   'earnedBadges', 'bestStreak', 'endgameConverted', 'firstImportDone', 'firstEngineUsed',
   'rushBestScore', 'rushBest180', 'rushBest300',
-  'rushMonth180', 'rushMonth300', 'rushMonthKey', 'puzzleAttemptCount', 'radarThemes',
+  'rushMonth180', 'rushMonth300', 'rushMonthKey',
+  'egRushBest180', 'egRushBest300', 'egRushMonth180', 'egRushMonth300', 'puzzleAttemptCount', 'radarThemes',
   'blindfoldElo', 'blindfoldEloHistory', 'blindfoldHintWarningSeen', 'soundEnabled',
   'puzzleSkipConfirm',
   // v361: starred endgames and openings (js/favorites.js; base games stay local)
@@ -117,7 +118,8 @@ const VISIBILITY_LEVELS = Object.values(VISIBILITY);
 // are identical for every player whatever their privacy setting.
 const PUBLIC_ALWAYS_KEYS = ['profileName', 'username', 'avatarId', 'puzzleElo',
   'rushBestScore', 'rushBest180', 'rushBest300',
-  'rushMonth180', 'rushMonth300', 'rushMonthKey', 'blindfoldElo',
+  'rushMonth180', 'rushMonth300', 'rushMonthKey',
+  'egRushBest180', 'egRushBest300', 'egRushMonth180', 'egRushMonth300', 'blindfoldElo',
   // Sealed Moves. Private until v189, then given its own board. It is saved
   // only from the first rated puzzle on, so until then there is nothing to
   // publish and the player is simply not on that board.

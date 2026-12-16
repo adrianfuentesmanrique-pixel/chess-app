@@ -57,6 +57,7 @@ export const PulsoMatch = {
 
   init() {
     const g = this.game = Object.assign(Object.create(Rush), {
+      kind: 'puzzles',   // never Endgame Rush, whatever Rush's switch says
       prefix: 'pulso',
       // Its own copy of everything the engine keeps, so nothing is ever read
       // from (or cleared on) Rush through the prototype.

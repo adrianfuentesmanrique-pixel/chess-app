@@ -21,6 +21,8 @@ export const NEWS = [
   // text counts the days left). v307: the only place Home shows the season,
   // since its separate card went (Adrian's Home option "B").
   { id: 'season_invierno', season: 'invierno', img: 'banners/invierno.webp', tag: 'news_tag_season', hue: 'blue' },
+  // v375: Endgame Rush, our endgames against the clock.
+  { id: 'egrush', tag: 'news_tag_new', hue: 'gold' },
   // 2026-12-08: Torneos is live (the Worker answers).
   { id: 'torneos', tag: 'news_tag_new', hue: 'blue' },
   { id: 'challenges', tag: 'news_tag_new', hue: 'gold' },

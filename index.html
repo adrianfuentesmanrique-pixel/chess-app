@@ -1075,7 +1075,12 @@
         <button data-v="calc" data-i18n="mode_calc"></button>
       </div>
       <!-- v280 (design audit round 5): the mode's header and your numbers. -->
-      <div class="mode-hero"><span class="mode-hero-ic" aria-hidden="true">⚡</span><b data-i18n="mode_hero_rush"></b><p data-i18n="rush_explain"></p></div>
+      <!-- v375: Puzzle Rush or Endgame Rush (our endgame studies, practice only). -->
+      <div class="seg rush-kind" id="rush-kind" role="tablist">
+        <button data-v="puzzles" class="on" data-i18n="egr_kind_puzzles"></button>
+        <button data-v="endgames" data-i18n="egr_kind_endgames"></button>
+      </div>
+      <div class="mode-hero" id="rush-hero"><span class="mode-hero-ic" aria-hidden="true">⚡</span><b id="rush-hero-title" data-i18n="mode_hero_rush"></b><p id="rush-hero-text" data-i18n="rush_explain"></p></div>
       <div id="rush-stats" class="mode-stats"></div>
       <div class="row wrap profile-elo-row mode-old-stat">
         <div class="elo-card"><span data-i18n="rush_best"></span><b id="rush-best-score"></b></div>
@@ -1575,6 +1580,8 @@
         <button id="endgame-back-sections" class="btn" data-i18n="back"></button>
         <h2 data-i18n="sec_endings"></h2>
       </div>
+      <!-- v375: a way into Endgame Rush from the endgames themselves. -->
+      <button id="eg-rush-entry" class="rp-entry eg-rush-entry" type="button"><span class="rp-ic">⚡</span><span><b data-i18n="egr_entry_title"></b><small data-i18n="egr_entry_sub"></small></span><span class="rp-arrow">›</span></button>
       <div id="endgame-cat-list" class="list"></div>
       <figure class="quote-card">
         <blockquote data-i18n="endings_quote"></blockquote>
@@ -1765,6 +1772,8 @@
       <button data-v="calcElo" data-i18n="lb_calc_elo"></button>
       <button data-v="rushBest180" data-i18n="lb_rush_3min"></button>
       <button data-v="rushBest300" data-i18n="lb_rush_5min"></button>
+      <button data-v="egRushBest180" data-i18n="lb_egrush_3min"></button>
+      <button data-v="egRushBest300" data-i18n="lb_egrush_5min"></button>
     </div>
     <div class="seg lb-period cm-seg hidden" id="leaderboard-period">
       <button data-v="all" class="on" data-i18n="lb_all_time"></button>
@@ -2046,6 +2055,8 @@
       <button data-v="calcElo" data-i18n="lb_calc_elo"></button>
       <button data-v="rushBest180" data-i18n="lb_rush_3min"></button>
       <button data-v="rushBest300" data-i18n="lb_rush_5min"></button>
+      <button data-v="egRushBest180" data-i18n="lb_egrush_3min"></button>
+      <button data-v="egRushBest300" data-i18n="lb_egrush_5min"></button>
     </div>
     <div class="seg lb-period cm-seg hidden" id="flb-period">
       <button data-v="all" class="on" data-i18n="lb_all_time"></button>

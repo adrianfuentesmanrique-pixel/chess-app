@@ -143,6 +143,25 @@
   <svg style="position:absolute; left:500px; top:150px" width="66" height="66" viewBox="0 0 24 24" fill="none" stroke="#f4c15d" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
 </div>
 
+<!-- v375 Endgame Rush: a stack of endgame boards, the clock, the score and
+     the three strikes — many endgames, one after another, against the clock. -->
+<div class="scene" id="egrush">
+  <span class="glow" style="left:90px; top:40px; width:240px; height:240px; background:rgba(244,193,93,.22)"></span>
+  <div class="board" style="--n:6; width:176px; left:52px; top:62px; transform:rotate(-12deg); opacity:.55" data-fen="6/2k3/6/1KR3/6/6"></div>
+  <div class="board" style="--n:6; width:186px; left:96px; top:52px; transform:rotate(-5deg); opacity:.8" data-fen="4k1/6/3P2/6/2K3/6"></div>
+  <div class="board" style="--n:6; width:200px; left:150px; top:44px; transform:rotate(3deg); box-shadow:0 0 0 3px #f4c15d, 0 16px 36px rgba(0,0,0,.5)" data-fen="2k3/6/2KP2/6/6/6" data-hl="2,3"></div>
+  <div style="position:absolute; left:384px; top:40px; display:grid; gap:14px; justify-items:start">
+    <span style="display:flex; align-items:center; gap:10px; background:#f4c15d; color:#102a43; border-radius:999px; padding:10px 20px; font-size:30px; font-weight:900; box-shadow:0 10px 22px rgba(0,0,0,.45)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#102a43" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>3:00</span>
+    <span style="display:flex; align-items:center; gap:10px; background:#102a43; color:#fff; border-radius:999px; padding:10px 20px; font-size:30px; font-weight:900; box-shadow:0 0 0 2px rgba(244,193,93,.7), 0 10px 22px rgba(0,0,0,.45)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="#f4c15d"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>12</span>
+    <span style="display:flex; gap:8px">
+      <span class="chip r" style="font-size:20px; padding:6px 14px">✕</span>
+      <span class="chip" style="font-size:20px; padding:6px 14px; background:rgba(255,255,255,.18)">✕</span>
+      <span class="chip" style="font-size:20px; padding:6px 14px; background:rgba(255,255,255,.18)">✕</span></span>
+  </div>
+</div>
+
 <!-- v289 Weekly plan: the week strip and today's tasks ticking. -->
 <div class="scene" id="plan">
   <div class="card" style="left:40px; top:30px; width:520px; height:84px; padding:14px 18px; background:#102a43; box-shadow:0 0 0 2px #f4c15d, 0 14px 34px rgba(0,0,0,.45)">

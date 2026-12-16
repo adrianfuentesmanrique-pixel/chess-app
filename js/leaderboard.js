@@ -31,6 +31,8 @@ export const LEADERBOARD_FIELDS = {
   calcElo:      { label: 'calc_elo',      fallback: null },
   rushBest180:  { label: 'rush_3min',     fallback: 0, season: 'rushMonth180' },
   rushBest300:  { label: 'rush_5min',     fallback: 0, season: 'rushMonth300' },
+  egRushBest180: { label: 'egrush_3min', fallback: 0, season: 'egRushMonth180' },
+  egRushBest300: { label: 'egrush_5min', fallback: 0, season: 'egRushMonth300' },
 };
 
 // What a row prints for a score: the rounded number, or a dash for "none".

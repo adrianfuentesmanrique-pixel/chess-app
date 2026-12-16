@@ -44,6 +44,7 @@ export const Survival = {
   init() {
     const self = this;
     const g = this.game = Object.assign(Object.create(Rush), {
+      kind: 'puzzles',   // never Endgame Rush, whatever Rush's switch says
       prefix: 'survival',
       // Its own copy of everything the engine keeps, so nothing is read from
       // (or cleared on) Rush through the prototype.

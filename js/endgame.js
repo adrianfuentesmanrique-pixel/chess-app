@@ -22,7 +22,7 @@ import { getLang, t, tn } from './i18n.js';
 import { logActivity } from './activity-log.js';
 import { numbered } from './opening-lib.js';
 import { pvWithNumbers, uciToMove } from './engine.js';
-import { $, confirmCost, Analysis, NOMINAL_PRACTICE_RATING, StagesL, Streak, VIEWS, askConfirm, createWalker, engine, esc, modal, popMenu, practiceColor, recordEloHistory, shareStatCard, sleep, todayStr } from './app.js';
+import { $, confirmCost, Analysis, Rush, NOMINAL_PRACTICE_RATING, StagesL, Streak, VIEWS, askConfirm, createWalker, engine, esc, modal, popMenu, practiceColor, recordEloHistory, shareStatCard, sleep, todayStr } from './app.js';
 
 // v345 (Adrian, 2026-12-10): practice never leaves the player unguided, and it
 // ends where the win is plain to see. See HANDOVER "Endgames rework".
@@ -81,6 +81,7 @@ export const Endgame = {
   init() {
     this.board = new Board($('endgame-board'), { turnDot: true, onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
     $('endgame-back-sections').onclick = () => this.showSections();
+    $('eg-rush-entry').onclick = () => Rush.openIntro('endgames');   // v375
     $('endgame-back-cat').onclick = () => this.showCategories();
     $('endgame-back-pos').onclick = () => this.openCategory(this.category);
     $('endgame-flip').onclick = () => this.board.flip();
