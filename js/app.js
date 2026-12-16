@@ -713,6 +713,32 @@ const Onboarding = {
   },
 };
 
+// v366: tapping Kael on Home plays his wave (Adrian's Kling video, green
+// keyed out) once, then his picture comes back. Only on a tap, never by
+// itself. The clip is a transparent WebM: Safari draws its see-through parts
+// black, so there (and with reduced motion, or if it fails to load) he keeps
+// the old sway. Read as a blob so the service worker's cached copy plays
+// offline without range requests.
+let waveUrl = null;
+const canWave = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
+  && !/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)
+  && document.createElement('video').canPlayType('video/webm; codecs="vp9"') !== '';
+function kaelWave(k) {
+  if (!canWave()) return false;
+  const v = k.querySelector('video'), img = k.querySelector('img');
+  if (!v || !v.paused) return !!v;   // already waving: a second tap only talks
+  const back = () => { v.hidden = true; img.hidden = false; };
+  const go = () => {
+    v.currentTime = 0;
+    v.play().then(() => { img.hidden = true; v.hidden = false; }).catch(back);
+  };
+  v.onended = back; v.onerror = back;
+  if (waveUrl) go();
+  else fetch('icons/kael/kael-wave.webm').then(r => r.ok ? r.blob() : Promise.reject())
+    .then(b => { waveUrl = URL.createObjectURL(b); v.src = waveUrl; go(); }).catch(back);
+  return true;
+}
+
 // A carousel picture. Drawn ones have a Marfil light version (<id>-light.webp,
 // v338); js/appearance.js swaps every [data-light] picture when the theme
 // changes. A season banner (f.img) is the reward itself and has one look.
@@ -1654,7 +1680,7 @@ export const Home = {
     };
     $('home-hello-kael').onclick = () => {
       const k = $('home-hello-kael');
-      k.classList.remove('wave'); void k.offsetWidth; k.classList.add('wave');
+      if (!kaelWave(k)) { k.classList.remove('wave'); void k.offsetWidth; k.classList.add('wave'); }
       if ($('kael-bubble').classList.contains('show')) KaelQuotes.hide();
       else KaelQuotes.show(KaelQuotes.pick(), 6000, true);
     };

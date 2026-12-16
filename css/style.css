@@ -5288,3 +5288,6 @@ body.kael-silent .kael-mini-head img { display: none; }
 .base-cover .ui-ico { color: #fff; }
 .elo-badge .ui-ico { color: currentColor; }
 .pzh-guess .rp-ic .ui-ico { color: #2a1d08; }
+/* v366: Kael's wave clip sits exactly where his picture was. */
+.home-hello-kael video { width: 100%; height: 100%; object-fit: cover; object-position: top; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
+.home-hello-kael video[hidden], .home-hello-kael img[hidden] { display: none; }
