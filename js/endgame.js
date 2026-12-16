@@ -79,7 +79,7 @@ export const Endgame = {
   solvedAt: {},          // endgame id → the day it was last solved
 
   init() {
-    this.board = new Board($('endgame-board'), { onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
+    this.board = new Board($('endgame-board'), { turnDot: true, onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
     $('endgame-back-sections').onclick = () => this.showSections();
     $('endgame-back-cat').onclick = () => this.showCategories();
     $('endgame-back-pos').onclick = () => this.openCategory(this.category);

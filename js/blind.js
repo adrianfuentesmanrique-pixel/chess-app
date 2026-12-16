@@ -70,7 +70,7 @@ export const Blind = {
 
   init() {
     $('blind-hw-exit').onclick = () => this.exitHomework();
-    this.board = new Board($('blind-board'), { onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
+    this.board = new Board($('blind-board'), { turnDot: true, onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
     const range = $('blind-time-range');
     // The time is chosen on the start panel or between puzzles. While a puzzle
     // is running the slider is disabled, so what is on screen is what is paid.

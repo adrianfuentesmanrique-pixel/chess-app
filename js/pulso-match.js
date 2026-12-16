@@ -66,7 +66,7 @@ export const PulsoMatch = {
       onSolve: run => this.attempt(true, run),
       onMistake: run => this.attempt(false, run),
     });
-    g.board = new Board(g.el('board'), { onMove: mv => g.userMove(mv), onSound: type => Sound.play(type), premove: true });
+    g.board = new Board(g.el('board'), { turnDot: true, onMove: mv => g.userMove(mv), onSound: type => Sound.play(type), premove: true });
     const back = () => {
       // A rematch of mine that was refused or ran out has been read on the
       // result screen; the waiting screen does not say it again. One still

@@ -61,7 +61,7 @@ export const Guess = {
     $('guess-play').classList.remove('hidden');
     $('guess-head').innerHTML = `<b>${esc(L(g.event))}, ${g.year}</b><small>${esc(L(g.white))} – ${esc(L(g.black))}</small>`;
     $('guess-story').textContent = L(g.story);
-    if (!this.board) this.board = new Board($('guess-board'), { interactive: false, onMove: mv => this.userMove(mv) });
+    if (!this.board) this.board = new Board($('guess-board'), { turnDot: true, interactive: false, onMove: mv => this.userMove(mv) });
     this.board.setOrientation(g.side);
     this.board.setPosition(new Chess().fen());
     this.board.setShapes({ squares: [], arrows: [] });

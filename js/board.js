@@ -91,6 +91,9 @@ export class Board {
     // whole point of a pre-move. Opt-in per board: the screens that never wait
     // on an opponent (Analysis, Setup, the Masterclass) must not get one.
     this.premoveAllowed = !!opts.premove;
+    // v374 (Adrian): a small white/black circle in the top-right corner says
+    // whose turn it is — puzzle boards only. Taps pass through it.
+    this.turnDot = opts.turnDot ? document.createElement('i') : null;
     this.premoveArmed = false;
     this.premove = null;       // {from,to,promotion}
     this._premoveWasActive = false;  // last state _syncPremoveClass() drew for
@@ -418,6 +421,11 @@ export class Board {
       file.style.left = i * 12.5 + 9.5 + '%';
       file.textContent = flipped ? FILES[7 - i] : FILES[i];
       this.coordsEl.append(rank, file);
+    }
+    if (this.turnDot) {
+      const side = this.fen.split(' ')[1] === 'b' ? 'b' : 'w';
+      this.turnDot.className = 'turn-dot turn-' + side;
+      if (!this.turnDot.isConnected) this.el.appendChild(this.turnDot);
     }
     this._renderShapes();
   }

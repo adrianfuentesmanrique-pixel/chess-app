@@ -5295,3 +5295,15 @@ body.kael-silent .kael-mini-head img { display: none; }
 .base-cover .ui-ico { color: #fff; }
 .elo-badge .ui-ico { color: currentColor; }
 .pzh-guess .rp-ic .ui-ico { color: #2a1d08; }
+
+/* v374 (Adrian): whose turn, on puzzle boards — a white or black circle with a
+   gold ring in the top-right corner, kept small and in the square's very corner
+   so it never covers a piece; taps go straight through to the square. */
+.board .turn-dot {
+  position: absolute; top: 1.1%; right: 1.1%; z-index: 4; pointer-events: none;
+  width: 3.4%; min-width: 11px; max-width: 18px; aspect-ratio: 1; border-radius: 50%;
+  border: 1.5px solid #c9962e; box-shadow: 0 1px 3px rgba(0,0,0,.45);
+  transition: background-color .2s;
+}
+.board .turn-dot.turn-w { background: #f4f1ea; }
+.board .turn-dot.turn-b { background: #16181d; }

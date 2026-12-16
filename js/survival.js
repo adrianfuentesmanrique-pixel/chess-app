@@ -55,7 +55,7 @@ export const Survival = {
       onSolve: run => this.solved(run),
       onMistake: run => this.missed(run),
     });
-    g.board = new Board(g.el('board'), { onMove: mv => g.userMove(mv), onSound: type => Sound.play(type), premove: true });
+    g.board = new Board(g.el('board'), { turnDot: true, onMove: mv => g.userMove(mv), onSound: type => Sound.play(type), premove: true });
     $('survival-start').onclick = () => this.start();
     $('survival-again').onclick = () => this.start();
     $('survival-exit').onclick = () => { this.stop(); showScreen('puzzles'); };

@@ -40,7 +40,7 @@ export const Rush = {
   el(name) { return $(this.prefix + '-' + name); },
 
   init() {
-    this.board = new Board(this.el('board'), { onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
+    this.board = new Board(this.el('board'), { turnDot: true, onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
     segInit(this.el('duration'), () => this.showBest());
     this.el('start').onclick = () => this.start();
     this.el('again').onclick = () => this.openIntro();

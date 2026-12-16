@@ -41,6 +41,7 @@ export const StagesUI = {
 
   init() {
     this.board = new Board($('stage-board'), {
+      turnDot: true,
       interactive: false,
       onMove: mv => this.move(mv),
       onSound: type => Sound.play(type),

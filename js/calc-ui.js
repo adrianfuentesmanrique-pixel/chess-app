@@ -117,7 +117,7 @@ export const CalcUI = {
 
   init(engine) {
     this.engine = engine;
-    this.board = new Board($('calc-board'), { interactive: false, onSound: type => Sound.play(type) });
+    this.board = new Board($('calc-board'), { turnDot: true, interactive: false, onSound: type => Sound.play(type) });
     this.board.el.addEventListener('pointerdown', e => {
       const sq = e.target.closest('.sq');
       if (sq) this.tap(sq.dataset.sq);

@@ -5004,7 +5004,7 @@ export const Puzzles = {
   timerStart: 0,
 
   async init() {
-    this.board = new Board($('puzzle-board'), { onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
+    this.board = new Board($('puzzle-board'), { turnDot: true, onMove: mv => this.userMove(mv), onSound: type => Sound.play(type), premove: true });
     $('puzzle-theme-btn').onclick = () => this.openThemePicker();
     $('puzzle-hw-exit').onclick = () => this.exitHomework();
     $('puzzle-review-exit').onclick = () => this.exitReview();
