@@ -32,14 +32,8 @@ export const NEWS = [
   { id: 'tree', tag: 'news_tag_openings', hue: 'gold' },
   // v287: the games report, also for a tournament in a base.
   { id: 'report', tag: 'news_tag_profile', hue: 'gold' },
-  // v286: Kael explains a move in Analysis.
-  { id: 'explain', tag: 'news_tag_analysis', hue: 'blue' },
-  // v284: spaced review (the v248 "learn from your mistakes" card, upgraded).
-  { id: 'spaced', tag: 'news_tag_update', hue: 'purple' },
-  // v285: silence mode.
-  { id: 'silence', tag: 'news_tag_update', hue: 'purple' },
-  // v273: teachers' own problems as homework.
-  { id: 'myproblems', tag: 'news_tag_teachers', hue: 'green', teacherOnly: true },
+  // v373 (Adrian, 2026-12-16): the 4 oldest (explain, spaced, silence,
+  // myproblems) taken out too, same way.
   // v293 (Adrian, 2026-12-02): only this month's 7 cards; the older ones
   // (survival, activity, restore, wall, teachers) were taken out. Their
   // pictures stay in icons/news/ and Home.openNew still knows them, so one
