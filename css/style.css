@@ -4563,9 +4563,6 @@ body.mode-light #home-today .home-today-head h3 { color: #a8740f; }
 .home-hello-kael video { opacity: 0; pointer-events: none; }
 .home-hello-kael.waving video { opacity: 1; }
 .home-hello-kael.waving img { opacity: 0; }
-.home-hello-kael.wave { animation: hh-wave .7s ease; }
-@keyframes hh-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 60% { transform: rotate(5deg); } }
-@media (prefers-reduced-motion: reduce) { .home-hello-kael.wave { animation: none; } }
 .home-hello-title { display: block; font-size: 16px; line-height: 1.25; }
 .home-hello-line { margin: 3px 0 9px; font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, .78); }
 .home-hello-chips { display: flex; flex-wrap: wrap; gap: 6px; }

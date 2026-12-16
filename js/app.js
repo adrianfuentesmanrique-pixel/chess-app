@@ -718,38 +718,42 @@ const Onboarding = {
 // the clip's first frame, and the clip eases back into that same frame, so
 // start and end are seamless. The clip is a transparent WebM: Safari draws its
 // see-through parts black, so there (and with reduced motion, or if it fails
-// to load) he keeps the old sway. Read as a blob, once Home is drawn, so a tap
-// plays at once and the service worker's cached copy works offline.
-let wavePromise = null;
+// to load) he stays still and only talks. Read as a blob, once Home is drawn,
+// so a tap plays at once and the service worker's cached copy works offline.
+let waveBlob = null;
 const canWave = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
   && !/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)
   && document.createElement('video').canPlayType('video/webm; codecs="vp9"') !== '';
+// v370: phones honour preload="none" strictly, so v369 waited for a
+// "loadeddata" that never came and fell back to the old sway (Adrian saw him
+// rock side to side). Now the clip is fetched as a blob and handed to the
+// video with preload="auto"; a tap plays it, and the clip is shown only once
+// its first frame (which is the still) is on screen. No sway any more.
 function loadWave() {
-  if (wavePromise || !canWave()) return wavePromise;
-  const v = $('home-hello-kael').querySelector('video');
-  wavePromise = fetch('icons/kael/kael-wave.webm').then(r => r.ok ? r.blob() : Promise.reject(new Error('wave ' + r.status)))
-    .then(b => new Promise((ok, no) => {
-      v.onloadeddata = () => ok(v); v.onerror = no;
-      v.src = URL.createObjectURL(b); v.load();
-    }))
-    .catch(e => { console.warn('[kael] wave', e); wavePromise = Promise.resolve(null); return null; });
-  return wavePromise;
+  if (!waveBlob && canWave()) {
+    waveBlob = fetch('icons/kael/kael-wave.webm')
+      .then(r => r.ok ? r.blob() : Promise.reject(new Error('wave ' + r.status)))
+      .then(b => {
+        const v = $('home-hello-kael').querySelector('video');
+        v.preload = 'auto'; v.src = URL.createObjectURL(b); v.load();
+        return v;
+      })
+      .catch(e => { console.warn('[kael] wave', e); waveBlob = null; return null; });
+  }
+  return waveBlob || Promise.resolve(null);
 }
 function kaelWave(k) {
-  if (!canWave()) return false;
-  if (k.classList.contains('waving')) return true;   // a second tap only talks
+  if (k.classList.contains('waving')) return;   // a second tap only talks
   loadWave().then(v => {
-    if (!v) { k.classList.remove('wave'); void k.offsetWidth; k.classList.add('wave'); return; }
+    if (!v) return;
     const done = () => k.classList.remove('waving');
     v.onended = done;
-    v.currentTime = 0;
-    v.play().then(() => {
-      // Show the clip once its first frame is on screen: it is the still.
-      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => k.classList.add('waving'));
-      else k.classList.add('waving');
-    }).catch(done);
+    const show = () => k.classList.add('waving');
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(show);
+    else v.addEventListener('playing', show, { once: true });
+    try { v.currentTime = 0; } catch { /* not seekable yet: it starts at 0 anyway */ }
+    v.play().catch(done);
   });
-  return true;
 }
 
 // A carousel picture. Drawn ones have a Marfil light version (<id>-light.webp,
@@ -1693,7 +1697,7 @@ export const Home = {
     };
     $('home-hello-kael').onclick = () => {
       const k = $('home-hello-kael');
-      if (!kaelWave(k)) { k.classList.remove('wave'); void k.offsetWidth; k.classList.add('wave'); }
+      kaelWave(k);
       if ($('kael-bubble').classList.contains('show')) KaelQuotes.hide();
       else KaelQuotes.show(KaelQuotes.pick(), 6000, true);
     };
