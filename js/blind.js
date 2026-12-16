@@ -225,7 +225,9 @@ export const Blind = {
     showScreen('blind');
     this.paidLine = '';
     this.showStart();
-    await this.ensureLoaded();
+    // v372: with no puzzles at all (offline, nothing saved) say so and go back
+    // to the modes, instead of a half-open screen.
+    try { await this.ensureLoaded(); } catch { toast(t('puzzles_unavailable')); showScreen('pzhub'); return; }
     this.updateEloBadge();
     this.greetedThisOpen = false;
     this.showStart();

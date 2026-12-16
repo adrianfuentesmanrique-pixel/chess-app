@@ -51,17 +51,27 @@ const done = new Set();
 export function isBandLoaded(i) { return done.has(i); }
 
 // Loads one band exactly once, even if several callers ask at the same time.
+// v372: a band fetched once is also kept on the phone (IndexedDB), because the
+// service worker's copy of the on-demand bands goes at every app update. Offline
+// with no copy, Blindfold failed to open at all (Adrian, blindfold 1601, band 5).
+const bandKey = i => 'puzzleBand' + i;
+const keepBand = (i, list) => import('./db.js').then(db => db.kvSet(bandKey(i), list)).catch(() => {});
+const keptBand = i => import('./db.js').then(db => db.kvGet(bandKey(i), null)).catch(() => null);
+
 export function loadBand(i) {
   if (done.has(i)) return Promise.resolve();
   if (loading.has(i)) return loading.get(i);
   const p = fetch(`puzzles/puzzles-${i}.json`)
     .then(r => { if (!r.ok) throw new Error(`puzzles-${i}: HTTP ${r.status}`); return r.json(); })
-    .then(list => { PUZZLES.push(...list); done.add(i); })
-    .catch(err => {
+    .then(list => { keepBand(i, list); return list; })
+    .catch(async err => {
+      const kept = await keptBand(i);
+      if (Array.isArray(kept) && kept.length) return kept;
       // A failed band must not poison the cache — let a later attempt retry.
-      console.error('Puzzle band failed to load', i, err);
+      console.warn('Puzzle band failed to load', i, err);
       throw err;
     })
+    .then(list => { PUZZLES.push(...list); done.add(i); })
     .finally(() => loading.delete(i));
   loading.set(i, p);
   return p;
@@ -77,8 +87,16 @@ export async function ensureForRating(rating, spread = 1) {
   }
   // The centre band is what the player actually needs; if a neighbour fails
   // (offline, say) that should not block play.
-  await loadBand(c);
+  const centre = await loadBand(c).then(() => true, () => false);
   await Promise.allSettled(wanted.filter(i => i !== c).map(loadBand));
+  if (centre) return;
+  // v372: offline and never downloaded: the nearest band there is (bands 0
+  // and 3 ship with the app) rather than nothing. Throws only if none at all.
+  if (!done.size) {
+    const order = BANDS.map((_, i) => i).sort((a, b) => Math.abs(a - c) - Math.abs(b - c));
+    for (const i of order) if (await loadBand(i).then(() => true, () => false)) break;
+  }
+  if (!done.size) throw new Error('no puzzle band available');
 }
 
 // Puzzle of the day must be the same for everyone at a given rating tier, so
