@@ -80,7 +80,7 @@ import { Notifications } from './notifications.js';
 import { shouldInvite, MAX_ASKS } from './remind-invite.js';
 import { hourLabel } from './remind-time.js';
 import Tour from './tour.js';
-import { kaelLine, greetName, welcomeChips, welcomeFace, missionsDone, HOME_OPENINGS, discoverPick, homeBlock } from './home.js';
+import { kaelLine, greetName, welcomeChips, missionsDone, HOME_OPENINGS, discoverPick, homeBlock } from './home.js';
 import { numbered } from './opening-lib.js';
 import { Rush } from './rush.js';
 import { Blind } from './blind.js';
@@ -713,29 +713,42 @@ const Onboarding = {
   },
 };
 
-// v366: tapping Kael on Home plays his wave (Adrian's Kling video, green
-// keyed out) once, then his picture comes back. Only on a tap, never by
-// itself. The clip is a transparent WebM: Safari draws its see-through parts
-// black, so there (and with reduced motion, or if it fails to load) he keeps
-// the old sway. Read as a blob so the service worker's cached copy plays
-// offline without range requests.
-let waveUrl = null;
+// v366/v369: tapping Kael on Home plays his wave (Adrian's Kling video, green
+// keyed out) once. Only on a tap, never by itself. The picture on the card is
+// the clip's first frame, and the clip eases back into that same frame, so
+// start and end are seamless. The clip is a transparent WebM: Safari draws its
+// see-through parts black, so there (and with reduced motion, or if it fails
+// to load) he keeps the old sway. Read as a blob, once Home is drawn, so a tap
+// plays at once and the service worker's cached copy works offline.
+let wavePromise = null;
 const canWave = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
   && !/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)
   && document.createElement('video').canPlayType('video/webm; codecs="vp9"') !== '';
+function loadWave() {
+  if (wavePromise || !canWave()) return wavePromise;
+  const v = $('home-hello-kael').querySelector('video');
+  wavePromise = fetch('icons/kael/kael-wave.webm').then(r => r.ok ? r.blob() : Promise.reject(new Error('wave ' + r.status)))
+    .then(b => new Promise((ok, no) => {
+      v.onloadeddata = () => ok(v); v.onerror = no;
+      v.src = URL.createObjectURL(b); v.load();
+    }))
+    .catch(e => { console.warn('[kael] wave', e); wavePromise = Promise.resolve(null); return null; });
+  return wavePromise;
+}
 function kaelWave(k) {
   if (!canWave()) return false;
-  const v = k.querySelector('video'), img = k.querySelector('img');
-  if (!v || !v.paused) return !!v;   // already waving: a second tap only talks
-  const back = () => { v.hidden = true; img.hidden = false; };
-  const go = () => {
+  if (k.classList.contains('waving')) return true;   // a second tap only talks
+  loadWave().then(v => {
+    if (!v) { k.classList.remove('wave'); void k.offsetWidth; k.classList.add('wave'); return; }
+    const done = () => k.classList.remove('waving');
+    v.onended = done;
     v.currentTime = 0;
-    v.play().then(() => { img.hidden = true; v.hidden = false; }).catch(back);
-  };
-  v.onended = back; v.onerror = back;
-  if (waveUrl) go();
-  else fetch('icons/kael/kael-wave.webm').then(r => r.ok ? r.blob() : Promise.reject())
-    .then(b => { waveUrl = URL.createObjectURL(b); v.src = waveUrl; go(); }).catch(back);
+    v.play().then(() => {
+      // Show the clip once its first frame is on screen: it is the still.
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => k.classList.add('waving'));
+      else k.classList.add('waving');
+    }).catch(done);
+  });
   return true;
 }
 
@@ -1721,8 +1734,9 @@ export const Home = {
       ? t('home_hi_' + line.greet.part).replace('{name}', line.greet.name) : t('home_hi_anon');
     $('home-hello-line').textContent = line.rule === 'pending' || line.rule === 'counted'
       ? tn('home_line_' + line.rule, line.n) : t('home_line_' + line.rule);
-    const img = $('home-hello-kael').querySelector('img'), src = `icons/kael/kael-${welcomeFace(line.rule)}.png`;
-    if (img.getAttribute('src') !== src) img.src = src;
+    // v369: no face swap here any more: the still is the wave clip's own first
+    // frame, so a tap starts the wave without a jump (Adrian, 2026-12-15).
+    setTimeout(loadWave, 1200);   // after Home is on screen
     const chips = welcomeChips(DailyMissions.done);
     const html = chips.map((k, i) => `<button type="button" class="hh-chip${i ? ' alt' : ''}" data-go="${k}">${esc(t('home_chip_' + k))}</button>`).join('');
     if ($('home-hello-chips').innerHTML !== html) $('home-hello-chips').innerHTML = html;

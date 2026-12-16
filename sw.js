@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v368';
+const CACHE = 'chess-training-center-v369';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -64,7 +64,7 @@ const names = (dir, list, ext = 'png') => list.split(' ').map(n => `${dir}/${n}.
 const ART = [
   // The faces are what Kael wears while he speaks (KaelQuotes.setFace in js/app.js).
   ...names('icons/kael', 'kael-bust kael-welcome kael-happy kael-proud kael-encouraging kael-idea kael-thinking kael-wink'),
-  'icons/kael/kael-wave.webm',   // v366: Home Kael waves when tapped (read as a blob, see Home)
+  'icons/kael/kael-wave.webm', 'icons/kael/kael-wave-still.webp',   // v366: Home Kael waves when tapped (read as a blob, see Home)
   ...names('icons/pulso',
     'pulso-draw pulso-empty pulso-hero pulso-lose pulso-marker pulso-marker-hot pulso-win'),
   ...names('icons/badges',
