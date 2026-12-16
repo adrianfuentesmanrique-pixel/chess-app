@@ -731,7 +731,7 @@ const canWave = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
 // its first frame (which is the still) is on screen. No sway any more.
 function loadWave() {
   if (!waveBlob && canWave()) {
-    waveBlob = fetch('icons/kael/kael-wave.webm')
+    waveBlob = fetch('icons/kael/kael-wave2.webm')
       .then(r => r.ok ? r.blob() : Promise.reject(new Error('wave ' + r.status)))
       .then(b => {
         const v = $('home-hello-kael').querySelector('video');
@@ -6879,6 +6879,12 @@ export function openSettings() {
     }
 
     const about = document.createElement('p'); about.className = 'hint'; about.textContent = t('about');
+    // v371: the version this phone is running (the service worker's cache
+    // name), so Adrian can tell whether an update has arrived.
+    if (self.caches) caches.keys().then(ks => {
+      const v = ks.map(k => /^chess-training-center-(v\d+)$/.exec(k)?.[1]).filter(Boolean).sort((a, b) => b.slice(1) - a.slice(1))[0];
+      if (v) about.textContent = t('about') + ' · ' + v;
+    }).catch(() => {});
     const ok = document.createElement('button'); ok.className = 'btn primary'; ok.textContent = t('close');
     ok.onclick = () => close(null);
 

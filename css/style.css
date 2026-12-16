@@ -4543,13 +4543,13 @@ body.mode-light #home-today .home-today-head h3 { color: #a8740f; }
    gold one is the next mission, the outline one the weekly plan. Tap Kael and
    he waves and talks from his corner. */
 .home-hello {
-  position: relative; margin: 12px 0 12px; padding: 12px 12px 12px 108px; border-radius: 18px; color: #fff; min-height: 86px;
+  position: relative; margin: 12px 0 12px; padding: 12px 12px 12px 112px; border-radius: 18px; color: #fff; min-height: 86px;
   background: radial-gradient(120% 90% at 100% 0%, rgba(244, 193, 93, .18) 0%, rgba(244, 193, 93, 0) 55%),
               linear-gradient(155deg, var(--nv-1d4572) 0%, var(--nv-102a43) 60%, var(--nv-0b1d31) 100%);
   border: 1px solid rgba(244, 193, 93, .55); box-shadow: 0 8px 22px rgba(var(--nvr-11-29-49), .3);
 }
 .home-hello-kael {
-  position: absolute; left: 12px; bottom: 0; width: 92px; height: 92px; padding: 0; border: 0; background: none; cursor: pointer;
+  position: absolute; left: 12px; bottom: 0; width: 97px; height: 92px; padding: 0; border: 0; background: none; cursor: pointer;
   transform-origin: 50% 100%;
 }
 /* v369: the still and the wave clip are the same drawing on the same square
