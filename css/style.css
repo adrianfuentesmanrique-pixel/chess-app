@@ -4543,13 +4543,13 @@ body.mode-light #home-today .home-today-head h3 { color: #a8740f; }
    gold one is the next mission, the outline one the weekly plan. Tap Kael and
    he waves and talks from his corner. */
 .home-hello {
-  position: relative; margin: 12px 0 12px; padding: 12px 14px 12px 88px; border-radius: 18px; color: #fff; min-height: 86px;
+  position: relative; margin: 12px 0 12px; padding: 12px 14px 12px 100px; border-radius: 18px; color: #fff; min-height: 86px;
   background: radial-gradient(120% 90% at 100% 0%, rgba(244, 193, 93, .18) 0%, rgba(244, 193, 93, 0) 55%),
               linear-gradient(155deg, var(--nv-1d4572) 0%, var(--nv-102a43) 60%, var(--nv-0b1d31) 100%);
   border: 1px solid rgba(244, 193, 93, .55); box-shadow: 0 8px 22px rgba(var(--nvr-11-29-49), .3);
 }
 .home-hello-kael {
-  position: absolute; left: 6px; bottom: 0; width: 76px; height: 98px; padding: 0; border: 0; background: none; cursor: pointer;
+  position: absolute; left: 18px; bottom: 0; width: 76px; height: 98px; padding: 0; border: 0; background: none; cursor: pointer;
   transform-origin: 50% 100%;
 }
 .home-hello-kael img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 0 0 0 14px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
@@ -5289,5 +5289,10 @@ body.kael-silent .kael-mini-head img { display: none; }
 .elo-badge .ui-ico { color: currentColor; }
 .pzh-guess .rp-ic .ui-ico { color: #2a1d08; }
 /* v366: Kael's wave clip sits exactly where his picture was. */
-.home-hello-kael video { width: 100%; height: 100%; object-fit: cover; object-position: top; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
+/* The clip is wider than the box (room for the raised hand): it hangs out to
+   the left, its right edge where the picture's is (the picture's cover crop
+   spills 4.5px each side). */
+.home-hello-kael video { position: absolute; bottom: 0; right: -4.5px; height: 100%; width: auto; max-width: none; }
+/* A thin warm rim so the black glove reads on the navy and the brown card. */
+.home-hello-kael img, .home-hello-kael video { filter: drop-shadow(0 0 .8px rgba(255, 238, 205, .95)) drop-shadow(0 0 2px rgba(255, 238, 205, .35)) drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
 .home-hello-kael video[hidden], .home-hello-kael img[hidden] { display: none; }
