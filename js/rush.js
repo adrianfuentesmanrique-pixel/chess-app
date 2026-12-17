@@ -18,7 +18,7 @@ import { ENDGAMES } from './endgames-data.js';
 import { getLang } from './i18n.js';
 import { paintModeStats } from './puzzle-hub.js';
 import { finishKind } from './endgame.js';
-import { $, KaelQuotes, PuzzleLog, STREAK_MIN_RUSH_SOLVED, Streak, engine, monthStr, segInit, segValue, shareStatCard, showScreen, toast } from './app.js';
+import { $, KaelQuotes, PuzzleLog, STREAK_MIN_RUSH_SOLVED, Streak, engine, monthStr, practiceColor, segInit, segValue, shareStatCard, showScreen, toast } from './app.js';
 
 // ═════════════════════ PUZZLE RUSH ═════════════════════
 export const Rush = {
@@ -356,7 +356,7 @@ export const Rush = {
   // line is making the result real, not "three moves and done" (Adrian).
   // Short studies come first and longer ones as the score grows.
   pickEndgame() {
-    const pool = ENDGAMES.filter(e => e.result === 'win' || e.result === 'draw');
+    const pool = ENDGAMES.filter(e => (e.result === 'win' || e.result === 'draw') && e.moves.length > 1);
     const len = e => Math.ceil(e.moves.length / 2);
     const max = Math.min(8, 2 + Math.floor(this.score * 0.75));
     let left = pool.filter(e => !this.usedIds.has(e.id));
@@ -374,9 +374,14 @@ export const Rush = {
     this.current = this.pickNext();
     this.chess = new Chess(this.current.fen);
     this.moveIdx = 0;
-    const me = this.chess.turn();
+    // v379: the side the study is for (a draw study can name the side that
+    // has to hold, `play`), as in practice. When that is not the side to move,
+    // the book's first move is already played, shown as the last move.
+    const me = practiceColor(this.current);
+    let first = null;
+    if (this.chess.turn() !== me) { first = this.applyUci(this.current.moves[0]); this.moveIdx = 1; }
     this.board.setOrientation(me);
-    this.board.setPosition(this.chess.fen());
+    this.board.setPosition(this.chess.fen(), first ? { from: first.from, to: first.to } : null);
     const name = this.current.name?.[getLang()] ?? this.current.name?.en ?? '';
     this.prompt = t(me === 'w' ? 'white' : 'black') + ' ' + t(this.current.result === 'win' ? 'egr_to_win' : 'egr_to_draw') + (name ? ' · ' + name : '');
     if (!this.countingIn) this.el('status').textContent = this.prompt;
@@ -391,7 +396,9 @@ export const Rush = {
     const pre = this.chess.fen();
     let m;
     try { m = this.chess.move(mv); } catch { return; }
-    const isMate = this.chess.isCheckmate();
+    // A draw study is also done when the player's move ends the game drawn
+    // (stalemate, bare kings): the draw is made, the line need go no further.
+    const isMate = this.chess.isCheckmate() || (this.current.result === 'draw' && this.chess.isDraw());
     if (tryUci === expected || isMate) {
       this.moveIdx++;
       this.board.setPosition(this.chess.fen(), { from: m.from, to: m.to });
