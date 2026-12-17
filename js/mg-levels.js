@@ -56,3 +56,24 @@ export const FLASH_LEVELS = [
   { side: 'r', show: 1000, seq: 1, goals: [8, 15, 22] },
   { side: 'w', show: 1500, seq: 2, goals: [5, 9, 13] },
 ];
+
+// "Unequal armies": you have White against the engine, from a position with
+// different forces. goal 'promote': the first to make a queen wins (the pawn
+// war). goal 'win': checkmate, take every piece but the king, or reach a
+// position the engine itself calls decisive (js/mg-engine-games.js). Each
+// start was measured with the engine: better for White, never already won.
+// `elo`: the engine's strength. `moves`: your moves for three stars, for two.
+export const ARMY_LEVELS = [
+  { id: 'pawnwar', fen: '4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1', goal: 'promote', elo: 1350, moves: [15, 25] },
+  { id: 'rv4', fen: '4k3/pppp4/8/8/8/8/8/R3K3 w - - 0 1', goal: 'win', elo: 1400, moves: [25, 40] },
+  { id: 'rrv8', fen: '4k3/pppppppp/8/8/8/8/8/R3K2R w - - 0 1', goal: 'win', elo: 1500, moves: [30, 45] },
+  { id: 'minors', fen: '4k3/1pppppp1/8/8/8/8/8/1NB1KB2 w - - 0 1', goal: 'win', elo: 1500, moves: [35, 55] },
+  { id: 'qv8', fen: '4k3/pppppppp/8/8/8/8/8/3QK3 w - - 0 1', goal: 'win', elo: 1600, moves: [30, 45] },
+  { id: 'rbv8', fen: '4k3/pppppppp/8/8/8/8/8/2B1K2R w - - 0 1', goal: 'win', elo: 1700, moves: [40, 60] },
+  { id: 'qvrn', fen: '1n2k2r/8/8/8/8/8/8/3QK3 w - - 0 1', goal: 'win', elo: 1800, moves: [35, 55] },
+];
+
+// "Chess960": a game from a shuffled back rank (Fischer Random), White
+// against the engine, stronger each level. A win in `fast` moves or fewer is
+// three stars, a longer win two, a draw one.
+export const C960_LEVELS = [1350, 1550, 1750, 1950, 2150].map(elo => ({ elo, fast: 40 }));

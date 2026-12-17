@@ -16,7 +16,8 @@ import { t } from './i18n.js';
 import { Board, getPieceSet } from './board.js';
 import * as db from './db.js';
 import { Sound } from './sound.js';
-import { PLACE_LEVELS, HUNT_LEVELS, MEMORY_LEVELS, FLASH_LEVELS } from './mg-levels.js';
+import { PLACE_LEVELS, HUNT_LEVELS, MEMORY_LEVELS, FLASH_LEVELS, ARMY_LEVELS, C960_LEVELS } from './mg-levels.js';
+import { ArmyGame, Chess960Game } from './mg-engine-games.js';
 import { PlaceGame, HuntGame, MemoryGame, FlashGame } from './mg-games.js';
 import { CoordUI } from './coord-ui.js';
 import { $, esc, showScreen } from './app.js';
@@ -26,6 +27,8 @@ const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const ICON = {
   memory: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>',
   flash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 12h17M12 3.5v17"/><rect x="12" y="3.5" width="8.5" height="8.5" fill="currentColor" stroke="none" opacity=".55"/></svg>',
+  army: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l9 9M4 9l5-5M7.5 15.5 4 19l1 1 3.5-3.5"/><path d="M19 4l-9 9M20 9l-5-5M16.5 15.5 20 19l-1 1-3.5-3.5"/></svg>',
+  c960: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c2.5 0 3.5 1.5 5 5s2.5 5 5 5H21"/><path d="M18 14l3 3-3 3"/><path d="M3 17h3.5c1.3 0 2.2-.4 3-1.2M14.5 8.2c.8-.8 1.7-1.2 3-1.2H21"/><path d="M18 4l3 3-3 3"/></svg>',
   coords: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 16h16"/><path d="M12 8h4v4h-4z"/></svg>',
 };
 const pieceImg = (p, cls = '') => `<img class="${cls}" src="${getPieceSet()}/${p}.svg" alt="" draggable="false">`;
@@ -37,6 +40,8 @@ const GAMES = [
   { id: 'place', levels: PLACE_LEVELS, game: PlaceGame, icon: () => pieceImg('wQ'), glyph: '♛' },
   { id: 'memory', levels: MEMORY_LEVELS, game: MemoryGame, icon: () => ICON.memory, glyph: '♜' },
   { id: 'flash', levels: FLASH_LEVELS, game: FlashGame, icon: () => ICON.flash, glyph: '♝' },
+  { id: 'army', levels: ARMY_LEVELS, game: ArmyGame, icon: () => ICON.army, glyph: '♜' },
+  { id: 'c960', levels: C960_LEVELS, game: Chess960Game, icon: () => ICON.c960, glyph: '♚' },
   { id: 'coords', icon: () => ICON.coords, glyph: '♟' },
 ];
 const game = id => GAMES.find(g => g.id === id);
@@ -148,6 +153,8 @@ export const MiniGames = {
     this.setChips([]);
     this.setGoal('');
     this.clearMarks();
+    this.board.interactive = false;
+    this.board.onMove = () => {};
     this.board.setOrientation('w');
     this.cur = Object.create(this.g.game);
     this.cur.start(this, this.g.levels[i], i);

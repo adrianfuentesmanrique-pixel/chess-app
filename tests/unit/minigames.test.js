@@ -87,3 +87,21 @@ test('memory and flash levels are in order', () => {
   MEMORY_LEVELS.forEach((l, i) => i && assert.ok(l.pieces > MEMORY_LEVELS[i - 1].pieces));
   for (const l of FLASH_LEVELS) assert.ok(l.goals[0] < l.goals[1] && l.goals[1] < l.goals[2]);
 });
+
+test('Chess960 starting ranks follow the rules', () => {
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const seen = new Set();
+  for (let n = 0; n < 2000; n++) {
+    const r = R.start960(rand);
+    seen.add(r);
+    assert.equal([...r].sort().join(''), 'BBKNNQRR');
+    const b = [...r].map((p, i) => p === 'B' ? i % 2 : null).filter(x => x !== null);
+    assert.notEqual(b[0], b[1], r);
+    const k = r.indexOf('K');
+    assert.ok(r.indexOf('R') < k && r.lastIndexOf('R') > k, r);
+  }
+  assert.ok(seen.size > 800, 'many different starts');
+  assert.equal(R.shredderCastling({ w: { k: 7, q: 0 }, b: { k: 7, q: null } }), 'HAh');
+  assert.equal(R.shredderCastling({ w: { k: null, q: null }, b: { k: null, q: null } }), '-');
+});

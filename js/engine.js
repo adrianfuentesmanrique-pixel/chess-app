@@ -268,8 +268,11 @@ export class Engine {
   }
 
   // One-shot: best move at a given strength. elo null = full strength.
-  bestMove(fen, { movetime = 1000, elo = null } = {}) { return this._serial(() => this._bestMove(fen, movetime, elo)); }
-  async _bestMove(fen, movetime, elo) {
+  // v380: chess960 — Fischer Random (Mini-games): the FEN's castling field
+  // names the rooks' files (Shredder-FEN, "HAha"), and a castle comes back as
+  // the king taking its own rook. Switched off again as soon as it answers.
+  bestMove(fen, { movetime = 1000, elo = null, chess960 = false } = {}) { return this._serial(() => this._bestMove(fen, movetime, elo, chess960)); }
+  async _bestMove(fen, movetime, elo, chess960 = false) {
     if (this.multiPV !== null && this.multiPV !== 1) this.terminate();
     await this.init();
     await this._stopSearch();
@@ -282,9 +285,13 @@ export class Engine {
     } else {
       this._send('setoption name UCI_LimitStrength value false');
     }
+    if (chess960) this._send('setoption name UCI_Chess960 value true');
     this._send(`position fen ${fen}`);
     return new Promise(resolve => {
-      this._bestMoveResolve = resolve;
+      this._bestMoveResolve = mv => {
+        if (chess960) this._send('setoption name UCI_Chess960 value false');
+        resolve(mv);
+      };
       this._send(`go movetime ${movetime}`);
     });
   }

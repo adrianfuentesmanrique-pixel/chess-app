@@ -5513,3 +5513,6 @@ body:not(.mode-light) .mg-result-best { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) {
   .mg-hero, .mg-card, .mg-lv, .mg-star svg, .mg-lv.next::after, .mg-result-card, .mg-result-stars i.on svg { animation: none !important; }
 }
+/* Chess960: the shuffled back rank arrives */
+.board.mg-shuffle .sq img { animation: mgDeal .6s cubic-bezier(.2, 1.2, .4, 1) both; }
+@keyframes mgDeal { from { opacity: 0; transform: translateY(-30%) scale(.7) rotate(-12deg); } to { opacity: 1; transform: none; } }

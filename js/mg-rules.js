@@ -208,3 +208,31 @@ export function mapToFen(map) {
 
 // ── Square flash: stars by the run's score ──
 export function flashStars(score, goals) { return score >= goals[2] ? 3 : score >= goals[1] ? 2 : score >= goals[0] ? 1 : 0; }
+
+// ── Chess960: one of the 960 starting back ranks, as 'RNBQKBNR'-style text ──
+// Bishops on opposite colours, the king between the rooks. `rand` is
+// Math.random or a seeded stand-in (tests).
+export function start960(rand = Math.random) {
+  const row = Array(8).fill(null);
+  const pick = list => list[Math.floor(rand() * list.length)];
+  const free = () => row.map((p, i) => p ? -1 : i).filter(i => i >= 0);
+  row[pick([0, 2, 4, 6])] = 'B';
+  row[pick([1, 3, 5, 7])] = 'B';
+  row[pick(free())] = 'Q';
+  row[pick(free())] = 'N';
+  row[pick(free())] = 'N';
+  const [a, k, h] = free();      // the three left: rook, king, rook
+  row[a] = 'R'; row[k] = 'K'; row[h] = 'R';
+  return row.join('');
+}
+
+// The castling field for an engine in Chess960 mode (Shredder-FEN): the
+// files of the rooks that can still castle, White's in capitals.
+export function shredderCastling(rights) {
+  let s = '';
+  for (const c of ['w', 'b']) for (const w of ['k', 'q']) {
+    const f = rights[c][w];
+    if (f != null) s += c === 'w' ? FILES[f].toUpperCase() : FILES[f];
+  }
+  return s || '-';
+}
