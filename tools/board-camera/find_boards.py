@@ -16,6 +16,7 @@ and add a photo to FLIP below if it is the other way round.
 import cv2, numpy as np, json, os
 from common import photos, path, out
 from detect import find_board, snap, draw
+from refine import refine, homography
 
 # Photos where the finder's a1 is really h8: the ones taken from Black's side.
 FLIP = {'p1-4', 'p1-5', 'p3-5'}
@@ -24,6 +25,10 @@ WRONG = {'p2-4'}
 
 here = os.path.dirname(os.path.abspath(__file__))
 manual = json.load(open(os.path.join(here, 'manual_corners.json')))
+# Round 2 (positions 6-15, 2026-12-17): corners marked by eye on every photo,
+# already in true a1, h1, h8, a8 order (so never flipped), always used.
+r2 = json.load(open(os.path.join(here, 'manual_corners_r2.json')))
+manual.update(r2); WRONG |= set(r2)
 res, tiles, n_auto = {}, [], 0
 for f in photos():
     im = cv2.imread(path(f))
@@ -31,7 +36,10 @@ for f in photos():
     how = 'auto'
     if f in WRONG: H, info = None, {'auto grid': 'wrong'}
     n_auto += H is not None
-    if H is None and f in manual:
+    if f in r2:
+        # the low side shots (4) mislead the edge search: their marks may move only a little
+        c, sc = refine(im, r2[f], reach=10 if f.endswith('-4') else 30); H = homography(c); how = f'marked corners, refined (score {sc:.0f})'
+    elif H is None and f in manual:
         H, n = snap(im, manual[f]); how = f'manual corners (+{n} squares snapped)'
     elif H is None:
         how = 'NOT FOUND'

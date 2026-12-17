@@ -487,6 +487,17 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   news id, app pieces/streak art/avatars, no words), shot at 1200x600 into
   icons/news/<id>.webp. Picture 190px tall. Teachers' art has no names, so its
   "example names" label is off.
+- **CAMERA, ROUND 2 PHOTOS (2026-12-17, tools only).** Adrian's 40 photos of
+  positions 6-15 (4 shots each: 1-2 White's side ~45 deg, 3 Black's side, 4 low
+  from a side), originals in BoardPhotos/new; 1200x1600 copies plus round 1 in
+  BoardPhotos/all (run with BOARD_PHOTOS=...\all). The cream-colour finder
+  failed on them, so corners were marked by eye (manual_corners_r2.json, true
+  a1/h1/h8/a8) and pulled onto the grid lines by refine.py (edge + parity
+  score; shot 4 may move only 10 px). evaluate.py, photos only, leave-one-
+  position-out, 60 photos: 84.9% of squares, 4/60 whole positions; shots 1-3
+  ~92% (median 3 squares wrong, 4 perfect), shot 4 67%. So: "photo + fix a
+  few squares" is viable for normal angles; low side shots should be refused
+  or the user guided to a higher angle.
 - **CAMERA, BLENDER RENDERS (2026-11-30, tools only).** Blender 5.3 installed
   (C:\Program Files\Blender Foundation\Blender 5.3). tools/board-camera/render/
   scene.py draws Adrian's set (lathe-profile pieces, maple/walnut board, mahogany

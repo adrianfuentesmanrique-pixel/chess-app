@@ -76,7 +76,7 @@ def grid_fen(fen):
 
 def photos():
     """Photo names (no extension) found in PHOTOS, sorted."""
-    return sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(PHOTOS, 'p[0-9]-[0-9].jpg')))
+    return sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(PHOTOS, 'p[0-9]*-[0-9].jpg')))
 
 def path(name): return os.path.join(PHOTOS, name + '.jpg')
 def out(name): return os.path.join(OUT, name)
