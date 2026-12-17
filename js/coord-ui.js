@@ -27,7 +27,7 @@ import { Board } from './board.js';
 import * as db from './db.js';
 import { Sound } from './sound.js';
 import { COORD_SECONDS, COORD_SECONDS_MAX, COORD_SECONDS_STEP, COORD_LENGTHS, coordSeconds, coordNewRun, coordBar, coordAnswer, coordKey, coordBestKey, coordIsBest, coordCountsForStreak, coordClock } from './coord.js';
-import { $, modal, esc, segInit, Endgame, Streak, KaelQuotes } from './app.js';
+import { $, modal, esc, segInit, Endgame, Streak, KaelQuotes, setMenuArea, showScreen, updateTabMenu } from './app.js';
 
 const TICK_MS = 100;
 const FLASH_MS = 320;
@@ -68,7 +68,11 @@ export const CoordUI = {
       const b = e.target.closest('button');
       if (b) this.tapKey(b.dataset.k);
     });
-    $('coord-back').onclick = () => Endgame.showSections();
+    // v380: also opened from the Play tab's Mini-games; Back goes back there.
+    $('coord-back').onclick = () => {
+      if (this.from) { const f = this.from; this.from = null; setMenuArea('endgame', 'endgame'); showScreen(f); return; }
+      Endgame.showSections();
+    };
     $('coord-start').onclick = () => this.start();
     $('coord-end').onclick = () => this.finish('stopped');
   },
@@ -100,6 +104,17 @@ export const CoordUI = {
     if (!this.read) return;
     await this.readBest();
     this.paintSetup();
+  },
+
+  // From another tab (Mini-games): the Learn screen, lit as that tab.
+  async openFrom(screen) {
+    this.from = screen;
+    setMenuArea('endgame', screen);
+    showScreen('endgame');
+    await this.open();
+    // The Learn tab's button lit itself; this run belongs to the other tab.
+    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.screen === screen));
+    updateTabMenu();
   },
 
   async open() {

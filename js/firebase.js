@@ -61,6 +61,8 @@ const SYNCED_KEYS = [
   'puzzleSkipConfirm',
   // v361: starred endgames and openings (js/favorites.js; base games stay local)
   'favEndgames', 'favOpenings',
+  // v380: Mini-games stars per level (js/minigames.js).
+  'mgStars',
   // The welcome level's head start is given once per account (js/app.js applyStartLevel).
   'startEloDone',
   // Baby Kael, the beta testers' avatar (js/avatars.js): once earned it goes

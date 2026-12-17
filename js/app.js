@@ -59,6 +59,7 @@ import { PzHub, paintModeStats } from './puzzle-hub.js';
 // v284: spaced review — what you got wrong comes back after 1, 3, 7, 21 days.
 import { scheduleMiss, scheduleSolve, dueItems, nextDue } from './review-schedule.js';
 import { CoordUI } from './coord-ui.js';
+import { MiniGames } from './minigames.js';
 import { StagesUI } from './stages-ui.js';
 // A course's text in the app's language (the stage data carries {es, en}).
 export const StagesL = o => (o && (o[getLang()] || o.es)) || '';
@@ -2061,7 +2062,7 @@ export async function recordEloHistory(key, value) {
 
 // v294: the label of Analysis's way back, by the screen it was opened from.
 const BACK_LABEL = { puzzles: 'ana_back_puzzle', play: 'ana_back_play', trainer: 'ana_back_trainer', calc: 'ana_back_calc', guess: 'ana_back_guess' };
-const SCREENS = ['guess', 'plan', 'challenges', 'torneos', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul'];
+const SCREENS = ['guess', 'plan', 'challenges', 'torneos', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul', 'minigames'];
 // Starts as Home (HOME_SCREEN below), the base of the Back stack, so the
 // showScreen('home') that ends main() adds no history entry of its own.
 export let activeScreen = 'home';
@@ -2119,6 +2120,10 @@ export function showScreen(name) {
   if (name !== 'home') Home.stopNews();
   // The same for a Coordinates run in Learn: its clock does not outlive the screen.
   if (name !== 'endgame') CoordUI.stop();
+  // v380: Mini-games (Play tab). Coordinates opened from there lights Mini-games
+  // (setMenuArea in js/coord-ui.js) until another screen is opened.
+  if (name !== 'endgame') MENU_AREA.endgame = 'endgame';
+  if (name === 'minigames') MiniGames.onEnter(); else MiniGames.stop();
   // The same for a Pulso board. The match itself goes on without this phone:
   // either it was just forfeited (above), or it was already over.
   if (name !== 'pulso') PulsoMatch.stop();
@@ -2300,7 +2305,7 @@ const MENU_AREA = {
   base: 'base', masterclass: 'students',
   trainer: 'trainer',
   pzhub: 'pzhub', puzzles: 'pzhub', rush: 'pzhub', survival: 'pzhub', blind: 'pzhub', pulso: 'pzhub', calc: 'pzhub',
-  play: 'play',
+  play: 'play', minigames: 'minigames',
   read: 'read',
   students: 'students', simul: 'students',
   profile: 'profile', 'public-profile': 'profile',
@@ -7357,6 +7362,7 @@ export async function main() {
   setTimeout(() => Torneos.probe(), 3000);
   Guess.init();
   CoordUI.init();
+  MiniGames.init();
   StagesUI.init();
   Masterclass.init();
   Students.init();
@@ -7409,6 +7415,7 @@ export async function main() {
     }
     await CalcUI.reload();
     await CoordUI.reload();
+    await MiniGames.reload();
     await Fav.load();   // the account's starred endgames and openings
     if (OpeningLib.lib && activeScreen === 'trainer') OpeningLib.renderList();
     Endgame.elo = await db.kvGet('endgameElo', {});

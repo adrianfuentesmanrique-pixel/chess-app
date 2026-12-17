@@ -732,6 +732,53 @@
     </div>
   </section>
 
+  <!-- v380: Mini-games (js/minigames.js, js/mg-games.js). Stars per level only. -->
+  <section id="screen-minigames" class="screen hidden">
+    <div id="mg-hub">
+      <div class="mg-hero">
+        <div class="mg-hero-txt"><small data-i18n="mg_kicker"></small><h2 data-i18n="mg_title"></h2><p data-i18n="mg_hero_sub"></p></div>
+        <div class="mg-hero-score"><div id="mg-total" class="mg-total"></div><div class="mg-bar"><i id="mg-bar"></i></div></div>
+      </div>
+      <div id="mg-games" class="mg-games"></div>
+    </div>
+    <div id="mg-levels" class="hidden">
+      <div class="nav-row"><button id="mg-levels-back" class="nav-back" data-i18n-aria="back" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="back"></span>
+        </button></div>
+      <div class="mg-lv-head">
+        <span id="mg-levels-ic" class="mg-ic big"></span>
+        <div><h2 id="mg-levels-title"></h2><span id="mg-levels-stars" class="mg-lv-total"></span></div>
+      </div>
+      <p id="mg-levels-how" class="mg-how"></p>
+      <div id="mg-level-grid" class="mg-level-grid"></div>
+    </div>
+    <div id="mg-game" class="hidden">
+      <div class="nav-row mg-game-top"><button id="mg-game-back" class="nav-back" data-i18n-aria="back" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="back"></span>
+        </button><div id="mg-chips" class="mg-chips"></div></div>
+      <h3 id="mg-game-title" class="mg-game-title"></h3>
+      <p id="mg-goal" class="mg-goal" aria-live="polite"></p>
+      <div id="mg-board" class="board-wrap mg-board"></div>
+      <div id="mg-below" class="mg-below"></div>
+      <div id="mg-actions" class="mg-actions"></div>
+      <div id="mg-result" class="mg-result hidden" role="dialog" aria-modal="true">
+        <div class="mg-result-card">
+          <div id="mg-result-stars" class="mg-result-stars"></div>
+          <h3 id="mg-result-title"></h3>
+          <p id="mg-result-line" class="mg-result-line"></p>
+          <p id="mg-result-best" class="mg-result-best"></p>
+          <button id="mg-next" class="btn primary big" type="button"></button>
+          <div class="mg-result-row">
+            <button id="mg-retry" class="btn" type="button"></button>
+            <button id="mg-to-levels" class="btn" type="button" data-i18n="mg_levels"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ══════════ READ (PDF chess books, device-only) ══════════ -->
   <section id="screen-read" class="screen hidden">
     <!-- Shelf: the user's books as cards, most recently opened first. -->
@@ -2276,6 +2323,7 @@
   <button data-screen="play" data-group="play"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M12 5v3M9.5 12.5v1.5M14.5 12.5v1.5M2.5 12v3M21.5 12v3"/><circle cx="12" cy="3.5" r="1"/></svg><span data-i18n="tab_play"></span></button>
   <button data-screen="analysis" data-group="play"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span data-i18n="tab_analysis"></span></button>
   <button data-screen="base" data-group="play"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="4.5" height="16" rx="1"/><rect x="9.5" y="4" width="4.5" height="16" rx="1"/><path d="m15.8 5.3 3.9-1 2.8 14.7-3.9 1z"/></svg><span data-i18n="tab_base"></span></button>
+  <button data-screen="minigames" data-group="play"><svg class="tab-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.2" r=".6" fill="currentColor"/><circle cx="17.8" cy="13.8" r=".6" fill="currentColor"/></svg><span data-i18n="tab_minigames"></span></button>
   <div class="menu-sec" data-i18n="menu_community"></div>
   <!-- Students (js/students.js). .has-dot paints the gold dot when an invite
        is waiting for my answer. -->
