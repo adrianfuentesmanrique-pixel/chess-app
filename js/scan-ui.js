@@ -24,6 +24,11 @@ export const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 const GAL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>';
 const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
+const KIND_SVG = {
+  board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l4-9h10l4 9z"/><path d="M5 12.5h14M9 8l-1.5 9M15 8l1.5 9"/></svg>',
+  diagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/><path d="M4 8h4v4H4zM12 12h4v4h-4zM8 16h4v4H8zM16 4h4v4h-4z" fill="currentColor" stroke="none"/></svg>',
+  sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>',
+};
 const P = { k: 'bK', q: 'bQ', r: 'bR', b: 'bB', n: 'bN', p: 'bP', K: 'wK', Q: 'wQ', R: 'wR', B: 'wB', N: 'wN', P: 'wP' };
 // The cards' pictures, drawn from the app's own pieces (no image files).
 function illBoard(fen, cls = '') {
@@ -78,24 +83,31 @@ export const Scan = {
   onEnter() { this.paintLobby(); },
 
   // ── the lobby: three stacked cards (design 1) ──
+  // Design 2 (Adrian's choice): a switch of the three kinds, a viewfinder
+  // showing the chosen one, two big buttons, that kind's tips, recent scans.
+  kind: 'diagram',
   async paintLobby() {
     const box = $('scan-lobby'); if (!box) return;
-    const kinds = [
-      ['board', t('scan_board'), t('scan_board_sub'), true],
-      ['diagram', t('scan_diagram'), t('scan_diagram_sub'), false],
-      ['sheet', t('scan_sheet'), t('scan_sheet_sub'), true],
-    ];
+    const kinds = [['board', 'scan_board', true], ['diagram', 'scan_diagram', false], ['sheet', 'scan_sheet', true]];
+    const k = this.kind, soon = kinds.find(x => x[0] === k)[2];
     const recent = await db.kvGet('scanRecent', []);
+    const brk = '<span class="brk tl"></span><span class="brk tr"></span><span class="brk bl"></span><span class="brk br"></span>';
     box.innerHTML =
       `<p class="scan-sub">${esc(t('scan_sub'))}</p>` +
-      kinds.map(([k, title, sub, soon]) =>
-        `<div class="scan-card${soon ? ' soon' : ''}" data-kind="${k}">${ill(k)}<div class="scan-card-txt"><b>${esc(title)}${soon ? `<span class="scan-tag">${esc(t('scan_soon'))}</span>` : ''}</b><p>${esc(sub)}</p></div>` +
-        `<div class="scan-card-acts"><button class="scan-go gold" type="button" data-kind="${k}" data-src="cam">${CAM_SVG}${esc(t('scan_camera'))}</button>` +
-        `<button class="scan-go ghost" type="button" data-kind="${k}" data-src="gal">${GAL_SVG}${esc(t('scan_gallery'))}</button></div></div>`).join('') +
+      `<div class="scan-seg" role="tablist">${kinds.map(([id, key, sn]) =>
+        `<button type="button" role="tab" aria-selected="${id === k}" class="${id === k ? 'on' : ''}" data-kind="${id}">${KIND_SVG[id]}<span>${esc(t(key))}</span>${sn ? `<small>${esc(t('scan_soon'))}</small>` : ''}</button>`).join('')}</div>` +
+      `<div class="scan-view${soon ? ' soon' : ''}">${ill(k)}${brk}<span class="scan-busy-line"></span></div>` +
+      `<p class="scan-kind-sub">${esc(t(kinds.find(x => x[0] === k)[1] + '_sub'))}</p>` +
+      `<div class="scan-cta${soon ? ' soon' : ''}"><button class="scan-go gold" type="button" data-src="cam">${CAM_SVG}${esc(t('scan_take'))}</button>` +
+      `<button class="scan-go ghost" type="button" data-src="gal">${GAL_SVG}${esc(t('scan_choose'))}</button></div>` +
+      `<div class="scan-sec">${esc(t('scan_tips'))}</div><div class="scan-tips">` +
+      [1, 2, 3].map(n => `<div class="scan-tip"><i>${n}</i>${esc(t(`scan_tip_${k}_${n}`))}</div>`).join('') + '</div>' +
       (recent.length ? `<div class="scan-sec">${esc(t('scan_recent'))}</div><div class="scan-recent">` +
         recent.map((r, i) => `<button class="scan-rc" type="button" data-i="${i}"><span class="mini-board">${miniBoardHtml(r.fen.split(' ')[0])}</span><span>${esc(dayLabel(r.at))}</span></button>`).join('') + '</div>' : '') +
+      `<div class="scan-share">${t('scan_share_tip')}</div>` +
       `<div class="scan-priv">${LOCK_SVG}${esc(t('scan_private'))}</div>`;
-    box.querySelectorAll('.scan-go').forEach(b => b.onclick = () => this.pick(b.dataset.kind, b.dataset.src));
+    box.querySelectorAll('.scan-seg button').forEach(b => b.onclick = () => { this.kind = b.dataset.kind; this.paintLobby(); });
+    box.querySelectorAll('.scan-go').forEach(b => b.onclick = () => this.pick(k, b.dataset.src));
     box.querySelectorAll('.scan-rc').forEach(b => b.onclick = () => { const r = recent[+b.dataset.i]; if (r) Setup.open(r.fen); });
   },
 

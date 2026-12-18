@@ -489,8 +489,9 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   "example names" label is off.
 - **v383 SCAN, STEP 1: FLAT DIAGRAMS (2026-12-17).** Gold camera button at the
   top left of every screen (#scan-btn, Adrian chose design A) opens
-  #screen-scan: lobby of 3 stacked cards (Real board / Diagram / Scoresheet,
-  the first and last tagged "Pronto"), recent scans (kv scanRecent, FENs only),
+  #screen-scan: lobby design 2 (Adrian's pick): switch Real board / Diagram /
+  Scoresheet (first and last "Pronto"), viewfinder, Take photo / Gallery,
+  that kind's 3 tips, recent scans (kv scanRecent, FENs only), share tip,
   privacy line. Diagram: js/scan.js finds the board (diagram.js detectBoard
   pressed at a 5x5 grid, biggest wins; else the user drags 4 corners),
   cuts 64 squares, js/diagram-net.js (47k-weight CNN, models/diagram-net.bin,
