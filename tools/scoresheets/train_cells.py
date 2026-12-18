@@ -45,14 +45,19 @@ def cb(i, o):
     return nn.Sequential(nn.Conv2d(i, o, 3, padding=1, bias=False), nn.BatchNorm2d(o), nn.ReLU(inplace=True))
 
 
+# Channel widths. SHEET_NET=small: the phone-sized reader (js/sheet-net.js).
+WID = [16, 32, 48, 48, 64, 64] if os.environ.get('SHEET_NET') == 'small' else [32, 64, 96, 96, 128, 128]
+
+
 class Net(nn.Module):
     def __init__(self):
         super().__init__()
-        self.f = nn.Sequential(cb(1, 32), nn.MaxPool2d(2), cb(32, 64), nn.MaxPool2d(2),
-                               cb(64, 96), cb(96, 96), nn.MaxPool2d((2, 1)), cb(96, 128), cb(128, 128))
-        self.s1 = nn.Conv1d(128, 128, 3, padding=1); self.s2 = nn.Conv1d(128, 128, 3, padding=1)
-        self.s3 = nn.Conv1d(128, 128, 5, padding=2)
-        self.o = nn.Conv1d(128, NC, 1)
+        a, b, c, d, e, f = WID
+        self.f = nn.Sequential(cb(1, a), nn.MaxPool2d(2), cb(a, b), nn.MaxPool2d(2),
+                               cb(b, c), cb(c, d), nn.MaxPool2d((2, 1)), cb(d, e), cb(e, f))
+        self.s1 = nn.Conv1d(f, f, 3, padding=1); self.s2 = nn.Conv1d(f, f, 3, padding=1)
+        self.s3 = nn.Conv1d(f, f, 5, padding=2)
+        self.o = nn.Conv1d(f, NC, 1)
 
     def forward(self, x):            # x: B,1,56,160 normalised
         h = self.f(x).amax(2)          # B,128,40
@@ -89,6 +94,7 @@ def real_set(data):
         for i, p in enumerate(plies):
             m = i // 2 + 1; t, k = (m - 1) // 35, (m - 1) % 35
             if t >= len(B): break
+            if p.get('skip'): continue   # a box the player crossed out or left empty
             X.append(B[t, k, i % 2]); P.append((name, p))
     return np.array(X), P
 

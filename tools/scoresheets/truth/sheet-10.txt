@@ -1,0 +1,1 @@
+1. d4 d5 2. c4 e6 3. Nf3 Be7 4. g3 Nf6 5. Bg2 O-O 6. Qc2 b6 7. cxd5 exd5 8. Bf4 Bd6 9. Bxd6 Qxd6 10. Nc3 c6 11. O-O Nbd7 12. Rfd1 Re8 13. Nh4 g6 14. Rac1 Bb7 15. a3 Rac8 16. e3 Qe7 17. Nf3 c5 18. Qa4 a6 19. dxc5 bxc5 20. Qf4 Nb6 21. b3 Kg7 22. a4 Rcd8 23. a5 Nc8 24. Na4 Ne4 25. Nxc5 g5

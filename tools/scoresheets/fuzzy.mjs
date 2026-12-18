@@ -4,6 +4,11 @@
 // against the legal moves; exactly one match is played. Stops and lists the
 // candidates when zero or several match. Writes the English SAN game.
 import fs from 'fs'; import { Chess } from '../../vendor/chess.js';
+import { variants, ctcScore } from '../../js/sheet-decode.js';
+// LP=<lp json from dump_lp.py>: candidates are tried in the reader's order, so
+// '*' means "the reader's best move that keeps the game legal".
+const LP = process.env.LP ? JSON.parse(fs.readFileSync(process.env.LP, 'utf8')) : null;
+const mscore = (i, san) => { if (!LP || !LP[i]) return 0; let b = -1e9; for (const [t, pen] of variants(san)) b = Math.max(b, ctcScore(LP[i], t) - pen); return b; };
 const ES = { C: 'N', A: 'B', T: 'R', D: 'Q', R: 'K' };
 const toks = fs.readFileSync(process.argv[2], 'utf8').replace(/\d+\./g, ' ').split(/\s+/).filter(Boolean);
 const norm = s => s.replace(/[+#!?]+$/, '').replace(/0/g, 'O');
@@ -41,7 +46,8 @@ function go(g, i, line) {
   if (++nodes > 200000) return true;
   if (line.length > best.n) best = { n: line.length, line: [...line], why: '' };
   if (i >= toks.length) return true;
-  const m = cands(g, toks[i]);
+  let m = cands(g, toks[i]);
+  if (m && LP && m.length > 1) m = m.map(x => [x, mscore(i, x)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   if (m === null) return true;
   if (!m.length && line.length === best.n) best.why = `ply ${i + 1} "${toks[i]}": no match; legal: ${g.moves().join(' ')}`;
   for (const x of m) {
@@ -55,6 +61,15 @@ function go(g, i, line) {
 go(new Chess(), 0, []);
 const san = best.line;
 if (best.why) console.log('STOP', best.why);
+if (LP) {   // where the reader disagrees with the line: worth a second look
+  const g2 = new Chess(); const notes = [];
+  san.forEach((m, i) => {
+    const sc = g2.moves().map(x => [x, mscore(i, x)]).sort((a, b) => b[1] - a[1]);
+    if (sc[0][0] !== m) notes.push(`${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'}${m}(reader:${sc.slice(0, 2).map(x => x[0]).join('/')})`);
+    g2.move(m);
+  });
+  console.log('reader disagrees at', notes.length, ':', notes.join(' '));
+}
 const out = san.map((m, i) => (i % 2 ? '' : (i / 2 + 1) + '. ') + m).join(' ');
 console.log(san.length, 'plies:', out);
 if (process.argv[3]) fs.writeFileSync(process.argv[3], out + '\n');

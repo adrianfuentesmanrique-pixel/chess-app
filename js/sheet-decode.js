@@ -103,8 +103,10 @@ export function decodeGame(boxes, { beam = 12, forced = {}, lang = 'es', start }
     const next = [];
     for (const st of states) {
       const g = new Chess(st.fen);
-      const legal = forced[i] ? [forced[i]] : g.moves();
-      if (!legal.length) { next.push(st); continue; }      // mate or stalemate: the game is over
+      const all = g.moves();
+      // A confirmed move keeps only the readings where it is legal.
+      const legal = forced[i] ? (all.includes(forced[i]) ? [forced[i]] : []) : all;
+      if (!legal.length) { if (!forced[i]) next.push(st); continue; }   // mate or stalemate: the game is over
       const sc = legal.map(m => (forced[i] ? 0 : moveScore(caches[i], boxes[i], m, lang)));
       const mx = Math.max(...sc);
       const z = sc.reduce((s, v) => s + Math.exp(v - mx), 0);

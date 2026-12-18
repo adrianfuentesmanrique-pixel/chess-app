@@ -6,6 +6,8 @@ const txt = fs.readFileSync(process.argv[2], 'utf8').replace(/\d+\./g, ' ').spli
 const g = new Chess();
 for (let i = 0; i < txt.length; i++) {
   const m = txt[i];
+  if (m === '-') continue;
+  if (m.startsWith('~')) { g.move(m.slice(1)); continue; }   // played, but its box is not to be trusted   // a crossed-out or empty box the player skipped
   if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(m)) break;
   let ok = null;
   try { ok = g.move(m); } catch { ok = null; }
@@ -16,4 +18,4 @@ for (let i = 0; i < txt.length; i++) {
     process.exit(1);
   }
 }
-console.log('OK', txt.filter(m => !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(m)).length, 'plies');
+console.log('OK', txt.filter(m => m !== '-' && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(m)).length, 'plies');
