@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v390';
+const CACHE = 'chess-training-center-v391';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -89,7 +89,7 @@ const ART = [
     'shadow storm tiger void wolf ' +
     'rayo torre_marfil ojo_vendado reloj_arena estrella_polar lupa caballo_reno peon_nieve rey_mago'),
   // v299: the Profile banners won in challenges (js/challenges.js).
-  ...names('banners', 'invierno gala tormenta biblioteca campeon', 'webp'),
+  ...names('banners', 'invierno gala tormenta biblioteca campeon constelacion relampago rey_final', 'webp'),
 ];
 const ASSETS = [
   './',

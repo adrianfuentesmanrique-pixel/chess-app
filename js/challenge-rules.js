@@ -26,10 +26,10 @@ export const BANNERS = {
   biblioteca: { art: true },
   campeon: { art: true },
   invierno: { art: true, season: 'invierno' },
-  // v389 (Adrian): the hardest feats. Their pictures are still to be drawn.
-  constelacion: { art: false },
-  relampago: { art: false },
-  rey_final: { art: false },
+  // v389 (Adrian): the hardest feats. Pictures added in v391.
+  constelacion: { art: true },
+  relampago: { art: true },
+  rey_final: { art: true },
 };
 // v316: plain colours, free for everyone (Adrian: "white, for the light
 // theme"). The default navy-blue card is "no banner" (null). The value says
