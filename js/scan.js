@@ -162,11 +162,22 @@ export function looksFlipped(grid) {
   return score >= 4;
 }
 
+// A diagram (a book, a screenshot) asks for more: books always print White
+// at the bottom, and an endgame's kings walk up the board, so the kings and
+// pawns test alone turned 22 of 906 Hellsten diagrams upside down (v385).
+// Turn one only when pawns still on their first squares say so too: white
+// pawns on the second row from the top and black ones on the second from the
+// bottom, at least 3 more of them than the other way round.
+export function diagramFlipped(grid) {
+  const n = (r, ch) => grid[r].filter(x => x === ch).length;
+  return looksFlipped(grid) && n(1, 'P') + n(6, 'p') - n(6, 'P') - n(1, 'p') >= 3;
+}
+
 // The whole step: ImageData in, reading out (or { found: false }).
 export function scanDiagram(img) {
   const corners = findDiagram(img);
   if (!corners) return { found: false };
   const rd = readSquares(squaresOf(img, corners));
-  const flipped = looksFlipped(rd.grid);
+  const flipped = diagramFlipped(rd.grid);
   return { found: true, corners, flipped, ...(flipped ? flipReading(rd) : rd) };
 }

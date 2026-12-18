@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setWeights, classifySquares, CLASSES } from '../../js/diagram-net.js';
-import { findDiagram, squaresOf, readSquares, applySense, scanDiagram, gridToFen, flipReading, looksFlipped } from '../../js/scan.js';
+import { findDiagram, squaresOf, readSquares, applySense, scanDiagram, gridToFen, flipReading, looksFlipped, diagramFlipped } from '../../js/scan.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FX = path.join(here, '..', 'fixtures', 'scan');
@@ -57,8 +57,17 @@ test('a board with Black at the bottom is noticed and turned', () => {
   const grid = [['', '', '', '', '', '', 'K', ''], ['P', 'P', '', '', '', '', '', ''], ...Array.from({ length: 4 }, () => Array(8).fill('')),
     ['p', 'p', 'p', '', '', '', '', ''], ['', 'k', '', '', '', '', '', '']];
   assert.equal(looksFlipped(grid), true);
+  assert.equal(diagramFlipped(grid), true);
   const f = flipReading({ grid, sure: Array(64).fill(1), doubt: [0] });
   assert.equal(f.grid[7][1], 'K'); assert.deepEqual(f.doubt, [63]);
+});
+
+test('an endgame diagram with the kings walked up is NOT turned (book diagrams)', () => {
+  // White Kc7 with pawns b7 c7-side about to queen, Black's king down on e3
+  const grid = Array.from({ length: 8 }, () => Array(8).fill(''));
+  grid[1][2] = 'K'; grid[1][1] = 'P'; grid[1][0] = 'P'; grid[5][4] = 'k'; grid[3][6] = 'p';
+  assert.equal(looksFlipped(grid), true);
+  assert.equal(diagramFlipped(grid), false);
 });
 
 test('no board in a picture of text', () => {

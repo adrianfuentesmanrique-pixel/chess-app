@@ -18,7 +18,7 @@ import * as db from './db.js';
 import { miniBoardHtml } from './board.js';
 import { $, toast, showScreen, Setup, esc } from './app.js';
 import { homography } from './board-photo.js';
-import { loadWeights, scanDiagram, squaresOf, readSquares, gridToFen, flipReading, looksFlipped, MAX_SIDE } from './scan.js';
+import { loadWeights, scanDiagram, squaresOf, readSquares, gridToFen, flipReading, diagramFlipped, MAX_SIDE } from './scan.js';
 
 const RECENT_MAX = 12;
 const MIN_BUSY_MS = 1100;   // the reading animation plays at least this long, so it never flickers
@@ -273,7 +273,7 @@ export const Scan = {
     if (this.cornerKind === 'board') { await this.readRealBoard(pic); return; }
     await loadWeights();
     let rd = readSquares(squaresOf(pic.img, this.corners));
-    const flipped = looksFlipped(rd.grid);
+    const flipped = diagramFlipped(rd.grid);
     if (flipped) rd = flipReading(rd);
     this.closeCorners();
     this.toReview({ ...rd, corners: this.corners, flipped }, pic);
