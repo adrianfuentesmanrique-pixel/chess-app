@@ -4,8 +4,10 @@
 // checked, with the squares the reader is unsure of ringed in gold and the
 // picture itself above the board to compare.
 //
-// Step 1 (v383): flat diagrams — books, magazines, screenshots. The real board
-// and the scoresheet cards are shown as coming soon.
+// Step 1 (v383): flat diagrams — books, magazines, screenshots.
+// Step 2 (v384): a real board — the user drags 4 dots onto its corners (with
+// a magnifier) and js/board-photo.js reads the pieces.
+// The scoresheet is shown as coming soon.
 //
 // A picture is never sent anywhere: it is decoded, read and dropped on the
 // phone. Only the positions read are kept, in this device's "recent" list
@@ -50,11 +52,11 @@ function ill(kind) {
 }
 
 // ── decoding a picture ─────────────────────────────────────────────────────
-async function decode(file) {
+async function decode(file, maxSide = MAX_SIDE) {
   let bmp;
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch { bmp = await createImageBitmap(file); }
-  const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
   const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
   const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -70,7 +72,7 @@ export const Scan = {
     const btn = $('scan-btn');
     if (btn) { btn.innerHTML = CAM_SVG; btn.onclick = () => this.open(); }
     for (const id of ['scan-cam', 'scan-gal']) {
-      $(id).onchange = e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) this.fromFile(f); };
+      $(id).onchange = e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) this.fromFile(f, this.pending || 'diagram'); };
     }
     $('scan-corners-cancel').onclick = () => this.closeCorners();
     $('scan-corners-read').onclick = () => this.readCorners();
@@ -88,7 +90,7 @@ export const Scan = {
   kind: 'diagram',
   async paintLobby() {
     const box = $('scan-lobby'); if (!box) return;
-    const kinds = [['board', 'scan_board', true], ['diagram', 'scan_diagram', false], ['sheet', 'scan_sheet', true]];
+    const kinds = [['board', 'scan_board', false], ['diagram', 'scan_diagram', false], ['sheet', 'scan_sheet', true]];
     const k = this.kind, soon = kinds.find(x => x[0] === k)[2];
     const recent = await db.kvGet('scanRecent', []);
     const brk = '<span class="brk tl"></span><span class="brk tr"></span><span class="brk bl"></span><span class="brk br"></span>';
@@ -112,16 +114,19 @@ export const Scan = {
   },
 
   pick(kind, src) {
-    if (kind !== 'diagram') { toast(t('scan_soon_toast'), 3200); return; }
+    if (kind === 'sheet') { toast(t('scan_soon_toast'), 3200); return; }
+    this.pending = kind;
     $(src === 'cam' ? 'scan-cam' : 'scan-gal').click();
   },
 
   // ── reading ──
-  async fromFile(file) {
+  async fromFile(file, kind = 'diagram') {
     let pic;
-    try { pic = await decode(file); }
+    // a real board is read at the size its network was taught on (1200x1600)
+    try { pic = await decode(file, kind === 'board' ? 1600 : MAX_SIDE); }
     catch (e) { console.error('[scan] decode failed', e); toast(t('scan_bad_image')); return; }
     if (activeScreenIsNotScan()) showScreen('scan');
+    if (kind === 'board') { this.openCorners(pic, 'board'); return; }
     this.showBusy(pic.canvas);
     const t0 = performance.now();
     let r;
@@ -148,7 +153,7 @@ export const Scan = {
   },
   hideBusy() { $('scan-busy').classList.add('hidden'); $('scan-busy-img').removeAttribute('src'); },
 
-  async toReview(r, pic) {
+  async toReview(r, pic, kind = 'diagram') {
     const fen = gridToFen(r.grid);
     const flat = flatBoard(pic.img, r.corners, 320, r.flipped);
     const crop = document.createElement('canvas'); crop.width = crop.height = 320;
@@ -156,35 +161,75 @@ export const Scan = {
     const FILES = 'abcdefgh';
     const doubt = r.doubt.map(i => FILES[i % 8] + (8 - Math.floor(i / 8)));
     const recent = (await db.kvGet('scanRecent', [])).filter(x => x.fen !== fen);
-    recent.unshift({ fen, at: Date.now(), kind: 'diagram' });
+    recent.unshift({ fen, at: Date.now(), kind });
     await db.kvSet('scanRecent', recent.slice(0, RECENT_MAX));
     Setup.open(fen, null, { scan: { crop: crop.toDataURL('image/jpeg', .85), doubt } });
   },
 
   // ── the board was not found: the user drags its 4 corners ──
-  openCorners(pic) {
-    this.pic = pic;
+  // kind 'board': a real board, marked on purpose (no search first). The
+  // dots start as a board seen from the player's side: narrower far edge.
+  openCorners(pic, kind = 'diagram') {
+    this.pic = pic; this.cornerKind = kind;
     const box = $('scan-corners'), stage = $('scan-corners-stage');
     const im = $('scan-corners-img');
+    $('scan-corners-title').textContent = t(kind === 'board' ? 'scan_mark_title' : 'scan_corners_title');
+    $('scan-corners-hint').textContent = t(kind === 'board' ? 'scan_mark_hint' : 'scan_corners_hint');
     im.src = pic.canvas.toDataURL('image/jpeg', .85);
     box.classList.remove('hidden');
     im.onload = () => {
       const W = pic.canvas.width, H = pic.canvas.height, s = Math.min(W, H) * .32, cx = W / 2, cy = H / 2;
-      this.corners = [[cx - s, cy - s], [cx + s, cy - s], [cx + s, cy + s], [cx - s, cy + s]];
+      this.corners = kind === 'board'
+        ? [[cx - s * .78, cy - s * .7], [cx + s * .78, cy - s * .7], [cx + s * 1.15, cy + s * .8], [cx - s * 1.15, cy + s * .8]]
+        : [[cx - s, cy - s], [cx + s, cy - s], [cx + s, cy + s], [cx - s, cy + s]];
       this.paintCorners();
     };
     stage.querySelectorAll('.scan-h-dot').forEach((dot, k) => {
+      // The dot moves by how far the finger moves (it need not sit under the
+      // finger), and a magnifier above the finger shows the corner 3x closer.
       dot.onpointerdown = e => {
         e.preventDefault(); dot.setPointerCapture(e.pointerId); dot.classList.add('drag');
+        const r0 = im.getBoundingClientRect(), kx = pic.canvas.width / r0.width;
+        const sx = e.clientX, sy = e.clientY, c0 = this.corners[k].slice();
         const move = ev => {
-          const r = im.getBoundingClientRect(), kx = pic.canvas.width / r.width;
-          this.corners[k] = [Math.max(0, Math.min(pic.canvas.width, (ev.clientX - r.left) * kx)), Math.max(0, Math.min(pic.canvas.height, (ev.clientY - r.top) * kx))];
+          this.corners[k] = [Math.max(0, Math.min(pic.canvas.width, c0[0] + (ev.clientX - sx) * kx)), Math.max(0, Math.min(pic.canvas.height, c0[1] + (ev.clientY - sy) * kx))];
           this.paintCorners();
+          this.paintLoupe(k);
         };
-        const up = () => { dot.classList.remove('drag'); dot.removeEventListener('pointermove', move); dot.removeEventListener('pointerup', up); dot.removeEventListener('pointercancel', up); };
+        const up = () => {
+          dot.classList.remove('drag'); $('scan-loupe').classList.add('hidden');
+          dot.removeEventListener('pointermove', move); dot.removeEventListener('pointerup', up); dot.removeEventListener('pointercancel', up);
+        };
         dot.addEventListener('pointermove', move); dot.addEventListener('pointerup', up); dot.addEventListener('pointercancel', up);
+        this.paintLoupe(k);
       };
     });
+  },
+
+  paintLoupe(k) {
+    const L = $('scan-loupe'), im = $('scan-corners-img'), pic = this.pic;
+    const r = im.getBoundingClientRect(), st = $('scan-corners-stage').getBoundingClientRect();
+    const size = 132, zoom = 3 * r.width / pic.canvas.width;   // loupe px per picture px
+    const [x, y] = this.corners[k];
+    const sx = r.left - st.left + x * r.width / pic.canvas.width, sy = r.top - st.top + y * r.width / pic.canvas.width;
+    // above the dot; below it when there is no room above
+    const top = sy - size - 40 >= 0 ? sy - size - 40 : sy + 40;
+    L.style.left = Math.max(0, Math.min(st.width - size, sx - size / 2)) + 'px'; L.style.top = top + 'px';
+    L.classList.remove('hidden');
+    const ctx = L.getContext('2d'), d = devicePixelRatio || 1;
+    if (L.width !== size * d) { L.width = L.height = size * d; }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, size, size);
+    const half = size / 2 / zoom;
+    ctx.drawImage(pic.canvas, x - half, y - half, 2 * half, 2 * half, 0, 0, size, size);
+    // the board's edges through this corner, and a cross on it
+    ctx.strokeStyle = 'rgba(244, 193, 93, .9)'; ctx.lineWidth = 1.5;
+    for (const j of [(k + 1) % 4, (k + 3) % 4]) {
+      const [ox, oy] = this.corners[j];
+      ctx.beginPath(); ctx.moveTo(size / 2, size / 2); ctx.lineTo(size / 2 + (ox - x) * zoom, size / 2 + (oy - y) * zoom); ctx.stroke();
+    }
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(size / 2 - 10, size / 2); ctx.lineTo(size / 2 + 10, size / 2); ctx.moveTo(size / 2, size / 2 - 10); ctx.lineTo(size / 2, size / 2 + 10); ctx.stroke();
   },
 
   paintCorners() {
@@ -207,6 +252,7 @@ export const Scan = {
 
   async readCorners() {
     const pic = this.pic; if (!pic) return;
+    if (this.cornerKind === 'board') { await this.readRealBoard(pic); return; }
     await loadWeights();
     let rd = readSquares(squaresOf(pic.img, this.corners));
     const flipped = looksFlipped(rd.grid);
@@ -215,6 +261,48 @@ export const Scan = {
     this.toReview({ ...rd, corners: this.corners, flipped }, pic);
   },
 };
+
+// The dots are [top-left, top-right, bottom-right, bottom-left] of the
+// picture; the board's [a1, h1, h8, a8] puts a1 near-left (White's side —
+// js/board-photo.js turns the reading if Black's pieces are near).
+Scan.readRealBoard = async function (pic) {
+  const [tl, tr, br, bl] = this.corners;
+  this.closeCorners();
+  this.showBusy(pic.canvas);
+  const t0 = performance.now();
+  const c = [bl, br, tr, tl];
+  let r;
+  try {
+    r = await readInWorker(pic.img, c);
+  } catch (e) {
+    console.error('[scan] board read failed', e);
+    this.hideBusy(); toast(t('scan_bad_image')); return;
+  }
+  const wait = MIN_BUSY_MS - (performance.now() - t0);
+  if (wait > 0) await new Promise(res => setTimeout(res, wait));
+  this.hideBusy();
+  // a board photographed from low down reads badly (round-2 test: 67% of
+  // squares against 92% from higher): say so, still show the reading
+  if (lowAngle(c)) toast(t('scan_low_angle'), 4200);
+  this.toReview({ ...r, corners: [c[3], c[2], c[1], c[0]] }, pic, 'board');
+};
+
+function readInWorker(img, corners) {
+  return new Promise((resolve, reject) => {
+    const w = new Worker(new URL('./board-worker.js', import.meta.url), { type: 'module' });
+    w.onmessage = e => { w.terminate(); e.data.error ? reject(new Error(e.data.error)) : resolve(e.data); };
+    w.onerror = e => { w.terminate(); reject(new Error(e.message || 'worker failed')); };
+    w.postMessage({ img: { width: img.width, height: img.height, data: img.data }, corners });
+  });
+}
+
+// The board's depth on the picture against its width: under ~0.45 the camera
+// was close to the table's height.
+export function lowAngle(c) {
+  const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const wide = (d(c[0], c[1]) + d(c[3], c[2])) / 2, deep = (d(c[0], c[3]) + d(c[1], c[2])) / 2;
+  return deep / wide < 0.45;
+}
 
 function activeScreenIsNotScan() { return $('screen-scan')?.classList.contains('hidden'); }
 

@@ -487,6 +487,21 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   news id, app pieces/streak art/avatars, no words), shot at 1200x600 into
   icons/news/<id>.webp. Picture 190px tall. Teachers' art has no names, so its
   "example names" label is off.
+- **v384 SCAN, STEP 2: REAL BOARD (2026-12-17).** Real board is on in the
+  Scan switch. Photo -> corners screen (#scan-corners, 4 gold dots that move
+  by the finger's motion, magnifier #scan-loupe) -> js/board-worker.js (Web
+  Worker, so the screen keeps moving) runs js/board-photo.js: homography +
+  camera pose from the corners (focal 0.4 x long side), each square's
+  upright 48x96 box (crops.py), MobileNetV3-small in plain JS
+  (models/board-net.json ops + board-net.bin float16, 3 MB, made by
+  tools/board-camera/export_mnv3.py: renders + all 60 photos), one-king /
+  edge-pawn rules, Black-side guess, then the Setup review like diagrams.
+  ~1.5 s on a PC. Photo from low down -> toast. Tried and dropped: edge
+  snapping of the dots (refine.py port made corners worse ~half the time on
+  the real photos) and small plain CNNs (small_net.py: 80-83% of squares,
+  8-13 wrong per good photo vs ~3 for MobileNet). Honest limit: trained on
+  ONE wooden set (Adrian's) + renders; other sets untested.
+  Test: tests/unit/board-photo.test.js (JS = Python on p10-2).
 - **v383 SCAN, STEP 1: FLAT DIAGRAMS (2026-12-17).** Gold camera button at the
   top left of every screen (#scan-btn, Adrian chose design A) opens
   #screen-scan: lobby design 2 (Adrian's pick): switch Real board / Diagram /
@@ -504,9 +519,8 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   Real books: Hellsten 906/906 exact, Dvoretsky 0 one-square misreads (the
   rest are different positions in the 5th-edition PDF). Test:
   tests/unit/scan.test.js (JS = Python network, two real diagrams).
-  Still to do: step 2 real board (small JS net only 81.5% vs 84.9%
-  MobileNet on the round-2 photos), step 3 scoresheet (waits for Adrian's
-  samples), Home carousel card for Scan.
+  Still to do: step 3 scoresheet (waits for Adrian's samples), Home
+  carousel card for Scan.
 - **CAMERA, ROUND 2 PHOTOS (2026-12-17, tools only).** Adrian's 40 photos of
   positions 6-15 (4 shots each: 1-2 White's side ~45 deg, 3 Black's side, 4 low
   from a side), originals in BoardPhotos/new; 1200x1600 copies plus round 1 in

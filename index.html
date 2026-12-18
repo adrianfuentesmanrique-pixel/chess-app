@@ -2309,11 +2309,12 @@
 </div>
 <!-- v383: Scan — no board found: the user drags the 4 corners onto it. -->
 <div id="scan-corners" class="scan-corners hidden" role="dialog" aria-modal="true">
-  <div class="scan-corners-head"><b data-i18n="scan_corners_title"></b><span data-i18n="scan_corners_hint"></span></div>
+  <div class="scan-corners-head"><b id="scan-corners-title" data-i18n="scan_corners_title"></b><span id="scan-corners-hint" data-i18n="scan_corners_hint"></span></div>
   <div id="scan-corners-stage" class="scan-corners-stage">
     <img id="scan-corners-img" alt="">
     <svg id="scan-corners-grid" class="scan-corners-grid" aria-hidden="true"></svg>
     <span class="scan-h-dot"></span><span class="scan-h-dot"></span><span class="scan-h-dot"></span><span class="scan-h-dot"></span>
+    <canvas id="scan-loupe" class="scan-loupe hidden" aria-hidden="true"></canvas>
   </div>
   <div class="scan-corners-acts">
     <button id="scan-corners-cancel" class="btn quiet" type="button" data-i18n="cancel"></button>

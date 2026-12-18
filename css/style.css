@@ -5635,6 +5635,8 @@ body.mode-light .scan-priv svg { color: var(--accent2); }
 }
 .scan-h-dot::after { content: ''; position: absolute; inset: 11px; border-radius: 50%; background: var(--gold); }
 .scan-h-dot.drag { transform: scale(1.25); }
+.scan-loupe { position: absolute; width: 132px; height: 132px; border-radius: 50%; pointer-events: none; z-index: 3; box-shadow: 0 0 0 3px var(--gold), 0 8px 20px rgba(0, 0, 0, .6); }
+.scan-loupe.hidden { display: none; }
 .scan-corners-acts { display: flex; gap: 10px; width: 100%; max-width: 420px; padding-bottom: env(safe-area-inset-bottom); }
 .scan-corners-acts .btn { flex: 1 1 0; }
 .scan-corners-acts .btn.quiet { color: #fff; }
