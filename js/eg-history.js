@@ -47,3 +47,27 @@ export function byDay(list, dayOf) {
   }
   return out;
 }
+
+// v395: the history follows the account (js/firebase.js LIST_MERGE_KEYS).
+// Two phones each add to it, so it is merged, never replaced: one entry per
+// (endgame, moment, source). clean() keeps only the stored fields (Firestore
+// refuses undefined).
+const keyOf = e => `${e.id}|${e.at}|${e.src}`;
+export function cleanEntry(e) {
+  const o = { id: String(e.id), ok: !!e.ok, at: +e.at || 0, src: String(e.src || '') };
+  if (typeof e.my === 'string') o.my = e.my;
+  if (typeof e.best === 'string') o.best = e.best;
+  return o;
+}
+export function mergeHistory(a, b) {
+  const m = new Map();
+  for (const e of [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]) {
+    if (e && e.id != null) m.set(keyOf(e), cleanEntry(e));
+  }
+  return [...m.values()].sort((x, y) => x.at - y.at).slice(-EGH_MAX);
+}
+// The entries of `list` that `known` does not have yet.
+export function newerEntries(list, known) {
+  const k = new Set((Array.isArray(known) ? known : []).map(keyOf));
+  return (Array.isArray(list) ? list : []).filter(e => e && e.id != null && !k.has(keyOf(e))).map(cleanEntry);
+}

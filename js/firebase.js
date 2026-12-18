@@ -28,6 +28,7 @@ import * as db from './db.js';
 import { NATIVE, nativeGoogleIdToken } from './native.js';
 import { mergeSolved, solvedNewer } from './endgame-fresh.js';
 import { mergeStreak } from './streak-rules.js';
+import { mergeHistory, newerEntries, EGH_MAX } from './eg-history.js';
 import { PULSO, applySolve, applyMistake, decideResult, unpackIds, clockOffset } from './pulso.js';
 import {
   SIMUL, startClocks, checkStart, positionOf, tryMove, packMove, moveWrite, inTime,
@@ -93,6 +94,9 @@ const SYNCED_KEYS = [
   // Endings: { endgameId: 'YYYY-MM-DD' }, the day each was last solved. Private.
   // Also in DAY_MAP_KEYS below: two phones add to it, so it is merged, not replaced.
   'endgameSolvedAt',
+  // v395: the endgames played (Rush and Learn) and the ones to review
+  // (js/eg-history.js). In LIST_MERGE_KEYS below: merged, never replaced.
+  'egHistory',
 ];
 
 // Synced maps of days that every phone of the account adds to. Everywhere else
@@ -104,6 +108,12 @@ const DAY_MAP_KEYS = ['endgameSolvedAt'];
 // Merged on sign-in by mergeStreak (js/streak-rules.js), never just replaced.
 const STREAK_KEYS = ['streakCount', 'streakLastDate', 'bestStreak'];
 const accountDayMaps = {};   // key → what the account is known to hold
+// Synced lists every phone appends to (v395, the endgame history). On sign-in
+// the phone's and the account's are merged; after that a phone only SENDS the
+// entries the account lacks, with arrayUnion, so two phones never erase each
+// other's games. The account's copy is trimmed back to EGH_MAX on sign-in.
+const LIST_MERGE_KEYS = ['egHistory'];
+const accountLists = {};
 
 // Profile visibility is stored as a WORD, not a yes/no, so further levels
 // ('friends', …) can be added later without changing the stored shape or
@@ -438,6 +448,15 @@ db.setSyncHook((key, value) => {
     value = solvedNewer(value, accountDayMaps[key]);
     if (!Object.keys(value).length) return;
     accountDayMaps[key] = mergeSolved(accountDayMaps[key], value);
+  }
+  if (LIST_MERGE_KEYS.includes(key)) {
+    const add = newerEntries(value, accountLists[key]);
+    if (!add.length) return;
+    accountLists[key] = mergeHistory(accountLists[key], add);
+    setDoc(doc(firestore, 'users', uid), { [key]: arrayUnion(...add) }, { merge: true }).catch(e => {
+      console.error('Firestore sync failed for', key, e);
+    });
+    return;
   }
   setDoc(doc(firestore, 'users', uid), { [key]: value }, { merge: true }).catch(e => {
     console.error('Firestore sync failed for', key, e);
@@ -2698,7 +2717,7 @@ async function pullOrBootstrap(uid) {
         { count: await db.kvGet('streakCount', 0), lastDate: await db.kvGet('streakLastDate', null), best: await db.kvGet('bestStreak', 0) },
         { count: remote.streakCount, lastDate: remote.streakLastDate, best: remote.bestStreak });
       for (const key of SYNCED_KEYS) {
-        if (DAY_MAP_KEYS.includes(key) || STREAK_KEYS.includes(key)) continue;
+        if (DAY_MAP_KEYS.includes(key) || STREAK_KEYS.includes(key) || LIST_MERGE_KEYS.includes(key)) continue;
         if (remote[key] !== undefined) await db.kvSet(key, remote[key]);
       }
       await db.kvSet('streakCount', streak.count);
@@ -2720,6 +2739,22 @@ async function pullOrBootstrap(uid) {
         if (Object.keys(owed).length) {
           accountDayMaps[key] = mergeSolved(accountDayMaps[key], owed);
           setDoc(ref, { [key]: owed }, { merge: true }).catch(e => console.error('Firestore sync failed for', key, e));
+        }
+      }
+      for (const key of LIST_MERGE_KEYS) {
+        const local = await db.kvGet(key, null);
+        const merged = mergeHistory(local, remote[key]);
+        accountLists[key] = mergeHistory(remote[key], null);
+        if (merged.length) await db.kvSet(key, merged);
+        // Not awaited (a write waits forever while offline).
+        const long = Array.isArray(remote[key]) && remote[key].length > EGH_MAX + 100;
+        const owed = newerEntries(local, remote[key]);
+        if (long) {
+          accountLists[key] = merged;
+          setDoc(ref, { [key]: merged }, { merge: true }).catch(e => console.error('Firestore sync failed for', key, e));
+        } else if (owed.length) {
+          accountLists[key] = mergeHistory(accountLists[key], owed);
+          setDoc(ref, { [key]: arrayUnion(...owed) }, { merge: true }).catch(e => console.error('Firestore sync failed for', key, e));
         }
       }
       // The username is the gate. It arrived with Friends, so every
@@ -2755,8 +2790,10 @@ async function pullOrBootstrap(uid) {
         const name = await knownUsername(uid);
         if (name) { local.username = name; local.profileName ??= name; await db.kvSet('username', name); }
       }
+      for (const key of LIST_MERGE_KEYS) if (local[key]) local[key] = mergeHistory(local[key], null);
       await setDoc(ref, local, { merge: true });
       for (const key of DAY_MAP_KEYS) accountDayMaps[key] = mergeSolved(local[key], null);
+      for (const key of LIST_MERGE_KEYS) accountLists[key] = mergeHistory(local[key], null);
       Auth.needsProfileCompletion = !local.username;
     }
   } finally {

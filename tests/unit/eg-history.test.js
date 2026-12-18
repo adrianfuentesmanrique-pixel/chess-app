@@ -35,3 +35,18 @@ test('the list keeps the newest ' + EGH_MAX, () => {
   assert.equal(big[0].id, 'x1');
   assert.equal(big.at(-1).id, 'new');
 });
+
+import { mergeHistory, newerEntries, cleanEntry } from '../../js/eg-history.js';
+test('history from two phones merges without duplicates, oldest first, capped', () => {
+  const a = [{ id: 'k1', ok: true, at: 1, src: 'rush3' }, { id: 'k2', ok: false, at: 3, src: 'learn', my: 'Ke2' }];
+  const b = [{ id: 'k1', ok: true, at: 1, src: 'rush3' }, { id: 'k3', ok: true, at: 2, src: 'rush5', my: undefined }];
+  const m = mergeHistory(a, b);
+  assert.deepEqual(m.map(e => e.id), ['k1', 'k3', 'k2']);
+  assert.equal('my' in m[1], false);
+  assert.equal(mergeHistory(Array.from({ length: 500 }, (_, i) => ({ id: 'x' + i, ok: true, at: i, src: 'learn' })), []).length, 400);
+});
+test('only entries the account lacks are sent', () => {
+  const known = [{ id: 'k1', ok: true, at: 1, src: 'rush3' }];
+  assert.deepEqual(newerEntries([...known, { id: 'k2', ok: false, at: 5, src: 'learn' }], known), [cleanEntry({ id: 'k2', ok: false, at: 5, src: 'learn' })]);
+  assert.deepEqual(newerEntries(known, known), []);
+});
