@@ -21,6 +21,8 @@ export const NEWS = [
   // text counts the days left). v307: the only place Home shows the season,
   // since its separate card went (Adrian's Home option "B").
   { id: 'season_invierno', season: 'invierno', img: 'banners/invierno.webp', tag: 'news_tag_season', hue: 'blue' },
+  // v385: Scan, the gold camera top-left (a board, a diagram or a screenshot).
+  { id: 'scan', tag: 'news_tag_new', hue: 'gold' },
   // v382: Mini-games in the Play tab (star hunt, memory, 960...).
   { id: 'minigames', tag: 'news_tag_new', hue: 'gold' },
   // v375: Endgame Rush, our endgames against the clock.

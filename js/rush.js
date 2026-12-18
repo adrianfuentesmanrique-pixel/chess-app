@@ -1,6 +1,7 @@
 // Puzzle Rush: solve as many as you can in 3 or 5 minutes, three misses and it ends.
 // Moved verbatim out of js/app.js (2026-12-08 split). Imports from
 // js/app.js (cycle): used inside functions only.
+import { egrAccept } from './egr-accept.js';
 import { Badges } from './badges.js';
 import { Board } from './board.js';
 import { Challenges } from './challenges.js';
@@ -425,9 +426,11 @@ export const Rush = {
       }, REPLY_MS.rushReply);
       return;
     }
-    // Not the line's move. A move that keeps the result just as well is not a
-    // mistake: it is taken back without a strike and the line's move is asked
-    // for (the line is the shortest way). The clock keeps running meanwhile.
+    // Not the line's move. v385 (players' reports): a move that keeps the
+    // result about as well SOLVES the position — any move that holds a draw,
+    // any win not much slower than the line's (egrAccept). A win that is far
+    // slower is taken back without a strike and the line's move is asked for.
+    // The clock keeps running meanwhile.
     this.checking = true;
     this.board.interactive = false;
     this.board.setPosition(this.chess.fen(), { from: m.from, to: m.to });
@@ -436,7 +439,7 @@ export const Rush = {
     const book = new Chess(pre);
     let bookFen = null;
     try { book.move(uciToMove(expected)); bookFen = book.fen(); } catch { }
-    let fine = false;
+    let fine = false, good = false;
     try {
       const sign = this.chess.turn() === 'w' ? -1 : 1;   // the player is the side that just moved
       const mine = await engine.evaluateBest(after, 300);
@@ -444,10 +447,17 @@ export const Rush = {
       if (mine.ok && best.ok) {
         const a = sign * mine.score, b = sign * best.score;
         fine = this.current.result === 'win' ? (a >= 250 || b - a <= 50) : (a >= -100 || b - a <= 50);
+        good = egrAccept(this.current.result, a, b);
       }
     } catch { }
     this.checking = false;
     if (!this.live(run)) return;
+    if (good) {
+      this.moveIdx = line.length;
+      this.onSolve(run);
+      this.el('status').textContent = t(this.current.result === 'win' ? 'egr_ok_win' : 'egr_ok_draw').replace('{m}', m.san);
+      return;
+    }
     this.chess.undo();
     this.board.setPosition(this.chess.fen());
     if (fine) {
@@ -472,3 +482,4 @@ export const Rush = {
     }, 'puzzle-rush.png');
   },
 };
+

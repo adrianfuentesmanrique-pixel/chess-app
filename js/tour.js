@@ -39,13 +39,15 @@ const barTap = group => ({ target: `#navbar button[data-group="${group}"]`, acti
 
 export const CHAPTERS = [
   {
-    id: 'home', icon: 'nav:home', title: 'nav_home', chips: ['tour2_c_hello', 'tour2_c_news', 'tour2_c_today', 'tour2_c_next', 'tour2_c_bar'],
+    id: 'home', icon: 'nav:home', title: 'nav_home', chips: ['tour2_c_hello', 'tour2_c_news', 'tour2_c_today', 'tour2_c_next', 'tour2_c_scan', 'tour2_c_bar'],
     steps: [
       { key: 'hello', screen: 'home', target: '#home-hello' },
       { key: 'news', screen: 'home', target: '#home-new' },
       { key: 'today', screen: 'home', target: '#home-today' },
       { key: 'next', screen: 'home', target: '#home-next' },
       { key: 'streak', screen: 'home', target: '#streak-badge' },
+      // v385: the gold camera (Scan)
+      { key: 'scan', screen: 'home', target: '#scan-btn' },
       { key: 'bar', screen: 'home', target: '#navbar', style: 'frame' },
     ],
   },

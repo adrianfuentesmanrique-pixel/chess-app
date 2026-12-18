@@ -487,6 +487,23 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   news id, app pieces/streak art/avatars, no words), shot at 1200x600 into
   icons/news/<id>.webp. Picture 190px tall. Teachers' art has no names, so its
   "example names" label is off.
+- **v385 SCAN REVIEW ON THE ORIGINAL PHOTO + ENDGAME RUSH LENIENCY (2026-12-18).**
+  Adrian: check the position against the photo you took, not a cut-out.
+  Scan.toReview (js/scan-ui.js) now sends Setup the ORIGINAL picture (max
+  1280 px) plus the board outline and every square's centre on the picture
+  (homography from board-photo.js); Setup.paintScanMarks (js/app.js) draws the
+  outline and the doubtful squares (gold rings + names) on it, the photo is on
+  top (max 42vh) with the board below, and a tap opens #scan-full (tap = 2.5x
+  zoom where tapped, drag to look around). flatBoard was removed from scan.js.
+  Endgame Rush (players' reports): js/egr-accept.js decides when a move that
+  is not the line's still counts (draw kept; both mates within 10 moves; within
+  50 cp; mate line but +6 kept; +3 kept within 300 cp); tests in
+  tests/unit/egr-accept.test.js. Home carousel card 'scan' (icons/news/scan*.webp,
+  art scene #scan), tour step 'scan' on #scan-btn. Privacy policy section 8
+  "Photos and camera (Scan)" (es/en), updated 2026-12-18.
+  Android 2.0.1 (versionCode 10, chess-app-native 4d16689): "Take photo" opens
+  the phone's camera app (no CAMERA permission), image sharing, launcher name
+  "CTC Chess Training Center".
 - **v384 SCAN, STEP 2: REAL BOARD (2026-12-17).** Real board is on in the
   Scan switch. Photo -> corners screen (#scan-corners, 4 gold dots that move
   by the finger's motion, magnifier #scan-loupe) -> js/board-worker.js (Web

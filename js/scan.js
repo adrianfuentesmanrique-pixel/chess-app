@@ -96,25 +96,6 @@ export function squaresOf(img, corners) {
   return out;
 }
 
-// The board straightened out of the picture, in colour (ImageData, size x
-// size), for the review card. turn = rotate 180 degrees (Black was at the
-// bottom of the picture, and the reading was turned to match the board).
-export function flatBoard(img, corners, size = 320, turn = false) {
-  const { width: W, height: H, data } = img;
-  const [a, b, c, d, e, f, g, h] = unitToQuad(corners);
-  const out = new Uint8ClampedArray(size * size * 4);
-  for (let py = 0; py < size; py++) {
-    for (let px = 0; px < size; px++) {
-      const u = (px + .5) / size, v = (py + .5) / size, w = g * u + h * v + 1;
-      const x = Math.min(W - 1, Math.max(0, Math.round((a * u + b * v + c) / w)));
-      const y = Math.min(H - 1, Math.max(0, Math.round((d * u + e * v + f) / w)));
-      const o = turn ? ((size - 1 - py) * size + (size - 1 - px)) * 4 : (py * size + px) * 4, i = (y * W + x) * 4;
-      out[o] = data[i]; out[o + 1] = data[i + 1]; out[o + 2] = data[i + 2]; out[o + 3] = 255;
-    }
-  }
-  return { width: size, height: size, data: out };
-}
-
 // ── chess common sense (mirror of tools/diagram-reader/sense.py) ────────────
 // One king each; no pawns on the first or last rank. When the network's best
 // answers break that, the cheapest change in probability wins.

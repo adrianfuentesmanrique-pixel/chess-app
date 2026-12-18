@@ -1842,6 +1842,7 @@ export const Home = {
     else if (f.id === 'guess') Guess.open();
     else if (f.id === 'egrush') Rush.openIntro('endgames');
     else if (f.id === 'minigames') showScreen('minigames');
+    else if (f.id === 'scan') showScreen('scan');
     else if (f.id === 'plan') WeekPlan.open();
     // The tab restores the last view as it opens: make that view "My tree".
     else if (f.id === 'tree') db.kvSet('trainerView', 'tree').then(() => { showScreen('trainer'); OpeningLib.setView('tree'); });
@@ -2082,6 +2083,7 @@ export function showScreen(name) {
   activeScreen = name;
   Streak.checkDay();
   for (const s of SCREENS) $('screen-' + s).classList.toggle('hidden', s !== name);
+  $('scan-full')?.classList.add('hidden');   // v385: the scanned photo full screen
   document.querySelectorAll('#tabbar button').forEach(b =>
     b.classList.toggle('on', b.dataset.screen === name));
   // Profile is not in the drawer: its light is the ring on the top bar's
@@ -6622,21 +6624,23 @@ export const Setup = {
   // `forHw` is the student (uid) a teacher is setting a 'position' homework up
   // for (js/students.js): the editor then has one exit, back to that sheet.
   forHw: null,
-  // v383: opts.scan = { crop: dataURL, doubt: ['e4', …] } — opened from a
-  // Scan (js/scan-ui.js): the straightened picture is shown above the board and
-  // the squares the reader is unsure of are ringed in gold until touched.
+  // v383/v385: opts.scan = { photo, w, h, outline: [[x,y] x4], marks: {e4: [x,y]},
+  // doubt: ['e4', …] } — opened from a Scan (js/scan-ui.js): the original
+  // photo above the board with the board outlined on it, and the squares the
+  // reader is unsure of ringed in gold on the board AND on the photo until
+  // touched.
   open(fen = START_FEN, forHw = null, opts = {}) {
     this.scanDoubt = new Set(opts.scan?.doubt || []);
+    this.scan = opts.scan || null;
     $('setup-scan').classList.toggle('hidden', !opts.scan);
+    $('screen-setup').classList.toggle('scanning', !!opts.scan);
     if (opts.scan) {
-      $('setup-scan-img').src = opts.scan.crop;
-      const n = this.scanDoubt.size;
+      $('setup-scan-img').src = opts.scan.photo;
+      $('scan-full-img').src = opts.scan.photo;
       $('setup-scan-title').textContent = t('scan_review_title');
-      $('setup-scan-line').textContent = n ? t(n === 1 ? 'scan_review_doubt1' : 'scan_review_doubt').replace('{n}', n) : t('scan_review_ok');
-      $('setup-scan-pic').onclick = () => $('setup-scan').classList.toggle('big');
+      $('setup-scan-pic').onclick = () => this.openScanPhoto();
+      $('scan-full-close').onclick = () => $('scan-full').classList.add('hidden');
     }
-    $('setup-scan').classList.remove('big');
-    $('setup-scan-img').classList.remove('turned');
     this.forHw = forHw;
     $('setup-homework').classList.toggle('hidden', !forHw);
     $('setup-analyze').classList.toggle('hidden', !!forHw);
@@ -6688,9 +6692,11 @@ export const Setup = {
       next[FILES[7 - f] + (9 - r)] = p;
     }
     this.grid = next;
-    // after a Scan the gold doubts and the picture turn with the board
-    if (this.scanDoubt) this.scanDoubt = new Set([...this.scanDoubt].map(sq => FILES[7 - FILES.indexOf(sq[0])] + (9 - +sq.slice(1))));
-    $('setup-scan-img').classList.toggle('turned');
+    // after a Scan the gold doubts turn with the board, and so do the names
+    // of the photo's marks (the marks stay where they are on the photo)
+    const turn = sq => FILES[7 - FILES.indexOf(sq[0])] + (9 - +sq.slice(1));
+    if (this.scanDoubt) this.scanDoubt = new Set([...this.scanDoubt].map(turn));
+    if (this.scan) this.scan.marks = Object.fromEntries(Object.entries(this.scan.marks).map(([sq, p]) => [turn(sq), p]));
     this.sync();
   },
 
@@ -6698,6 +6704,36 @@ export const Setup = {
     this.board.setPosition(this.buildFen());
     const doubt = this.scanDoubt || new Set();
     for (const [name, el] of Object.entries(this.board.squares)) el.classList.toggle('scan-doubt', doubt.has(name));
+    if (this.scan) this.paintScanMarks();
+  },
+
+  // v385: the board's outline and the doubtful squares, drawn on the photo
+  // in the photo's own pixels (the svg's viewBox), so they follow any size.
+  paintScanMarks() {
+    const sc = this.scan, doubt = this.scanDoubt || new Set();
+    const svg = `<polygon points="${sc.outline.map(p => p.join(',')).join(' ')}" class="out"/>` +
+      Object.entries(sc.marks).filter(([sq]) => doubt.has(sq)).map(([sq, [x, y]]) =>
+        `<circle cx="${x}" cy="${y}" r="${sc.r}" class="dot"/><text x="${x}" y="${y - sc.r * 1.35}" class="lbl" font-size="${sc.r * 1.1}">${sq}</text>`).join('');
+    for (const id of ['setup-scan-marks', 'scan-full-marks']) {
+      const el = $(id); el.setAttribute('viewBox', `0 0 ${sc.w} ${sc.h}`); el.innerHTML = svg;
+    }
+    const n = doubt.size;
+    $('setup-scan-line').textContent = n ? t(n === 1 ? 'scan_review_doubt1' : 'scan_review_doubt').replace('{n}', n) : t('scan_review_ok');
+  },
+
+  // The photo full screen: a tap zooms in 2.5x where it lands (or back out),
+  // and the zoomed photo scrolls with a finger.
+  openScanPhoto() {
+    const box = $('scan-full'), pane = $('scan-full-pane'), frame = $('scan-full-frame');
+    box.classList.remove('hidden'); frame.classList.remove('zoom');
+    pane.onclick = e => {
+      const r = frame.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      const on = frame.classList.toggle('zoom');
+      if (on) requestAnimationFrame(() => {
+        pane.scrollLeft = fx * frame.offsetWidth - pane.clientWidth / 2;
+        pane.scrollTop = fy * frame.offsetHeight - pane.clientHeight / 2;
+      });
+    };
   },
 
   buildFen() {

@@ -5642,15 +5642,29 @@ body.mode-light .scan-priv svg { color: var(--accent2); }
 .scan-corners-acts .btn.quiet { color: #fff; }
 
 /* on the Setup board after a scan */
-.setup-scan { display: flex; align-items: center; gap: 12px; background: var(--gold-bg); border-radius: 14px; padding: 8px 12px 8px 8px; margin: 0 0 10px; }
+/* v385: the original photo on top, large; the board below */
+.setup-scan { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
 .setup-scan.hidden { display: none; }
-.setup-scan-pic { flex: 0 0 auto; border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: 8px; overflow: hidden; line-height: 0; }
-.setup-scan-pic img { width: 72px; height: 72px; object-fit: cover; transition: transform .2s ease; }
-.setup-scan-pic img.turned { transform: rotate(180deg); }
-.setup-scan.big { flex-direction: column; align-items: stretch; }
-.setup-scan.big .setup-scan-pic { cursor: zoom-out; }
-.setup-scan.big .setup-scan-pic img { width: 100%; height: auto; }
-.setup-scan-txt { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); line-height: 1.35; }
+#screen-setup.scanning .screen-head { display: none; }
+.setup-scan-pic { position: relative; display: block; width: 100%; border: 0; padding: 0; cursor: zoom-in; border-radius: 14px; overflow: hidden; background: #05080c; line-height: 0; }
+.setup-scan-frame { position: relative; display: block; margin: 0 auto; width: fit-content; max-width: 100%; }
+.setup-scan-frame img { display: block; max-width: 100%; max-height: 42vh; width: auto; height: auto; }
+.setup-scan-marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.setup-scan-marks .out { fill: none; stroke: rgba(244, 193, 93, .85); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-dasharray: 8 5; }
+.setup-scan-marks .dot { fill: rgba(244, 193, 93, .22); stroke: var(--gold); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.setup-scan-marks .lbl { fill: #fff; font-weight: 800; text-anchor: middle; paint-order: stroke; stroke: rgba(0, 0, 0, .75); stroke-width: 4px; font-family: inherit; }
+.setup-scan-zoom { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(6, 10, 16, .6); color: #fff; }
+.setup-scan-zoom svg { width: 18px; height: 18px; }
+.scan-full { position: fixed; inset: 0; z-index: 900; background: #05080c; display: flex; flex-direction: column; }
+.scan-full.hidden { display: none; }
+.scan-full-pane { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; place-items: center; padding-top: env(safe-area-inset-top); }
+.scan-full-frame { position: relative; display: block; line-height: 0; cursor: zoom-in; }
+.scan-full-frame img { display: block; max-width: 100vw; max-height: calc(100vh - 90px); }
+.scan-full-frame.zoom { cursor: zoom-out; }
+.scan-full-frame.zoom img { max-width: none; max-height: none; width: 250vw; }
+.scan-full-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); color: rgba(255, 255, 255, .8); font-size: 13px; }
+.scan-full-bar span { flex: 1 1 auto; }
+.setup-scan-txt { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); line-height: 1.35; padding: 0 2px; }
 .setup-scan-txt b { color: var(--text); font-size: 15px; }
 .sq.scan-doubt::after {
   content: ''; position: absolute; inset: 2px; border-radius: 4px; pointer-events: none; z-index: 2;

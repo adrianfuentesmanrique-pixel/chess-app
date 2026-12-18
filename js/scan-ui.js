@@ -17,7 +17,8 @@ import { t } from './i18n.js';
 import * as db from './db.js';
 import { miniBoardHtml } from './board.js';
 import { $, toast, showScreen, Setup, esc } from './app.js';
-import { loadWeights, scanDiagram, squaresOf, readSquares, gridToFen, flipReading, looksFlipped, flatBoard, MAX_SIDE } from './scan.js';
+import { homography } from './board-photo.js';
+import { loadWeights, scanDiagram, squaresOf, readSquares, gridToFen, flipReading, looksFlipped, MAX_SIDE } from './scan.js';
 
 const RECENT_MAX = 12;
 const MIN_BUSY_MS = 1100;   // the reading animation plays at least this long, so it never flickers
@@ -153,17 +154,34 @@ export const Scan = {
   },
   hideBusy() { $('scan-busy').classList.add('hidden'); $('scan-busy-img').removeAttribute('src'); },
 
+  // r.corners: the board's corners in the picture, in reading order (the
+  // picture's top-left square first); r.flipped: the reading was turned.
   async toReview(r, pic, kind = 'diagram') {
     const fen = gridToFen(r.grid);
-    const flat = flatBoard(pic.img, r.corners, 320, r.flipped);
-    const crop = document.createElement('canvas'); crop.width = crop.height = 320;
-    crop.getContext('2d').putImageData(new ImageData(flat.data, 320, 320), 0, 0);
-    const FILES = 'abcdefgh';
-    const doubt = r.doubt.map(i => FILES[i % 8] + (8 - Math.floor(i / 8)));
+    // the ORIGINAL picture (v385: Adrian — check against the photo you took,
+    // not a cut-out), at most 1280 px, with the board and doubts marked on it
+    const k = Math.min(1, 1280 / Math.max(pic.canvas.width, pic.canvas.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(pic.canvas.width * k); cv.height = Math.round(pic.canvas.height * k);
+    cv.getContext('2d').drawImage(pic.canvas, 0, 0, cv.width, cv.height);
+    const H = homography(r.corners.map(([x, y]) => [x * k, y * k]));
+    const at = (x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [Math.round((H[0] * x + H[1] * y + H[2]) / w), Math.round((H[3] * x + H[4] * y + H[5]) / w)]; };
+    const FILES = 'abcdefgh', name = i => FILES[i % 8] + (8 - Math.floor(i / 8));
+    const doubt = r.doubt.map(name);
+    const marks = {};
+    for (let i = 0; i < 64; i++) {
+      const j = r.flipped ? 63 - i : i;   // where square i of the reading is on the picture
+      marks[name(i)] = at((j % 8) + .5, Math.floor(j / 8) + .5);
+    }
+    const side = Math.hypot(...[0, 1].map(d => r.corners[1][d] - r.corners[0][d])) * k;
     const recent = (await db.kvGet('scanRecent', [])).filter(x => x.fen !== fen);
     recent.unshift({ fen, at: Date.now(), kind });
     await db.kvSet('scanRecent', recent.slice(0, RECENT_MAX));
-    Setup.open(fen, null, { scan: { crop: crop.toDataURL('image/jpeg', .85), doubt } });
+    Setup.open(fen, null, { scan: {
+      photo: cv.toDataURL('image/jpeg', .85), w: cv.width, h: cv.height,
+      outline: r.corners.map(([x, y]) => [Math.round(x * k), Math.round(y * k)]),
+      marks, r: Math.max(6, Math.round(side / 22)), doubt,
+    } });
   },
 
   // ── the board was not found: the user drags its 4 corners ──

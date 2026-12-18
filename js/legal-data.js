@@ -8,7 +8,7 @@
 // commercially — no template can account for your specific business
 // structure, but this covers the categories a reviewer would expect to see.
 
-const LAST_UPDATED = '2026-10-08';
+const LAST_UPDATED = '2026-12-18';
 
 export const LEGAL_TERMS = {
   es: {
@@ -211,23 +211,27 @@ export const LEGAL_PRIVACY = {
         p: `La App usa almacenamiento local del navegador (localStorage/IndexedDB) para guardar tu progreso y preferencias, incluso sin cuenta. Este almacenamiento es técnico y necesario para el funcionamiento de la App; no usamos cookies de rastreo publicitario ni compartimos esta información con redes de publicidad.`,
       },
       {
-        h: '8. Servicios externos',
+        h: '8. Fotos y cámara (Escanear)',
+        p: `La función Escanear lee posiciones de ajedrez en fotos de un tablero, un diagrama o una planilla. La foto se procesa únicamente en tu dispositivo: no se sube a nuestros servidores ni a terceros, y no la guardamos. Solo se conserva en tu dispositivo la posición leída (en tu lista de escaneos recientes) y, si después la analizas o guardas, lo mismo que con cualquier otra posición. En la app de Android, la foto la toma la aplicación de cámara de tu teléfono y nos la entrega; la App no pide permiso de cámara ni accede a tu galería salvo a la imagen que tú eliges.`,
+      },
+      {
+        h: '9. Servicios externos',
         p: `La búsqueda de partidas en internet de la función "Explorar" es opcional y requiere que conectes tu cuenta de Lichess. Inicias sesión en lichess.org: nunca vemos tu contraseña y no pedimos permiso para leer ni cambiar nada de tu cuenta. Lichess entrega una clave de acceso que se guarda solo en tu dispositivo, no en nuestros servidores, y que puedes borrar cuando quieras con "Desconectar". Solo cuando usas la búsqueda, la posición actual del tablero (formato FEN) se envía a Lichess junto con esa clave, por lo que Lichess puede asociar la consulta a tu cuenta. No recibimos ni guardamos tu nombre de usuario de Lichess. El motor de ajedrez (Stockfish) se ejecuta localmente en tu dispositivo; la posición de tus partidas no se envía a servidores externos para el análisis del motor. Los recordatorios se entregan mediante el servicio push de tu propio navegador (Google en Chrome y la mayoría de navegadores Android, Apple en Safari, Mozilla en Firefox). El mensaje va cifrado para tu dispositivo y solo contiene el tipo de recordatorio, tu idioma y el número de tu racha. Un proceso automático que se ejecuta en GitHub decide una vez por hora a quién le toca; solo lee la hora del recordatorio, la zona horaria, la última fecha de racha y el número de racha, y no modifica nada.`,
       },
       {
-        h: '9. Tus derechos',
+        h: '10. Tus derechos',
         p: `Puedes acceder, corregir, exportar o eliminar tus datos, así como cambiar qué información se muestra públicamente, en cualquier momento desde la sección Perfil de la App y desde Ajustes > Privacidad. Dependiendo de tu país de residencia, puedes tener derechos adicionales de protección de datos (por ejemplo, portabilidad, oposición al tratamiento, o presentar una reclamación ante la autoridad de protección de datos correspondiente); contáctanos si deseas ejercerlos y no encuentras la opción directamente en la App.`,
       },
       {
-        h: '10. Menores de edad',
+        h: '11. Menores de edad',
         p: `Pedimos la fecha de nacimiento solo para verificar la edad mínima de registro según las leyes locales. No recopilamos intencionalmente datos de niños por debajo de la edad mínima permitida sin consentimiento parental verificable. Si eres padre, madre o tutor y crees que hemos recopilado datos de tu hijo/a sin tu consentimiento, contáctanos para solicitar su eliminación.`,
       },
       {
-        h: '11. Cambios a esta política',
+        h: '12. Cambios a esta política',
         p: `Podemos actualizar esta política ocasionalmente. Te avisaremos dentro de la App si hay cambios importantes antes de que entren en vigor.`,
       },
       {
-        h: '12. Contacto',
+        h: '13. Contacto',
         p: `Si tienes preguntas sobre esta política o quieres ejercer tus derechos de protección de datos, puedes contactarnos desde la sección de soporte de la App.`,
       },
     ],
@@ -265,23 +269,27 @@ export const LEGAL_PRIVACY = {
         p: `The App uses browser local storage (localStorage/IndexedDB) to save your progress and preferences, even without an account. This storage is technical and necessary for the App to function; we do not use advertising-tracking cookies or share this information with ad networks.`,
       },
       {
-        h: '8. External services',
+        h: '8. Photos and camera (Scan)',
+        p: `The Scan feature reads chess positions from photos of a board, a diagram or a scoresheet. The photo is processed only on your device: it is not uploaded to our servers or to anyone else, and we do not keep it. Only the position that was read is kept on your device (in your recent scans) and, if you then analyse or save it, the same as any other position. In the Android app, your phone's camera app takes the photo and hands it to us; the App does not ask for camera permission and does not access your gallery beyond the picture you choose.`,
+      },
+      {
+        h: '9. External services',
         p: `The internet game search in the "Explore" feature is optional and requires you to connect your Lichess account. You sign in on lichess.org: we never see your password and we request no permission to read or change anything in your account. Lichess issues an access key that is stored only on your device, not on our servers, and that you can delete at any time with "Disconnect". Only when you use the search, the current board position (FEN format) is sent to Lichess together with that key, so Lichess can associate the request with your account. We do not receive or store your Lichess username. The chess engine (Stockfish) runs locally on your device; your game positions are not sent to external servers for engine analysis. Reminders are delivered through your browser's own push service (Google for Chrome and most Android browsers, Apple for Safari, Mozilla for Firefox). The message is encrypted for your device and contains only the reminder type, your language and your streak number. An automated job running on GitHub decides once an hour who is due; it reads only the reminder hour, time zone, last streak date and streak number, and changes nothing.`,
       },
       {
-        h: '9. Your rights',
+        h: '10. Your rights',
         p: `You can access, correct, export, or delete your data, and change what information is shown publicly, at any time from the App's Profile section and from Settings > Privacy. Depending on your country of residence, you may have additional data-protection rights (for example, portability, objection to processing, or lodging a complaint with your local data protection authority); contact us if you'd like to exercise a right you can't find directly in the App.`,
       },
       {
-        h: '10. Children\'s privacy',
+        h: '11. Children\'s privacy',
         p: `We ask for date of birth only to verify the minimum registration age under local law. We do not knowingly collect data from children below the allowed minimum age without verifiable parental consent. If you are a parent or guardian and believe we've collected data from your child without your consent, contact us to request its deletion.`,
       },
       {
-        h: '11. Changes to this policy',
+        h: '12. Changes to this policy',
         p: `We may update this policy occasionally. We will notify you inside the App if there are significant changes before they take effect.`,
       },
       {
-        h: '12. Contact',
+        h: '13. Contact',
         p: `If you have questions about this policy or want to exercise your data-protection rights, you can reach us from the App's support section.`,
       },
     ],

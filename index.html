@@ -2256,7 +2256,12 @@
     <!-- v383: after a Scan, the picture straightened out, to compare with the
          board below; the squares the reader is unsure of are ringed in gold. -->
     <div id="setup-scan" class="setup-scan hidden">
-      <button id="setup-scan-pic" class="setup-scan-pic" type="button" data-i18n-aria="scan_photo"><img id="setup-scan-img" alt=""></button>
+      <!-- v385: the ORIGINAL photo (not the straightened cut), the board's
+           outline and the doubtful squares marked on it; tap = full screen. -->
+      <button id="setup-scan-pic" class="setup-scan-pic" type="button" data-i18n-aria="scan_photo">
+        <span class="setup-scan-frame"><img id="setup-scan-img" alt=""><svg id="setup-scan-marks" class="setup-scan-marks" aria-hidden="true"></svg></span>
+        <span class="setup-scan-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg></span>
+      </button>
       <div class="setup-scan-txt"><b id="setup-scan-title"></b><span id="setup-scan-line"></span></div>
     </div>
     <div id="setup-board" class="board-wrap"></div>
@@ -2306,6 +2311,11 @@
   <div class="scan-busy-frame"><img id="scan-busy-img" alt=""><span class="scan-busy-line"></span>
     <span class="brk tl"></span><span class="brk tr"></span><span class="brk bl"></span><span class="brk br"></span></div>
   <b data-i18n="scan_reading"></b>
+</div>
+<!-- v385: the scanned photo full screen: tap to zoom in where you tap, drag to look around. -->
+<div id="scan-full" class="scan-full hidden" role="dialog" aria-modal="true">
+  <div id="scan-full-pane" class="scan-full-pane"><span id="scan-full-frame" class="scan-full-frame"><img id="scan-full-img" alt=""><svg id="scan-full-marks" class="setup-scan-marks" aria-hidden="true"></svg></span></div>
+  <div class="scan-full-bar"><span data-i18n="scan_full_hint"></span><button id="scan-full-close" class="btn primary" type="button" data-i18n="close"></button></div>
 </div>
 <!-- v383: Scan — no board found: the user drags the 4 corners onto it. -->
 <div id="scan-corners" class="scan-corners hidden" role="dialog" aria-modal="true">
