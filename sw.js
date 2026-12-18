@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v391';
+const CACHE = 'chess-training-center-v392';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -73,6 +73,8 @@ const ART = [
     'daily_365 daily_3650 daily_7 daily_730 daily_90 endgame_bishop endgame_knight endgame_minor ' +
     'endgame_pawn endgame_queen endgame_rook first_engine first_import opening_1 opening_3 puz_10 ' +
     'puz_1000 puz_200 puz_50 puz_5000 rush3_20 rush3_30 rush3_40 rush5_30 rush5_40 rush5_50 ' +
+    'egr3_15 egr3_20 egr3_30 egr5_25 egr5_30 egr5_40 mg_all_hunt mg_all_place mg_all_memory ' +
+    'mg_all_flash mg_all_army mg_all_c960 mg_stars_50 ' +
     'streak_180 streak_1825 streak_270 streak_30 streak_365 streak_3650 streak_7 streak_730 ' +
     'streak_90 theme_advancedPawn theme_attraction theme_backRankMate theme_capturingDefender ' +
     'theme_clearance theme_defensiveMove theme_deflection theme_discoveredAttack ' +
