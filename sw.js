@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v382';
+const CACHE = 'chess-training-center-v383';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -145,6 +145,9 @@ const ASSETS = [
   'js/endgame-fresh.js',
   'js/coord-ui.js',
   'js/minigames.js',
+  'js/scan-ui.js', 'js/scan.js', 'js/diagram-net.js',
+  // v383: the diagram reader's weights (189 KB), so Scan works offline
+  'models/diagram-net.bin',
   'js/mg-games.js',
   'js/mg-rules.js',
   'js/mg-levels.js',

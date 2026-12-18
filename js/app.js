@@ -60,6 +60,7 @@ import { PzHub, paintModeStats } from './puzzle-hub.js';
 import { scheduleMiss, scheduleSolve, dueItems, nextDue } from './review-schedule.js';
 import { CoordUI } from './coord-ui.js';
 import { MiniGames } from './minigames.js';
+import { Scan, CAM_SVG } from './scan-ui.js';
 import { StagesUI } from './stages-ui.js';
 // A course's text in the app's language (the stage data carries {es, en}).
 export const StagesL = o => (o && (o[getLang()] || o.es)) || '';
@@ -2063,7 +2064,7 @@ export async function recordEloHistory(key, value) {
 
 // v294: the label of Analysis's way back, by the screen it was opened from.
 const BACK_LABEL = { puzzles: 'ana_back_puzzle', play: 'ana_back_play', trainer: 'ana_back_trainer', calc: 'ana_back_calc', guess: 'ana_back_guess' };
-const SCREENS = ['guess', 'plan', 'challenges', 'torneos', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul', 'minigames'];
+const SCREENS = ['guess', 'plan', 'challenges', 'torneos', 'report', 'home', 'analysis', 'base', 'play', 'read', 'trainer', 'pzhub', 'puzzles', 'setup', 'endgame', 'profile', 'leaderboard', 'wall', 'public-profile', 'friends', 'friends-leaderboard', 'friends-blocked', 'masterclass', 'rush', 'survival', 'pulso', 'blind', 'calc', 'students', 'simul', 'minigames', 'scan'];
 // Starts as Home (HOME_SCREEN below), the base of the Back stack, so the
 // showScreen('home') that ends main() adds no history entry of its own.
 export let activeScreen = 'home';
@@ -2104,6 +2105,7 @@ export function showScreen(name) {
   if (name === 'home') { WeekPlan.paintHome(); Challenges.paintHome(); PlanNotes.paintHome(); }
   if (name === 'challenges') Challenges.onEnter();
   if (name === 'torneos') Torneos.onEnter();
+  if (name === 'scan') Scan.onEnter();
   if (name === 'plan') { WeekPlan.onEnter(); PlanNotes.paint(); }
   if (name === 'rush' || name === 'survival' || name === 'blind') paintModeStats(name);
   if (name === 'play') Play.drawRecent?.();
@@ -2306,7 +2308,7 @@ const MENU_AREA = {
   base: 'base', masterclass: 'students',
   trainer: 'trainer',
   pzhub: 'pzhub', puzzles: 'pzhub', rush: 'pzhub', survival: 'pzhub', blind: 'pzhub', pulso: 'pzhub', calc: 'pzhub',
-  play: 'play', minigames: 'minigames',
+  play: 'play', minigames: 'minigames', scan: 'scan',
   read: 'read',
   students: 'students', simul: 'students',
   profile: 'profile', 'public-profile': 'profile',
@@ -2338,6 +2340,13 @@ export function updateTabMenu() {
   // Profile and the screens reached from it have no drawer button to copy
   // (the way in is #btn-profile, the avatar in the top bar), so their title
   // is written here.
+  // v383: Scan has no drawer button either (the way in is #scan-btn).
+  if (activeScreen === 'scan') {
+    name.textContent = t('scan_title');
+    const ico = $('app-title-ico');
+    if (ico) ico.innerHTML = CAM_SVG.replace('<svg ', '<svg class="tab-ico" width="24" height="24" ');
+    return;
+  }
   if (!btn && MENU_AREA[activeScreen] === 'profile') {
     name.textContent = t('tab_profile');
     const ico = $('app-title-ico');
@@ -6575,9 +6584,9 @@ export const Setup = {
     this.board.editorMode = true;
     this.buildPalette();
     segInit($('setup-turn'));
-    $('setup-start').onclick = () => this.load(START_FEN);
+    $('setup-start').onclick = () => { this.scanDoubt = null; this.load(START_FEN); };
     $('setup-flip').onclick = () => this.flip();
-    $('setup-clear').onclick = () => { this.grid = {}; this.sync(); };
+    $('setup-clear').onclick = () => { this.scanDoubt = null; this.grid = {}; this.sync(); };
     $('setup-cancel').onclick = () => {
       if (this.forHw) Students.hwPositionBack(this.forHw, null);
       else showScreen('analysis');
@@ -6613,7 +6622,21 @@ export const Setup = {
   // `forHw` is the student (uid) a teacher is setting a 'position' homework up
   // for (js/students.js): the editor then has one exit, back to that sheet.
   forHw: null,
-  open(fen = START_FEN, forHw = null) {
+  // v383: opts.scan = { crop: dataURL, doubt: ['e4', …] } — opened from a
+  // Scan (js/scan-ui.js): the straightened picture is shown above the board and
+  // the squares the reader is unsure of are ringed in gold until touched.
+  open(fen = START_FEN, forHw = null, opts = {}) {
+    this.scanDoubt = new Set(opts.scan?.doubt || []);
+    $('setup-scan').classList.toggle('hidden', !opts.scan);
+    if (opts.scan) {
+      $('setup-scan-img').src = opts.scan.crop;
+      const n = this.scanDoubt.size;
+      $('setup-scan-title').textContent = t('scan_review_title');
+      $('setup-scan-line').textContent = n ? t(n === 1 ? 'scan_review_doubt1' : 'scan_review_doubt').replace('{n}', n) : t('scan_review_ok');
+      $('setup-scan-pic').onclick = () => $('setup-scan').classList.toggle('big');
+    }
+    $('setup-scan').classList.remove('big');
+    $('setup-scan-img').classList.remove('turned');
     this.forHw = forHw;
     $('setup-homework').classList.toggle('hidden', !forHw);
     $('setup-analyze').classList.toggle('hidden', !!forHw);
@@ -6633,6 +6656,7 @@ export const Setup = {
   },
 
   tap(sq) {
+    this.scanDoubt?.delete(sq);
     // Two gestures already delete a piece: tap an occupied square with nothing
     // selected in the palette, or tap a square holding the piece you have
     // selected. A dedicated trash button was a third route to the same thing.
@@ -6664,11 +6688,16 @@ export const Setup = {
       next[FILES[7 - f] + (9 - r)] = p;
     }
     this.grid = next;
+    // after a Scan the gold doubts and the picture turn with the board
+    if (this.scanDoubt) this.scanDoubt = new Set([...this.scanDoubt].map(sq => FILES[7 - FILES.indexOf(sq[0])] + (9 - +sq.slice(1))));
+    $('setup-scan-img').classList.toggle('turned');
     this.sync();
   },
 
   sync() {
     this.board.setPosition(this.buildFen());
+    const doubt = this.scanDoubt || new Set();
+    for (const [name, el] of Object.entries(this.board.squares)) el.classList.toggle('scan-doubt', doubt.has(name));
   },
 
   buildFen() {
@@ -6972,6 +7001,7 @@ function relabel() {
   SimulUI.sync();
   if (activeScreen === 'calc') CalcUI.render();
   OpeningLib.refresh();
+  Scan.paintLobby();
 }
 
 // `hist` is [{date: 'YYYY-MM-DD', value}] — my own from kv (Profile), or a
@@ -7141,7 +7171,7 @@ export function openRadarPicker(onSave) {
 // ═════════════════════ init ═════════════════════
 
 // A PDF or PGN arrived from another app — route it: a PDF joins the Read shelf, a
-// PGN becomes a new games collection named after the file. Shared by both the
+// PGN becomes a new games collection named after the file, a picture is scanned. Shared by both the
 // share-sheet path (handleSharedFile) and the "open with" path (launchQueue).
 async function routeIncomingFile(file) {
   if (!file) return;
@@ -7150,17 +7180,24 @@ async function routeIncomingFile(file) {
   // application/octet-stream (the share target accepts that), and a name or
   // label can lie. Only a real PDF header or real PGN text gets in — anything
   // else is refused, never silently swallowed.
-  let isPdf = false, isPgn = false;
+  let isPdf = false, isPgn = false, isImage = false;
   try {
     const head = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
     isPdf = new TextDecoder('latin1').decode(head.subarray(0, 1024)).includes('%PDF-');
+    // v383: a picture (PNG, JPEG, WebP by their first bytes) goes to Scan
+    isImage = (head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47) ||
+      (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) ||
+      (head[0] === 0x52 && head[1] === 0x49 && head[2] === 0x46 && head[3] === 0x46 && head[8] === 0x57 && head[9] === 0x45 && head[10] === 0x42 && head[11] === 0x50);
     if (!isPdf && !head.includes(0)) {
       const text = new TextDecoder().decode(head);
       isPgn = /\[\s*[A-Za-z]\w*\s+"[^"\n]*"\s*\]/.test(text) || /(^|\s)1\.\s*(\.\.\.)?\s*[a-hKQRBNO]/.test(text);
     }
   } catch (e) { console.error('[share] sniff failed', e); }
   try {
-    if (isPdf) {
+    if (isImage) {
+      showScreen('scan');
+      await Scan.fromFile(file);
+    } else if (isPdf) {
       showScreen('read');
       await Read.importFile(file);
     } else if (isPgn) {
@@ -7364,6 +7401,7 @@ export async function main() {
   Guess.init();
   CoordUI.init();
   MiniGames.init();
+  Scan.init();
   StagesUI.init();
   Masterclass.init();
   Students.init();
@@ -7417,6 +7455,7 @@ export async function main() {
     await CalcUI.reload();
     await CoordUI.reload();
     await MiniGames.reload();
+    await Scan.reload();
     await Fav.load();   // the account's starred endgames and openings
     if (OpeningLib.lib && activeScreen === 'trainer') OpeningLib.renderList();
     Endgame.elo = await db.kvGet('endgameElo', {});

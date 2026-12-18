@@ -487,6 +487,25 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   news id, app pieces/streak art/avatars, no words), shot at 1200x600 into
   icons/news/<id>.webp. Picture 190px tall. Teachers' art has no names, so its
   "example names" label is off.
+- **v383 SCAN, STEP 1: FLAT DIAGRAMS (2026-12-17).** Gold camera button at the
+  top left of every screen (#scan-btn, Adrian chose design A) opens
+  #screen-scan: lobby of 3 stacked cards (Real board / Diagram / Scoresheet,
+  the first and last tagged "Pronto"), recent scans (kv scanRecent, FENs only),
+  privacy line. Diagram: js/scan.js finds the board (diagram.js detectBoard
+  pressed at a 5x5 grid, biggest wins; else the user drags 4 corners),
+  cuts 64 squares, js/diagram-net.js (47k-weight CNN, models/diagram-net.bin,
+  pure JS) reads them, one-king / no-edge-pawn rules, Black-at-bottom guess,
+  then Setup.open(fen, null, {scan:{crop,doubt}}) shows the straightened
+  picture and rings squares under SURE=0.62 in gold until tapped. Shared
+  images (share_target) go to Scan.fromFile. Model trained in
+  tools/diagram-reader (gen.py synthetic boards from 15 open piece sets +
+  2 fonts, train.py; data in C:\Users\Adrian\DiagramTrain, not in git).
+  Real books: Hellsten 906/906 exact, Dvoretsky 0 one-square misreads (the
+  rest are different positions in the 5th-edition PDF). Test:
+  tests/unit/scan.test.js (JS = Python network, two real diagrams).
+  Still to do: step 2 real board (small JS net only 81.5% vs 84.9%
+  MobileNet on the round-2 photos), step 3 scoresheet (waits for Adrian's
+  samples), Home carousel card for Scan.
 - **CAMERA, ROUND 2 PHOTOS (2026-12-17, tools only).** Adrian's 40 photos of
   positions 6-15 (4 shots each: 1-2 White's side ~45 deg, 3 Black's side, 4 low
   from a side), originals in BoardPhotos/new; 1200x1600 copies plus round 1 in

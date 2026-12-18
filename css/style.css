@@ -5516,3 +5516,127 @@ body:not(.mode-light) .mg-result-best { color: var(--gold); }
 /* Chess960: the shuffled back rank arrives */
 .board.mg-shuffle .sq img { animation: mgDeal .6s cubic-bezier(.2, 1.2, .4, 1) both; }
 @keyframes mgDeal { from { opacity: 0; transform: translateY(-30%) scale(.7) rotate(-12deg); } to { opacity: 1; transform: none; } }
+
+/* ── Scan (v383, js/scan-ui.js) ─────────────────────────────────────────────
+   The gold camera at the top left of every screen (design A), the lobby of
+   three stacked cards, the reading overlay, the corner-drag fallback and the
+   picture strip on the Setup board. */
+.topbar-left { display: flex; align-items: center; }
+.scan-btn {
+  width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; margin-left: -4px; cursor: pointer;
+  display: grid; place-items: center; color: var(--nv-102a43);
+  background: linear-gradient(150deg, #ffd77d, #e9a93a); box-shadow: 0 2px 8px rgba(233, 169, 58, .45), inset 0 0 0 1px rgba(255, 255, 255, .35);
+  transition: transform .15s ease;
+}
+.scan-btn:active { transform: scale(.92); }
+.scan-btn svg { width: 21px; height: 21px; }
+body.mode-light .scan-btn { color: #3b2a12; }
+
+.scan-lobby { padding-bottom: 24px; }
+.scan-sub { margin: 2px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.scan-card {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 14px; align-items: center;
+  background: var(--panel); border-radius: 18px; padding: 14px; margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .08); animation: mgRise .45s cubic-bezier(.2, .8, .2, 1) both;
+}
+.scan-card:nth-child(3) { animation-delay: 60ms; } .scan-card:nth-child(4) { animation-delay: 120ms; }
+.scan-card[data-kind="diagram"] { box-shadow: 0 0 0 1.5px rgba(244, 193, 93, .55), 0 6px 18px rgba(233, 169, 58, .16); }
+.scan-card-txt b { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.scan-card-txt p { margin: 3px 0 0; font-size: 13px; color: var(--muted); line-height: 1.35; }
+.scan-tag { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; background: var(--panel2); color: var(--muted); }
+.scan-card-acts { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 10px; }
+.scan-go {
+  flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px;
+  border-radius: 12px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; border: 0;
+}
+.scan-go svg { width: 18px; height: 18px; }
+.scan-go.gold { background: linear-gradient(150deg, #ffd77d, #e9a93a); color: var(--nv-102a43); }
+body.mode-light .scan-go.gold { color: #3b2a12; }
+.scan-go.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--input-border); }
+.scan-card.soon .scan-go.gold { background: var(--panel2); color: var(--muted); }
+.scan-card.soon .scan-ill { opacity: .7; }
+
+/* the cards' pictures, built from the app's own pieces */
+.scan-ill { width: 96px; height: 96px; position: relative; display: grid; place-items: center; grid-row: 1; }
+.scan-mb { width: 84px; height: 84px; display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 4px; overflow: hidden; }
+.scan-mb i { background: var(--sq-light); display: grid; place-items: center; }
+.scan-mb i.d { background: var(--sq-dark); }
+.scan-mb img { width: 100%; height: 100%; }
+.scan-ill-real .scan-mb { transform: perspective(160px) rotateX(38deg) scale(1.08); box-shadow: 0 10px 14px rgba(0, 0, 0, .28); }
+.scan-ill-diag .page { position: absolute; inset: 4px; border-radius: 6px; background: #f7f3ea; transform: rotate(-4deg); box-shadow: 0 4px 10px rgba(0, 0, 0, .18); }
+.scan-mb.print { position: relative; width: 70px; height: 70px; border-radius: 0; box-shadow: 0 0 0 1.5px #222; transform: rotate(-4deg); }
+.scan-mb.print i { background: #fff; } .scan-mb.print i.d { background: repeating-linear-gradient(135deg, #fff 0 1.5px, #8a8a8a 1.5px 2.5px); }
+.scan-ill-sheet .paper {
+  width: 76px; height: 88px; border-radius: 4px; background: #fbf8f1; transform: rotate(3deg); padding: 6px 6px 0;
+  display: grid; grid-template-columns: 10px 1fr 1fr; align-content: start; row-gap: 2px; column-gap: 3px;
+  font: italic 600 10px/1.25 'Segoe Script', 'Bradley Hand', cursive; color: #24324a; box-shadow: 0 4px 10px rgba(0, 0, 0, .18);
+}
+.scan-ill-sheet .paper .n { color: #9aa3b2; font-style: normal; font-size: 8px; }
+.scan-ill-sheet .paper .hl { background: rgba(244, 193, 93, .5); border-radius: 2px; }
+
+.scan-sec { margin: 18px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.scan-recent { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.scan-rc { flex: 0 0 auto; border: 0; background: none; padding: 0; font: inherit; color: var(--muted); font-size: 12px; display: flex; flex-direction: column; gap: 4px; align-items: center; cursor: pointer; }
+.scan-rc .mini-board { width: 76px; height: 76px; }
+.scan-priv { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 12px; color: var(--muted); }
+.scan-priv svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--gold); }
+body.mode-light .scan-priv svg { color: var(--accent2); }
+
+/* reading: the picture under a moving gold line */
+.scan-busy, .scan-corners {
+  position: fixed; inset: 0; z-index: 900; background: rgba(6, 10, 16, .92);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #fff; padding: 20px;
+}
+.scan-busy.hidden, .scan-corners.hidden { display: none; }
+.scan-busy-frame { position: relative; max-width: min(86vw, 420px); }
+.scan-busy-frame img { display: block; max-width: 100%; max-height: 60vh; border-radius: 8px; opacity: .85; }
+.scan-busy-line {
+  position: absolute; left: -4px; right: -4px; height: 3px; top: 0; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #ffd77d, transparent); box-shadow: 0 0 14px 3px rgba(244, 193, 93, .7);
+  animation: scanLine 1.4s ease-in-out infinite alternate;
+}
+@keyframes scanLine { to { top: calc(100% - 3px); } }
+.scan-busy .brk { position: absolute; width: 22px; height: 22px; border: 3px solid var(--gold); }
+.brk.tl { left: -8px; top: -8px; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
+.brk.tr { right: -8px; top: -8px; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
+.brk.bl { left: -8px; bottom: -8px; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; }
+.brk.br { right: -8px; bottom: -8px; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
+.scan-busy b { font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .scan-busy-line { animation: none; top: 50%; } }
+
+/* no board found: drag the corners */
+.scan-corners { justify-content: space-between; padding-top: calc(16px + env(safe-area-inset-top)); }
+.scan-corners-head { text-align: center; display: flex; flex-direction: column; gap: 4px; max-width: 34ch; }
+.scan-corners-head span { font-size: 13px; opacity: .8; }
+.scan-corners-stage { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; display: grid; place-items: center; touch-action: none; }
+.scan-corners-stage img { max-width: 100%; max-height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.scan-corners-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.scan-corners-grid line { stroke: rgba(244, 193, 93, .85); stroke-width: 1.2; }
+.scan-h-dot {
+  position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; touch-action: none; cursor: grab;
+  background: rgba(244, 193, 93, .25); box-shadow: 0 0 0 3px var(--gold), 0 2px 8px rgba(0, 0, 0, .5);
+}
+.scan-h-dot::after { content: ''; position: absolute; inset: 11px; border-radius: 50%; background: var(--gold); }
+.scan-h-dot.drag { transform: scale(1.25); }
+.scan-corners-acts { display: flex; gap: 10px; width: 100%; max-width: 420px; padding-bottom: env(safe-area-inset-bottom); }
+.scan-corners-acts .btn { flex: 1 1 0; }
+.scan-corners-acts .btn.quiet { color: #fff; }
+
+/* on the Setup board after a scan */
+.setup-scan { display: flex; align-items: center; gap: 12px; background: var(--gold-bg); border-radius: 14px; padding: 8px 12px 8px 8px; margin: 0 0 10px; }
+.setup-scan.hidden { display: none; }
+.setup-scan-pic { flex: 0 0 auto; border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: 8px; overflow: hidden; line-height: 0; }
+.setup-scan-pic img { width: 72px; height: 72px; object-fit: cover; transition: transform .2s ease; }
+.setup-scan-pic img.turned { transform: rotate(180deg); }
+.setup-scan.big { flex-direction: column; align-items: stretch; }
+.setup-scan.big .setup-scan-pic { cursor: zoom-out; }
+.setup-scan.big .setup-scan-pic img { width: 100%; height: auto; }
+.setup-scan-txt { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); line-height: 1.35; }
+.setup-scan-txt b { color: var(--text); font-size: 15px; }
+.sq.scan-doubt::after {
+  content: ''; position: absolute; inset: 2px; border-radius: 4px; pointer-events: none; z-index: 2;
+  box-shadow: inset 0 0 0 3px var(--gold), 0 0 10px rgba(244, 193, 93, .8);
+  animation: scanDoubt 1.6s ease-in-out infinite;
+}
+@keyframes scanDoubt { 50% { box-shadow: inset 0 0 0 3px var(--gold), 0 0 2px rgba(244, 193, 93, .3); } }
+@media (prefers-reduced-motion: reduce) { .sq.scan-doubt::after { animation: none; } }

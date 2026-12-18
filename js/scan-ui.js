@@ -1,0 +1,216 @@
+// Scan: the screens around js/scan.js. The gold camera button at the top left
+// of every screen (#scan-btn) opens the Scan lobby (#screen-scan); a photo or a
+// picture from the gallery is read there and lands on the Setup board to be
+// checked, with the squares the reader is unsure of ringed in gold and the
+// picture itself above the board to compare.
+//
+// Step 1 (v383): flat diagrams — books, magazines, screenshots. The real board
+// and the scoresheet cards are shown as coming soon.
+//
+// A picture is never sent anywhere: it is decoded, read and dropped on the
+// phone. Only the positions read are kept, in this device's "recent" list
+// (kv scanRecent, not synced: a list of FENs, no pictures).
+
+import { t } from './i18n.js';
+import * as db from './db.js';
+import { miniBoardHtml } from './board.js';
+import { $, toast, showScreen, Setup, esc } from './app.js';
+import { loadWeights, scanDiagram, squaresOf, readSquares, gridToFen, flipReading, looksFlipped, flatBoard, MAX_SIDE } from './scan.js';
+
+const RECENT_MAX = 12;
+const MIN_BUSY_MS = 1100;   // the reading animation plays at least this long, so it never flickers
+
+export const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+const GAL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>';
+const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+const P = { k: 'bK', q: 'bQ', r: 'bR', b: 'bB', n: 'bN', p: 'bP', K: 'wK', Q: 'wQ', R: 'wR', B: 'wB', N: 'wN', P: 'wP' };
+// The cards' pictures, drawn from the app's own pieces (no image files).
+function illBoard(fen, cls = '') {
+  let h = '';
+  fen.split('/').forEach((row, r) => {
+    let f = 0;
+    for (const ch of row) {
+      if (/\d/.test(ch)) { for (let k = 0; k < +ch; k++, f++) h += `<i class="${(r + f) % 2 ? 'd' : ''}"></i>`; }
+      else { h += `<i class="${(r + f) % 2 ? 'd' : ''}"><img src="pieces/${P[ch]}.svg" alt=""></i>`; f++; }
+    }
+  });
+  return `<div class="scan-mb ${cls}">${h}</div>`;
+}
+const SHEET_MOVES = [['1', 'e4', 'c5'], ['2', 'Cf3', 'd6'], ['3', 'd4', 'cxd4'], ['4', 'Cxd4', 'Cf6'], ['5', 'Cc3', 'a6'], ['6', 'Ae2', 'e5']];
+function ill(kind) {
+  if (kind === 'board') return `<div class="scan-ill scan-ill-real">${illBoard('r1bqkb1r/pp2pppp/2np1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R')}</div>`;
+  if (kind === 'diagram') return `<div class="scan-ill scan-ill-diag"><div class="page"></div>${illBoard('6k1/5ppp/8/8/8/8/1Q3PPP/6K1', 'print')}</div>`;
+  return `<div class="scan-ill scan-ill-sheet"><div class="paper">${SHEET_MOVES.map(([n, w, b], i) => `<span class="n">${n}</span><span class="${i === 2 ? 'hl' : ''}">${w}</span><span>${b}</span>`).join('')}</div></div>`;
+}
+
+// ── decoding a picture ─────────────────────────────────────────────────────
+async function decode(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { bmp = await createImageBitmap(file); }
+  const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  return { canvas, img: ctx.getImageData(0, 0, w, h) };
+}
+
+const nextPaint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
+
+export const Scan = {
+  init() {
+    const btn = $('scan-btn');
+    if (btn) { btn.innerHTML = CAM_SVG; btn.onclick = () => this.open(); }
+    for (const id of ['scan-cam', 'scan-gal']) {
+      $(id).onchange = e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) this.fromFile(f); };
+    }
+    $('scan-corners-cancel').onclick = () => this.closeCorners();
+    $('scan-corners-read').onclick = () => this.readCorners();
+    this.paintLobby();
+  },
+
+  reload() { this.paintLobby(); },
+
+  open() { showScreen('scan'); },
+  onEnter() { this.paintLobby(); },
+
+  // ── the lobby: three stacked cards (design 1) ──
+  async paintLobby() {
+    const box = $('scan-lobby'); if (!box) return;
+    const kinds = [
+      ['board', t('scan_board'), t('scan_board_sub'), true],
+      ['diagram', t('scan_diagram'), t('scan_diagram_sub'), false],
+      ['sheet', t('scan_sheet'), t('scan_sheet_sub'), true],
+    ];
+    const recent = await db.kvGet('scanRecent', []);
+    box.innerHTML =
+      `<p class="scan-sub">${esc(t('scan_sub'))}</p>` +
+      kinds.map(([k, title, sub, soon]) =>
+        `<div class="scan-card${soon ? ' soon' : ''}" data-kind="${k}">${ill(k)}<div class="scan-card-txt"><b>${esc(title)}${soon ? `<span class="scan-tag">${esc(t('scan_soon'))}</span>` : ''}</b><p>${esc(sub)}</p></div>` +
+        `<div class="scan-card-acts"><button class="scan-go gold" type="button" data-kind="${k}" data-src="cam">${CAM_SVG}${esc(t('scan_camera'))}</button>` +
+        `<button class="scan-go ghost" type="button" data-kind="${k}" data-src="gal">${GAL_SVG}${esc(t('scan_gallery'))}</button></div></div>`).join('') +
+      (recent.length ? `<div class="scan-sec">${esc(t('scan_recent'))}</div><div class="scan-recent">` +
+        recent.map((r, i) => `<button class="scan-rc" type="button" data-i="${i}"><span class="mini-board">${miniBoardHtml(r.fen.split(' ')[0])}</span><span>${esc(dayLabel(r.at))}</span></button>`).join('') + '</div>' : '') +
+      `<div class="scan-priv">${LOCK_SVG}${esc(t('scan_private'))}</div>`;
+    box.querySelectorAll('.scan-go').forEach(b => b.onclick = () => this.pick(b.dataset.kind, b.dataset.src));
+    box.querySelectorAll('.scan-rc').forEach(b => b.onclick = () => { const r = recent[+b.dataset.i]; if (r) Setup.open(r.fen); });
+  },
+
+  pick(kind, src) {
+    if (kind !== 'diagram') { toast(t('scan_soon_toast'), 3200); return; }
+    $(src === 'cam' ? 'scan-cam' : 'scan-gal').click();
+  },
+
+  // ── reading ──
+  async fromFile(file) {
+    let pic;
+    try { pic = await decode(file); }
+    catch (e) { console.error('[scan] decode failed', e); toast(t('scan_bad_image')); return; }
+    if (activeScreenIsNotScan()) showScreen('scan');
+    this.showBusy(pic.canvas);
+    const t0 = performance.now();
+    let r;
+    try {
+      await loadWeights();
+      await nextPaint();
+      r = scanDiagram(pic.img);
+    } catch (e) {
+      console.error('[scan] read failed', e);
+      this.hideBusy(); toast(t('scan_bad_image')); return;
+    }
+    const wait = MIN_BUSY_MS - (performance.now() - t0);
+    if (wait > 0) await new Promise(res => setTimeout(res, wait));
+    this.hideBusy();
+    if (!r.found) { this.openCorners(pic); return; }
+    this.toReview(r, pic);
+  },
+
+  showBusy(canvas) {
+    const el = $('scan-busy');
+    const img = $('scan-busy-img');
+    img.src = canvas.toDataURL('image/jpeg', .8);
+    el.classList.remove('hidden');
+  },
+  hideBusy() { $('scan-busy').classList.add('hidden'); $('scan-busy-img').removeAttribute('src'); },
+
+  async toReview(r, pic) {
+    const fen = gridToFen(r.grid);
+    const flat = flatBoard(pic.img, r.corners, 320, r.flipped);
+    const crop = document.createElement('canvas'); crop.width = crop.height = 320;
+    crop.getContext('2d').putImageData(new ImageData(flat.data, 320, 320), 0, 0);
+    const FILES = 'abcdefgh';
+    const doubt = r.doubt.map(i => FILES[i % 8] + (8 - Math.floor(i / 8)));
+    const recent = (await db.kvGet('scanRecent', [])).filter(x => x.fen !== fen);
+    recent.unshift({ fen, at: Date.now(), kind: 'diagram' });
+    await db.kvSet('scanRecent', recent.slice(0, RECENT_MAX));
+    Setup.open(fen, null, { scan: { crop: crop.toDataURL('image/jpeg', .85), doubt } });
+  },
+
+  // ── the board was not found: the user drags its 4 corners ──
+  openCorners(pic) {
+    this.pic = pic;
+    const box = $('scan-corners'), stage = $('scan-corners-stage');
+    const im = $('scan-corners-img');
+    im.src = pic.canvas.toDataURL('image/jpeg', .85);
+    box.classList.remove('hidden');
+    im.onload = () => {
+      const W = pic.canvas.width, H = pic.canvas.height, s = Math.min(W, H) * .32, cx = W / 2, cy = H / 2;
+      this.corners = [[cx - s, cy - s], [cx + s, cy - s], [cx + s, cy + s], [cx - s, cy + s]];
+      this.paintCorners();
+    };
+    stage.querySelectorAll('.scan-h-dot').forEach((dot, k) => {
+      dot.onpointerdown = e => {
+        e.preventDefault(); dot.setPointerCapture(e.pointerId); dot.classList.add('drag');
+        const move = ev => {
+          const r = im.getBoundingClientRect(), kx = pic.canvas.width / r.width;
+          this.corners[k] = [Math.max(0, Math.min(pic.canvas.width, (ev.clientX - r.left) * kx)), Math.max(0, Math.min(pic.canvas.height, (ev.clientY - r.top) * kx))];
+          this.paintCorners();
+        };
+        const up = () => { dot.classList.remove('drag'); dot.removeEventListener('pointermove', move); dot.removeEventListener('pointerup', up); dot.removeEventListener('pointercancel', up); };
+        dot.addEventListener('pointermove', move); dot.addEventListener('pointerup', up); dot.addEventListener('pointercancel', up);
+      };
+    });
+  },
+
+  paintCorners() {
+    const im = $('scan-corners-img'), r = im.getBoundingClientRect(), st = $('scan-corners-stage').getBoundingClientRect();
+    const k = r.width / this.pic.canvas.width, ox = r.left - st.left, oy = r.top - st.top;
+    const pts = this.corners.map(([x, y]) => [ox + x * k, oy + y * k]);
+    $('scan-corners-stage').querySelectorAll('.scan-h-dot').forEach((d, i) => { d.style.left = pts[i][0] + 'px'; d.style.top = pts[i][1] + 'px'; });
+    // the 8x8 grid over the picture, so the user sees the squares line up
+    const L = [];
+    const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    for (let i = 0; i <= 8; i++) {
+      const f = i / 8;
+      const a = lerp(pts[0], pts[1], f), b = lerp(pts[3], pts[2], f), c = lerp(pts[0], pts[3], f), d = lerp(pts[1], pts[2], f);
+      L.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`, `<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}"/>`);
+    }
+    $('scan-corners-grid').innerHTML = L.join('');
+  },
+
+  closeCorners() { $('scan-corners').classList.add('hidden'); this.pic = null; },
+
+  async readCorners() {
+    const pic = this.pic; if (!pic) return;
+    await loadWeights();
+    let rd = readSquares(squaresOf(pic.img, this.corners));
+    const flipped = looksFlipped(rd.grid);
+    if (flipped) rd = flipReading(rd);
+    this.closeCorners();
+    this.toReview({ ...rd, corners: this.corners, flipped }, pic);
+  },
+};
+
+function activeScreenIsNotScan() { return $('screen-scan')?.classList.contains('hidden'); }
+
+function dayLabel(at) {
+  const d = new Date(at), now = new Date();
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 864e5);
+  if (diff === 0) return t('history_today');
+  if (diff === 1) return t('history_yesterday');
+  return d.toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short' });
+}

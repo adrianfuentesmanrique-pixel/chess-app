@@ -21,7 +21,7 @@
       "files": [
         {
           "name": "file",
-          "accept": ["application/pdf", ".pdf", "application/x-chess-pgn", "application/vnd.chess-pgn", ".pgn", "application/octet-stream"]
+          "accept": ["application/pdf", ".pdf", "application/x-chess-pgn", "application/vnd.chess-pgn", ".pgn", "application/octet-stream", "image/png", "image/jpeg", "image/webp", ".png", ".jpg", ".jpeg", ".webp"]
         }
       ]
     }

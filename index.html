@@ -290,7 +290,9 @@
 <header id="topbar">
   <!-- v311: the ☰ is gone (Adrian); the sections are in the floating bar at the
        bottom (#navbar). This keeps the title centred. -->
-  <span class="topbar-left" aria-hidden="true"></span>
+  <!-- v383: Scan — the gold camera at the top left of every screen opens the
+       Scan lobby (#screen-scan, js/scan-ui.js). Adrian chose this place (design A). -->
+  <span class="topbar-left"><button id="scan-btn" class="scan-btn" type="button" data-i18n-aria="scan_title"></button></span>
   <!-- The page's one <h1>: the tabs no longer repeat their name in an <h2>
        below, so this is the heading a screen reader lands on. -->
   <h1 id="app-title"><span id="app-title-ico" aria-hidden="true"></span><span id="app-title-name"></span></h1>
@@ -2251,6 +2253,12 @@
     <div class="row screen-head">
       <h2 data-i18n="setup_position"></h2>
     </div>
+    <!-- v383: after a Scan, the picture straightened out, to compare with the
+         board below; the squares the reader is unsure of are ringed in gold. -->
+    <div id="setup-scan" class="setup-scan hidden">
+      <button id="setup-scan-pic" class="setup-scan-pic" type="button" data-i18n-aria="scan_photo"><img id="setup-scan-img" alt=""></button>
+      <div class="setup-scan-txt"><b id="setup-scan-title"></b><span id="setup-scan-line"></span></div>
+    </div>
     <div id="setup-board" class="board-wrap"></div>
     <div id="setup-palette" class="palette"></div>
     <div class="option-group row">
@@ -2284,7 +2292,34 @@
       <button id="setup-cancel" class="btn quiet" data-i18n="cancel"></button>
     </div>
   </section>
+
+  <!-- v383: Scan (js/scan-ui.js). The lobby is drawn by Scan.paintLobby. -->
+  <section id="screen-scan" class="screen hidden">
+    <div id="scan-lobby" class="scan-lobby"></div>
+    <input id="scan-cam" type="file" accept="image/*" capture="environment" hidden>
+    <input id="scan-gal" type="file" accept="image/*" hidden>
+  </section>
 </main>
+
+<!-- v383: Scan — reading a picture (the photo under a moving gold line). -->
+<div id="scan-busy" class="scan-busy hidden" role="status" aria-live="polite">
+  <div class="scan-busy-frame"><img id="scan-busy-img" alt=""><span class="scan-busy-line"></span>
+    <span class="brk tl"></span><span class="brk tr"></span><span class="brk bl"></span><span class="brk br"></span></div>
+  <b data-i18n="scan_reading"></b>
+</div>
+<!-- v383: Scan — no board found: the user drags the 4 corners onto it. -->
+<div id="scan-corners" class="scan-corners hidden" role="dialog" aria-modal="true">
+  <div class="scan-corners-head"><b data-i18n="scan_corners_title"></b><span data-i18n="scan_corners_hint"></span></div>
+  <div id="scan-corners-stage" class="scan-corners-stage">
+    <img id="scan-corners-img" alt="">
+    <svg id="scan-corners-grid" class="scan-corners-grid" aria-hidden="true"></svg>
+    <span class="scan-h-dot"></span><span class="scan-h-dot"></span><span class="scan-h-dot"></span><span class="scan-h-dot"></span>
+  </div>
+  <div class="scan-corners-acts">
+    <button id="scan-corners-cancel" class="btn quiet" type="button" data-i18n="cancel"></button>
+    <button id="scan-corners-read" class="btn primary" type="button" data-i18n="scan_read"></button>
+  </div>
+</div>
 
 <div id="tabsheet-backdrop"></div>
 

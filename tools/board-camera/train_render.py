@@ -94,33 +94,34 @@ def score(pr, yt, groups):
     tot = sum(r for _, r in rows)
     return rows, tot / (64 * len(rows)), sum(r == 64 for _, r in rows)
 
-# ── A: renders only ──
-t0 = time.time()
-steps = EPOCHS * len(RY) // 128
-if PICKED:
-    base = net().to(dev); base.load_state_dict(torch.load(out('render_model.pt')))
-else:
-    base = train(net().to(dev), [(RX, RY, 128, True)], steps, 1e-3)
-    torch.save(base.state_dict(), out('render_model.pt'))
-pr = predict(base, X)
-rowsA, accA, wholeA = score(pr, Y, G)
-print(f'A. renders only ({time.time() - t0:.0f}s): {100 * accA:.1f}% of squares, {wholeA}/{len(rowsA)} whole positions', flush=True)
-print('  ', ' '.join(f'{p}:{r}' for p, r in rowsA))
-# what it confuses most, on the photos
-conf = {}
-for p_, y_ in zip(pr, Y):
-    if p_ != y_: conf[f'{CLS[y_]}->{CLS[p_]}'] = conf.get(f'{CLS[y_]}->{CLS[p_]}', 0) + 1
-print('   most confused:', sorted(conf.items(), key=lambda kv: -kv[1])[:10], flush=True)
+if __name__ == '__main__':
+    # ── A: renders only ──
+    t0 = time.time()
+    steps = EPOCHS * len(RY) // 128
+    if PICKED:
+        base = net().to(dev); base.load_state_dict(torch.load(out('render_model.pt')))
+    else:
+        base = train(net().to(dev), [(RX, RY, 128, True)], steps, 1e-3)
+        torch.save(base.state_dict(), out('render_model.pt'))
+    pr = predict(base, X)
+    rowsA, accA, wholeA = score(pr, Y, G)
+    print(f'A. renders only ({time.time() - t0:.0f}s): {100 * accA:.1f}% of squares, {wholeA}/{len(rowsA)} whole positions', flush=True)
+    print('  ', ' '.join(f'{p}:{r}' for p, r in rowsA))
+    # what it confuses most, on the photos
+    conf = {}
+    for p_, y_ in zip(pr, Y):
+        if p_ != y_: conf[f'{CLS[y_]}->{CLS[p_]}'] = conf.get(f'{CLS[y_]}->{CLS[p_]}', 0) + 1
+    print('   most confused:', sorted(conf.items(), key=lambda kv: -kv[1])[:10], flush=True)
 
-# ── B: fine-tuned on the other positions' photos ──
-allp, ally, allg = [], [], []
-for pos in sorted(set(P)):
-    tr = P != pos
-    m = net().to(dev); m.load_state_dict(torch.load(out('render_model.pt')))
-    m = train(m, [(X[tr], Y[tr], 64, False), (RX, RY, 64, True)], 1500, 3e-4)
-    te = P == pos
-    allp.append(predict(m, X[te])); ally.append(Y[te]); allg.append(G[te])
-rowsB, accB, wholeB = score(np.concatenate(allp), np.concatenate(ally), np.concatenate(allg))
-print(f'B. renders + fine-tune on the other positions: {100 * accB:.1f}% of squares, {wholeB}/{len(rowsB)} whole positions')
-print('  ', ' '.join(f'{p}:{r}' for p, r in rowsB))
-json.dump({'A': rowsA, 'B': rowsB}, open(out('render_result_picked.json' if PICKED else 'render_result.json'), 'w'))
+    # ── B: fine-tuned on the other positions' photos ──
+    allp, ally, allg = [], [], []
+    for pos in sorted(set(P)):
+        tr = P != pos
+        m = net().to(dev); m.load_state_dict(torch.load(out('render_model.pt')))
+        m = train(m, [(X[tr], Y[tr], 64, False), (RX, RY, 64, True)], 1500, 3e-4)
+        te = P == pos
+        allp.append(predict(m, X[te])); ally.append(Y[te]); allg.append(G[te])
+    rowsB, accB, wholeB = score(np.concatenate(allp), np.concatenate(ally), np.concatenate(allg))
+    print(f'B. renders + fine-tune on the other positions: {100 * accB:.1f}% of squares, {wholeB}/{len(rowsB)} whole positions')
+    print('  ', ' '.join(f'{p}:{r}' for p, r in rowsB))
+    json.dump({'A': rowsA, 'B': rowsB}, open(out('render_result_picked.json' if PICKED else 'render_result.json'), 'w'))
