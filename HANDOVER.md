@@ -487,6 +487,13 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   news id, app pieces/streak art/avatars, no words), shot at 1200x600 into
   icons/news/<id>.webp. Picture 190px tall. Teachers' art has no names, so its
   "example names" label is off.
+- **v386-v387 (2026-12-18).** v386: diagramFlipped (js/scan.js) - book
+  diagrams turn upside down only when pawns on their first squares agree
+  (the kings-only guess flipped 22/906 Hellsten endgames). v387, Adrian's tab
+  order: Entrenar = Puzzles, Aprender, Leer, Bases; Jugar = Jugar, Análisis,
+  Aperturas, Mini-juegos; Comunidad = Clase, Torneos, Amigos; the 'goals'
+  group (key unchanged) is shown as "Progreso/Progress" = Planificador,
+  Desafíos, Clasificación, Muro de Fuego. Tour chapters follow.
 - **v385 SCAN REVIEW ON THE ORIGINAL PHOTO + ENDGAME RUSH LENIENCY (2026-12-18).**
   Adrian: check the position against the photo you took, not a cut-out.
   Scan.toReview (js/scan-ui.js) now sends Setup the ORIGINAL picture (max

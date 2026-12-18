@@ -52,7 +52,7 @@ export const CHAPTERS = [
     ],
   },
   {
-    id: 'train', icon: 'nav:train', title: 'nav_train', chips: ['tab_puzzles', 'tab_endgame', 'tab_trainer', 'tab_read'],
+    id: 'train', icon: 'nav:train', title: 'nav_train', chips: ['tab_puzzles', 'tab_endgame', 'tab_read', 'tab_base'],
     steps: [
       { key: 'trainOpen', screen: 'home', ...barTap('train') },
       { key: 'trainPanel', screen: 'home', group: 'train', target: '#tabbar', style: 'frame' },
@@ -62,14 +62,15 @@ export const CHAPTERS = [
       { key: 'learnTap', screen: 'pzhub', group: 'train', ...panelTap('endgame', '#endgame-sections-view'), enter: resetLearn },
       { key: 'learnPath', screen: 'endgame', target: '#endgame-section-list', enter: resetLearn },
       { key: 'learnPrac', screen: 'endgame', target: '#learn-practise', enter: resetLearn },
-      { key: 'openTap', screen: 'endgame', group: 'train', ...panelTap('trainer', '#screen-trainer') },
-      { key: 'openViews', screen: 'trainer', target: '#trainer-views' },
-      { key: 'readTap', screen: 'trainer', group: 'train', ...panelTap('read', '#read-shelf'), enter: resetRead },
+      { key: 'readTap', screen: 'endgame', group: 'train', ...panelTap('read', '#read-shelf'), enter: resetRead },
       { key: 'readTools', screen: 'read', target: ['#read-sort', '#read-new-folder', '#read-add'], style: 'frame', enter: resetRead },
+      { key: 'baseTap', screen: 'read', group: 'train', ...panelTap('base', '#base-list-view'), enter: resetBase },
+      { key: 'baseActs', screen: 'base', target: '.bases-acts', enter: resetBase },
+      { key: 'baseList', screen: 'base', target: ['#base-sort', '#base-search'], style: 'frame', enter: resetBase },
     ],
   },
   {
-    id: 'play', icon: 'nav:play', title: 'nav_play', chips: ['tab_play', 'tab_analysis', 'tab_base'],
+    id: 'play', icon: 'nav:play', title: 'nav_play', chips: ['tab_play', 'tab_analysis', 'tab_trainer', 'tab_minigames'],
     steps: [
       { key: 'playOpen', screen: 'home', ...barTap('play') },
       { key: 'playTap', screen: 'home', group: 'play', ...panelTap('play', '#play-setup') },
@@ -79,13 +80,12 @@ export const CHAPTERS = [
       { key: 'anaBoard', screen: 'analysis', target: '#ana-board' },
       { key: 'anaEngine', screen: 'analysis', target: '#ana-engine-toggle' },
       { key: 'anaTools', screen: 'analysis', target: '#ana-toolbar', style: 'frame' },
-      { key: 'baseTap', screen: 'analysis', group: 'play', ...panelTap('base', '#base-list-view'), enter: resetBase },
-      { key: 'baseActs', screen: 'base', target: '.bases-acts', enter: resetBase },
-      { key: 'baseList', screen: 'base', target: ['#base-sort', '#base-search'], style: 'frame', enter: resetBase },
+      { key: 'openTap', screen: 'analysis', group: 'play', ...panelTap('trainer', '#screen-trainer') },
+      { key: 'openViews', screen: 'trainer', target: '#trainer-views' },
     ],
   },
   {
-    id: 'community', icon: 'nav:community', title: 'nav_community', chips: ['tab_students', 'tab_torneos', 'tab_friends', 'tab_leaderboard', 'tab_wall'],
+    id: 'community', icon: 'nav:community', title: 'nav_community', chips: ['tab_students', 'tab_torneos', 'tab_friends'],
     steps: [
       { key: 'comOpen', screen: 'home', ...barTap('community') },
       { key: 'clsTap', screen: 'home', group: 'community', ...panelTap('students', '#screen-students') },
@@ -96,14 +96,10 @@ export const CHAPTERS = [
       },
       { key: 'friendsTap', screen: 'students', group: 'community', ...panelTap('friends', '#screen-friends') },
       { key: 'friends', screen: 'friends', target: '#friends-mode' },
-      { key: 'lbTap', screen: 'friends', group: 'community', ...panelTap('leaderboard', '#screen-leaderboard') },
-      { key: 'lb', screen: 'leaderboard', target: '#leaderboard-mode' },
-      { key: 'wallTap', screen: 'leaderboard', group: 'community', ...panelTap('wall', '#screen-wall') },
-      { key: 'wall', screen: 'wall', target: '#wall-mode' },
     ],
   },
   {
-    id: 'goals', icon: 'nav:goals', title: 'nav_goals', chips: ['tab_plan', 'tab_challenges'],
+    id: 'goals', icon: 'nav:goals', title: 'nav_goals', chips: ['tab_plan', 'tab_challenges', 'tab_leaderboard', 'tab_wall'],
     steps: [
       { key: 'goalsOpen', screen: 'home', ...barTap('goals') },
       { key: 'planTap', screen: 'home', group: 'goals', ...panelTap('plan', '#screen-plan') },
@@ -111,6 +107,10 @@ export const CHAPTERS = [
       { key: 'chTap', screen: 'plan', group: 'goals', ...panelTap('challenges', '#screen-challenges') },
       { key: 'ch', screen: 'challenges', target: '#ch-body .ch-hero' },
       { key: 'chBanner', screen: 'challenges', target: '#ch-body .ch-pick' },
+      { key: 'lbTap', screen: 'challenges', group: 'goals', ...panelTap('leaderboard', '#screen-leaderboard') },
+      { key: 'lb', screen: 'leaderboard', target: '#leaderboard-mode' },
+      { key: 'wallTap', screen: 'leaderboard', group: 'goals', ...panelTap('wall', '#screen-wall') },
+      { key: 'wall', screen: 'wall', target: '#wall-mode' },
     ],
   },
   {
