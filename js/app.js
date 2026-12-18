@@ -1842,6 +1842,7 @@ export const Home = {
     else if (f.id === 'guess') Guess.open();
     else if (f.id === 'egrush') Rush.openIntro('endgames');
     else if (f.id === 'minigames') showScreen('minigames');
+    else if (f.id === 'rewards') { showScreen('profile'); setTimeout(() => Profile.setTab('trophy'), 200); }
     else if (f.id === 'scan') showScreen('scan');
     else if (f.id === 'plan') WeekPlan.open();
     // The tab restores the last view as it opens: make that view "My tree".
