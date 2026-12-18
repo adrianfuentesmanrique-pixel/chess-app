@@ -113,6 +113,7 @@ if __name__ == '__main__':
         _, p = predict(net, img)
         T = cut(img, p)
         name = os.path.basename(f)[:-4]
+        if T: np.savez_compressed(os.path.join(out, name + '.npz'), boxes=np.array([[[cv2.cvtColor(b, cv2.COLOR_BGR2GRAY) for b in r] for r in rows] for rows in T]))
         cols = []
         for rows in T:
             col = np.vstack([np.hstack([cv2.copyMakeBorder(b, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=(0, 200, 0)) for b in r]) for r in rows])
