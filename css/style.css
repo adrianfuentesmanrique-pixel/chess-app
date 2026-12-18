@@ -139,6 +139,9 @@ body.mode-light {
 
 html, body {
   margin: 0; padding: 0;
+  /* The Android app's WebView enlarges text in wide blocks ("font boosting")
+     unlike Chrome: everything looked oversized in app 2.0.1. Keep sizes as set. */
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
