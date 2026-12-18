@@ -204,6 +204,9 @@ export const MiniGames = {
     if (stars > before) {
       this.stars = { ...this.stars, [key]: stars };
       await db.kvSet('mgStars', this.stars);
+      // v389: the mini-game trophies and the "Constelación" banner
+      import('./badges.js').then(m => m.Badges.checkNew(1500));
+      import('./challenges.js').then(m => m.Challenges.check());
     }
     const card = $('mg-result');
     const last = this.i + 1 >= this.g.levels.length;

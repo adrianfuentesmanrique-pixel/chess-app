@@ -8,6 +8,10 @@
 // The day counts come from kv 'activityLog' (js/activity-rules.js), which
 // keeps the last 60 days: enough for a 30-day window and for one season.
 import { dayNum } from './streak-rules.js';
+import { PLACE_LEVELS, HUNT_LEVELS, MEMORY_LEVELS, FLASH_LEVELS, ARMY_LEVELS, C960_LEVELS } from './mg-levels.js';
+
+// Every star the mini-games give: 3 a level.
+export const MG_MAX_STARS = [PLACE_LEVELS, HUNT_LEVELS, MEMORY_LEVELS, FLASH_LEVELS, ARMY_LEVELS, C960_LEVELS].reduce((a, l) => a + l.length * 3, 0);
 
 // Inclusive dates, in the player's own calendar. Invierno ends on Reyes.
 export const SEASONS = {
@@ -22,6 +26,10 @@ export const BANNERS = {
   biblioteca: { art: true },
   campeon: { art: true },
   invierno: { art: true, season: 'invierno' },
+  // v389 (Adrian): the hardest feats. Their pictures are still to be drawn.
+  constelacion: { art: false },
+  relampago: { art: false },
+  rey_final: { art: false },
 };
 // v316: plain colours, free for everyone (Adrian: "white, for the light
 // theme"). The default navy-blue card is "no banner" (null). The value says
@@ -60,6 +68,11 @@ export const CHALLENGES = [
   { id: 'misiones', go: 'home', emoji: '🎯', target: 14, reward: ['icon', 'estrella_polar'], val: s => s.bestMissions },
   { id: 'analista', go: 'play', emoji: '🔍', target: 10, reward: ['icon', 'lupa'], val: s => s.analyzed },
   { id: 'campeon', go: 'pzhub', emoji: '👑', target: 2500, reward: ['banner', 'campeon'], val: s => s.maxElo },
+  // v389: every star of every mini-game; 40 in a 3-minute Puzzle Rush; 30 in a
+  // 3-minute Endgame Rush.
+  { id: 'constelacion', go: 'minigames', emoji: '🌌', target: MG_MAX_STARS, reward: ['banner', 'constelacion'], val: s => s.mgStars || 0 },
+  { id: 'relampago', go: 'rush3', emoji: '⚡', target: 40, reward: ['banner', 'relampago'], val: s => s.rush3 || 0 },
+  { id: 'rey_final', go: 'egrush3', emoji: '🏁', target: 30, reward: ['banner', 'rey_final'], val: s => s.egRush3 || 0 },
   // Invierno
   { id: 'inv_20', go: 'puzzles', season: 'invierno', emoji: '❄️', target: 7, reward: ['banner', 'invierno'], val: s => daysWhere(s.log, 'invierno', d => (d.puzzle?.ok || 0) >= 20) },
   { id: 'inv_12', go: 'pzhub', season: 'invierno', emoji: '🦌', target: 12, reward: ['icon', 'caballo_reno'], val: s => daysWhere(s.log, 'invierno', trained) },

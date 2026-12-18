@@ -30,3 +30,11 @@ test('yes/no trophies are 0 or 1 of 1', () => {
   assert.deepEqual(badgeProgress('beat_engine_1', s, 8), { have: 0, need: 1 });
   assert.equal(badgeProgress('mystery', s, 8), null);
 });
+
+test('v389: Endgame Rush and mini-game trophies', () => {
+  const s = { egRushBest180: 18, egRushBest300: 0, mg: { total: 61, games: { hunt: { have: 30, need: 33 } } } };
+  assert.deepEqual(badgeProgress('egr3_20', s), { have: 18, need: 20 });
+  assert.deepEqual(badgeProgress('egr5_25', s), { have: 0, need: 25 });
+  assert.deepEqual(badgeProgress('mg_all_hunt', s), { have: 30, need: 33 });
+  assert.deepEqual(badgeProgress('mg_stars_50', s), { have: 50, need: 50 });
+});

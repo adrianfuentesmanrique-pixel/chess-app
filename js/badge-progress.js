@@ -22,5 +22,9 @@ export function badgeProgress(id, s, levelCount) {
   if (/^beat_engine_\d+$/.test(id)) return yes(s.engineLevelsBeaten?.[n]);
   const rush = String(id).match(/^rush(\d)_(\d+)$/);
   if (rush) return m(s[rush[1] === '3' ? 'rushBest180' : 'rushBest300'], +rush[2]);
+  const egr = String(id).match(/^egr(\d)_(\d+)$/);
+  if (egr) return m(s[egr[1] === '3' ? 'egRushBest180' : 'egRushBest300'], +egr[2]);
+  if (String(id).startsWith('mg_all_')) { const g = s.mg?.games?.[id.slice(7)]; return g ? m(g.have, g.need) : null; }
+  if (id === 'mg_stars_50') return m(s.mg?.total, 50);
   return null;
 }

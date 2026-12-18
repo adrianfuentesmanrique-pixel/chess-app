@@ -340,6 +340,10 @@ export const Rush = {
       if (this.duration === 180) Challenges.noteRush3(this.score);
       logActivity('rush', { best: this.score });
       Badges.checkNew();
+    } else {
+      // v389: Endgame Rush has its own trophies and the "Rey del final" banner
+      Badges.checkNew();
+      Challenges.check();
     }
     // A run that scores 0 or 1 is a run you bailed out of; three solved is a
     // real one. Starting a run and letting the clock die no longer counts.

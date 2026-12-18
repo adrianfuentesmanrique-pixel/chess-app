@@ -33,6 +33,7 @@ export const Challenges = {
     const [log, solved, rush5, conv, openingElo, endgameElo, blind, plan, missions, analyzed, puzzleElo, blindElo, season] = await Promise.all([
       g(LOG_KEY, {}), g('puzzlesSolved', {}), g('rushBest300', 0), g('endgameConverted', {}), g('openingElo', {}), g('endgameElo', {}),
       g('blindfoldSolved', {}), g('chPlanWeeks', []), g('bestDailyMissionStreak', 0), g('chAnalyzed', []), g('puzzleElo', 1200), g('blindfoldElo', 1200), g('chSeasonBest', {})]);
+    const [rush3, egRush3, mgStars] = await Promise.all([g('rushBest180', 0), g('egRushBest180', 0), g('mgStars', {})]);
     const eg = {}; for (const c of ENDGAME_CATEGORIES) if (endgameElo?.[c] != null) eg[c] = endgameElo[c];
     return {
       log, solved: Object.keys(solved || {}).length, rush5: +rush5 || 0,
@@ -44,6 +45,8 @@ export const Challenges = {
       analyzed: Array.isArray(analyzed) ? analyzed.length : 0,
       maxElo: Math.max(+puzzleElo || 0, +blindElo || 0, avg(openingElo), avg(eg)),
       season: season || {},
+      rush3: +rush3 || 0, egRush3: +egRush3 || 0,
+      mgStars: Object.values(mgStars || {}).reduce((a, v) => a + Math.min(3, +v || 0), 0),
     };
   },
 
@@ -217,8 +220,10 @@ export const Challenges = {
 
   // Opens the tab / sub-tab where a challenge is trained (CHALLENGES[].go).
   async go(where) {
-    if (where === 'rush3' || where === 'rush5') {
-      await openPuzzleMode('rush');
+    if (where === 'rush3' || where === 'rush5' || where === 'egrush3') {
+      // v389: say which Rush, or the last one played (puzzles or endgames) opens
+      const { Rush } = await import('./rush.js');
+      await Rush.openIntro(where === 'egrush3' ? 'endgames' : 'puzzles');
       document.querySelector(`#rush-duration button[data-v="${where === 'rush5' ? 300 : 180}"]`)?.click();
     } else if (where === 'puzzles' || where === 'blind') openPuzzleMode(where);
     else if (where === 'endings') {

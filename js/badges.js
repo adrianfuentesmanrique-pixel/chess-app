@@ -14,6 +14,7 @@ import { LEVELS } from './engine.js';
 import { BadgeCard } from './badge-card.js';
 import { showTip } from './tip.js';
 import { badgeProgress } from './badge-progress.js';
+import { PLACE_LEVELS, HUNT_LEVELS, MEMORY_LEVELS, FLASH_LEVELS, ARMY_LEVELS, C960_LEVELS } from './mg-levels.js';
 import { $, esc, activeScreen } from './app.js';
 
 // ═════════════════════ ACHIEVEMENTS / BADGES ═════════════════════
@@ -41,6 +42,23 @@ const RUSH_TIERS = [
   { mins: 3, key: 'rushBest180', scores: [20, 30, 40] },
   { mins: 5, key: 'rushBest300', scores: [30, 40, 50] },
 ];
+// v389 (Adrian): Endgame Rush, also per duration (kv egRushBest180/300).
+const EGR_TIERS = [
+  { mins: 3, key: 'egRushBest180', scores: [15, 20, 30] },
+  { mins: 5, key: 'egRushBest300', scores: [25, 30, 40] },
+];
+// v389: the mini-games: every level of one with 3 stars, and 50 stars in all.
+export const MG_GAMES = { hunt: HUNT_LEVELS, place: PLACE_LEVELS, memory: MEMORY_LEVELS, flash: FLASH_LEVELS, army: ARMY_LEVELS, c960: C960_LEVELS };
+export function mgStarState(stars) {
+  const games = {}; let total = 0, max = 0;
+  for (const [id, levels] of Object.entries(MG_GAMES)) {
+    let have = 0;
+    levels.forEach((_, i) => { have += Math.min(3, +stars?.[`${id}-${i}`] || 0); });
+    games[id] = { have, need: levels.length * 3 };
+    total += have; max += levels.length * 3;
+  }
+  return { games, total, max };
+}
 
 export const BADGE_DEFS = [
   // puzzle count milestones
@@ -79,6 +97,19 @@ export const BADGE_DEFS = [
     name: { es: `Puzzle Rush ${mins} min: ${n}`, en: `Puzzle Rush ${mins} min: ${n}` },
     check: s => (s[key] ?? 0) >= n,
   }))),
+  // v389: Endgame Rush, per duration
+  ...EGR_TIERS.flatMap(({ mins, key, scores }) => scores.map(n => ({
+    id: `egr${mins}_${n}`, icon: '🏁',
+    name: { es: `Rush de finales ${mins} min: ${n}`, en: `Endgame Rush ${mins} min: ${n}` },
+    check: s => (s[key] ?? 0) >= n,
+  }))),
+  // v389: mini-games
+  ...Object.keys(MG_GAMES).map(g => ({
+    id: 'mg_all_' + g, icon: '⭐',
+    label: lang => (lang === 'en' ? 'Master of ' : 'Maestro de ') + t('mg_' + g),
+    check: s => s.mg.games[g].have >= s.mg.games[g].need,
+  })),
+  { id: 'mg_stars_50', icon: '🌟', name: { es: 'Coleccionista de estrellas', en: 'Star Collector' }, check: s => s.mg.total >= 50 },
   // beating the engine, per difficulty level + one for sweeping all of them
   ...LEVELS.map((lv, i) => ({
     id: 'beat_engine_' + i, icon: '🤖',
@@ -116,6 +147,10 @@ export function badgeHow(def) {
   if (id.startsWith('beat_engine_')) return t('how_beat').replace('{l}', t('level_names')[n(id)]);
   const rush = id.match(/^rush(\d)_(\d+)$/);
   if (rush) return t('how_rush').replace('{n}', rush[2]).replace('{m}', rush[1]);
+  const egr = id.match(/^egr(\d)_(\d+)$/);
+  if (egr) return t('how_egr').replace('{n}', egr[2]).replace('{m}', egr[1]);
+  if (id.startsWith('mg_all_')) return t('how_mg_all').replace('{g}', t('mg_' + id.slice(7)));
+  if (id === 'mg_stars_50') return t('how_mg_stars');
   return '';
 }
 
@@ -153,6 +188,9 @@ export const Badges = {
       firstEngineUsed: await db.kvGet('firstEngineUsed', false),
       rushBest180: await db.kvGet('rushBest180', 0),
       rushBest300: await db.kvGet('rushBest300', 0),
+      egRushBest180: await db.kvGet('egRushBest180', 0),
+      egRushBest300: await db.kvGet('egRushBest300', 0),
+      mg: mgStarState(await db.kvGet('mgStars', {})),
       engineLevelsBeaten: await db.kvGet('engineLevelsBeaten', {}),
       bestDailyMissionStreak: await db.kvGet('bestDailyMissionStreak', 0),
     };

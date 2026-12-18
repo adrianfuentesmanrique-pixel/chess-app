@@ -487,6 +487,14 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   news id, app pieces/streak art/avatars, no words), shot at 1200x600 into
   icons/news/<id>.webp. Picture 190px tall. Teachers' art has no names, so its
   "example names" label is off.
+- **v389 NEW REWARDS (2026-12-18, Adrian's numbers).** Trophies (js/badges.js):
+  egr3_15/20/30 and egr5_25/30/40 (kv egRushBest180/300), mg_all_<game> for
+  each of hunt/place/memory/flash/army/c960 (all levels 3 stars), mg_stars_50.
+  Banners via challenges (js/challenge-rules.js): constelacion (every
+  mini-game star, MG_MAX_STARS), relampago (40 in Puzzle Rush 3 min),
+  rey_final (30 in Endgame Rush 3 min) - BANNERS art:false until Adrian sends
+  banners/<id>.webp (1100x544), then set art:true. Endgame Rush and the
+  mini-games now call Badges.checkNew + Challenges.check.
 - **v388 READ TAB USES THE SCAN READER (2026-12-18).** onLongPress (js/read.js)
   reads the pressed diagram with scan.js (loadWeights, readSquares,
   squaresOf, boardCorners(detectBoard)) and opens the review board pre-filled;

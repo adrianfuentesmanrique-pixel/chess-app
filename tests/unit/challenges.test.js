@@ -56,3 +56,12 @@ test('progress is capped at the goal, rewards follow what was won', () => {
   assert.equal(bannerToShow('c_graphite', {}), 'c_graphite');
   assert.equal(new Set(CHALLENGES.map(c => c.id)).size, CHALLENGES.length);
 });
+
+test('v389: the three new banners are won by their feats', async () => {
+  const { CHALLENGES, MG_MAX_STARS } = await import('../../js/challenge-rules.js');
+  const by = id => CHALLENGES.find(c => c.id === id);
+  assert.ok(MG_MAX_STARS > 50);
+  assert.equal(by('constelacion').val({ mgStars: MG_MAX_STARS }) >= by('constelacion').target, true);
+  assert.equal(by('relampago').val({ rush3: 39 }) >= by('relampago').target, false);
+  assert.equal(by('rey_final').val({ egRush3: 30 }) >= by('rey_final').target, true);
+});
