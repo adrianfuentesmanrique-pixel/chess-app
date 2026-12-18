@@ -487,6 +487,16 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   news id, app pieces/streak art/avatars, no words), shot at 1200x600 into
   icons/news/<id>.webp. Picture 190px tall. Teachers' art has no names, so its
   "example names" label is off.
+- **v392 TROPHY ART (2026-12-18).** Adrian's 8 emblems set into the existing
+  rings (icons/badges/egr*_*.png, mg_all_*.png, mg_stars_50.png): egr uses the
+  rush3/rush5 bronze/silver/gold frames with their 3/5 numeral kept; the rest
+  use the gold frame. Built by a script (emblem cut from its dark background,
+  disc repainted in the ring's two navies). Listed in sw.js ART.
+- **v391 BANNER ART (2026-12-18).** banners/constelacion, relampago, rey_final
+  (.webp 1100x544, art on the right, left kept dark for the name); art: true.
+  Rule from Adrian: every new banner/icon gets a colour base the app does not
+  use yet (existing: gala gold, tormenta navy, biblioteca brown, campeon
+  gold/grey, invierno icy blue; new: violet, electric green, crimson).
 - **v390 ENDGAME RUSH REVIEW + ENDGAME HISTORY (2026-12-18, Adrian: "both").**
   js/eg-history.js (rules, tested) + js/eg-history-ui.js. Rush.egPlayed holds
   the run's endgames (a miss carries my/best SAN, Rush.egMiss); at the end
