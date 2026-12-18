@@ -2,6 +2,7 @@
 // Moved verbatim out of js/app.js (2026-12-08 split). Imports from
 // js/app.js (cycle): used inside functions only.
 import { egrAccept } from './egr-accept.js';
+import { paintRunReview, recordEndgames, EgHistory } from './eg-history-ui.js';
 import { Badges } from './badges.js';
 import { Board } from './board.js';
 import { Challenges } from './challenges.js';
@@ -156,6 +157,7 @@ export const Rush = {
     this.timeLeft = this.duration;
     this.score = 0;
     this.strikes = 0;
+    this.egPlayed = [];   // v390: this run's endgames, for the review
     this.running = true;
     // Every delayed step checks it is still in the run that queued it: leaving
     // and starting again inside a second used to let the old run's count-in
@@ -300,6 +302,7 @@ export const Rush = {
   // `run` is the token to hand to live() before any delayed step.
   onSolve(run) {
     this.score++;
+    if (this.eg()) this.egPlayed?.push({ id: this.current.id, ok: true, at: Date.now(), src: 'rush' + (this.duration / 60) });
     if (!this.eg()) PuzzleLog.add('rush', this.current, true);
     this.updateHud();
     setTimeout(() => { if (this.live(run)) this.loadNext(); }, REPLY_MS.rushNext);
@@ -307,6 +310,7 @@ export const Rush = {
 
   onMistake(run) {
     this.strikes++;
+    if (this.eg()) { this.egPlayed?.push({ id: this.current.id, ok: false, at: Date.now(), src: 'rush' + (this.duration / 60), ...(this.egMiss || {}) }); this.egMiss = null; }
     if (!this.eg()) PuzzleLog.add('rush', this.current, false);
     this.updateHud();
     Sound.play('puzzle-wrong');
@@ -353,6 +357,15 @@ export const Rush = {
     this.el('result-title').textContent = reason;
     this.el('result-score').textContent = this.score;
     this.el('result-best').textContent = isNewBest ? t('rush_new_best') : `${t('rush_best')}: ${Math.max(best, this.score)}`;
+    // v390: Endgame Rush - the run's endgames under the score, kept in the history
+    const rev = this.el('egr-review'), hist = this.el('egr-history');
+    if (rev && hist) {
+      const played = this.eg() ? this.egPlayed || [] : [];
+      paintRunReview(rev, played);
+      hist.classList.toggle('hidden', !this.eg());
+      hist.onclick = () => EgHistory.open();
+      if (played.length) recordEndgames(played);
+    }
   },
 
   // ── Endgame Rush (v375) ──
@@ -441,8 +454,8 @@ export const Rush = {
     this.el('status').textContent = t('checking_move');
     const after = this.chess.fen();
     const book = new Chess(pre);
-    let bookFen = null;
-    try { book.move(uciToMove(expected)); bookFen = book.fen(); } catch { }
+    let bookFen = null, bookSan = null;
+    try { bookSan = book.move(uciToMove(expected)).san; bookFen = book.fen(); } catch { }
     let fine = false, good = false;
     try {
       const sign = this.chess.turn() === 'w' ? -1 : 1;   // the player is the side that just moved
@@ -469,6 +482,7 @@ export const Rush = {
       this.board.interactive = true;
       return;
     }
+    this.egMiss = { my: m.san, best: bookSan };   // v390: shown in the review
     this.onMistake(run);
   },
 

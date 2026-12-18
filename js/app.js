@@ -5996,6 +5996,7 @@ export const VIEWS = [
   'learn-lesson-list-view', 'learn-lesson-view',
   'stage-list-view', 'stage-view',
   'endgame-list-view', 'endgame-positions-view', 'endgame-viewer-view',
+  'eg-history-view',   // v390
 ];
 
 // ═════════════ GUIDED WALKTHROUGH — shared by two screens ═════════════

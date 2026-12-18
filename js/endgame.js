@@ -22,6 +22,7 @@ import { getLang, t, tn } from './i18n.js';
 import { logActivity } from './activity-log.js';
 import { numbered } from './opening-lib.js';
 import { pvWithNumbers, uciToMove } from './engine.js';
+import { EgHistory, recordEndgames } from './eg-history-ui.js';
 import { $, confirmCost, Analysis, Rush, NOMINAL_PRACTICE_RATING, StagesL, Streak, VIEWS, askConfirm, createWalker, engine, esc, modal, popMenu, practiceColor, recordEloHistory, shareStatCard, sleep, todayStr } from './app.js';
 
 // v345 (Adrian, 2026-12-10): practice never leaves the player unguided, and it
@@ -302,6 +303,8 @@ export const Endgame = {
 
   showCategories() {
     this.showView('endgame-list-view');
+    $('eg-history-entry').onclick = () => EgHistory.open();   // v390
+    EgHistory.paintEntry();
     const el = $('endgame-cat-list');
     el.innerHTML = '';
     const today = todayStr();
@@ -886,6 +889,7 @@ export const Endgame = {
     // An endgame given as homework is done here and nowhere else, so the
     // walkthrough (which never gets here) cannot finish it.
     Students.hwEndgameDone(this.current.id, success, this.mistakes);
+    recordEndgames([{ id: this.current.id, ok: !!success, at: Date.now(), src: 'learn' }]);   // v390
     Badges.checkNew();
     this.showResult(success, how, cur, this.elo[cat]);
   },

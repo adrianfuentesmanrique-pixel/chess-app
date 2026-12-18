@@ -487,6 +487,16 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   news id, app pieces/streak art/avatars, no words), shot at 1200x600 into
   icons/news/<id>.webp. Picture 190px tall. Teachers' art has no names, so its
   "example names" label is off.
+- **v390 ENDGAME RUSH REVIEW + ENDGAME HISTORY (2026-12-18, Adrian: "both").**
+  js/eg-history.js (rules, tested) + js/eg-history-ui.js. Rush.egPlayed holds
+  the run's endgames (a miss carries my/best SAN, Rush.egMiss); at the end
+  paintRunReview fills #rush-egr-review (filters Todos/Fallados/Resueltos,
+  each row opens the study in Learn: openStudy) and recordEndgames adds them
+  to kv egHistory (max 400). Learn practice (finishPractice) records too.
+  Learn -> Endings has "Historial de finales" (#eg-history-entry, red dot +
+  "N para repasar"), view eg-history-view: week stats, "Para repasar" (last
+  try missed), chips Todos/Fallados/Desde el Rush/Desde Aprender, by day.
+  kv egHistory is local only (not synced to the account yet).
 - **v389 NEW REWARDS (2026-12-18, Adrian's numbers).** Trophies (js/badges.js):
   egr3_15/20/30 and egr5_25/30/40 (kv egRushBest180/300), mg_all_<game> for
   each of hunt/place/memory/flash/army/c960 (all levels 3 stars), mg_stars_50.

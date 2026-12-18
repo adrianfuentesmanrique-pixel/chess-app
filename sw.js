@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v389';
+const CACHE = 'chess-training-center-v390';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -146,6 +146,8 @@ const ASSETS = [
   'js/coord-ui.js',
   'js/minigames.js',
   'js/egr-accept.js',
+  'js/eg-history.js',
+  'js/eg-history-ui.js',
   'js/scan-ui.js', 'js/scan.js', 'js/diagram-net.js', 'js/board-photo.js', 'js/board-worker.js',
   // v383: the diagram reader's weights (189 KB), so Scan works offline
   'models/diagram-net.bin',

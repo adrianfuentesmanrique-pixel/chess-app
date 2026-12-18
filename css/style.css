@@ -5674,3 +5674,50 @@ body.mode-light .scan-priv svg { color: var(--accent2); }
 }
 @keyframes scanDoubt { 50% { box-shadow: inset 0 0 0 3px var(--gold), 0 0 2px rgba(244, 193, 93, .3); } }
 @media (prefers-reduced-motion: reduce) { .sq.scan-doubt::after { animation: none; } }
+
+/* v390: Endgame Rush review (A) and the endgame history (B), js/eg-history-ui.js */
+.egh-run { text-align: left; margin: 14px 0 6px; }
+.egh-sec { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 2px 6px; }
+.egh-sec b { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.egh-sec small { color: var(--muted); font-size: 12px; }
+.egh-hint { margin: 0 2px 10px; color: var(--muted); font-size: 13px; }
+.egh-seg { display: flex; gap: 4px; padding: 4px; margin: 0 0 10px; border-radius: 14px; background: var(--panel2); }
+.egh-seg button { flex: 1; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; padding: 8px 0; border-radius: 10px; cursor: pointer; }
+.egh-seg button.on { background: var(--gold); color: #16130f; }
+.egh-list { display: flex; flex-direction: column; gap: 8px; }
+.egh-item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .07); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+.egh-item.ok { box-shadow: inset 3px 0 0 var(--success); }
+.egh-item.bad { box-shadow: inset 3px 0 0 var(--danger); }
+.egh-mb { width: 84px; height: 84px; flex: none; border-radius: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.egh-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.egh-tx b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.egh-tx small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.egh-mv { font-size: 12.5px; margin-top: 2px; }
+.egh-mv em { font-style: normal; font-weight: 800; color: var(--danger); }
+.egh-mv strong { color: var(--success); }
+.egh-go { margin-top: 4px; font-size: 12.5px; font-weight: 800; color: var(--gold); }
+.egh-st { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #fff; }
+.egh-item.ok .egh-st { background: var(--success); } .egh-item.bad .egh-st { background: var(--danger); }
+.egh-n { position: absolute; left: -2px; top: -7px; font-size: 10px; font-weight: 800; color: var(--muted); background: var(--panel2); border-radius: 999px; padding: 1px 6px; }
+.egh-tag { display: inline-block; margin-right: 5px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: var(--panel2); color: var(--muted); }
+.egh-tag.r { background: var(--gold-bg); color: var(--gold); }
+.egh-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 12px; }
+.egh-stats div { padding: 10px 6px; text-align: center; border-radius: 14px; background: var(--panel); border: 1px solid rgba(255, 255, 255, .07); }
+.egh-stats b { display: block; font-size: 22px; } .egh-stats small { color: var(--muted); font-size: 11.5px; }
+.egh-pend { padding: 12px; border-radius: 16px; background: linear-gradient(135deg, rgba(255, 112, 112, .16), rgba(244, 193, 93, .10)); border: 1px solid rgba(255, 112, 112, .35); }
+.egh-pend > b { font-size: 14px; } .egh-pend > small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; }
+.egh-pend-row { display: flex; gap: 8px; overflow-x: auto; margin: 10px 0; padding-bottom: 2px; }
+.egh-pmb { width: 70px; height: 70px; flex: none; border: 0; padding: 0; border-radius: 6px; cursor: pointer; }
+.egh-pend-go { width: 100%; }
+.egh-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.egh-chips button { border: 1px solid rgba(255, 255, 255, .08); background: var(--panel); color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+.egh-chips button.on { background: var(--gold); color: #16130f; border-color: transparent; }
+.egh-day { margin: 14px 2px 6px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.egh-none { color: var(--muted); text-align: center; margin: 18px 0; }
+.egh-empty { text-align: center; padding: 30px 10px; } .egh-empty img { width: 84px; height: 84px; border-radius: 50%; }
+.egh-empty p { color: var(--muted); margin: 10px 0 16px; }
+.eg-history-entry.has-dot .rp-ic { position: relative; }
+.eg-history-entry.has-dot .rp-ic::after { content: ''; position: absolute; right: -2px; top: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); }
+body.mode-light .egh-item, body.mode-light .egh-stats div, body.mode-light .egh-chips button { border-color: rgba(60, 40, 10, .10); }
+body.mode-light .egh-go, body.mode-light .egh-sec b, body.mode-light .egh-tag.r { color: #94640c; }
+.egh-mb img, .egh-pmb img { transform: scale(1.18); }
