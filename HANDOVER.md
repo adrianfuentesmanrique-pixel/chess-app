@@ -487,6 +487,15 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
   news id, app pieces/streak art/avatars, no words), shot at 1200x600 into
   icons/news/<id>.webp. Picture 190px tall. Teachers' art has no names, so its
   "example names" label is off.
+- **v388 READ TAB USES THE SCAN READER (2026-12-18).** onLongPress (js/read.js)
+  reads the pressed diagram with scan.js (loadWeights, readSquares,
+  squaresOf, boardCorners(detectBoard)) and opens the review board pre-filled;
+  unsure squares keep their guess and are ringed gold (read_review_check).
+  No start-position question, no teaching, no learning; the old templates path
+  runs only if the network cannot load. "Re-learn the pieces" menu entry gone.
+  Taps on the review board are ignored for 450 ms after it opens (the
+  long-press finger lifting placed a pawn). Measured: Hellsten 675/675,
+  Dvoretsky 303/326 exact (templates: 621, 216).
 - **v386-v387 (2026-12-18).** v386: diagramFlipped (js/scan.js) - book
   diagrams turn upside down only when pawns on their first squares agree
   (the kings-only guess flipped 22/906 Hellsten endgames). v387, Adrian's tab

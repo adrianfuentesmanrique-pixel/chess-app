@@ -332,6 +332,8 @@ const DICT = {
   read_review_open: { es: 'Abrir', en: 'Open' },
   read_review_refused: { es: 'No pude leer este diagrama con seguridad, así que dejé el tablero vacío. Coloca las piezas tú mismo.', en: 'I could not read this diagram reliably, so I left the board empty. Place the pieces yourself.' },
   read_review_learn: { es: 'Una corrección cuenta cuando un segundo diagrama de este libro coincide.', en: 'A correction counts once a second diagram of this book agrees.' },
+  read_review_check: { es: 'Hay {n} casillas marcadas en dorado de las que no estoy seguro: compruébalas con la imagen.', en: '{n} squares are marked in gold because I am not sure of them: check them against the picture.' },
+  read_review_check_one: { es: 'Hay {n} casilla marcada en dorado de la que no estoy seguro: compruébala con la imagen.', en: '{n} square is marked in gold because I am not sure of it: check it against the picture.' },
   read_review_doubt: { es: 'Hay {n} casillas con una pieza de la que no estaba seguro. Las dejé vacías y marcadas.', en: '{n} squares hold a piece I was not sure of. I left them empty and marked them.' },
   read_review_doubt_one: { es: 'Hay {n} casilla con una pieza de la que no estaba seguro. La dejé vacía y marcada.', en: '{n} square holds a piece I was not sure of. I left it empty and marked it.' },
   share_unsupported: { es: 'Solo puedo abrir archivos PDF o PGN.', en: 'I can only open PDF or PGN files.' },

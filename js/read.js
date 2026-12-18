@@ -29,6 +29,7 @@ import { getPieceSet } from './board.js';
 import { START_FEN } from './tree.js';
 import { detectBoard, buildTemplates, buildTemplatesFromGrid, classifyBoard,
          boardCells, learnFromCells, cropBoardCanvas, gridToFen } from './diagram.js';
+import { loadWeights, readSquares, squaresOf, boardCorners } from './scan.js';
 import { findCovers, textChars } from './read-training.js';
 
 const MAX_ZOOM = 4;
@@ -310,19 +311,7 @@ function bookMenu(b) {
     },
     { label: '📁 ' + t('read_move'), action: () => moveMenu(b) },
   ];
-  // Only shown once this book has been calibrated. Clearing the templates makes
-  // the next long-press re-ask "is this the starting position?" — the escape
-  // hatch when the first answer was wrong, or the book's style was misread.
-  if (b.templates) {
-    items.push({
-      label: '♟ ' + t('read_recalib'),
-      action: async () => {
-        await db.updateBookMeta(b.id, { templates: null });
-        if (R.id === b.id) R.templates = null;
-        toast(t('read_recalib_done'));
-      },
-    });
-  }
+  // (v388: "Re-learn the pieces" went: diagrams are read with no teaching.)
   items.push({
     label: '🗑 ' + t('delete'),
     danger: true,
@@ -1223,6 +1212,19 @@ async function onLongPress(clientX, clientY) {
   const board = detectBoard(img, px, py);
   if (!board) { toast(t('read_diagram_none')); return; }
 
+  // v388: the diagram network of Scan (js/scan.js) reads every book with no
+  // teaching: on two endgame books it read 675/675 and 303/326 diagrams
+  // exactly, against 621 and 216 for the per-book templates. The pieces it is
+  // unsure of keep their guess and are ringed for the user to check. Books
+  // print White at the bottom, so the reading is never turned.
+  try {
+    await loadWeights();
+    const rd = readSquares(squaresOf(img, boardCorners(board)));
+    const doubt = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => rd.doubt.includes(r * 8 + c)));
+    await teachPieces(img, board, canvas, { review: true, net: true, initialGrid: rd.grid, doubt });
+    return;
+  } catch (e) { console.error('[read] diagram network failed', e); }
+  // The network could not load (very first offline start): the old way.
   if (!R.templates) { await calibrate(img, board, canvas); return; }
 
   // Templates in hand: read the position, then show it PRE-FILLED on the
@@ -1327,16 +1329,20 @@ async function teachPieces(img, board, canvas, opts = {}) {
     if (opts.refused || doubtN) {
       note = document.createElement('p');
       note.className = 'read-teach-note';
-      note.textContent = opts.refused ? t('read_review_refused') : tn('read_review_doubt', doubtN);
+      note.textContent = opts.refused ? t('read_review_refused') : tn(opts.net ? 'read_review_check' : 'read_review_doubt', doubtN);
     }
 
     let selected = 'P';   // start on white pawn — the most-tapped piece
+    const openedAt = performance.now();
     const cells = [];
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
       const cell = document.createElement('button');
       cell.type = 'button';
       cell.setAttribute('aria-label', `${'abcdefgh'[c]}${8 - r}`);
       cell.onclick = () => {
+        // v388: the finger of the long-press that opened this board lifts
+        // over it; that lift is not a tap on a square.
+        if (performance.now() - openedAt < 450) return;
         if (!selected || grid[r][c] === selected) grid[r][c] = '';   // eraser or toggle-off
         else grid[r][c] = selected;
         cell.classList.remove('doubt');   // the user has now decided this square
@@ -1389,7 +1395,7 @@ async function teachPieces(img, board, canvas, opts = {}) {
     box.append(pal);
     // Review only: since v139 one corrected diagram is HELD, not trusted, so the
     // same diagram pressed again reads as before. Say so, or it looks broken.
-    if (review) {
+    if (review && !opts.net) {
       const learn = document.createElement('p');
       learn.className = 'hint read-teach-learn';
       learn.textContent = t('read_review_learn');
@@ -1436,6 +1442,7 @@ async function teachPieces(img, board, canvas, opts = {}) {
   // what contradicts the book — see its comment) and the next diagram of this
   // style reads more fully. Silent; a failure here must never block the Open.
   // Teach mode (below) builds this book's templates from scratch instead.
+  if (review && opts.net) { openInSetup(gridToFen(grid), true); return; }   // v388: nothing to learn
   if (review) {
     try {
       const rep = learnFromCells(R.templates, boardCells(img, board), grid);

@@ -2689,6 +2689,7 @@ body.read-spread #read-reader {
    Fixed colour — the board under it is the book's own image on the white mat, in
    either theme. */
 .read-teach-grid button.doubt { outline: 2px dashed #d9480f; outline-offset: -3px; }
+.read-teach-grid button.doubt:has(img) { outline: 3px solid var(--gold); box-shadow: inset 0 0 0 999px rgba(244, 193, 93, .28); }   /* v388: a guess to check */
 .read-teach-note {
   background: var(--gold-bg); color: var(--text); border-radius: var(--radius);
   padding: 8px 12px; font-size: 13px; margin: 8px 0 0;
