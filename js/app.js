@@ -7563,9 +7563,9 @@ export async function main() {
   setTimeout(async () => {
     $('splash').classList.add('hide');
     window.__bootDone?.();   // the boot guard in index.html stands down
-    const onboarded = await Onboarding.maybeShow();
+    const moving = Transfer.boot();   // ?backup=1 / ?restore=1 (js/transfer.js)
+    const onboarded = moving || await Onboarding.maybeShow();
     await applyStartLevel().catch(e => console.error('[start level]', e));
-    Transfer.boot();   // ?backup=1 / ?restore=1
     // The beta testers' thank-you card, once (js/avatars.js), after Home has settled.
     setTimeout(() => Avatars.thankTester().catch(e => console.error('[tester]', e)), 1500);
     // The icon cards owed to players who held streak or mission icons before

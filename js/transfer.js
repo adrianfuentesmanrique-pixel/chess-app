@@ -205,7 +205,12 @@ export async function bringIn(file) {
     box.append(acts);
   });
   // Every screen keeps its own copy of what it read: start again from storage.
-  if (any) { history.replaceState(history.state, '', location.pathname); location.reload(); }
+  // Not at once: closing the sheet takes its Back entry away 350 ms later
+  // (syncInner in js/app.js), and that step back cancels a reload under way.
+  if (any) {
+    await new Promise(done => { addEventListener('popstate', () => setTimeout(done, 50), { once: true }); setTimeout(done, 1200); });
+    location.reload();
+  }
 }
 
 // In the app: the three steps.
@@ -241,12 +246,15 @@ export const Transfer = {
   },
 
   // ?backup=1 (Chrome, sent by the app) and ?restore=1 (back in the app).
+  // Returns true when it opened something: the first-run welcome then waits for
+  // the next start, since the data may well bring the answer with it.
   boot() {
     const q = new URLSearchParams(location.search);
     const save = q.has('backup') && !NATIVE, back = q.has('restore');
-    if (!save && !back) return;
+    if (!save && !back) return false;
     history.replaceState(history.state, '', location.pathname);
     showScreen('home');
     if (save) openSaveSheet(); else openMoveSheet();
+    return true;
   },
 };

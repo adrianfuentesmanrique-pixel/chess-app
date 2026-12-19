@@ -257,7 +257,8 @@ for (const [lang, mode, uid] of [['es', 'dark', 'ana'], ['en', 'light', null]]) 
   };
   check(`[${tag}] the file comes in`, await bring(), await ev(`return document.querySelector('.tr-sheet .tr-found')?.textContent`));
   await shot(`${lang}-5-done`);
-  await tapKey('tr_done_btn'); await sleep(500);
+  await ev(`window.__old = true`); await tapKey('tr_done_btn');
+  check(`[${tag}] the app starts again by itself`, await until(`!window.__old`, 6000));
   await until(`document.readyState === 'complete' && document.getElementById('splash')?.classList.contains('hide')`);
   const got = await ev(`const db = await import('/js/db.js');
     const bases = await db.listBases(), a = bases.find(b => b.name === 'Mis torneos'), s = await db.listBookSummaries(), bk = s[0] && await db.getBook(s[0].id);
