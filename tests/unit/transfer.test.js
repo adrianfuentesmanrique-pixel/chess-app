@@ -52,6 +52,7 @@ test('games already here are not added again; two equal ones stay two', () => {
 });
 test('secrets and one-phone keys stay behind', () => {
   assert.equal(movableLocal('ctc-lichess-token'), false);
+  assert.equal(movableLocal('ctc-app-width'), false);
   assert.equal(movableLocal('lang'), true);
   assert.equal(movable('puzzleBand3'), false);
   assert.equal(movable('activityLog'), true);

@@ -30,6 +30,12 @@ are in `CLAUDE.md` under "Finish by pushing".
   sw.js). Used only while the service worker is not in place AND the site does not answer.
   Build it from a pushed, clean chess-app. If DB_VER (js/db.js) goes up, release a new app
   soon after: an older built-in copy cannot open a newer database.
+  **v405 the Android app came up 1.33x too big after each update** (Adrian's Samsung, QHD+
+  1440x3120: 320 wide instead of 427, until closed and reopened). Why Android gives the wrong
+  density is NOT known; it never happened by itself on the emulator. First script of index.html:
+  remembers the width (`ctc-app-width`); a new app version exactly 4/3 narrower is drawn at
+  the old width. 3 starts at most, then it counts as the user's own Screen zoom. Checked by
+  forcing density 540 -> 720. To be confirmed on his phone at the next app update.
   Training mode (v401): js/awake.js, kv `keepAwake`, tools/cdp-verify-awake.mjs;
   the WebView supports the wake lock (checked with dumpsys on the emulator).
   **Seen once, not explained:** on the emulator, the first start after the v401 update

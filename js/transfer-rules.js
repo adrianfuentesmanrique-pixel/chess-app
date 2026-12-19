@@ -18,8 +18,8 @@ const LIST_KEYS = ['puzzleMistakes', 'openingReview', 'readFolders', 'egHistory'
 const SKIP_KEYS = new Set(['pushSubId', 'pushSubLang', 'remindSynced', 'remindOn', 'widgetToken', 'widgetPending', 'studentsCache',
   'hwCounts', 'groupBadges', 'booksPersistAsked', 'dailyMissionsDate', 'dailyMissionsDone', 'accountNotice', 'missionLost', 'streakLost', 'rescueOffered']);
 export const movable = key => !SKIP_KEYS.has(key) && !/^puzzleBand\d+$/.test(key);
-// localStorage: the Lichess session is a password of sorts and stays behind.
-export const movableLocal = key => !/lichess|firebase|torneosApi/i.test(key);
+// localStorage: the Lichess session is a password of sorts and stays behind. The width the app had (index.html) is this phone's.
+export const movableLocal = key => !/lichess|firebase|torneosApi|ctc-app-width/i.test(key);
 
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const empty = v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length);
