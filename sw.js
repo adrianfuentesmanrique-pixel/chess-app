@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v398';
+const CACHE = 'chess-training-center-v399';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -179,6 +179,7 @@ const ASSETS = [
   'js/wall-rules.js',
   'js/streak-rules.js',
   'js/rescue.js',
+  'js/transfer.js', 'js/transfer-rules.js',
   'js/survival.js',
   'js/rush.js',
   'js/blind.js',
@@ -189,10 +190,9 @@ const ASSETS = [
   'js/activity-log.js',
   'js/new-features.js',
   'js/account-notice.js',
-  'icons/news/guess.webp', 'icons/news/plan.webp', 'icons/news/tree.webp', 'icons/news/report.webp',
-  'icons/news/challenges.webp', 'icons/news/torneos.webp', 'icons/news/egrush.webp', 'icons/news/egrush-light.webp', 'icons/news/minigames.webp', 'icons/news/minigames-light.webp', 'icons/news/scan.webp', 'icons/news/scan-light.webp', 'icons/news/rewards.webp', 'icons/news/rewards-light.webp',
+  'icons/news/torneos.webp', 'icons/news/egrush.webp', 'icons/news/egrush-light.webp', 'icons/news/minigames.webp', 'icons/news/minigames-light.webp', 'icons/news/scan.webp', 'icons/news/scan-light.webp', 'icons/news/rewards.webp', 'icons/news/rewards-light.webp',
   // Marfil light versions (v338), shown in light mode.
-  'icons/news/guess-light.webp', 'icons/news/plan-light.webp', 'icons/news/tree-light.webp', 'icons/news/report-light.webp', 'icons/news/challenges-light.webp', 'icons/news/torneos-light.webp',
+  'icons/news/torneos-light.webp',
   'js/activity-rules.js',
   'js/friends.js',
   'js/masterclass.js',

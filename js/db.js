@@ -494,6 +494,20 @@ export async function kvGet(key, def = null) {
   return v === undefined ? def : v;
 }
 
+// v399 (js/transfer.js): every setting and score as one plain object.
+export async function kvAll() {
+  const database = await open();
+  const s = database.transaction('kv').objectStore('kv');
+  const [keys, values] = await Promise.all([reqToPromise(s.getAllKeys()), reqToPromise(s.getAll())]);
+  return Object.fromEntries(keys.map((k, i) => [k, values[i]]));
+}
+
+// Every saved game against the engine, PGN included.
+export async function allHistoryGames() {
+  const database = await open();
+  return reqToPromise(database.transaction('playHistory').objectStore('playHistory').getAll());
+}
+
 let syncHook = null;
 // Called on every kvSet with (key, value); wired up by the Firebase sync layer
 // so cloud-tracked keys mirror to Firestore without touching every call site.

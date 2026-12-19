@@ -29,6 +29,7 @@ import { NATIVE, nativeGoogleIdToken } from './native.js';
 import { mergeSolved, solvedNewer } from './endgame-fresh.js';
 import { mergeStreak } from './streak-rules.js';
 import { mergeHistory, newerEntries, EGH_MAX } from './eg-history.js';
+import { ACCOUNT_GROW_KEYS, grow, ahead } from './transfer-rules.js';
 import { PULSO, applySolve, applyMistake, decideResult, unpackIds, clockOffset } from './pulso.js';
 import {
   SIMUL, startClocks, checkStart, positionOf, tryMove, packMove, moveWrite, inTime,
@@ -45,7 +46,7 @@ const firebaseConfig = {
 };
 
 // Keys that follow the signed-in user across devices.
-const SYNCED_KEYS = [
+export const SYNCED_KEYS = [
   'profileName', 'username', 'firstName', 'lastName', 'dateOfBirth', 'profileVisibility',
   'streakCount', 'streakLastDate',
   // The home-screen widgets' private codes (see publishWidget below). Synced so
@@ -114,6 +115,49 @@ const accountDayMaps = {};   // key → what the account is known to hold
 // other's games. The account's copy is trimmed back to EGH_MAX on sign-in.
 const LIST_MERGE_KEYS = ['egHistory'];
 const accountLists = {};
+
+// v399 (Adrian, 2026-12-19: an update of the app left his season days behind):
+// progress that only grows and used to live on one phone — the days played
+// (the season missions count them), the Learn stars, the guess-the-move bests,
+// the engine levels beaten, the best mission run. The higher number wins on
+// both sides, so no phone can lower another's. Nothing is sent before the
+// account's copy has been read (accountGrow has no entry yet): a phone that
+// starts empty would write its small numbers over the big ones. The pull sends
+// what the phone was ahead on. activityLog changes on every puzzle, so sends
+// wait GROW_WAIT and go together.
+const accountGrow = {};
+const GROW_WAIT = 15000;
+const ACCOUNT_LOG_DAYS = 120;   // older days are taken off the account's copy
+const growTimers = new Map();
+async function sendGrow(uid, key) {
+  growTimers.delete(key);
+  if (Auth.user?.uid !== uid || !(key in accountGrow)) return;
+  const owed = ahead(await db.kvGet(key, null), accountGrow[key]);
+  if (owed === undefined || Auth.user?.uid !== uid) return;
+  accountGrow[key] = grow(accountGrow[key], owed);
+  setDoc(doc(firestore, 'users', uid), { [key]: owed }, { merge: true }).catch(e => console.error('Firestore sync failed for', key, e));
+}
+function flushGrow() {
+  const uid = Auth.user?.uid, keys = [...growTimers.keys()];
+  for (const id of growTimers.values()) clearTimeout(id);
+  growTimers.clear();
+  return uid ? Promise.all(keys.map(k => sendGrow(uid, k).catch(() => {}))) : Promise.resolve();
+}
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushGrow(); });
+async function pullGrow(uid, remote) {
+  const cut = new Date(Date.now() - ACCOUNT_LOG_DAYS * 864e5).toISOString().slice(0, 10);
+  for (const key of ACCOUNT_GROW_KEYS) {
+    const local = await db.kvGet(key, null), merged = grow(local, remote[key]);
+    accountGrow[key] = remote[key] ?? null;
+    if (merged !== null && merged !== undefined && JSON.stringify(merged) !== JSON.stringify(local)) await db.kvSet(key, merged);
+    await sendGrow(uid, key);
+  }
+  const old = Object.keys(remote.activityLog || {}).filter(d => d < cut);
+  if (old.length) {
+    setDoc(doc(firestore, 'users', uid), { activityLog: Object.fromEntries(old.map(d => [d, deleteField()])) }, { merge: true })
+      .catch(e => console.error('Firestore trim failed', e));
+  }
+}
 
 // Profile visibility is stored as a WORD, not a yes/no, so further levels
 // ('friends', …) can be added later without changing the stored shape or
@@ -267,6 +311,7 @@ export const Auth = {
   async signOut() {
     // First, while the login can still delete this device's reminder document.
     await dropThisDevicePush();
+    await flushGrow();   // the last 15 seconds of play, before the phone forgets them
     await db.clearSyncedProfileData();
     for (const key of DAY_MAP_KEYS) delete accountDayMaps[key];
     await signOut(auth);
@@ -442,6 +487,11 @@ async function updatePublicLeaderboardDoc(uid) {
 }
 
 db.setSyncHook((key, value) => {
+  if (!suppressSync && Auth.user && ACCOUNT_GROW_KEYS.includes(key)) {
+    const uid = Auth.user.uid;
+    if (!growTimers.has(key)) growTimers.set(key, setTimeout(() => sendGrow(uid, key).catch(e => console.error('[sync]', key, e)), GROW_WAIT));
+    return;
+  }
   if (suppressSync || !Auth.user || !SYNCED_KEYS.includes(key)) return;
   const uid = Auth.user.uid;
   if (DAY_MAP_KEYS.includes(key)) {
@@ -2757,6 +2807,7 @@ async function pullOrBootstrap(uid) {
           setDoc(ref, { [key]: arrayUnion(...owed) }, { merge: true }).catch(e => console.error('Firestore sync failed for', key, e));
         }
       }
+      await pullGrow(uid, remote);
       // The username is the gate. It arrived with Friends, so every
       // account created before it has a firstName and no username — and those
       // accounts passed a firstName-only gate forever, were never asked, and
@@ -2794,6 +2845,7 @@ async function pullOrBootstrap(uid) {
       await setDoc(ref, local, { merge: true });
       for (const key of DAY_MAP_KEYS) accountDayMaps[key] = mergeSolved(local[key], null);
       for (const key of LIST_MERGE_KEYS) accountLists[key] = mergeHistory(local[key], null);
+      await pullGrow(uid, {});
       Auth.needsProfileCompletion = !local.username;
     }
   } finally {
@@ -2875,6 +2927,7 @@ export async function dropThisDevicePush() {
 }
 
 onAuthStateChanged(auth, async (user) => {
+  for (const k of Object.keys(accountGrow)) delete accountGrow[k];   // another account's numbers
   Auth.user = user;
   Auth.known = true;
   if (user) {

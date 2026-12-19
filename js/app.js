@@ -12,6 +12,7 @@ import { Report } from './report-ui.js';
 import { WeekPlan } from './week-plan-ui.js';
 import { PlanNotes } from './plan-notes.js';
 import { NATIVE, nativeShareFiles, nativeIncomingFile } from './native.js';
+import { Transfer, isBackupFile, openSaveSheet, openMoveSheet, pickBackup, bringIn } from './transfer.js';
 import { Challenges } from './challenges.js';
 import { Torneos } from './torneos.js';
 import { sortItems } from './sort-list.js';
@@ -1757,6 +1758,7 @@ export const Home = {
     this.drawNext();
     this.drawBoards();
     Torneos.paintHome();   // v305: the "live now" strip, when a top event is being played
+    Transfer.paintHome().catch(e => console.error('[transfer]', e));   // v399: data left behind in Chrome by app 1.x
   },
 
   // ── "¡Nuevo!": a carousel of the features not tried yet (js/new-features.js) ──
@@ -4488,15 +4490,20 @@ function openLimitsSheet() {
     const actions = document.createElement('div');
     actions.className = 'cap-actions';
     const backup = document.createElement('button');
-    backup.className = 'btn primary'; backup.textContent = '📤 ' + t('backup_all');
-    backup.onclick = () => { close(null); backupAllBases(); };
+    // v399: a browser saves everything in one file (js/transfer.js). The Android
+    // app still saves the bases only: its share sheet cannot carry a shelf of books.
+    backup.className = 'btn primary'; backup.textContent = '📤 ' + t(NATIVE ? 'backup_all' : 'tr_save_btn');
+    backup.onclick = () => { close(null); if (NATIVE) backupAllBases(); else openSaveSheet(); };
     const restore = document.createElement('button');
     restore.className = 'btn'; restore.textContent = '📥 ' + t('restore_backup');
-    restore.onclick = () => { close(null); pickBackupFile(); };
+    restore.onclick = () => { close(null); pickBackup(async f => { if (await isBackupFile(f)) bringIn(f); else restoreBackup(f); }); };
+    const move = document.createElement('button');
+    move.className = 'btn'; move.textContent = '🔄 ' + t('tr_card_btn');
+    move.onclick = () => { close(null); openMoveSheet(); };
     const done = document.createElement('button');
     done.className = 'btn cap-close'; done.textContent = t('close');
     done.onclick = () => close(null);
-    actions.append(backup, restore, done);
+    actions.append(backup, restore, ...(NATIVE ? [move] : []), done);
     box.append(actions);
   });
 }
@@ -4520,20 +4527,6 @@ async function backupAllBases() {
   }
   const stamp = new Date().toISOString().slice(0, 10);
   await shareTextFile(`chess-bases-backup-${stamp}.json`, JSON.stringify(out), 'application/json');
-}
-
-function pickBackupFile() {
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.accept = 'application/json,.json';
-  input.style.display = 'none';
-  document.body.appendChild(input);
-  input.addEventListener('change', async () => {
-    const file = input.files[0];
-    input.remove();
-    if (file) await restoreBackup(file);
-  });
-  input.click();
 }
 
 // Two small stacked-choice dialogs. Neither restore question has a safe default,
@@ -7213,6 +7206,7 @@ export function openRadarPicker(onSave) {
 // share-sheet path (handleSharedFile) and the "open with" path (launchQueue).
 async function routeIncomingFile(file) {
   if (!file) return;
+  if (await isBackupFile(file).catch(() => false)) { bringIn(file); return; }
   const name = file.name || 'shared';
   // Decide by CONTENT, not by name/MIME: many apps send a .pgn as
   // application/octet-stream (the share target accepts that), and a name or
@@ -7466,6 +7460,8 @@ export async function main() {
   const afterAuth = async () => {
     // remote data may have just replaced local kv values (sign-in) — refresh live views
     await Streak.init();
+    DailyMissions.best = +(await db.kvGet('bestDailyMissionStreak', 0)) || 0;
+    StagesUI.load();   // v399: the Learn stars follow the account
     // Home: the line, the chip, the puzzle board (the rating may have moved to
     // another band) and "Continuar". Its homework row has its own signal too
     // (Students.onHomework), because Students reads its saved lists after this.
@@ -7569,6 +7565,7 @@ export async function main() {
     window.__bootDone?.();   // the boot guard in index.html stands down
     const onboarded = await Onboarding.maybeShow();
     await applyStartLevel().catch(e => console.error('[start level]', e));
+    Transfer.boot();   // ?backup=1 / ?restore=1
     // The beta testers' thank-you card, once (js/avatars.js), after Home has settled.
     setTimeout(() => Avatars.thankTester().catch(e => console.error('[tester]', e)), 1500);
     // The icon cards owed to players who held streak or mission icons before

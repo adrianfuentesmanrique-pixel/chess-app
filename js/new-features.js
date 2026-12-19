@@ -31,15 +31,8 @@ export const NEWS = [
   { id: 'egrush', tag: 'news_tag_new', hue: 'gold' },
   // 2026-12-08: Torneos is live (the Worker answers).
   { id: 'torneos', tag: 'news_tag_new', hue: 'blue' },
-  { id: 'challenges', tag: 'news_tag_new', hue: 'gold' },
-  // v290: guess the move in classic games.
-  { id: 'guess', tag: 'news_tag_puzzles', hue: 'blue' },
-  // v289: the weekly training plan.
-  { id: 'plan', tag: 'news_tag_training', hue: 'green' },
-  // v288: My tree in Openings.
-  { id: 'tree', tag: 'news_tag_openings', hue: 'gold' },
-  // v287: the games report, also for a tournament in a base.
-  { id: 'report', tag: 'news_tag_profile', hue: 'gold' },
+  // v399 (Adrian, 2026-12-19): the 5 oldest (challenges, guess, plan, tree,
+  // report) taken out, same way as below.
   // v373 (Adrian, 2026-12-16): the 4 oldest (explain, spaced, silence,
   // myproblems) taken out too, same way.
   // v293 (Adrian, 2026-12-02): only this month's 7 cards; the older ones
