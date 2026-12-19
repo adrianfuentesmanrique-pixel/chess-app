@@ -3142,6 +3142,14 @@ const DICT = {
   sound_off: { es: 'Desactivado', en: 'Off' },
   // Puzzles: Next on a puzzle not solved yet asks first (Puzzles.askSkip).
   // The switch in Settings reuses sound_on / sound_off.
+  // v401: training mode (js/awake.js)
+  awake_setting: { es: 'Modo entrenamiento: pantalla siempre encendida', en: 'Training mode: keep the screen on' },
+  awake_hint: { es: 'Con un tablero o un libro abierto, la pantalla no se apaga. Tras 30 minutos sin tocarla, vuelve a apagarse como siempre.', en: 'With a board or a book open, the screen does not turn off. After 30 minutes without a touch, it turns off as usual.' },
+  awake_ask: { es: '¿Activo el modo entrenamiento? Mientras tengas un tablero o un libro abierto, la pantalla no se apagará.', en: 'Shall I turn on training mode? While you have a board or a book open, the screen will not turn off.' },
+  awake_yes: { es: 'Sí, actívalo', en: 'Yes, turn it on' },
+  awake_no: { es: 'No', en: 'No' },
+  awake_done: { es: 'Modo entrenamiento activado. Puedes cambiarlo en Ajustes.', en: 'Training mode is on. You can change it in Settings.' },
+  awake_later: { es: 'De acuerdo. Puedes activarlo cuando quieras en Ajustes.', en: 'All right. You can turn it on any time in Settings.' },
   skip_setting: { es: 'Preguntar antes de saltar un puzzle', en: 'Ask before skipping a puzzle' },
   // v361: favourites
   fav_title: { es: 'Favoritos', en: 'Favourites' },

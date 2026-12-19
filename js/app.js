@@ -81,6 +81,7 @@ import { showAccountNotice } from './account-notice.js';
 import { logActivity, ActivityFeed } from './activity-log.js';
 import { Notifications } from './notifications.js';
 import { shouldInvite, MAX_ASKS } from './remind-invite.js';
+import { Awake } from './awake.js';
 import { hourLabel } from './remind-time.js';
 import Tour from './tour.js';
 import { kaelLine, greetName, welcomeChips, missionsDone, HOME_OPENINGS, discoverPick, homeBlock } from './home.js';
@@ -2141,6 +2142,7 @@ export function showScreen(name) {
   if (name !== prev) pushTabHistory(name);
   updateTabMenu();
   RemindInvite.soon();
+  setTimeout(() => Awake.sync(), 400);
 }
 
 // ── tab history & swipe navigation ─────────────────────────────────────────
@@ -7000,6 +7002,9 @@ export function openSettings() {
       card('♟', '#fff4dc', t('set_board'), row(t('board_theme'), seg3), row(t('piece_style'), seg4), row(t('var_color'), segVar)),
       card('🧩', '#f3e6cc', t('set_game'),
         row(t('sound_setting'), sw(Sound.enabled, v => Sound.setEnabled(v))),
+        // v401: training mode (js/awake.js)
+        ...(Awake.supported() ? [row(t('awake_setting'), Object.assign(sw(Awake.on, v => Awake.set(v)), { id: 'set-awake' })),
+          Object.assign(document.createElement('p'), { className: 'hint', textContent: t('awake_hint') })] : []),
         row(t('skip_setting'), sw(skipOn, v => db.kvSet('puzzleSkipConfirm', v))),
         row(t('engine_lines'), seg2),
         row(t('kael_silent'), sw(KaelQuotes.silent, v => KaelQuotes.setSilent(v))),
@@ -7439,6 +7444,7 @@ export async function main() {
   Students.init();
   SimulUI.init();
   Activity.init(() => activeScreen);
+  Awake.init().catch(e => console.error('[awake]', e));
   Setup.init();
   await Themes.init();
   await Streak.init();
@@ -7565,6 +7571,7 @@ export async function main() {
     window.__bootDone?.();   // the boot guard in index.html stands down
     const moving = Transfer.boot();   // ?backup=1 / ?restore=1 (js/transfer.js)
     const onboarded = moving || await Onboarding.maybeShow();
+    if (!onboarded) setTimeout(() => Awake.offer().catch(e => console.error('[awake]', e)), 5000);
     await applyStartLevel().catch(e => console.error('[start level]', e));
     // The beta testers' thank-you card, once (js/avatars.js), after Home has settled.
     setTimeout(() => Avatars.thankTester().catch(e => console.error('[tester]', e)), 1500);
