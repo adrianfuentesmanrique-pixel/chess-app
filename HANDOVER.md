@@ -17,8 +17,10 @@ are in `CLAUDE.md` under "Finish by pushing".
   growing progress now follow the account (`ACCOUNT_GROW_KEYS`); bases and books do NOT.
   Never reload right after closing a modal: `syncInner` steps history back 350 ms
   later and cancels it. Checks: tools/emu-verify-transfer.mjs.
-  **Open:** inside the Android app only the bases can be saved to a file (books need a
-  chunked save in CtcBridge, so a new app version).
+  v402 + app 2.0.2 (native 531f92a, chess-app-native/ctc-2.0.2.aab, Adrian uploads it):
+  "Save everything" inside the app too (CtcBridge saveBegin/saveChunk/saveEnd/shareSaved,
+  `nativeCanSaveBig`); 2.0.0 and 2.0.1 keep the bases-only copy. Update 2.0.1 -> 2.0.2
+  checked on the emulator with release builds: bases, books and season days all kept.
   Training mode (v401): js/awake.js, kv `keepAwake`, tools/cdp-verify-awake.mjs;
   the WebView supports the wake lock (checked with dumpsys on the emulator).
   **Seen once, not explained:** on the emulator, the first start after the v401 update
