@@ -8,6 +8,8 @@ for (const f of fs.readdirSync('truth').filter(f => /^sheet-\d+\.txt$/.test(f)))
   for (const s of sheets) {
     const lp = JSON.parse(fs.readFileSync(`${dir}/${s}.json`, 'utf8')); const g = new Chess(); let hit = 0;
     moves.forEach((m, i) => {
+      if (m === '-') return;
+      if (m.startsWith('~')) { g.move(m.slice(1)); return; }
       const sc = g.moves().map(x => [x, Math.max(...variants(x).map(([t, p]) => ctcScore(lp[i], t) - p))]).sort((a, b) => b[1] - a[1]);
       const san = g.move(m).san; if (sc.slice(0, 3).some(x => x[0] === san)) hit++;
     });
