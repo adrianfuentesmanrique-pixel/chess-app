@@ -9,6 +9,21 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v399-v401 (2026-12-19):** Android app 1.x kept its data in CHROME's storage;
+  2.x has its own WebView storage, so updating 1.x -> 2.x opened empty.
+  js/transfer.js + js/transfer-rules.js: "Save everything" (browser, `?backup=1`)
+  -> one `.ctc` file -> "Bring my data" (app; Home card `#home-move`, or Profile >
+  Limits & storage). Merges, never lowers. The season days (`activityLog`) and other
+  growing progress now follow the account (`ACCOUNT_GROW_KEYS`); bases and books do NOT.
+  Never reload right after closing a modal: `syncInner` steps history back 350 ms
+  later and cancels it. Checks: tools/emu-verify-transfer.mjs.
+  **Open:** inside the Android app only the bases can be saved to a file (books need a
+  chunked save in CtcBridge, so a new app version).
+  Training mode (v401): js/awake.js, kv `keepAwake`, tools/cdp-verify-awake.mjs;
+  the WebView supports the wake lock (checked with dumpsys on the emulator).
+  **Seen once, not explained:** on the emulator, the first start after the v401 update
+  stayed on the splash (main() had not drawn anything; the boot panel showed). Not
+  repeated in 11 more Android starts or 24 simulated updates on desktop Chrome.
 - **v319 (2026-12-08):** Rush trophies carry a gold "3"/"5" minute coin
   (`MARKS`/`add_mark` in tools/build_badges.py); Rush frames pinned in
   `RUSH_FRAMES` (bronze-silver-gold per mode, Adrian's choice). Obsidian frame
