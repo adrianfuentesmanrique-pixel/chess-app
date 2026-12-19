@@ -25,6 +25,11 @@ are in `CLAUDE.md` under "Finish by pushing".
   first install restarted the saving from file one, so the offline copy never completed.
   `fillCache` (sw.js) now carries on where it stopped; the art comes last, capped at 4 s,
   the rest on the page's 'stock-art' message. Check: cdp-verify-offline-open `ONLY=cut`.
+  **App 2.0.3** (native 9d5620d, ctc-2.0.3.aab, 24 MB, replaces 2.0.2; Adrian uploads it):
+  the site is built into the app (Bundled.java + tools/bundle-site.mjs, list taken from
+  sw.js). Used only while the service worker is not in place AND the site does not answer.
+  Build it from a pushed, clean chess-app. If DB_VER (js/db.js) goes up, release a new app
+  soon after: an older built-in copy cannot open a newer database.
   Training mode (v401): js/awake.js, kv `keepAwake`, tools/cdp-verify-awake.mjs;
   the WebView supports the wake lock (checked with dumpsys on the emulator).
   **Seen once, not explained:** on the emulator, the first start after the v401 update
