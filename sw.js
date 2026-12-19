@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v395';
+const CACHE = 'chess-training-center-v396';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -155,6 +155,9 @@ const ASSETS = [
   'models/diagram-net.bin',
   // v384: the real-board reader's weights
   'models/board-net.json', 'models/board-net.bin',
+  // v396: the scoresheet reader (rules 222 KB + moves 592 KB)
+  'js/sheet-ui.js', 'js/sheet-worker.js', 'js/sheet-net.js', 'js/sheet-cells.js', 'js/sheet-decode.js',
+  'models/sheet-lines.bin', 'models/sheet-cells.bin',
   'js/mg-games.js',
   'js/mg-rules.js',
   'js/mg-levels.js',

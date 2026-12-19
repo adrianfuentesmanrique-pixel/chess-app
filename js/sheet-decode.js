@@ -94,16 +94,35 @@ function moveScore(cache, lp, san, lang) {
 // boxes: per ply (1. white, 1... black, 2. white ...) the T x C log-probs.
 // forced: { plyIndex: san } moves the user confirmed.
 // Returns { plies: [{ san, p, alts:[{san,p}] }], fen } for the best game.
-export function decodeGame(boxes, { beam = 12, forced = {}, lang = 'es', start } = {}) {
+// cache: pass the same array again (same boxes, same lang) to reuse the move
+// scores of an earlier call; re-reading after a confirmed move is then quick.
+export function decodeGame(boxes, { beam = 12, forced = {}, lang = 'es', start, cache } = {}) {
+  // The game ends at the first three empty boxes in a row (a stray mark
+  // further down is not a move), or after the last written box.
+  const empty = boxes.map(b => greedy(b).length < 2);
+  const lastForced = Math.max(-1, ...Object.keys(forced).map(Number));
   let n = boxes.length;
-  while (n > 0 && greedy(boxes[n - 1]).length < 2 && !forced[n - 1]) n--;
-  const caches = boxes.map(() => new Map());
+  for (let i = lastForced + 1; i + 2 < boxes.length; i++) if (empty[i] && empty[i + 1] && empty[i + 2]) { n = i; break; }
+  while (n > 0 && empty[n - 1] && !forced[n - 1]) n--;
+  const caches = cache || boxes.map(() => new Map());
+  while (caches.length < boxes.length) caches.push(new Map());
+  // positions met before: their legal moves and where each move leads
+  const pos = caches.pos || (caches.pos = new Map()), g = new Chess();
+  const movesOf = fen => {
+    let e = pos.get(fen);
+    if (!e) { g.load(fen); e = { moves: g.moves(), kids: new Map() }; pos.set(fen, e); }
+    return e;
+  };
+  const child = (fen, e, san) => {
+    let f = e.kids.get(san);
+    if (!f) { g.load(fen); g.move(san); f = g.fen(); e.kids.set(san, f); }
+    return f;
+  };
   let states = [{ fen: start || new Chess().fen(), score: 0, line: [] }];
   for (let i = 0; i < n; i++) {
     const next = [];
     for (const st of states) {
-      const g = new Chess(st.fen);
-      const all = g.moves();
+      const e = movesOf(st.fen), all = e.moves;
       // A confirmed move keeps only the readings where it is legal.
       const legal = forced[i] ? (all.includes(forced[i]) ? [forced[i]] : []) : all;
       if (!legal.length) { if (!forced[i]) next.push(st); continue; }   // mate or stalemate: the game is over
@@ -112,13 +131,13 @@ export function decodeGame(boxes, { beam = 12, forced = {}, lang = 'es', start }
       const z = sc.reduce((s, v) => s + Math.exp(v - mx), 0);
       const ranked = legal.map((m, k) => ({ san: m, s: sc[k], p: Math.exp(sc[k] - mx) / z })).sort((x, y) => y.s - x.s);
       for (const c of ranked.slice(0, beam)) {
-        const h = new Chess(st.fen); h.move(c.san);
-        next.push({ fen: h.fen(), score: st.score + c.s, line: [...st.line, { san: c.san, p: c.p, alts: ranked.slice(0, 3).map(r => ({ san: r.san, p: r.p })) }] });
+        next.push({ fen: child(st.fen, e, c.san), score: st.score + c.s, line: [...st.line, { san: c.san, p: c.p, alts: ranked.slice(0, 3).map(r => ({ san: r.san, p: r.p })) }] });
       }
     }
     next.sort((x, y) => y.score - x.score);
     states = next.slice(0, beam);
   }
   const best = states[0];
+  if (!best) return null;   // the confirmed moves do not fit any reading kept
   return { plies: best.line, fen: best.fen };
 }

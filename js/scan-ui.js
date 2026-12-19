@@ -18,6 +18,7 @@ import * as db from './db.js';
 import { miniBoardHtml } from './board.js';
 import { $, toast, showScreen, Setup, esc } from './app.js';
 import { homography } from './board-photo.js';
+import { readSheet, SheetReview } from './sheet-ui.js';
 import { loadWeights, scanDiagram, squaresOf, readSquares, gridToFen, flipReading, diagramFlipped, MAX_SIDE } from './scan.js';
 
 const RECENT_MAX = 12;
@@ -91,7 +92,7 @@ export const Scan = {
   kind: 'diagram',
   async paintLobby() {
     const box = $('scan-lobby'); if (!box) return;
-    const kinds = [['board', 'scan_board', false], ['diagram', 'scan_diagram', false], ['sheet', 'scan_sheet', true]];
+    const kinds = [['board', 'scan_board', false], ['diagram', 'scan_diagram', false], ['sheet', 'scan_sheet', false]];
     const k = this.kind, soon = kinds.find(x => x[0] === k)[2];
     const recent = await db.kvGet('scanRecent', []);
     const brk = '<span class="brk tl"></span><span class="brk tr"></span><span class="brk bl"></span><span class="brk br"></span>';
@@ -115,7 +116,6 @@ export const Scan = {
   },
 
   pick(kind, src) {
-    if (kind === 'sheet') { toast(t('scan_soon_toast'), 3200); return; }
     this.pending = kind;
     $(src === 'cam' ? 'scan-cam' : 'scan-gal').click();
   },
@@ -124,10 +124,11 @@ export const Scan = {
   async fromFile(file, kind = 'diagram') {
     let pic;
     // a real board is read at the size its network was taught on (1200x1600)
-    try { pic = await decode(file, kind === 'board' ? 1600 : MAX_SIDE); }
+    try { pic = await decode(file, kind === 'board' || kind === 'sheet' ? 1600 : MAX_SIDE); }
     catch (e) { console.error('[scan] decode failed', e); toast(t('scan_bad_image')); return; }
     if (activeScreenIsNotScan()) showScreen('scan');
     if (kind === 'board') { this.openCorners(pic, 'board'); return; }
+    if (kind === 'sheet') { await this.readSheet(pic); return; }
     this.showBusy(pic.canvas);
     const t0 = performance.now();
     let r;
@@ -144,6 +145,21 @@ export const Scan = {
     this.hideBusy();
     if (!r.found) { this.openCorners(pic); return; }
     this.toReview(r, pic);
+  },
+
+  // A scoresheet: the photo at the size the reader was taught on (1600 px
+  // tall), the busy line counting the boxes read, then the review (sheet-ui).
+  async readSheet(pic) {
+    this.showBusy(pic.canvas);
+    const label = $('scan-busy').querySelector('b');
+    let read;
+    try { read = await readSheet(pic, s => { label.textContent = s; }); }
+    catch (e) { console.error('[scan] sheet read failed', e); read = undefined; }
+    this.hideBusy();
+    label.textContent = t('scan_reading');
+    if (read === undefined) { toast(t('scan_bad_image')); return; }
+    if (!read) { toast(t('scan_sheet_none'), 4200); return; }
+    SheetReview.open(pic, read);
   },
 
   showBusy(canvas) {
