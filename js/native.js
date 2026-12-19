@@ -36,6 +36,22 @@ export async function nativeShareFiles(files, title = '') {
   return window.CTCNative.shareFiles(JSON.stringify(list), title);
 }
 
+// A big file into Downloads, piece by piece (app 2.0.2). Older versions of the
+// app cannot: nativeCanSaveBig says so. Throws when the phone has no room.
+export const nativeCanSaveBig = NATIVE && typeof window.CTCNative.saveBegin === 'function';
+const PIECE = 1536 * 1024;
+export async function nativeSaveBig(blob, name, onStep = () => {}) {
+  if (!window.CTCNative.saveBegin(name, 'application/octet-stream')) throw new Error('no-file');
+  try {
+    for (let at = 0; at < blob.size; at += PIECE) {
+      if (!window.CTCNative.saveChunk(await base64(blob.slice(at, at + PIECE)))) throw new Error('no-room');
+      onStep(Math.min(1, (at + PIECE) / blob.size));
+    }
+  } catch (e) { window.CTCNative.saveEnd(false); throw e; }
+  if (!window.CTCNative.saveEnd(true)) throw new Error('no-file');
+}
+export const nativeShareSaved = title => window.CTCNative.shareSaved(title);
+
 export function nativeShareText(text, title = '') { window.CTCNative.shareText(text, title); }
 
 // A file the phone shared or opened with CTC, as a File, or null.

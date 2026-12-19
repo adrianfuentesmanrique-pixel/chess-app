@@ -11,7 +11,7 @@ import { Report } from './report-ui.js';
 // v289: the weekly plan; WeekPlan.note() ticks its tasks from each mode.
 import { WeekPlan } from './week-plan-ui.js';
 import { PlanNotes } from './plan-notes.js';
-import { NATIVE, nativeShareFiles, nativeIncomingFile } from './native.js';
+import { NATIVE, nativeShareFiles, nativeIncomingFile, nativeCanSaveBig } from './native.js';
 import { Transfer, isBackupFile, openSaveSheet, openMoveSheet, pickBackup, bringIn } from './transfer.js';
 import { Challenges } from './challenges.js';
 import { Torneos } from './torneos.js';
@@ -4492,10 +4492,12 @@ function openLimitsSheet() {
     const actions = document.createElement('div');
     actions.className = 'cap-actions';
     const backup = document.createElement('button');
-    // v399: a browser saves everything in one file (js/transfer.js). The Android
-    // app still saves the bases only: its share sheet cannot carry a shelf of books.
-    backup.className = 'btn primary'; backup.textContent = '📤 ' + t(NATIVE ? 'backup_all' : 'tr_save_btn');
-    backup.onclick = () => { close(null); if (NATIVE) backupAllBases(); else openSaveSheet(); };
+    // v399: a browser saves everything in one file (js/transfer.js), and so does
+    // the Android app from 2.0.2. 2.0.0 and 2.0.1 save the bases only: their
+    // share sheet cannot carry a shelf of books.
+    const basesOnly = NATIVE && !nativeCanSaveBig;
+    backup.className = 'btn primary'; backup.textContent = '📤 ' + t(basesOnly ? 'backup_all' : 'tr_save_btn');
+    backup.onclick = () => { close(null); if (basesOnly) backupAllBases(); else openSaveSheet(); };
     const restore = document.createElement('button');
     restore.className = 'btn'; restore.textContent = '📥 ' + t('restore_backup');
     restore.onclick = () => { close(null); pickBackup(async f => { if (await isBackupFile(f)) bringIn(f); else restoreBackup(f); }); };

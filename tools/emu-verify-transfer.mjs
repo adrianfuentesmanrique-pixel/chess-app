@@ -184,7 +184,10 @@ const accountLog = async uid => { const f = (await rest('users/' + uid)).fields?
 const dl = path.join(OUT, 'dl'); fs.rmSync(dl, { recursive: true, force: true }); fs.mkdirSync(dl, { recursive: true });
 await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: path.resolve(dl) }).catch(() => send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: path.resolve(dl) }));
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.hostname === '127.0.0.1') { window.__opened = [];
-  window.CTCNative = new Proxy({ openExternal: u => window.__opened.push(u), takeIncomingFile: () => '', notifyPermission: () => 'denied', info: () => '{}' }, { get: (o, k) => o[k] || (() => {}) }); }` });
+  window.CTCNative = new Proxy({ openExternal: u => window.__opened.push(u), takeIncomingFile: () => '',
+    saveBegin: n => { window.__big = { n, p: [], end: null }; return true; },
+    saveChunk: b => { if (window.__full && window.__big.p.length) return false; window.__big.p.push(Uint8Array.from(atob(b), c => c.charCodeAt(0))); return true; },
+    saveEnd: ok => { window.__big.end = ok; return ok; }, shareSaved: () => { window.__shared = true; return true; }, notifyPermission: () => 'denied', info: () => '{}' }, { get: (o, k) => o[k] || (() => {}) }); }` });
 await send('Page.setInterceptFileChooserDialog', { enabled: true });
 let chooser = null;
 ws.on('message', raw => { const m = JSON.parse(raw); if (m.method === 'Page.fileChooserOpened') chooser = m.params; });
@@ -196,7 +199,7 @@ for (const [lang, mode, uid] of [['es', 'dark', 'ana'], ['en', 'light', null]]) 
   for (const o of [OLD, APP]) {
     await send('Page.navigate', { url: o + 'privacy.html' }); await until(`document.readyState === 'complete'`);
     await ev(`localStorage.clear(); localStorage.setItem('lang', '${lang}'); const db = await import('/js/db.js'); await db.clearAllLocalData();
-      for (const [k, v] of Object.entries({ onboardingDone: true, tourDone: 'completed', colorMode: '${mode}', startEloDone: true, remindInvite: { never: true } })) await db.kvSet(k, v);`);
+      for (const [k, v] of Object.entries({ onboardingDone: true, tourDone: 'completed', colorMode: '${mode}', startEloDone: true, keepAwake: false, remindInvite: { never: true } })) await db.kvSet(k, v);`);
   }
   // The old data, in "Chrome". The book is 3 MB of noise after a PDF header.
   await send('Page.navigate', { url: OLD + 'privacy.html' }); await until(`document.readyState === 'complete'`);
@@ -273,6 +276,19 @@ for (const [lang, mode, uid] of [['es', 'dark', 'ana'], ['en', 'light', null]]) 
   const season = await ev(`const { Challenges } = await import('/js/challenges.js'); const { CHALLENGES } = await import('/js/challenge-rules.js'); const c = CHALLENGES.find(c => c.id === 'inv_20'); return c && c.val(await Challenges.gather());`).catch(e => String(e).slice(0, 200));
   console.log('  info: "20 puzzles a day" counts', season, '(days inside the winter season only)');
   check(`[${tag}] the card has left Home`, await ev(`return document.getElementById('home-move').classList.contains('hidden')`));
+  // 2.0.2: the app itself saves everything, in pieces.
+  const openLimits = () => ev(`document.querySelectorAll('.modal-back,.badge-card').forEach(e => e.remove()); document.getElementById('profile-limits-btn').click();`);
+  await openLimits(); await sleep(300);
+  check(`[${tag}] the app offers Save everything`, await tapKey('tr_save_btn') && await until(`document.querySelector('.tr-sheet .tr-found')`));
+  await sleep(300); await ev(`window.__full = true`); await tapKey('tr_save_btn');
+  check(`[${tag}] a full phone: told, and the half file is taken away`, await until(`window.__big?.end === false`) && await until(`!document.querySelector('.tr-sheet .big:disabled')`));
+  await ev(`window.__full = false`); await tapKey('tr_save_btn');
+  check(`[${tag}] saved from the app`, await until(`window.__big?.end === true`, 20000), await ev(`return [window.__big.n, window.__big.p.length]`));
+  await sleep(300); await shot(`${lang}-6-app-saved`);
+  const inApp = await ev(`const R = await import('/js/transfer-rules.js'); const { parts } = await R.unpackFile(new Blob(window.__big.p)); const b = parts.find(p => p.kind === 'book');
+    return { sha: [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.blob.arrayBuffer()))].join(), page: b.meta.page, games: (await Promise.all(parts.filter(p => p.kind === 'base').map(async p => JSON.parse(await p.blob.text()).length))).reduce((a, c) => a + c, 0) };`);
+  check(`[${tag}] that file holds it all`, inApp.sha === sum && inApp.page === 77 && inApp.games === 701, inApp.games);
+  check(`[${tag}] Send to Drive, tapped`, await tapKey('tr_share') && await ev(`return window.__shared === true`));
   // The same file again brings nothing twice.
   await ev(`document.querySelectorAll('.modal-back,.badge-card').forEach(e => e.remove()); (await import('/js/transfer.js')).openMoveSheet();`);
   await bring();

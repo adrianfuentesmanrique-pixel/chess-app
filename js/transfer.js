@@ -9,7 +9,7 @@
 // Imports from js/app.js (cycle): every binding is only touched inside a function.
 import * as db from './db.js';
 import { t, tn } from './i18n.js';
-import { NATIVE } from './native.js';
+import { NATIVE, nativeSaveBig, nativeShareSaved } from './native.js';
 import { $, modal, esc, toast, showScreen } from './app.js';
 import { Auth, SYNCED_KEYS } from './firebase.js';
 import { packFile, unpackFile, isBackupFile, mergeKv, movableLocal, newGames, gameKey, joinLists } from './transfer-rules.js';
@@ -136,7 +136,7 @@ function saveBlob(blob, name) {
 const line = h => [h.bases && tn('tr_bases', h.bases), h.games && tn('tr_games', h.games), h.books && tn('tr_books', h.books), h.bytes && mb(h.bytes)].filter(Boolean).join(' · ');
 const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = fn; return b; };
 
-// ── saving (a browser: Chrome on the phone, or a computer) ──
+// ── saving (a browser, or the Android app from 2.0.2) ──
 export function openSaveSheet() {
   return modal(async (box, close) => {
     box.classList.add('tr-sheet');
@@ -144,7 +144,7 @@ export function openSaveSheet() {
     const has = h.bases || h.books || h.days;
     box.innerHTML = `<h3>${esc(t(has ? 'tr_save_title' : 'tr_none_title'))}</h3>
       ${has ? `<p class="tr-found">${esc(line(h) || t('tr_only_progress'))}</p>` : ''}
-      <p class="hint">${esc(t(has ? 'tr_save_text' : 'tr_none_text'))}</p>`;
+      <p class="hint">${esc(t(has ? (NATIVE ? 'tr_save_text_app' : 'tr_save_text') : NATIVE ? 'backup_empty' : 'tr_none_text'))}</p>`;
     const acts = document.createElement('div'); acts.className = 'cap-actions';
     const done = btn(t('close'), 'cap-close', () => close(null));
     if (has) {
@@ -153,17 +153,20 @@ export function openSaveSheet() {
         try {
           const d = new Date(), p = n => String(n).padStart(2, '0');
           const file = await buildBackup();
-          saveBlob(file, `chess-training-center-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.ctc`);
+          const name = `chess-training-center-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.ctc`;
+          if (NATIVE) await nativeSaveBig(file, name, f => { go.textContent = t('tr_working') + ' ' + Math.round(f * 100) + '%'; });
+          else saveBlob(file, name);
           box.querySelector('h3').textContent = t('tr_saved_title');
-          box.querySelector('.hint').textContent = t('tr_saved_text').replace('{mb}', mb(file.size));
+          box.querySelector('.hint').textContent = t(NATIVE ? 'tr_saved_text_app' : 'tr_saved_text').replace('{mb}', mb(file.size));
           go.remove();
-          if (/Android/.test(navigator.userAgent)) {
+          if (NATIVE) acts.prepend(btn(t('tr_share'), 'big stage-gold', () => nativeShareSaved(t('tr_share'))));
+          else if (/Android/.test(navigator.userAgent)) {
             const back = btn(t('tr_open_app'), 'big stage-gold', () => {
               location.href = 'intent://chesstrainingcenter.app/?restore=1#Intent;scheme=https;package=com.chesstrainingcenter.app;end';
             });
             acts.prepend(back);
           }
-        } catch (e) { console.error('[transfer] save', e); go.disabled = false; go.textContent = t('tr_save_btn'); toast(t('tr_save_failed'), 5000); }
+        } catch (e) { console.error('[transfer] save', e); go.disabled = false; go.textContent = t('tr_save_btn'); toast(t(e.message === 'no-room' ? 'tr_no_room' : 'tr_save_failed'), 5000); }
       });
       acts.append(go);
     }

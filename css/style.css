@@ -2142,7 +2142,7 @@ body.mode-light .annotate-btn.active { outline-color: var(--accent); }
 #toast {
   position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
   background: #000c; color: #fff; padding: 10px 20px; border-radius: 24px;
-  font-size: 14px; z-index: 100; max-width: 90vw;
+  font-size: 14px; z-index: 100; max-width: 90vw; pointer-events: none;
 }
 .modal-back {
   position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50;
