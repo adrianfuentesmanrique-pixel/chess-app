@@ -2917,7 +2917,7 @@ const DICT = {
   tour2_next_t: { es: 'Sigue donde lo dejaste', en: 'Pick up where you left off' },
   tour2_next_b: { es: 'Tu libro, tu lección o tu última partida, a un toque. Más abajo, «Descubre» te enseña lo que aún no has probado.', en: 'Your book, your lesson or your last game, one tap away. Further down, "Discover" shows what you haven\'t tried yet.' },
   tour2_scan_t: { es: 'Escanear 📷', en: 'Scan 📷' },
-  tour2_scan_b: { es: 'Haz una foto a un tablero real, a un diagrama de un libro o a una captura de pantalla, y ábrela en el tablero para analizarla.', en: 'Take a photo of a real board, a book diagram or a screenshot, and open it on the board to analyse.' },
+  tour2_scan_b: { es: 'Haz una foto a un tablero real, a un diagrama de un libro o a una captura, y ábrela en el tablero. O fotografía tu planilla escrita a mano: la partida entera pasa al análisis.', en: 'Take a photo of a real board, a book diagram or a screenshot and open it on the board. Or photograph your handwritten scoresheet: the whole game goes into analysis.' },
   tour2_streak_t: { es: 'Tu racha 🔥', en: 'Your streak 🔥' },
   tour2_streak_b: { es: 'Los días seguidos que entrenas. Cualquier entrenamiento cuenta: no la dejes apagarse.', en: 'The days in a row you train. Any training counts: don\'t let it go out.' },
   tour2_bar_t: { es: 'La barra de abajo', en: 'The bar at the bottom' },
