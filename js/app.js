@@ -7539,6 +7539,8 @@ export async function main() {
   // register service worker for offline use
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => { });
+    // v404: the pictures that did not fit in the install (sw.js) are stored now.
+    navigator.serviceWorker.ready.then(reg => setTimeout(() => reg.active?.postMessage('stock-art'), 8000)).catch(() => { });
   }
   handleIncomingFiles().catch(e => console.error('[share]', e));
   Lichess.finishConnect().catch(e => console.error('[lichess]', e));

@@ -11,6 +11,10 @@
 //   bump   — two online visits, then sw.js is served with the CACHE name bumped
 //            by one (the working tree is not touched), one more online visit,
 //            server stopped, reload.
+//   cut    — the first visit is cut short again and again (Chrome killed while
+//            the worker is still saving), until the copy is complete; server
+//            stopped, reload. No file may be downloaded twice by the worker
+//            beyond the few in the air when Chrome was killed.
 //
 // "Opened" means #splash got its `hide` class, which only happens on the last
 // line of main() in js/app.js — i.e. the whole module graph loaded and ran.
@@ -67,19 +71,21 @@ async function startServer(state) {
       res.end(SW_SRC.replace(CACHE_NOW, CACHE_NEXT));
       return;
     }
-    fs.stat(file, (err, st) => {
+    const save = state.hits && req.headers['cache-control'] === 'no-cache' && req.headers['sec-fetch-dest'] === 'empty';
+    if (save) state.hits.set(p, (state.hits.get(p) || 0) + 1);
+    setTimeout(() => fs.stat(file, (err, st) => {
       if (err || !st.isFile()) { res.writeHead(404).end(); return; }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': 'no-store' });
       fs.createReadStream(file).pipe(res);
-    });
+    }), save ? 250 : 0);
   });
   await new Promise(r => server.listen(port, '127.0.0.1', r));
   return { url: `http://localhost:${port}`, stop: () => new Promise(r => { server.close(r); server.closeAllConnections(); }) };
 }
 
-async function startChrome() {
+async function startChrome(keep) {
   const port = 9300 + Math.floor(Math.random() * 600);
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cp-'));
+  const profile = keep || fs.mkdtempSync(path.join(os.tmpdir(), 'cp-'));
   const proc = spawn(CHROME, [
     '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 'about:blank',
@@ -117,13 +123,14 @@ async function startChrome() {
     if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 900));
     return r.result.value;
   };
-  const close = async () => {
+  const close = async keepProfile => {
     try { ws.close(); } catch {}
     proc.kill();
     await sleep(800);
+    if (keepProfile) return;
     try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
   };
-  return { send, evalP, failed, close };
+  return { send, evalP, failed, close, profile };
 }
 
 // What the worker has stored right now: cache names, and for the current one
@@ -163,18 +170,42 @@ async function opened(c) {
 }
 
 async function run(scenario, lang, scheme) {
-  const state = { bumped: false };
+  const state = { bumped: false, hits: scenario === 'cut' ? new Map() : null };
   const web = await startServer(state);
-  const c = await startChrome();
+  let c = await startChrome();
   const name = `${scenario}-${lang}-${scheme}`;
   try {
+    const setup = async () => {
     await c.send('Page.enable'); await c.send('Runtime.enable'); await c.send('Network.enable');
     await c.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
     await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
     await c.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('lang', '${lang}'); localStorage.setItem('tourDone', '1'); } catch {}` });
+    };
+    await setup();
 
     await c.send('Page.navigate', { url: web.url });
+    let visits = 1;
+    if (scenario === 'cut') for (; visits < 12; visits++) {
+      let st = null;
+      const from = (await c.evalP(CACHE_STATE).catch(() => null))?.count || 0;
+      for (let i = 0; i < 100; i++) {
+        st = await c.evalP(`const r = await navigator.serviceWorker.getRegistration(); ${CACHE_STATE.replace('const out = {', 'const out = { active: !!r?.active,')}`).catch(() => null);
+        if (st?.active || st?.count >= from + 60) break;
+        await sleep(100);
+      }
+      if (st?.active) break;
+      console.log(`     visit ${visits}: closed with ${st?.count} files saved`);
+      const { profile } = c;
+      await c.close(true);
+      c = await startChrome(profile); await setup();
+      await c.send('Page.navigate', { url: web.url });
+    }
     let cache = await settle(c, CACHE_NOW);
+    if (scenario === 'cut') {
+      const twice = [...state.hits.values()].reduce((n, h) => n + h - 1, 0);
+      console.log(`     ${visits} visits, ${state.hits.size} files, ${twice} downloaded again`);
+      if (visits < 3 || twice > 45 * visits) throw new Error('the saving does not carry on where it stopped');
+    }
     if (scenario === 'bump') {
       await c.send('Page.reload', {});
       await settle(c, CACHE_NOW);
@@ -211,7 +242,7 @@ async function run(scenario, lang, scheme) {
 
 const combos = process.env.ONE ? [['en', 'light']] : [['en', 'light'], ['en', 'dark'], ['es', 'light'], ['es', 'dark']];
 let bad = 0;
-for (const scenario of ['first', 'bump']) {
+for (const scenario of process.env.ONLY ? [process.env.ONLY] : ['first', 'bump', 'cut']) {
   for (const [lang, scheme] of combos) {
     if (!await run(scenario, lang, scheme).catch(e => { console.log(`FAIL ${scenario}-${lang}-${scheme}: ${e.message}`); return false; })) bad++;
   }

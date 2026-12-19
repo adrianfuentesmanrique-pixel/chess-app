@@ -21,6 +21,10 @@ are in `CLAUDE.md` under "Finish by pushing".
   "Save everything" inside the app too (CtcBridge saveBegin/saveChunk/saveEnd/shareSaved,
   `nativeCanSaveBig`); 2.0.0 and 2.0.1 keep the bases-only copy. Update 2.0.1 -> 2.0.2
   checked on the emulator with release builds: bases, books and season days all kept.
+  **v404 "No connection" although the app had been used:** closing the app during the
+  first install restarted the saving from file one, so the offline copy never completed.
+  `fillCache` (sw.js) now carries on where it stopped; the art comes last, capped at 4 s,
+  the rest on the page's 'stock-art' message. Check: cdp-verify-offline-open `ONLY=cut`.
   Training mode (v401): js/awake.js, kv `keepAwake`, tools/cdp-verify-awake.mjs;
   the WebView supports the wake lock (checked with dumpsys on the emulator).
   **Seen once, not explained:** on the emulator, the first start after the v401 update

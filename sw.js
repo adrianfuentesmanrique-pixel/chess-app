@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v403';
+const CACHE = 'chess-training-center-v404';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -284,12 +284,18 @@ const ASSETS = [
 
 // Every app file into the new version's cache, each on its own; the ones that
 // failed get two more tries. → the urls still missing.
+// v404: carries on where the last try stopped. Closing the app ends an install
+// halfway, and until v403 the next opening began again at the first file: with
+// short visits the offline copy was never complete, and a start without internet
+// showed the Android app's "No connection" page (Adrian, 2026-12-19). What is
+// already in CACHE belongs to this very version, so it is not fetched again.
 async function fillCache() {
   const c = await caches.open(CACHE);
   // cache: 'reload' skips the browser's own HTTP cache (GitHub Pages serves
   // max-age=600), so a file changed under the same name — a news picture,
   // v269 — cannot slip into the new version still old.
-  let missing = ASSETS;
+  const got = new Set((await c.keys()).map(r => r.url));
+  let missing = ASSETS.filter(u => !got.has(abs(u)));
   for (let round = 0; round < 3 && missing.length; round++) {
     const failed = [];
     await Promise.all(missing.map(url => c.add(new Request(url, { cache: 'reload' })).catch(() => failed.push(url))));
@@ -307,11 +313,13 @@ self.addEventListener('install', e => {
   // after many updates in two days). Now an incomplete install fails: the
   // browser keeps the working version and tries the update again later.
   e.waitUntil((async () => {
-    const [missing] = await Promise.all([fillCache(), stockArt().catch(err => console.warn('[sw] art', err))]);
-    if (missing.length) {
-      await caches.delete(CACHE);
+    const missing = await fillCache();
+    if (missing.length) {   // what did arrive stays, for the next try
       throw new Error('[sw] update not complete, kept the old version: ' + missing.slice(0, 5).join(', '));
     }
+    // The art comes after the app and may not hold it up: what does not fit in
+    // these seconds is stored later, when the page asks ('stock-art', below).
+    await Promise.race([stockArt().catch(err => console.warn('[sw] art', err)), new Promise(r => setTimeout(r, 4000))]);
     await self.skipWaiting();
   })());
 });
@@ -323,6 +331,11 @@ self.addEventListener('activate', e => {
         .then(() => Promise.all(old.map(k => caches.delete(k)))))
       .then(() => self.clients.claim())
   );
+});
+
+// The page asks once per start (js/app.js), when it is idle.
+self.addEventListener('message', e => {
+  if (e.data === 'stock-art') e.waitUntil(stockArt().catch(err => console.warn('[sw] art', err)));
 });
 
 // Runs at install, while the old caches are still there. Each art file that is
