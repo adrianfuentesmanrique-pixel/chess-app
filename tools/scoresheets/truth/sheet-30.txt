@@ -1,0 +1,1 @@
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Bc5 O-O Nge7 c3 d5 d4 dxe4 Nxe5 b5 Nxf7 Kxf7 Bb3+ Ke8 Qh5+ g6 Qxc5 Qd6 Qxd6 cxd6 Bd5 Ng8 Bxe4 Bb7 Bg5 ~Rb8 Re1 Kd7 Nd2 h6 Bh4 g5 Bg3 Re8 Re3 d5 Bc2 Rf8 Rae1 ~Nf6 Re8 Rxe8 Bf5+ Kd8

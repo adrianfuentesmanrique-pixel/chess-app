@@ -1,0 +1,1 @@
+d4 d6 c4 e5 Nf3 e4 Ng5 f5 Nc3 Be7 h4 c6 Bf4 h6 Nh3 Bxh4 e3 g6 Qc2 Bf6 O-O-O Na6 f3 g5 Bh2 Ne7 fxe4 Bg7 a3 Be6 Bd3 O-O Rdf1 Qd7 Nf2 d5 Nxd5 Nxd5 exf5 Bxf5 Be5 Bxe5 dxe5 Nc5 Bxf5 Qxf5 Qxf5 Rxf5 Ng4 Rxf1+ Rxf1 Kg7 b4 Nd7
