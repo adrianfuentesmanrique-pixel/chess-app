@@ -43,6 +43,9 @@ are in `CLAUDE.md` under "Finish by pushing".
   size and place. The bare-page flash was NOT seen on the emulator. Camera button (.scan-btn)
   is a rounded square with a gold rim, like Inicio. cdp-verify-boot "one old file + weak
   signal" fails before and after this change (its old file lacks fetchMySchedules): tool is stale.
+  **App 2.0.4** (native, versionCode 13, ctc-2.0.4.aab; Adrian uploads it): Android's splash
+  icon was the launcher's 328 px picture, pixelated on QHD+. Own 1312 px copy:
+  res/drawable-anydpi-v26/ic_splash.xml + drawable-nodpi/splash_mark.png. Built from v406.
   Training mode (v401): js/awake.js, kv `keepAwake`, tools/cdp-verify-awake.mjs;
   the WebView supports the wake lock (checked with dumpsys on the emulator).
   **Seen once, not explained:** on the emulator, the first start after the v401 update
