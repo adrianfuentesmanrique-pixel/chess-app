@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v410';
+const CACHE = 'chess-training-center-v411';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -33,7 +33,7 @@ const KEEP_WAS = Object.fromEntries(['pdf.worker.min.mjs', 'jbig2.wasm', 'openjp
 // App code changes often; heavy/rarely-changing assets (engine, pieces, icons)
 // benefit from cache-first. Everything else should prefer the network so
 // updates show up on the very next load instead of needing two reloads.
-const CACHE_FIRST = /\/(vendor|pieces|pieces2|icons|streaks|avatars)\//;
+const CACHE_FIRST = /\/(vendor|pieces\d*|icons|streaks|avatars)\//;
 // The app's art: every badge, every streak flame, every avatar the app can
 // show and Kael's two portraits (4.1 MB together). Fetched at install into a cache of its OWN, which
 // `activate` does not wipe — up to v157 only the 8 robot badges were precached,
@@ -282,6 +282,10 @@ const ASSETS = [
   'pieces/bK.svg', 'pieces/bQ.svg', 'pieces/bR.svg', 'pieces/bB.svg', 'pieces/bN.svg', 'pieces/bP.svg',
   'pieces2/wK.svg', 'pieces2/wQ.svg', 'pieces2/wR.svg', 'pieces2/wB.svg', 'pieces2/wN.svg', 'pieces2/wP.svg',
   'pieces2/bK.svg', 'pieces2/bQ.svg', 'pieces2/bR.svg', 'pieces2/bB.svg', 'pieces2/bN.svg', 'pieces2/bP.svg',
+  'pieces3/wK.svg', 'pieces3/wQ.svg', 'pieces3/wR.svg', 'pieces3/wB.svg', 'pieces3/wN.svg', 'pieces3/wP.svg',
+  'pieces3/bK.svg', 'pieces3/bQ.svg', 'pieces3/bR.svg', 'pieces3/bB.svg', 'pieces3/bN.svg', 'pieces3/bP.svg',
+  'pieces4/wK.svg', 'pieces4/wQ.svg', 'pieces4/wR.svg', 'pieces4/wB.svg', 'pieces4/wN.svg', 'pieces4/wP.svg',
+  'pieces4/bK.svg', 'pieces4/bQ.svg', 'pieces4/bR.svg', 'pieces4/bB.svg', 'pieces4/bN.svg', 'pieces4/bP.svg',
 ];
 
 // Every app file into the new version's cache, each on its own; the ones that

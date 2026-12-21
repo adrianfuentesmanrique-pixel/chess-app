@@ -6878,7 +6878,7 @@ export function openSettings() {
     const l3 = document.createElement('label'); l3.className = 'fld-label'; l3.textContent = t('board_theme');
     const seg3 = document.createElement('div'); seg3.className = 'seg';
     const curBoardTheme = await db.kvGet('boardTheme', 'wood');
-    for (const [v, key] of [['wood', 'theme_wood'], ['green', 'theme_green'], ['blue', 'theme_blue']]) {
+    for (const [v, key] of [['wood', 'theme_wood'], ['green', 'theme_green'], ['blue', 'theme_blue'], ['navy', 'theme_navy'], ['stone', 'theme_stone'], ['coral', 'theme_coral']]) {
       const b = document.createElement('button');
       b.textContent = t(key); b.dataset.v = v;
       if (curBoardTheme === v) b.classList.add('on');
@@ -6900,7 +6900,7 @@ export function openSettings() {
     const l4 = document.createElement('label'); l4.className = 'fld-label'; l4.textContent = t('piece_style');
     const seg4 = document.createElement('div'); seg4.className = 'seg';
     const curPieceSet = await db.kvGet('pieceSet', 'pieces');
-    for (const [v, key] of [['pieces', 'piece_classic'], ['pieces2', 'piece_alt']]) {
+    for (const [v, key] of [['pieces', 'piece_classic'], ['pieces2', 'piece_alt'], ['pieces3', 'piece_papercut'], ['pieces4', 'piece_celtic']]) {
       const b = document.createElement('button');
       b.textContent = t(key); b.dataset.v = v;
       if (curPieceSet === v) b.classList.add('on');
@@ -6995,7 +6995,7 @@ export function openSettings() {
       inp.onchange = () => onChange(inp.checked);
       return l;
     };
-    const SWATCH = { wood: ['#ecd9b4', '#b58863'], green: ['#eeeed2', '#769656'], blue: ['#dee3e6', '#8ca2ad'] };
+    const SWATCH = { wood: ['#ecd9b4', '#b58863'], green: ['#eeeed2', '#769656'], blue: ['#dee3e6', '#8ca2ad'], navy: ['#eadfc8', '#3e5a80'], stone: ['#e6e3dc', '#9a958c'], coral: ['#f6e4d6', '#d08a6c'] };
     for (const b of seg3.querySelectorAll('button')) {
       const [a, c] = SWATCH[b.dataset.v]; b.setAttribute('aria-label', b.textContent); b.title = b.textContent;
       b.innerHTML = `<i class="set-sw" style="background:linear-gradient(135deg, ${a} 50%, ${c} 50%)"></i>`;
@@ -7005,7 +7005,13 @@ export function openSettings() {
       b.setAttribute('aria-label', b.textContent); b.title = b.textContent;
       b.innerHTML = `<i class="set-sw" style="background:${VAR[b.dataset.v]}"></i>`;
     }
-    seg3.classList.add('set-swatches'); segVar.classList.add('set-swatches');
+    // v411: each piece design shows its own knight, on the board's light square
+    for (const b of seg4.querySelectorAll('button')) {
+      b.setAttribute('aria-label', b.textContent); b.title = b.textContent;
+      b.innerHTML = `<img class="set-sw set-pc" src="${b.dataset.v}/wN.svg" alt="">`;
+    }
+    seg3.classList.add('set-swatches', 'set-one-line'); segVar.classList.add('set-swatches'); seg4.classList.add('set-swatches');
+    const pcCred = Object.assign(document.createElement('p'), { className: 'hint set-credits', textContent: t('piece_credits') });
     const row = (label, ctl) => {
       const r = document.createElement('div'); r.className = 'set-row';
       const s = document.createElement('span'); s.textContent = label;
@@ -7027,7 +7033,7 @@ export function openSettings() {
     box.classList.add('set-sheet');
     box.append(head,
       card('🎨', '#efe9ff', t('appearance'), row(t('set_theme'), seg0), row(t('language'), seg)),
-      card('♟', '#fff4dc', t('set_board'), row(t('board_theme'), seg3), row(t('piece_style'), seg4), row(t('var_color'), segVar)),
+      card('♟', '#fff4dc', t('set_board'), row(t('board_theme'), seg3), row(t('piece_style'), seg4), pcCred, row(t('var_color'), segVar)),
       card('🧩', '#f3e6cc', t('set_game'),
         row(t('sound_setting'), sw(Sound.enabled, v => Sound.setEnabled(v))),
         // v401: training mode (js/awake.js)

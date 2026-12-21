@@ -24,7 +24,7 @@ export const Themes = {
     db.kvSet('variationColor', v);
   },
   setBoardTheme(v) {
-    document.body.classList.remove('theme-wood', 'theme-green', 'theme-blue');
+    document.body.classList.remove('theme-wood', 'theme-green', 'theme-blue', 'theme-navy', 'theme-stone', 'theme-coral');
     document.body.classList.add('theme-' + v);
     db.kvSet('boardTheme', v);
   },

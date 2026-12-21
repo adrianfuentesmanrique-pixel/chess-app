@@ -9,6 +9,16 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v411 (2026-12-21): 6 boards and 4 piece designs for everyone.** Adrian picked from the
+  design sheets (marketing/membership/design/, git-ignored). Boards: wood/green/blue + navy
+  (#eadfc8/#3e5a80), stone (#e6e3dc/#9a958c), coral (#f6e4d6/#d08a6c) — css `body.theme-*`,
+  Themes.setBoardTheme (js/appearance.js), swatches in openSettings (`set-one-line`). Pieces:
+  `pieces3/` = Papercut (Nikolay Anzarov, CC BY 4.0), `pieces4/` = Celtic (Maurizio Monge, MIT),
+  both from lichess lila, unchanged, LICENSE.txt in each folder; the setting shows each set's
+  knight; credits line `piece_credits` under it. sw.js CACHE_FIRST is now `pieces\d*`.
+  Check: tools/cdp-verify-boards-pieces.mjs (52/52, es/en x light/dark at 375px). The 8 MEMBER
+  sets he picked are recorded in marketing/membership/PLAN.md, not built (membership comes
+  after the App Store).
 - **v407-v408 + app 2.0.5 rebuilt (native ad4967b; 2.0.5 NOT uploaded yet, Adrian has the
   new aab):** the bare-page flash at start on his S24 (video 2026-12-21). index.html lifts
   `#css-wait` only once style.css has APPLIED (`--bg` set; 5 s cap) and calls
