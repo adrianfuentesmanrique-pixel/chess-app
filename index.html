@@ -305,7 +305,35 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="css/style.css">
-<script>(function () { var s = document.getElementById('css-wait'); if (s) s.remove(); })();</script>
+<script>
+// Lifts #css-wait — but only once the stylesheet has really APPLIED (its --bg is
+// set), not merely because this line was reached: Adrian's S24 still showed the
+// bare page for 0.2 s at every start (2026-12-21). If it never applies (failed),
+// the page shows anyway after 5 s and the boot guard takes it from there.
+// window.__ctcSplashUp() tells the Android app (2.0.5) that our splash is on
+// screen, styled, so its own splash may go; called again from the foot of #splash.
+(function () {
+  var shown = false;
+  function styled() {
+    try { return getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() !== ''; } catch (e) { return true; }
+  }
+  window.__ctcSplashUp = function () {
+    if (!shown || !document.getElementById('splash')) return;
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      try { if (window.CTCNative && CTCNative.pageStyled) CTCNative.pageStyled(); } catch (e) {}
+    }); });
+  };
+  function show() {
+    if (shown) return;
+    shown = true;
+    var s = document.getElementById('css-wait'); if (s) s.remove();
+    window.__ctcSplashUp();
+  }
+  if (styled()) return show();
+  var t0 = Date.now();
+  (function poll() { if (!shown) { if (styled() || Date.now() - t0 > 5000) show(); else setTimeout(poll, 30); } })();
+})();
+</script>
 </head>
 <body>
 
@@ -315,9 +343,14 @@
        signal every byte before the app's code delays the start (Sentry
        JAVASCRIPT-9, 2026-10-16). The watermarks keep the full-size mark and
        load only when their screen is shown. -->
-  <img src="icons/logo-splash.png" alt="" id="splash-logo">
+  <div id="splash-mark">
+    <img src="icons/logo-splash.png" alt="" id="splash-logo">
+    <i id="splash-shine" aria-hidden="true"></i>
+    <svg id="splash-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="splash-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e9a93a"/><stop offset=".7" stop-color="#ffe39a"/><stop offset="1" stop-color="#b07812"/></linearGradient></defs><rect x="1" y="1" width="98" height="98" rx="31" pathLength="1"/></svg>
+  </div>
   <div id="splash-title">Chess Training Center</div>
 </div>
+<script>window.__ctcSplashUp && window.__ctcSplashUp();</script>
 
 <!-- Top bar: ☰ opens the destinations drawer (#tabbar, below). The middle names
      the screen you're on — icon + label copied from the lit #tabbar button by
