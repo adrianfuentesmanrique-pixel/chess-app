@@ -9,6 +9,11 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **Membership plan saved (2026-12-20), NOT built:** US$5/month, perks + costs in
+  `marketing/membership/PLAN.md` (git-ignored, on this PC only; chart.html + es/en PDFs beside it). Adrian: it comes
+  AFTER the Apple App Store. Scoresheet truth now 32 sheets (12,17,19,21,24,25,30,34,36,38
+  added; 16/28 unreadable, 31 = game 25 with move 1 cut off).
+
 - **v399-v401 (2026-12-19):** Android app 1.x kept its data in CHROME's storage;
   2.x has its own WebView storage, so updating 1.x -> 2.x opened empty.
   js/transfer.js + js/transfer-rules.js: "Save everything" (browser, `?backup=1`)
