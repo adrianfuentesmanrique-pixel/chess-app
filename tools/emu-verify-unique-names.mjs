@@ -254,31 +254,36 @@ for (const [lang, scheme] of COMBOS) {
   await sleep(3000);
   check(`[${tag}] new: claimed "peon_dorado"`, await field('usernames/peon_dorado', 'uid') === 'new' && await field('users/new', 'username') === 'Peon_Dorado');
 
-  // The emoji, as old.
+  // The emoji, as old: the third tab of the edit window (the pencil on the icon).
+  const openEmoTab = async () => {
+    await ev(`document.getElementById('profile-edit-btn').click();`); await sleep(900);
+    await ev(`document.querySelector('.pe-seg [data-p="2"]').click();`); await sleep(900);
+  };
+  const closeEdit = async () => { await ev(`document.querySelector('.pe-done').click();`); await sleep(1500); };
   await open('old', lang, scheme);
   await ev(`const app = await import('/js/app.js'); app.showScreen('profile');`);
   await sleep(1500);
-  const chip = await ev(`return document.getElementById('profile-emoji-btn')?.textContent || ''`);
-  check(`[${tag}] profile: the emoji chip shows`, !!chip, chip);
-  await shot(`profile-before-${tag}`);
-  await ev(`document.getElementById('profile-emoji-btn').click();`);
-  await sleep(900);
+  await openEmoTab();
+  const tabOn = await ev(`return document.querySelector('.pe-seg [data-p="2"]').classList.contains('on') && !!document.querySelector('.pe-emo .emo-cell')`);
+  check(`[${tag}] edit window: the Emoji tab opens with the chooser`, tabOn);
   await shot(`emoji-ctc-${tag}`);
   await ev(`document.querySelector('.emo-tabs [data-tab=emoji]').click();`); await sleep(300);
   await shot(`emoji-emoji-${tag}`);
   await ev(`document.querySelector('.emo-tabs [data-tab=flags]').click();`); await sleep(300);
-  const nflags = await ev(`return document.querySelectorAll('.emo-cell').length`);
+  const nflags = await ev(`return document.querySelectorAll('.pe-emo .emo-cell').length`);
   check(`[${tag}] picker: every flag (>= 240)`, nflags >= 240, nflags);
-  await ev(`document.querySelector('.emo-cell[data-v="🇵🇪"]').click();`); await sleep(200);
+  await ev(`document.querySelector('.emo-cell[data-v="🇵🇪"]').click();`); await sleep(1200);
+  const now = await ev(`return document.querySelector('.pe-emo-name').textContent`);
+  check(`[${tag}] edit window: the preview shows the flag at once`, now.endsWith('🇵🇪'), now);
   await shot(`emoji-flags-${tag}`);
-  // typing two emoji must not be accepted
-  await ev(`const k = document.getElementById('emo-kb'); k.value = '🔥🔥'; k.dispatchEvent(new Event('input'));`);
-  const still = await ev(`return document.querySelector('.emo-cell.on')?.dataset.v`);
-  check(`[${tag}] picker: two emoji typed -> not taken`, still === '🇵🇪', still);
-  await ev(`const k = document.getElementById('emo-kb'); k.value = ''; document.getElementById('emo-done').click();`);
-  await sleep(2500);
+  await ev(`const k = document.querySelector('.emo-kb input'); k.value = '🔥🔥'; k.dispatchEvent(new Event('input'));`); await sleep(300);
+  const still = await ev(`return [document.querySelector('.emo-cell.on')?.dataset.v, document.querySelector('.emo-err').textContent]`);
+  check(`[${tag}] picker: two emoji typed -> not taken, says why`, still[0] === '🇵🇪' && !!still[1], still);
+  await ev(`const k = document.querySelector('.emo-kb input'); k.value = '';`);
+  await closeEdit();
   const shown = await ev(`return document.getElementById('profile-name-emo').textContent`);
   check(`[${tag}] profile: the flag after the name`, shown === '🇵🇪', shown);
+  check(`[${tag}] no separate emoji button any more`, await ev(`return !document.getElementById('profile-emoji-btn')`));
   check(`[${tag}] leaderboard doc: nameEmoji published`, await field('leaderboard/old', 'nameEmoji') === '🇵🇪');
   await shot(`profile-after-${tag}`);
   await ev(`const { Leaderboard } = await import('/js/leaderboard.js'); await Leaderboard.open();`);
@@ -289,16 +294,18 @@ for (const [lang, scheme] of COMBOS) {
   // a CTC picture, then removed
   const pic = scheme === 'dark' ? 'logo' : 'wN', picSrc = pic === 'logo' ? 'icons/icon-192.png' : 'pieces/wN.svg';
   await ev(`const app = await import('/js/app.js'); app.showScreen('profile');`); await sleep(800);
-  await ev(`document.getElementById('profile-emoji-btn').click();`); await sleep(700);
-  await ev(`document.querySelector('.emo-tabs [data-tab=ctc]').click(); document.querySelector('.emo-cell[data-v="ctc:${pic}"]').click(); document.getElementById('emo-done').click();`);
-  await sleep(2000);
+  await openEmoTab();
+  await ev(`document.querySelector('.emo-tabs [data-tab=ctc]').click(); document.querySelector('.emo-cell[data-v="ctc:${pic}"]').click();`);
+  await sleep(1000);
+  await shot(`emoji-picked-${tag}`);
+  await closeEdit();
   const img = await ev(`return document.querySelector('#profile-name-emo img')?.getAttribute('src')`);
   check(`[${tag}] profile: a CTC picture shows as an image`, img === picSrc, img);
   await shot(`profile-ctc-${tag}`);
   check(`[${tag}] leaderboard doc: ctc:${pic}`, await field('leaderboard/old', 'nameEmoji') === 'ctc:' + pic);
-  await ev(`document.getElementById('profile-emoji-btn').click();`); await sleep(700);
-  await ev(`document.getElementById('emo-rm').click(); document.getElementById('emo-done').click();`);
-  await sleep(2000);
+  await openEmoTab();
+  await ev(`document.querySelector('.emo-rm').click();`); await sleep(800);
+  await closeEdit();
   check(`[${tag}] removed: gone from Profile and the public doc`, await ev(`return document.getElementById('profile-name-emo').innerHTML === ''`)
     && await field('leaderboard/old', 'nameEmoji') === null);
 }

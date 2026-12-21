@@ -2,7 +2,7 @@
 // Moved verbatim out of js/app.js (2026-12-08 split). Imports from
 // js/app.js (cycle): used inside functions only.
 import { AVATAR_OPTIONS, Avatars, STREAK_AVATARS, avatarHtml } from './avatars.js';
-import { emojiHtml, pickNameEmoji } from './name-emoji.js';
+import { emojiHtml, emojiPickerInto } from './name-emoji.js';
 import { ActivityFeed } from './activity-log.js';
 import { Auth, sendDeletionFeedback } from './firebase.js';
 import { BANNERS, CHALLENGES, PLAIN_BANNERS, bannerToShow, owned } from './challenge-rules.js';
@@ -73,12 +73,15 @@ export const Profile = {
       box.innerHTML = `<h3>${esc(t('edit_profile_title'))}</h3>`
         + `<div class="pe-seg" role="tablist"><span class="pe-ind" aria-hidden="true"></span>`
         + `<button type="button" role="tab" data-p="0">${esc(t('pe_tab_icon'))}</button>`
-        + `<button type="button" role="tab" data-p="1">${esc(t('pe_tab_banner'))}</button></div>`
+        + `<button type="button" role="tab" data-p="1">${esc(t('pe_tab_banner'))}</button>`
+        + `<button type="button" role="tab" data-p="2">${esc(t('pe_tab_emoji'))}</button></div>`
         + `<div class="pe-pager"><section class="pe-pane"><div class="trophy-grid pe-icons"></div></section>`
         + `<section class="pe-pane"><div class="pe-preview" aria-hidden="true"><span class="pe-av"></span>`
         + `<span class="pe-who"><b class="pe-name"></b><span class="pe-elos"><i></i><i></i><i></i><i></i></span></span></div>`
         + `<h4 class="pe-h">${esc(t('pe_colours'))}<small>${esc(t('pe_colours_sub'))}</small></h4><div class="pe-colours"></div>`
-        + `<h4 class="pe-h">${esc(t('pe_art'))}<small>${esc(t('pe_art_sub'))}</small></h4><div class="pe-arts"></div></section></div>`;
+        + `<h4 class="pe-h">${esc(t('pe_art'))}<small>${esc(t('pe_art_sub'))}</small></h4><div class="pe-arts"></div></section>`
+        // 2026-12-22: the emoji after the name, here with the icon and banner.
+        + `<section class="pe-pane"><div class="pe-emo-now"><b class="pe-emo-name"></b></div><div class="pe-emo"></div></section></div>`;
       const closeBtn = document.createElement('button');
       closeBtn.className = 'btn primary pe-done'; closeBtn.textContent = t('close');
       closeBtn.onclick = () => close(null);
@@ -88,7 +91,7 @@ export const Profile = {
       const tabs = [...box.querySelectorAll('.pe-seg button')];
       const sync = () => {
         const f = pager.scrollLeft / Math.max(1, pager.clientWidth);
-        ind.style.transform = `translateX(${Math.min(1, Math.max(0, f)) * 100}%)`;
+        ind.style.transform = `translateX(${Math.min(tabs.length - 1, Math.max(0, f)) * 100}%)`;
         tabs.forEach((b, k) => { const on = Math.round(f) === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
       };
       pager.addEventListener('scroll', sync, { passive: true });
@@ -144,6 +147,15 @@ export const Profile = {
           choose(c.dataset.bn || null);
         });
         paintPreview();
+
+        // Emoji
+        const emoName = box.querySelector('.pe-emo-name');
+        const paintEmo = async () => {
+          const [name, emo] = await Promise.all([db.kvGet('profileName', ''), db.kvGet('nameEmoji', '')]);
+          emoName.innerHTML = esc(name || t('your_name')) + emojiHtml(emo || '');
+        };
+        await emojiPickerInto(box.querySelector('.pe-emo'), () => { paintEmo(); this.renderAccount(); });
+        paintEmo();
       })();
     });
   },
@@ -155,9 +167,6 @@ export const Profile = {
     $('profile-display-name').textContent = profileName || (user && (user.displayName || user.email)) || t('your_name');
     const emo = (await db.kvGet('nameEmoji', '')) || '';
     $('profile-name-emo').innerHTML = emojiHtml(emo);
-    const eb = $('profile-emoji-btn');
-    eb.textContent = '☺ ' + t(emo ? 'emoji_change' : 'emoji_add');
-    eb.onclick = async () => { if (await pickNameEmoji() !== null) this.renderAccount(); };
     // School pilot: the group(s) I joined with a class code, saved by
     // js/students.js (refreshMyGroups) under this key.
     const badges = (user && await db.kvGet('groupBadges', null)) || [];

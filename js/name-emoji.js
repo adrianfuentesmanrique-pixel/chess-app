@@ -9,7 +9,7 @@
 //   - 'ctc:<id>': a picture from CTC_EMOJI below, drawn as an <img>
 import { t } from './i18n.js';
 import * as db from './db.js';
-import { modal, esc, toast } from './app.js';
+import { esc } from './app.js';
 
 export const CTC_EMOJI = {
   logo: 'icons/icon-192.png',
@@ -50,45 +50,44 @@ export function emojiHtml(v, cls = 'name-emo') {
   return `<span class="${cls}" aria-hidden="true">${esc(v)}</span>`;
 }
 
-// The picker. Resolves with the new value ('' = removed) or null (closed
-// without a change). Saves it itself.
-export function pickNameEmoji() {
-  return modal(async (box, close) => {
-    box.classList.add('sheet', 'emo-sheet');
-    let cur = (await db.kvGet('nameEmoji', '')) || '';
-    let tab = cur && !cur.startsWith('ctc:') ? (FLAGS.includes(cur) ? 'flags' : 'emoji') : 'ctc';
-    box.innerHTML = `<h3>${esc(t('emoji_title'))}</h3><p class="hint">${esc(t('emoji_hint'))}</p>
-      <div class="emo-tabs" role="tablist">
-        <button type="button" data-tab="ctc">${esc(t('emoji_tab_ctc'))}</button>
-        <button type="button" data-tab="emoji">${esc(t('emoji_tab_emoji'))}</button>
-        <button type="button" data-tab="flags">${esc(t('emoji_tab_flags'))}</button>
-      </div>
-      <div class="emo-grid" id="emo-grid"></div>
-      <div class="emo-kb"><input class="input" id="emo-kb" type="text" inputmode="text" maxlength="32" placeholder="${esc(t('emoji_kb_ph'))}">
-        <button type="button" class="emo-rm" id="emo-rm">${esc(t('emoji_remove'))}</button></div>
-      <button type="button" class="btn primary big" id="emo-done">${esc(t('emoji_done'))}</button>`;
-    const grid = box.querySelector('#emo-grid'), kb = box.querySelector('#emo-kb');
-    const items = () => tab === 'ctc' ? Object.keys(CTC_EMOJI).map(id => 'ctc:' + id) : tab === 'flags' ? FLAGS : POPULAR;
-    function draw() {
-      for (const b of box.querySelectorAll('.emo-tabs button')) b.classList.toggle('on', b.dataset.tab === tab);
-      grid.innerHTML = items().map(v => `<button type="button" class="emo-cell${v === cur ? ' on' : ''}" data-v="${esc(v)}">${emojiHtml(v, 'emo-c')}</button>`).join('');
-      grid.scrollTop = 0;
-    }
-    box.querySelector('.emo-tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; draw(); } };
-    grid.onclick = e => { const b = e.target.closest('.emo-cell'); if (!b) return; cur = b.dataset.v; kb.value = ''; draw(); };
-    kb.oninput = () => {
-      const v = kb.value.trim();
-      if (!v) return;
-      if (emojiValid(v)) { cur = v; draw(); }
-    };
-    box.querySelector('#emo-rm').onclick = () => { cur = ''; kb.value = ''; draw(); };
-    box.querySelector('#emo-done').onclick = async () => {
-      const typed = kb.value.trim();
-      if (typed && !emojiValid(typed)) { toast(t('emoji_one_only')); return; }
-      const was = (await db.kvGet('nameEmoji', '')) || '';
-      if (cur !== was) await db.kvSet('nameEmoji', cur);
-      close(cur === was ? null : cur);
-    };
+// The chooser, drawn into `host`: the Emoji tab of Profile's edit window
+// (the pencil on the icon; Adrian 2026-12-22: "everything in a single place").
+// Every choice is saved at once, like the icon and the banner there;
+// onChange(value) follows each one ('' = removed).
+export async function emojiPickerInto(host, onChange = () => {}) {
+  let cur = (await db.kvGet('nameEmoji', '')) || '';
+  let tab = cur && !cur.startsWith('ctc:') ? (FLAGS.includes(cur) ? 'flags' : 'emoji') : 'ctc';
+  host.innerHTML = `<p class="hint emo-hint">${esc(t('emoji_hint'))}</p>
+    <div class="emo-tabs" role="tablist">
+      <button type="button" data-tab="ctc">${esc(t('emoji_tab_ctc'))}</button>
+      <button type="button" data-tab="emoji">${esc(t('emoji_tab_emoji'))}</button>
+      <button type="button" data-tab="flags">${esc(t('emoji_tab_flags'))}</button>
+    </div>
+    <div class="emo-grid"></div>
+    <div class="emo-kb"><input class="input" type="text" maxlength="32" placeholder="${esc(t('emoji_kb_ph'))}">
+      <button type="button" class="emo-rm">${esc(t('emoji_remove'))}</button></div>
+    <p class="emo-err" aria-live="polite"></p>`;
+  const grid = host.querySelector('.emo-grid'), kb = host.querySelector('.emo-kb input'), err = host.querySelector('.emo-err');
+  const items = () => tab === 'ctc' ? Object.keys(CTC_EMOJI).map(id => 'ctc:' + id) : tab === 'flags' ? FLAGS : POPULAR;
+  function draw() {
+    for (const b of host.querySelectorAll('.emo-tabs button')) b.classList.toggle('on', b.dataset.tab === tab);
+    grid.innerHTML = items().map(v => `<button type="button" class="emo-cell${v === cur ? ' on' : ''}" data-v="${esc(v)}" aria-pressed="${v === cur}">${emojiHtml(v, 'emo-c')}</button>`).join('');
+  }
+  async function set(v) {
+    err.textContent = '';
+    if (v === cur) return;
+    cur = v;
+    await db.kvSet('nameEmoji', v);
     draw();
-  });
+    onChange(v);
+  }
+  host.querySelector('.emo-tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; draw(); grid.scrollTop = 0; } };
+  grid.onclick = e => { const b = e.target.closest('.emo-cell'); if (b) { kb.value = ''; set(b.dataset.v); } };
+  kb.oninput = () => {
+    const v = kb.value.trim();
+    if (!v) { err.textContent = ''; return; }
+    if (emojiValid(v)) set(v); else err.textContent = t('emoji_one_only');
+  };
+  host.querySelector('.emo-rm').onclick = () => { kb.value = ''; set(''); };
+  draw();
 }
