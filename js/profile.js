@@ -2,6 +2,7 @@
 // Moved verbatim out of js/app.js (2026-12-08 split). Imports from
 // js/app.js (cycle): used inside functions only.
 import { AVATAR_OPTIONS, Avatars, STREAK_AVATARS, avatarHtml } from './avatars.js';
+import { emojiHtml, pickNameEmoji } from './name-emoji.js';
 import { ActivityFeed } from './activity-log.js';
 import { Auth, sendDeletionFeedback } from './firebase.js';
 import { BANNERS, CHALLENGES, PLAIN_BANNERS, bannerToShow, owned } from './challenge-rules.js';
@@ -152,6 +153,11 @@ export const Profile = {
     $('profile-auth-btn').classList.toggle('hidden', !!user);
     const profileName = await db.kvGet('profileName', '');
     $('profile-display-name').textContent = profileName || (user && (user.displayName || user.email)) || t('your_name');
+    const emo = (await db.kvGet('nameEmoji', '')) || '';
+    $('profile-name-emo').innerHTML = emojiHtml(emo);
+    const eb = $('profile-emoji-btn');
+    eb.textContent = '☺ ' + t(emo ? 'emoji_change' : 'emoji_add');
+    eb.onclick = async () => { if (await pickNameEmoji() !== null) this.renderAccount(); };
     // School pilot: the group(s) I joined with a class code, saved by
     // js/students.js (refreshMyGroups) under this key.
     const badges = (user && await db.kvGet('groupBadges', null)) || [];

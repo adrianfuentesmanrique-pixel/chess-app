@@ -8,6 +8,7 @@
 //
 // Imports from js/app.js (cycle) — every app.js binding used here is touched
 // inside a function only, never at module top level.
+import { emojiHtml } from './name-emoji.js';
 import { t } from './i18n.js';
 import { avatarHtml } from './avatars.js';
 import { LEADERBOARD_FIELDS, rankTier, lbValue, lbPeriodSync, PublicProfile } from './leaderboard.js';
@@ -185,7 +186,7 @@ export const Friends = {
       row.className = 'fr-row tappable';
       row.innerHTML =
         avatarHtml(e.avatarId, 36) +
-        `<span class="fr-name">${esc(e.profileName || '?')}` +
+        `<span class="fr-name">${esc(e.profileName || '?')}${emojiHtml(e.nameEmoji)}` +
         `<span class="fr-sub">${esc(e.username || '')}` +
         (e.puzzleElo != null ? ` · ELO ${Math.round(e.puzzleElo)}` : '') +
         `</span></span>` +
@@ -510,7 +511,7 @@ export const Friends = {
       .join('');
     row.innerHTML =
       avatarHtml(e.avatarId, 36) +
-      `<span class="fr-name">${esc(e.profileName || '?')}` +
+      `<span class="fr-name">${esc(e.profileName || '?')}${emojiHtml(e.nameEmoji)}` +
       `<span class="fr-sub">${esc(e.username || '')}` +
       // Usernames are not unique, so the rating is here to tell two of them
       // apart. "ELO 1490" needs no string of its own — same shape as log_rating.
@@ -582,7 +583,7 @@ export const Friends = {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = `lb-pod p${i + 1}` + (e.uid === myUid ? ' lb-pod-me' : '');
-        b.innerHTML = `${avatarHtml(e.avatarId, i === 0 ? 56 : 48)}<span class="lb-pod-name">${esc(e.profileName || '?')}</span>`
+        b.innerHTML = `${avatarHtml(e.avatarId, i === 0 ? 56 : 48)}<span class="lb-pod-name">${esc(e.profileName || '?')}${emojiHtml(e.nameEmoji)}</span>`
           + `<span class="lb-pod-bar">${i + 1}º<br>${lbValue(score(e))}</span>`;
         b.onclick = () => PublicProfile.open(e, 'friends-leaderboard');
         pod.appendChild(b);
@@ -599,7 +600,7 @@ export const Friends = {
       item.innerHTML =
         `<span class="lb-rank">${rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : rank}</span>` +
         avatarHtml(e.avatarId, 36) +
-        `<span class="lb-name">${esc(e.profileName || '?')}</span>` +
+        `<span class="lb-name">${esc(e.profileName || '?')}${emojiHtml(e.nameEmoji)}</span>` +
         `<span class="lb-value">${lbValue(score(e))}</span>`;
       // Tapping through works exactly as it does on the global leaderboard,
       // except ◀ comes back to this board instead of to that one.

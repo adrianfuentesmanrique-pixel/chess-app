@@ -14,6 +14,7 @@
 //
 // Imports from js/app.js (cycle) — every app.js binding used here is touched
 // inside a function only, never at module top level.
+import { emojiHtml } from './name-emoji.js';
 import { Fav } from './favorites.js';
 import { t, getLang } from './i18n.js';
 import { avatarHtml } from './avatars.js';
@@ -2892,7 +2893,7 @@ export const Students = {
         row.innerHTML =
           (st ? '<span></span>' : '<input type="checkbox">') +
           avatarHtml(f.avatarId, 36) +
-          `<span class="fr-name">${esc(f.profileName || '?')}` +
+          `<span class="fr-name">${esc(f.profileName || '?')}${emojiHtml(f.nameEmoji)}` +
           `<span class="fr-sub">${esc(f.username || '')}</span></span>` +
           (st ? `<span class="mc-role">${esc(t(chip[st]))}</span>` : '');
         const cb = row.querySelector('input');

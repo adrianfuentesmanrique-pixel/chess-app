@@ -84,7 +84,7 @@ const SHIMS = {
     export const EmailAuthProvider = { credential: no };
     export const signInWithPopup = no, createUserWithEmailAndPassword = no,
       signInWithEmailAndPassword = no, updateProfile = no, deleteUser = no,
-      reauthenticateWithPopup = no, reauthenticateWithCredential = no;`,
+      reauthenticateWithPopup = no, reauthenticateWithCredential = no, signInWithCredential = no;`,
   [SDK + 'firebase-app-check.js']: `
     export function initializeAppCheck() {}
     export class ReCaptchaV3Provider {}`,

@@ -3,6 +3,7 @@
 //
 // Everything imported from js/app.js is read inside methods only, never at
 // module top level — that is what makes the cycle safe.
+import { emojiHtml } from './name-emoji.js';
 import { t } from './i18n.js';
 import * as db from './db.js';
 import { ENDGAME_CATEGORIES } from './endgames-data.js';
@@ -126,7 +127,7 @@ export const Leaderboard = {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = `lb-pod p${i + 1}`;
-        b.innerHTML = `${avatarHtml(e.avatarId, i === 0 ? 56 : 48)}<span class="lb-pod-name">${esc(e.profileName || '?')}</span>`
+        b.innerHTML = `${avatarHtml(e.avatarId, i === 0 ? 56 : 48)}<span class="lb-pod-name">${esc(e.profileName || '?')}${emojiHtml(e.nameEmoji)}</span>`
           + `<span class="lb-pod-bar">${i + 1}º<br>${lbValue(e[field] ?? board.fallback)}</span>`;
         b.onclick = () => PublicProfile.open(e);
         pod.appendChild(b);
@@ -144,7 +145,7 @@ export const Leaderboard = {
       item.innerHTML =
         `<span class="lb-rank">${rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : rank}</span>` +
         `${avatarHtml(e.avatarId, 36)}` +
-        `<span class="lb-name">${esc(e.profileName || '?')}</span>` +
+        `<span class="lb-name">${esc(e.profileName || '?')}${emojiHtml(e.nameEmoji)}</span>` +
         `<span class="lb-value">${value}</span>`;
       item.onclick = () => PublicProfile.open(e);
       el.appendChild(item);
@@ -230,7 +231,7 @@ export const PublicProfile = {
     const data = isSelf ? await withLocalDetail(entry) : entry;
     const charts = canSee('charts', entry, isSelf);
 
-    $('pubprofile-name').textContent = data.profileName || '?';
+    $('pubprofile-name').innerHTML = esc(data.profileName || '?') + emojiHtml(data.nameEmoji);
     $('pubprofile-avatar-wrap').innerHTML = avatarHtml(data.avatarId, 56);
     Challenges.paintBanner($('pubprofile-hero'), data.bannerId);
     // Our Pulso score against this friend, from the Pulso listener's copy of

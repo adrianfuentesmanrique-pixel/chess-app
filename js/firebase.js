@@ -48,6 +48,8 @@ const firebaseConfig = {
 // Keys that follow the signed-in user across devices.
 export const SYNCED_KEYS = [
   'profileName', 'username', 'firstName', 'lastName', 'dateOfBirth', 'profileVisibility',
+  // The one emoji after the name (2026-12-21): '' = none. Published below.
+  'nameEmoji',
   'streakCount', 'streakLastDate',
   // The home-screen widgets' private codes (see publishWidget below). Synced so
   // every device of the account updates every widget document.
@@ -189,7 +191,7 @@ const PUBLIC_DETAIL_KEYS = ['puzzleThemeElo', 'openingElo', 'endgameElo', 'strea
   'streakLastDate', 'bestStreak'];
 
 // Any of these changing means the public doc needs rewriting.
-const PUBLISHED_KEYS = [...PUBLIC_ALWAYS_KEYS, ...PUBLIC_DETAIL_KEYS, 'profileVisibility', 'bannerId'];
+const PUBLISHED_KEYS = [...PUBLIC_ALWAYS_KEYS, ...PUBLIC_DETAIL_KEYS, 'profileVisibility', 'bannerId', 'nameEmoji'];
 
 // Mean of a {name: rating} map, or null when there is nothing to average.
 // Published as a plain number so a private profile can still show its Opening
@@ -247,6 +249,9 @@ export const Auth = {
   // broken streak's 0 only after this (js/app.js).
   settled: false,
   needsProfileCompletion: false,
+  // The account's username is someone else's, or not a valid name (2026-12-21:
+  // two players were both "?"): asked once to choose a new one.
+  needsRename: false,
   listeners: [],
 
   onChange(fn) { this.listeners.push(fn); },
@@ -261,6 +266,10 @@ export const Auth = {
 
   async signUpWithEmail({ email, password, firstName, lastName, username, dateOfBirth }) {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
+    // The form checked the name was free; claim it now that there is an
+    // account to hold it. Lost a race to someone else: no name yet, so the
+    // name dialog asks again on this first open.
+    try { username = await claimUsername(username); } catch (e) { console.error('[username] claim at sign-up', e); username = ''; }
     // Real name and birth date are OPTIONAL (school pilot, 2026-10-16): with
     // no name, the auth display name is the username.
     const displayName = `${firstName || ''} ${lastName || ''}`.trim() || username;
@@ -287,6 +296,7 @@ export const Auth = {
 
   async completeProfile({ firstName, lastName, username, dateOfBirth }) {
     if (!this.user) return;
+    username = await claimUsername(username);
     suppressSync = true;
     try {
       await db.kvSet('profileName', username);
@@ -300,6 +310,29 @@ export const Auth = {
     await setDoc(doc(firestore, 'users', this.user.uid), { profileName: username, username, firstName, lastName, dateOfBirth }, { merge: true });
     await updatePublicLeaderboardDoc(this.user.uid);
     this.needsProfileCompletion = false;
+    this.needsRename = false;
+    this._notify();
+  },
+
+  // The rename asked of a player whose name went to an older account or is
+  // not a valid name (needsRename). The shown name follows when it was the
+  // same as the old username.
+  async renameUsername(username) {
+    if (!this.user) return;
+    const old = (await db.kvGet('username', '')) || '';
+    username = await claimUsername(username);
+    const shown = (await db.kvGet('profileName', '')) || '';
+    const profileName = !shown || shown === old || !usernameValid(shown) ? username : shown;
+    suppressSync = true;
+    try {
+      await db.kvSet('username', username);
+      await db.kvSet('profileName', profileName);
+    } finally {
+      suppressSync = false;
+    }
+    await setDoc(doc(firestore, 'users', this.user.uid), { username, profileName }, { merge: true });
+    await updatePublicLeaderboardDoc(this.user.uid);
+    this.needsRename = false;
     this._notify();
   },
 
@@ -426,6 +459,8 @@ export function authErrorMessage(code, lang) {
     'auth/cancelled-popup-request': null,
     'auth/operation-not-allowed': 'El inicio de sesión con correo aún no está activado en el servidor.',
     'auth/network-request-failed': 'Fallo de red. Revisa tu conexión e inténtalo de nuevo.',
+    'username-taken': 'Ese nombre ya existe. Elige otro.',
+    'username-invalid': 'El nombre debe tener de 3 a 20 caracteres: letras, números, _ o -.',
   };
   const en = {
     'auth/email-already-in-use': 'That email already has an account. Try signing in instead.',
@@ -440,6 +475,8 @@ export function authErrorMessage(code, lang) {
     'auth/cancelled-popup-request': null,
     'auth/operation-not-allowed': 'Email sign-in is not enabled on the server yet.',
     'auth/network-request-failed': 'Network error. Check your connection and try again.',
+    'username-taken': 'That name already exists. Choose another.',
+    'username-invalid': 'Names are 3 to 20 characters: letters, numbers, _ or -.',
   };
   const dict = lang === 'en' ? en : es;
   if (code in dict) return dict[code];
@@ -464,6 +501,11 @@ async function updatePublicLeaderboardDoc(uid) {
   pub.usernameLower = typeof pub.username === 'string' && pub.username
     ? pub.username.toLowerCase()
     : deleteField();
+
+  // The emoji after the name: '' (none) is removed from the public doc — a
+  // merge write would otherwise keep the old one forever.
+  const emo = await db.kvGet('nameEmoji', '');
+  pub.nameEmoji = typeof emo === 'string' && emo && emo.length <= 32 ? emo : deleteField();
 
   // Averages of the two breakdown maps. Always published: they are what a
   // private profile shows in place of the maps themselves.
@@ -610,7 +652,11 @@ export async function fetchLeaderboard(limitN = 200, orderByField = 'puzzleElo')
   const q = query(collection(firestore, 'leaderboard'), orderBy(orderByField, 'desc'), limit(limitN));
   const snap = await getDocs(q);
   const out = [];
-  snap.forEach(d => out.push({ uid: d.id, ...d.data() }));
+  // 2026-12-21: an account that never chose a name showed as "?" on every
+  // board (three of them, Adrian saw two). Not listed until it has one; the
+  // app asks for it the next time that player opens it.
+  const named = v => typeof v === 'string' && v.trim() !== '';
+  snap.forEach(d => { const r = d.data(); if (named(r.profileName) || named(r.username)) out.push({ uid: d.id, ...r }); });
   return out;
 }
 
@@ -630,10 +676,79 @@ export async function fetchLeaderboard(limitN = 200, orderByField = 'puzzleElo')
 //
 // SEARCH_MIN_CHARS is a useful-results floor, not a privacy measure: a single
 // letter would return five arbitrary strangers, which is a worse answer than
-// none. Usernames are not unique, so this returns a short list, not one row,
+// none. Usernames are unique since 2026-12-21, but this is a prefix, so it returns a short list,
 // and the five it returns are the alphabetically first five — someone with a
 // very common prefix has to be typed out further.
 export const SEARCH_MIN_CHARS = 2;
+
+// ── Unique usernames (Adrian, 2026-12-21) ──
+// /usernames/{lower case name} = { uid, at }: the name's owner. Created to
+// claim a name (the rules refuse it if it exists), deleted to let one go.
+// Names that existed before were reserved once, oldest account first
+// (tools/reserve-usernames.mjs); a player whose name went to an older account,
+// or whose name is not valid, is asked for a new one (checkMyUsername).
+export const USERNAME_RE = /^[\p{L}\p{N}_-]{3,20}$/u;
+export function usernameValid(name) { return typeof name === 'string' && USERNAME_RE.test(name.trim()); }
+
+// 'invalid' | 'free' | 'mine' | 'taken' | 'offline'
+export async function usernameStatus(name) {
+  const n = (name || '').trim();
+  if (!usernameValid(n)) return 'invalid';
+  const lower = n.toLowerCase(), me = auth.currentUser?.uid || null;
+  try {
+    const r = await getDocFromServer(doc(firestore, 'usernames', lower));
+    if (r.exists()) return r.data().uid === me ? 'mine' : 'taken';
+    // Someone who had the name before reservations and was not reserved for
+    // (there should be none): still theirs.
+    const q = await getDocs(query(collection(firestore, 'leaderboard'), where('usernameLower', '==', lower), limit(3)));
+    return q.docs.some(d => d.id !== me) ? 'taken' : 'free';
+  } catch (e) {
+    console.error('[username] status', e);
+    return 'offline';
+  }
+}
+
+function usernameError(code) { const e = new Error(code); e.code = code; return e; }
+
+// Claims `name` for the signed-in account and lets its previous name go.
+// Returns the name as typed (trimmed). Throws username-invalid / -taken /
+// auth/network-request-failed.
+export async function claimUsername(name) {
+  const user = auth.currentUser;
+  const n = (name || '').trim();
+  if (!usernameValid(n)) throw usernameError('username-invalid');
+  if (!user) return n;
+  const st = await usernameStatus(n);
+  if (st === 'taken') throw usernameError('username-taken');
+  if (st === 'offline') throw usernameError('auth/network-request-failed');
+  const lower = n.toLowerCase();
+  if (st === 'free') {
+    try { await setDoc(doc(firestore, 'usernames', lower), { uid: user.uid, at: serverTimestamp() }); }
+    catch (e) { console.error('[username] claim', e); throw usernameError('username-taken'); }   // someone was faster
+  }
+  const old = await db.kvGet('username', '');
+  if (old && old.toLowerCase() !== lower) {
+    deleteDoc(doc(firestore, 'usernames', old.toLowerCase())).catch(() => {});   // only works if it was ours
+  }
+  return n;
+}
+
+// On every sign-in: is this account's name really its own? Sets
+// Auth.needsRename; claims a name nobody holds (an account that signed up
+// while offline). Offline: no answer, nothing changes.
+export async function checkMyUsername() {
+  const user = auth.currentUser;
+  const name = (await db.kvGet('username', '')) || '';
+  if (!user || !name) { Auth.needsRename = false; return; }
+  if (!usernameValid(name)) { Auth.needsRename = true; return; }
+  const st = await usernameStatus(name);
+  if (st === 'taken') { Auth.needsRename = true; return; }
+  Auth.needsRename = false;
+  if (st === 'free') {
+    setDoc(doc(firestore, 'usernames', name.toLowerCase()), { uid: user.uid, at: serverTimestamp() })
+      .catch(e => console.error('[username] late claim', e));
+  }
+}
 
 export async function searchByUsername(typed) {
   const needle = (typed || '').trim().toLowerCase();
@@ -2932,6 +3047,7 @@ onAuthStateChanged(auth, async (user) => {
   Auth.known = true;
   if (user) {
     try { await pullOrBootstrap(user.uid); } catch (e) { console.error('Firestore pull failed', e); }
+    try { await checkMyUsername(); } catch (e) { console.error('[username] check', e); }
     adoptWidget().catch(e => console.error('Widget link failed', e));
   }
   Auth.settled = true;

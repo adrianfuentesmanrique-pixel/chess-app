@@ -5904,3 +5904,43 @@ body.mode-light .ss-dim { background: rgba(40, 30, 10, .35); }
 .tr-sheet .tr-note { margin-top: 14px; font-size: 13px; }
 .tr-bar { height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; margin: 6px 0 12px; }
 .tr-bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+
+/* ── Unique usernames: the live check (js/username-ui.js, 2026-12-21) ── */
+.un-box { position: relative; }
+.un-box .input { width: 100%; box-sizing: border-box; padding-right: 42px; }
+.un-mark { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 18px; pointer-events: none; }
+.un-field[data-state="taken"] .input, .un-field[data-state="invalid"] .input { border-color: #e5484d; }
+.un-field[data-state="free"] .input, .un-field[data-state="mine"] .input { border-color: #31d487; }
+.un-field[data-state="taken"] .un-mark, .un-field[data-state="invalid"] .un-mark,
+.un-field[data-state="taken"] .un-msg, .un-field[data-state="invalid"] .un-msg { color: #ff6b70; }
+.un-field[data-state="free"] .un-mark, .un-field[data-state="mine"] .un-mark,
+.un-field[data-state="free"] .un-msg, .un-field[data-state="mine"] .un-msg { color: #2bb673; }
+.un-field .hint { margin: 6px 2px 0; }
+.un-msg { font-size: 13.5px; margin: 6px 2px 0; min-height: 0; }
+.un-msg:empty { display: none; }
+.un-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.un-chips:empty { display: none; }
+.un-chip { border: 1px solid var(--gold); color: var(--gold); background: transparent; border-radius: 999px;
+  padding: 6px 12px; font: 500 14px inherit; min-height: 34px; cursor: pointer; }
+body.mode-light .un-chip { color: #8a5d00; border-color: #c98f1e; }
+
+/* ── The emoji after a name (js/name-emoji.js) ── */
+.name-emo { display: inline-block; margin-left: .3em; font-size: 1em; line-height: 1; vertical-align: -.08em; font-style: normal; }
+img.name-emo-img { width: 1.15em; height: 1.15em; object-fit: contain; vertical-align: -.2em; border-radius: 22%; }
+.emo-chip { display: inline-flex; align-items: center; gap: 4px; margin: 6px 0 2px; padding: 4px 11px; min-height: 30px;
+  border-radius: 999px; border: 1px solid rgba(244,193,93,.45); background: transparent; color: var(--gold); font-size: 13px; cursor: pointer; }
+/* The Profile card stays dark in light mode too: the bright gold reads there. */
+body.mode-light .emo-chip { color: #f4c15d; border-color: rgba(244,193,93,.5); }
+.emo-sheet h3 { margin: 0 0 4px; }
+.emo-tabs { display: flex; gap: 6px; margin: 8px 0 12px; background: var(--bg); padding: 4px; border-radius: 12px; }
+.emo-tabs button { flex: 1; min-height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 500 14px inherit; cursor: pointer; }
+.emo-tabs button.on { background: var(--panel2); color: var(--gold); }
+body.mode-light .emo-tabs button.on { color: #8a5d00; }
+.emo-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-height: 236px; overflow-y: auto; margin-bottom: 12px; }
+.emo-cell { aspect-ratio: 1; min-height: 44px; border: 0; border-radius: 12px; background: var(--bg); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.emo-cell.on { box-shadow: 0 0 0 2px var(--gold) inset; background: rgba(244,193,93,.14); }
+.emo-c { font-size: 26px; line-height: 1; }
+img.emo-c-img { width: 72%; height: 72%; object-fit: contain; border-radius: 22%; }
+.emo-kb { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.emo-kb .input { flex: 1; min-width: 0; }
+.emo-rm { background: transparent; border: 0; color: var(--muted); text-decoration: underline; font-size: 14px; min-height: 44px; padding: 0 6px; cursor: pointer; }

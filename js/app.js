@@ -1,6 +1,7 @@
 // Chess Training Center — main application.
 import { Chess, validateFen } from '../vendor/chess.js';
 import { t, tn, getLang, setLang, applyStatic } from './i18n.js';
+import { usernameField } from './username-ui.js';
 import { GameTree, parsePgn, splitPgn, START_FEN, toggleNag } from './tree.js';
 import { Board, parsePlacement, setPieceSet, getPieceSet, miniBoardHtml } from './board.js';
 import { Engine, uciToMove, pvWithNumbers, LEVELS, uciLineToSan } from './engine.js';
@@ -545,20 +546,18 @@ export function openAuthModal() {
       } else {
         const first = fieldInput('first_name', 'text');
         const last = fieldInput('last_name', 'text');
-        const username = fieldInput('username_field', 'text');
-        username.input.maxLength = 24;
-        const usernameHint = document.createElement('p');
-        usernameHint.className = 'hint';
-        usernameHint.textContent = t('username_permanent_hint');
+        // Unique names (2026-12-21): checked live as it is typed.
+        const username = usernameField();
         const dob = fieldInput('date_of_birth', 'date');
         const email = fieldInput('email', 'email');
         const pass = fieldInput('password', 'password');
         const pass2 = fieldInput('confirm_password', 'password');
         const submit = document.createElement('button');
         submit.className = 'btn primary big'; submit.textContent = t('create_account_btn');
-        submit.onclick = () => withBusy(submit, () => {
+        submit.onclick = () => withBusy(submit, async () => {
           if (pass.input.value !== pass2.input.value) { const e = new Error('mismatch'); e.code = null; e._msg = t('passwords_dont_match'); throw e; }
           if (!username.input.value.trim()) { const e = new Error('no username'); e.code = null; e._msg = t('username_required'); throw e; }
+          if (!await username.ready()) { const e = new Error('username'); e.code = null; e._msg = t('username_fix'); throw e; }
           return Auth.signUpWithEmail({
             email: email.input.value.trim(), password: pass.input.value,
             firstName: first.input.value.trim(), lastName: last.input.value.trim(),
@@ -566,7 +565,7 @@ export function openAuthModal() {
           });
         });
         switchLink.textContent = t('have_account_already');
-        form.append(first.wrap, last.wrap, username.wrap, usernameHint, dob.wrap, email.wrap, pass.wrap, pass2.wrap, submit);
+        form.append(first.wrap, last.wrap, username.wrap, dob.wrap, email.wrap, pass.wrap, pass2.wrap, submit);
       }
       updateGate();
     }
@@ -585,8 +584,7 @@ function openCompleteProfileModal() {
     box.innerHTML = `<h3>${t('complete_profile_title')}</h3><p class="hint">${t('complete_profile_hint')}</p>`;
     const first = document.createElement('input'); first.className = 'input'; first.placeholder = t('first_name');
     const last = document.createElement('input'); last.className = 'input'; last.placeholder = t('last_name');
-    const username = document.createElement('input'); username.className = 'input'; username.placeholder = t('username_field'); username.maxLength = 24;
-    const usernameHint = document.createElement('p'); usernameHint.className = 'hint'; usernameHint.textContent = t('username_permanent_hint');
+    const username = usernameField();
     const dob = document.createElement('input'); dob.className = 'input'; dob.type = 'date'; dob.placeholder = t('date_of_birth');
     const errorEl = document.createElement('div'); errorEl.className = 'auth-error';
     // This dialog is no longer only for brand-new accounts: an account that
@@ -605,17 +603,45 @@ function openCompleteProfileModal() {
     submit.onclick = async () => {
       // Only the username is required: real name and birth date are optional
       // (school pilot — collect as little as possible about children).
-      if (!username.value.trim()) { errorEl.textContent = t('username_required'); return; }
+      if (!username.input.value.trim()) { errorEl.textContent = t('username_required'); return; }
       submit.disabled = true;
+      if (!await username.ready()) { errorEl.textContent = t('username_fix'); submit.disabled = false; return; }
       try {
-        await Auth.completeProfile({ firstName: first.value.trim(), lastName: last.value.trim(), username: username.value.trim(), dateOfBirth: dob.value });
+        await Auth.completeProfile({ firstName: first.value.trim(), lastName: last.value.trim(), username: username.input.value.trim(), dateOfBirth: dob.value });
         close(null);
       } catch (e) {
         errorEl.textContent = authErrorMessage(e.code, getLang());
         submit.disabled = false;
       }
     };
-    box.append(first, last, username, usernameHint, dob, errorEl, submit);
+    box.append(first, last, username.wrap, dob, errorEl, submit);
+  });
+}
+
+// Unique names (Adrian, 2026-12-21): an account whose name went to an older
+// account, or is not a valid name (two players were both "?"), chooses a new
+// one, once. Same live check as sign-up. Progress is untouched.
+async function openRenameModal() {
+  const old = (await db.kvGet('username', '')) || '';
+  return modal((box, close) => {
+    const bad = !old || !/^[\p{L}\p{N}_-]{3,20}$/u.test(old);
+    box.innerHTML = `<h3>${esc(t('rename_title'))}</h3><p class="hint">${esc(t(bad ? 'rename_invalid_hint' : 'rename_taken_hint').replace('{old}', old))}</p>`;
+    const username = usernameField();
+    const errorEl = document.createElement('div'); errorEl.className = 'auth-error';
+    const submit = document.createElement('button');
+    submit.className = 'btn primary big'; submit.textContent = t('save');
+    submit.onclick = async () => {
+      submit.disabled = true;
+      if (!await username.ready()) { errorEl.textContent = t('username_fix'); submit.disabled = false; return; }
+      try {
+        await Auth.renameUsername(username.input.value.trim());
+        close(null);
+      } catch (e) {
+        errorEl.textContent = authErrorMessage(e.code, getLang());
+        submit.disabled = false;
+      }
+    };
+    box.append(username.wrap, errorEl, submit);
   });
 }
 
@@ -7511,6 +7537,7 @@ export async function main() {
     if (activeScreen === 'profile') Profile.refresh();
     else Avatars.paintTopbar();
     if (Auth.user && Auth.needsProfileCompletion) openCompleteProfileModal();
+    else if (Auth.user && Auth.needsRename) openRenameModal();
     // A sign-in can make a tester (an account older than the launch).
     else setTimeout(() => Avatars.thankTester().catch(e => console.error('[tester]', e)), 800);
     // The account's best streak can bring icons this phone never congratulated.

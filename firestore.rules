@@ -133,6 +133,24 @@ service cloud.firestore {
         && after().updatedAt == request.time;
     }
 
+    // Unique usernames (Adrian, 2026-12-21). One document per name, its id the
+    // name in lower case, holding who owns it. Anyone may look one up (the
+    // name dialog says "already taken" before the account exists); nobody can
+    // list them. A name is claimed by creating its document — which fails if
+    // it exists, so two people can never hold the same one — and released only
+    // by its owner (a rename). No updates: a name never changes hands in place.
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && after().keys().hasOnly(['uid', 'at'])
+        && after().uid == request.auth.uid
+        && after().at == request.time
+        && name.size() >= 3 && name.size() <= 20
+        && name == name.lower();
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     match /leaderboard/{uid} {
       allow read: if true;
 
@@ -157,7 +175,7 @@ service cloud.firestore {
           'egRushBest180', 'egRushBest300', 'egRushMonth180', 'egRushMonth300',
           'blindfoldElo', 'calcElo', 'openingEloAvg', 'endgameEloAvg',
           'streakLastDate', 'bestStreak', 'bannerId',
-          'profileVisibility', 'updatedAt'
+          'profileVisibility', 'nameEmoji', 'updatedAt'
         ])
 
         // Profile privacy. A word rather than a flag, so extra levels can be
@@ -188,6 +206,11 @@ service cloud.firestore {
             (after().usernameLower is string && after().usernameLower.size() <= 60))
         && (!('avatarId' in after()) ||
             (after().avatarId is string && after().avatarId.size() <= 64))
+        // The one emoji shown after the name (2026-12-21): a keyboard emoji
+        // (flags and joined emoji run to several characters) or 'ctc:<id>',
+        // one of the app's own pictures.
+        && (!('nameEmoji' in after()) ||
+            (after().nameEmoji is string && after().nameEmoji.size() >= 1 && after().nameEmoji.size() <= 32))
         // The Profile banner won in a challenge (v299, js/challenges.js): an
         // id from the app's own list, shown on the visited profile only.
         && (!('bannerId' in after()) ||

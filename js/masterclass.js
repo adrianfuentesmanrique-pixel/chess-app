@@ -19,6 +19,7 @@
 // Imports from js/app.js (cycle) — every app.js binding used here is touched
 // inside a function only, never at module top level. A top-level read throws
 // "Cannot access '...' before initialization".
+import { emojiHtml } from './name-emoji.js';
 import { t, tn } from './i18n.js';
 import {
   Auth, MAX_MASTERCLASSES, createMasterclass, fetchMyMasterclasses,
@@ -760,7 +761,7 @@ export const Masterclass = {
       // clip it. Everything here came out of Firestore, so it is all escaped.
       row.innerHTML =
         avatarHtml(m.avatarId, 36) +
-        `<span class="fr-name">${esc(m.profileName || '?')}` +
+        `<span class="fr-name">${esc(m.profileName || '?')}${emojiHtml(m.nameEmoji)}` +
         `<span class="fr-sub">${this.roleChip(m.role)}${esc(m.username || '')}</span></span>` +
         (canRemove ? '<button class="fr-more" aria-label="⋯">⋯</button>' : '');
       const more = row.querySelector('.fr-more');
@@ -1251,7 +1252,7 @@ export const Masterclass = {
         row.innerHTML =
           (taken ? '<span></span>' : '<input type="checkbox">') +
           avatarHtml(f.avatarId, 36) +
-          `<span class="fr-name">${esc(f.profileName || '?')}` +
+          `<span class="fr-name">${esc(f.profileName || '?')}${emojiHtml(f.nameEmoji)}` +
           `<span class="fr-sub">${esc(f.username || '')}</span></span>` +
           (taken ? `<span class="mc-role">${esc(t('mc_already_member'))}</span>` : '');
         const cb = row.querySelector('input');

@@ -6,6 +6,7 @@
 // js/firebase.js) — so a private player is simply not on the wall.
 //
 // Imports from js/app.js (cycle) are only touched inside methods.
+import { emojiHtml } from './name-emoji.js';
 import { t, tn } from './i18n.js';
 import * as db from './db.js';
 import { Auth, fetchLeaderboard } from './firebase.js';
@@ -67,7 +68,7 @@ export const Wall = {
       <button class="pod p${place}" data-i="${place - 1}">
         <span class="pod-av">${place === 1 ? '<span class="pod-crown" aria-hidden="true">👑</span>' : ''}
           ${avatarHtml(r.avatarId, place === 1 ? 72 : 58)}<img class="pod-tier" src="${icon(r.days)}" alt=""></span>
-        <span class="pod-name">${esc(r.profileName || r.username || '?')}</span>
+        <span class="pod-name">${esc(r.profileName || r.username || '?')}${emojiHtml(r.nameEmoji)}</span>
         <span class="pod-days">${days(r.days)}</span>
         <span class="pod-step">${place}</span>
       </button>`;
@@ -76,7 +77,7 @@ export const Wall = {
     const row = (r, rank, me) => `
       <button class="lb-row ${me ? 'wall-me-row' : rankTier(rank)}${uid && r.uid === uid ? ' lb-me' : ''}" data-i="${rank - 1}">
         <span class="lb-rank">${rank || '—'}</span>${avatarHtml(r.avatarId, 36)}
-        <span class="lb-name">${esc(r.profileName || r.username || '?')}${me ? ` <small>(${esc(t('wall_you'))})</small>` : ''}</span>
+        <span class="lb-name">${esc(r.profileName || r.username || '?')}${emojiHtml(r.nameEmoji)}${me ? ` <small>(${esc(t('wall_you'))})</small>` : ''}</span>
         <span class="wall-val"><img src="${icon(r.days)}" alt="">${r.days}</span>
       </button>`;
     $('wall-list').innerHTML = rows.slice(3).map((r, i) => row(r, i + 4)).join('');
