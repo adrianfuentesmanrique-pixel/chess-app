@@ -319,9 +319,9 @@
   }
   window.__ctcSplashUp = function () {
     if (!shown || !document.getElementById('splash')) return;
-    requestAnimationFrame(function () { requestAnimationFrame(function () {
+    requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(function () {
       try { if (window.CTCNative && CTCNative.pageStyled) CTCNative.pageStyled(); } catch (e) {}
-    }); });
+    }, 120); }); });
   };
   function show() {
     if (shown) return;
