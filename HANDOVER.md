@@ -20,8 +20,23 @@ are in `CLAUDE.md` under "Finish by pushing".
   for Android 13+ themed icons. Members chart updated (marketing/membership, git-ignored):
   no early access, simul 10 -> 20 boards (needs firestore.rules `cls.size() <= 10` change),
   6 boards / 3 piece sets for everyone, palette + 8 piece sets + 6 themes for members.
-- **Unique usernames + name emoji: DESIGN ONLY, waiting for Adrian's answers.** Today
-  usernames are free text (<= 60 in rules, 24 in the dialog), not unique ("?" twice).
+- **v409 unique usernames + one emoji after the name (2026-12-21, rules DEPLOYED).** This
+  replaces the old "commit 9 NOT DOING" note further down. `/usernames/{lower}` = {uid, at}
+  (get by anyone, no list, create to claim, delete by owner). Names: 3-20 `[\p{L}\p{N}_-]`,
+  case-insensitive; live check in js/username-ui.js (sign-up, complete-profile, rename).
+  js/firebase.js: usernameValid / usernameStatus / claimUsername / checkMyUsername (after
+  each sign-in; sets Auth.needsRename) / Auth.renameUsername; app.js openRenameModal.
+  tools/reserve-usernames.mjs --write ran on production: 39 names reserved for the oldest
+  account; NO name was shared. "King crimson" and "Gianluca prime" (spaces) are asked once.
+  The "?" Adrian saw = 3 leaderboard docs with no name at all: fetchLeaderboard now skips
+  nameless docs. Emoji: js/name-emoji.js (picker: CTC pictures, popular, 250 flags, any one
+  keyboard emoji; kv/synced/published `nameEmoji`, `ctc:<id>` or the emoji), chip under the
+  Profile name, drawn after names on leaderboards, public profile, friends, Wall, Masterclass,
+  students. Check: tools/emu-verify-unique-names.mjs (92 checks). Flags show as letters in
+  Windows Chrome (no flag font there), real flags on phones. Members-only CTC emojis: later.
+- **App 2.0.5 final (native 4aaa24b):** the name under the icon is "Chess Training Center";
+  a static app shortcut "CTC Chess Training Center" keeps CTC in launchers that search
+  shortcuts (the emulator's Pixel launcher does not; Samsung's search to be checked).
 
 - **App 2.0.5 (native c8cc424, ctc-2.0.5.aab, versionCode 14; Adrian uploads it):** the
   update zoom came back on 2.0.4 on his **Samsung S24 Ultra**; closing and reopening fixes
