@@ -9,6 +9,16 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **App 2.0.5 (native c8cc424, ctc-2.0.5.aab, versionCode 14; Adrian uploads it):** the
+  update zoom came back on 2.0.4 on his **Samsung S24 Ultra**; closing and reopening fixes
+  it. The v405 web check (index.html, screen width vs remembered width) did NOT catch it,
+  and the emulator cannot reproduce it (a density override in the activity does not reach
+  the WebView; a live `wm density` change behaves like a fresh start). So the app now
+  restarts itself once on the first launcher start of each new version (Restart.java,
+  `:restart` process, prefs `ctc`/`freshFor`). Confirm with Adrian after 2.0.5 AND the
+  next update. Play warnings left on purpose: edge-to-edge (already handled), deprecated
+  setStatusBarColor (harmless, fold into a later update), R8 (risky for CtcBridge, skip).
+
 - **Membership plan saved (2026-12-20), NOT built:** US$5/month, perks + costs in
   `marketing/membership/PLAN.md` (git-ignored, on this PC only; chart.html + es/en PDFs beside it). Adrian: it comes
   AFTER the Apple App Store. Scoresheet truth now 32 sheets (12,17,19,21,24,25,30,34,36,38
