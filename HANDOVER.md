@@ -36,7 +36,8 @@ are in `CLAUDE.md` under "Finish by pushing".
   Windows Chrome (no flag font there), real flags on phones. Members-only CTC emojis: later.
 - **App 2.0.5 final (native 4aaa24b):** the name under the icon is "Chess Training Center";
   a static app shortcut "CTC Chess Training Center" keeps CTC in launchers that search
-  shortcuts (the emulator's Pixel launcher does not; Samsung's search to be checked).
+  shortcuts (the emulator's Pixel launcher does not). CONFIRMED by Adrian 2026-12-22:
+  "ctc" finds the app in his Samsung S24 search; 2.0.5 uploaded and all good on his phone.
 
 - **App 2.0.5 (native c8cc424, ctc-2.0.5.aab, versionCode 14; Adrian uploads it):** the
   update zoom came back on 2.0.4 on his **Samsung S24 Ultra**; closing and reopening fixes
