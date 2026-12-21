@@ -9,6 +9,20 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v407-v408 + app 2.0.5 rebuilt (native ad4967b; 2.0.5 NOT uploaded yet, Adrian has the
+  new aab):** the bare-page flash at start on his S24 (video 2026-12-21). index.html lifts
+  `#css-wait` only once style.css has APPLIED (`--bg` set; 5 s cap) and calls
+  `CTCNative.pageStyled()` (via `window.__ctcSplashUp`, again after #splash) so Android's
+  splash stays until the page's own splash is drawn (`onPageCommitVisible` no longer ends
+  it; onPageFinished / 4 s still do); Android's splash leaves without fading. New premium
+  app opening (css: #splash-mark, #splash-ring, #splash-shine; gold frame draws, light
+  sweep, glow, title + gold rule). Monochrome icon layer `drawable-nodpi/ic_monochrome.png`
+  for Android 13+ themed icons. Members chart updated (marketing/membership, git-ignored):
+  no early access, simul 10 -> 20 boards (needs firestore.rules `cls.size() <= 10` change),
+  6 boards / 3 piece sets for everyone, palette + 8 piece sets + 6 themes for members.
+- **Unique usernames + name emoji: DESIGN ONLY, waiting for Adrian's answers.** Today
+  usernames are free text (<= 60 in rules, 24 in the dialog), not unique ("?" twice).
+
 - **App 2.0.5 (native c8cc424, ctc-2.0.5.aab, versionCode 14; Adrian uploads it):** the
   update zoom came back on 2.0.4 on his **Samsung S24 Ultra**; closing and reopening fixes
   it. The v405 web check (index.html, screen width vs remembered width) did NOT catch it,
