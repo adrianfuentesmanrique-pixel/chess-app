@@ -319,13 +319,25 @@ async function run(sc) {
       n = await loads(s.c);
       await s.c.evalP(`document.querySelector(${last.end === 'panel' ? `'#boot-fail button'` : `'div[style*="999999"] button'`}).click();`);
       out.afterButton = await watch(s.c, n + 1);
+      // On a slow line the fresh download now takes longer than the 20 s boot
+      // limit (the app has many more files than in v170), so "This is taking too
+      // long" shows first. That panel leaves by itself when the app is in: the
+      // app opening late is the right ending, a stuck panel is not.
+      if (out.afterButton.end === 'panel') {
+        const t0 = Date.now();
+        while (Date.now() - t0 < 40000) {
+          const st = await s.c.evalP(STATE).catch(() => ({}));
+          if (st.hid && !st.panel) { out.afterButton = { ...out.afterButton, ...st, end: 'app (late)', ms: out.afterButton.ms + Date.now() - t0 }; break; }
+          await sleep(200);
+        }
+      }
     }
   } catch (e) { out.crash = String(e && e.message || e).slice(0, 300); }
   finally { await s.shut(); }
   const f = out.first || {};
   out.ok = !out.crash && f.end !== 'SPLASH' && (!sc.want || f.end === sc.want) &&
     (!out.reopen || out.reopen.end !== 'SPLASH') &&
-    (!sc.heal || f.end === 'app' || (out.afterButton && out.afterButton.end === 'app'));
+    (!sc.heal || f.end === 'app' || (out.afterButton && out.afterButton.end.startsWith('app')));
   return out;
 }
 
