@@ -14,6 +14,7 @@
   try {
     var m = /CTCApp\/([\d.]+)/.exec(navigator.userAgent);
     if (!m) return;
+    document.documentElement.classList.add('ctc-app');
     var K = 'ctc-app-width', w = Math.min(screen.width, screen.height);
     var was = JSON.parse(localStorage.getItem(K) || 'null');
     if (!w) return;
@@ -34,6 +35,11 @@
 <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e131a" media="(prefers-color-scheme: dark)">
 <title>Chess Training Center</title>
+<!-- Nothing is drawn before css/style.css is in: Adrian's phone showed the bare
+     page (huge logo, broken picture) for half a second at every start. The script
+     right after the stylesheet link runs only once the stylesheet has loaded (or
+     failed), and lifts this. In the app the wait is the navy of its splash. -->
+<style id="css-wait">body { visibility: hidden; } html.ctc-app { background: #0b1526; }</style>
 <script>
 // Load Sentry ONLY on the real deployed site. On localhost / 127.0.0.1 / a
 // private LAN IP / a headless browser (i.e. local dev and the automated CDP test
@@ -233,7 +239,7 @@
     panel.id = 'boot-fail';
     panel.setAttribute('role', 'alert');
     panel.setAttribute('style',
-      'position:fixed;inset:0;z-index:999998;background:' + bg + ';color:' + fg + ';box-sizing:border-box;' +
+      'visibility:visible;position:fixed;inset:0;z-index:999998;background:' + bg + ';color:' + fg + ';box-sizing:border-box;' +
       'display:flex;flex-direction:column;align-items:center;justify-content:center;' +
       'gap:16px;padding:24px;text-align:center;font-family:system-ui,sans-serif;');
     var logo = document.createElement('img');
@@ -299,6 +305,7 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="css/style.css">
+<script>(function () { var s = document.getElementById('css-wait'); if (s) s.remove(); })();</script>
 </head>
 <body>
 

@@ -36,6 +36,13 @@ are in `CLAUDE.md` under "Finish by pushing".
   remembers the width (`ctc-app-width`); a new app version exactly 4/3 narrower is drawn at
   the old width. 3 starts at most, then it counts as the user's own Screen zoom. Checked by
   forcing density 540 -> 720. To be confirmed on his phone at the next app update.
+  **v406 the start in the app:** Adrian's phone drew the bare page (no stylesheet) for half a
+  second at every start, then a cream splash after Android's navy one. index.html now hides
+  the body until css/style.css is in (`#css-wait`, lifted by the script after the link), and
+  in the app (`html.ctc-app`) #splash is navy with the cream tile of Android's splash, same
+  size and place. The bare-page flash was NOT seen on the emulator. Camera button (.scan-btn)
+  is a rounded square with a gold rim, like Inicio. cdp-verify-boot "one old file + weak
+  signal" fails before and after this change (its old file lacks fetchMySchedules): tool is stale.
   Training mode (v401): js/awake.js, kv `keepAwake`, tools/cdp-verify-awake.mjs;
   the WebView supports the wake lock (checked with dumpsys on the emulator).
   **Seen once, not explained:** on the emulator, the first start after the v401 update

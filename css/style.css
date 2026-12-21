@@ -240,6 +240,16 @@ button { font-family: inherit; }
   animation: splash-title-in 650ms ease forwards;
   animation-delay: 520ms;
 }
+/* The Android app: the same navy screen and cream tile as Android's own splash
+   (the moment before this one), at the same size and place, so the hand-over
+   does not show. */
+html.ctc-app #splash { background: #0b1526; }
+html.ctc-app #splash-logo {
+  width: min(46vw, 196px); height: min(46vw, 196px); box-sizing: border-box; padding: min(2.8vw, 12px);
+  object-fit: contain; background: #f5f3ef; border-radius: 30%;
+  clip-path: none; transform: none; animation: none;
+}
+html.ctc-app #splash-title { position: absolute; top: calc(50% + min(23vw, 98px) + 22px); color: #f5f7fa; }
 @keyframes splash-logo-draw {
   from { clip-path: inset(0 100% 0 0); transform: scale(.92); }
   to { clip-path: inset(0 0% 0 0); transform: scale(1); }
@@ -5527,9 +5537,11 @@ body:not(.mode-light) .mg-result-best { color: var(--gold); }
    picture strip on the Setup board. */
 .topbar-left { display: flex; align-items: center; }
 .scan-btn {
-  width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; margin-left: -4px; cursor: pointer;
+  width: 38px; height: 38px; border-radius: 12px; border: 1.5px solid transparent; padding: 0; margin-left: -4px; cursor: pointer;
   display: grid; place-items: center; color: var(--nv-102a43);
-  background: linear-gradient(150deg, #ffd77d, #e9a93a); box-shadow: 0 2px 8px rgba(233, 169, 58, .45), inset 0 0 0 1px rgba(255, 255, 255, .35);
+  /* The shape of Inicio in the bar below (.nb-home): a rounded square with a gold rim. */
+  background: linear-gradient(160deg, #ffdc8a, #e9a93a) padding-box,
+              linear-gradient(135deg, #fff0b8, #c98f1e 45%, #ffe39a 70%, #b07812) border-box; box-shadow: 0 2px 8px rgba(233, 169, 58, .45), inset 0 0 0 1px rgba(255, 255, 255, .35);
   transition: transform .15s ease;
 }
 .scan-btn:active { transform: scale(.92); }
