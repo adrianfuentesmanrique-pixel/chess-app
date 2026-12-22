@@ -84,7 +84,7 @@ const tap = async (sel, ms = 350) => {
 
 const PGN = 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Nb8 d4 Nbd7 c4 c6 cxb5 axb5 Nc3 Bb7 Bg5 b4 Nb1 h6 Bh4 c5 dxe5 Nxe4 Bxe7 Qxe7 exd6 Qf6 Nbd2 Nxd6 Nc4 Nxc4 Bxc4 Nb6 Ne5 Rae8 Bxf7+ Rxf7 Nxf7 Rxe1+ Qxe1 Kxf7';
 const tucked = () => ev(`return document.body.classList.contains('nav-tucked')`);
-const tabShown = () => ev(`const e = document.getElementById('nav-tuck'); return !!e && getComputedStyle(e).opacity === '1' && getComputedStyle(e).pointerEvents !== 'none'`);
+const tabShown = () => ev(`return !!document.getElementById('nav-tuck')`);
 for (const [lang, scheme, W, H] of [['es', 'dark', 384, 832], ['en', 'light', 375, 667]]) {
   const tag = `${lang}-${scheme}-${W}x${H}`; console.log(`\n== ${tag} ==`);
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
@@ -101,10 +101,8 @@ for (const [lang, scheme, W, H] of [['es', 'dark', 384, 832], ['en', 'light', 37
   check(`[${tag}] the house sits exactly in the middle of the part that shows (inside the 2px gold frame)`, Math.abs(ic.iconMid - (2 + (ic.seen - 2) / 2)) <= 1.5, ic);
   await shot(`${tag}-1-tucked`);
   check(`[${tag}] tap Inicio: the bar comes back, still on Analysis`, await tap('#navbar .nb-home', 700) && !(await tucked()) && await ev(`return !document.getElementById('screen-analysis').classList.contains('hidden')`));
-  check(`[${tag}] the ⌄ tab shows`, await tabShown());
+  check(`[${tag}] no ⌄ tab (removed in v418)`, !(await tabShown()));
   await shot(`${tag}-2-up`);
-  check(`[${tag}] the ⌄ tab sends it down`, await tap('#nav-tuck', 700) && await tucked());
-  await tap('#navbar .nb-home', 700);
   check(`[${tag}] a tap on the board sends it down`, !(await tucked()) && await tap('#ana-board', 600) && await tucked());
   await tap('#navbar .nb-home', 700);
   check(`[${tag}] with the bar up, Inicio goes Home`, await tap('#navbar .nb-home', 900) && await ev(`return !document.getElementById('screen-home').classList.contains('hidden') && !document.body.classList.contains('nav-tucked')`) && !(await tabShown()));

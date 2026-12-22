@@ -9,6 +9,7 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v418 (2026-12-22)** — the small ⌄ tab above Inicio (v416) is gone (Adrian: redundant). The bar still tucks on entering a board screen and when tapping outside it (js/board-focus.js). Check: tools/cdp-verify-nav-tuck.mjs 14/14.
 - **v417 (2026-12-22): the house on the tucked Inicio is exactly centred** in the part that shows
   (inside the 2px frame): `.nb-ic` translateY(-6px). cdp-verify-nav-tuck checks it to 1.5px.
 - **v416 (2026-12-22): the tucked bar, refined.** More of Inicio shows (bar translateY 40px) and

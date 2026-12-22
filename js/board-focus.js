@@ -9,8 +9,6 @@
 //    bar then works as usual until the next board screen is opened.
 // Which screen shows a board changes inside a screen too (Play: setup → game),
 // so the class is kept in step by watching the screens, once a frame at most.
-import { t } from './i18n.js';
-
 const FOCUS = new Set(['analysis', 'play', 'trainer', 'endgame', 'simul', 'torneos']);
 
 export const BoardFocus = {
@@ -28,18 +26,12 @@ export const BoardFocus = {
       e.preventDefault(); e.stopImmediatePropagation();
       this.tuck(false);
     }, true);
-    // v416 (Adrian): once brought back, it can go down again: the small ⌄ tab
-    // above Inicio, or a tap anywhere outside the bar (the board, the moves).
-    const tab = document.createElement('button');
-    tab.id = 'nav-tuck'; tab.type = 'button'; tab.className = 'nav-tuck';
-    tab.setAttribute('aria-label', t('nav_tuck')); tab.title = t('nav_tuck');
-    tab.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-    tab.addEventListener('click', () => this.tuck(true));
-    document.body.appendChild(tab);
+    // v416/v418 (Adrian): once brought back, a tap anywhere outside the bar (the
+    // board, the moves) sends it down again. The v416 ⌄ tab was removed in v418.
     document.addEventListener('pointerdown', e => {
       const b = document.body.classList;
       if (!b.contains('board-focus') || b.contains('nav-tucked')) return;
-      if (e.target.closest('#navbar, #tabbar, #nav-tuck, #modal-root, .modal, .sheet')) return;
+      if (e.target.closest('#navbar, #tabbar, #modal-root, .modal, .sheet')) return;
       this.tuck(true);
     }, true);
     this.sync();
