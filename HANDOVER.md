@@ -9,6 +9,15 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v414 (2026-12-22): a restore while signed in brings a newer rating and the streak.**
+  RayosyCentellas trained in Chrome signed out (19-20 Dec, puzzles 2647), restored into the app
+  signed in and kept the account's 2506 (17 Dec) and a 0 streak: mergeKv skipped every account
+  key. Now (js/transfer-rules.js) a domain whose `<x>EloHistory` ends on a later day in the file
+  brings `<x>Elo`, the joined history and the higher count; the flame streak always goes through
+  mergeStreak. Unit test + emu-verify-transfer 45/45. PRODUCTION, asked by Adrian: her account
+  and leaderboard set to puzzles 2647, blindfold 2522, streak 12 (9 on the 17th + 18-20), last
+  day 21 Dec covered with her 2nd flame restore of December (streakRestores.flame 2). Scan of
+  all accounts: no other with play days after its last saved rating or streak day.
 - **v413 (2026-12-22): restored books "won't open".** Backup -> restore -> open works in Chrome
   (rebuilt by hand: the book opens, 3 pages drawn). Most likely the same cause as v412 (offline,
   reader's pdf.js worker never stored); v412 now stores it at start (offline-engine "fresh" case

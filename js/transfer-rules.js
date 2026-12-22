@@ -66,8 +66,22 @@ export function mergeKv(here, file, { accountKeys = [] } = {}) {
   // Signed out: the rating and its history go together, from whoever played more.
   const played = kv => +(kv.puzzleAttemptCount || 0) + +(kv.blindfoldAttemptCount || 0) + +(kv.calcAttemptCount || 0);
   const fileAhead = !acc.size && played(file) > played(here);
+  // v414: signed in, a rating the file played on a LATER day than the account
+  // comes in too, with its history and its count (Adrian, 2026-12-22: a player
+  // trained in Chrome signed out on the 19th-20th, reached 2647, restored into
+  // the app and kept the account's 2506 from the 17th). Domain = 'puzzle', …
+  const lastDay = h => (Array.isArray(h) ? h.map(e => (e && e.date) || '').sort().pop() : '') || '';
+  const newer = new Set(Object.keys(file).filter(k => /EloHistory$/.test(k) && lastDay(file[k]) > lastDay(here[k])).map(k => k.replace(/EloHistory$/, '')));
+  const domainOf = k => (k.match(/^(\w+?)(Elo|EloHistory|AttemptCount)$/) || [])[1];
   for (const [k, v] of Object.entries(file)) {
-    if (!movable(k) || acc.has(k) || empty(v)) continue;
+    if (!movable(k) || empty(v)) continue;
+    if (acc.has(k) && !newer.has(domainOf(k))) continue;
+    if (acc.has(k)) {
+      const mine = here[k];
+      const next = /History$/.test(k) ? joinDays(mine, v) : /Count$/.test(k) ? grow(mine, v) : v;
+      if (JSON.stringify(next) !== JSON.stringify(mine)) out[k] = next;
+      continue;
+    }
     if (['streakCount', 'streakLastDate', 'bestStreak', 'dailyMissionStreak', 'dailyMissionLastCompleteDate', 'baseLooks', 'favGames'].includes(k)) continue;
     const mine = here[k];
     let next = mine;
@@ -77,14 +91,23 @@ export function mergeKv(here, file, { accountKeys = [] } = {}) {
     else if (fileAhead && /(Elo|EloHistory|Count|Solved|Best\w*|Converted|Badges|chDone)$/.test(k)) next = typeof v === 'number' && !/Elo$/.test(k) ? grow(mine, v) : v;
     if (JSON.stringify(next) !== JSON.stringify(mine)) out[k] = next;
   }
-  const runs = [['dailyMissionStreak', 'dailyMissionLastCompleteDate', 'bestDailyMissionStreak']];
-  if (!acc.has('streakCount')) runs.push(['streakCount', 'streakLastDate', 'bestStreak']);
+  // v414: the flame too when signed in. mergeStreak keeps the later run and
+  // joins the two when one carries straight on from the other, so it never
+  // takes anything away from the account.
+  const runs = [['dailyMissionStreak', 'dailyMissionLastCompleteDate', 'bestDailyMissionStreak'], ['streakCount', 'streakLastDate', 'bestStreak']];
   for (const [n, d, b] of runs) {
     if (!file[d]) continue;
     const m = mergeStreak({ count: here[n], lastDate: here[d], best: here[b] }, { count: file[n], lastDate: file[d], best: file[b] });
     for (const [k, v] of [[n, m.count], [d, m.lastDate], [b, m.best]]) if (v && v !== here[k]) out[k] = v;
   }
   return out;
+}
+
+// A rating history: one entry a day; the file's entry wins a day both have.
+function joinDays(here, file) {
+  const by = new Map();
+  for (const e of [...(Array.isArray(here) ? here : []), ...(Array.isArray(file) ? file : [])]) if (e && e.date) by.set(e.date, e);
+  return [...by.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
 // Games of the file's base that this base does not have yet.

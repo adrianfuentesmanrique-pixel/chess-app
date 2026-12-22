@@ -28,6 +28,20 @@ test('signed in, the account\'s keys are left alone; a setting made here stays',
   const r = mergeKv({ puzzleElo: 1500, baseSort: 'az' }, { puzzleElo: 1300, baseSort: 'old', libStudy: { l: 1 }, pushSubId: 'x' }, { accountKeys: ['puzzleElo'] });
   assert.deepEqual(r, { libStudy: { l: 1 } });
 });
+test('signed in, a rating played on a later day in the file comes in (RayosyCentellas, 2026-12-22)', () => {
+  const acc = { accountKeys: ['puzzleElo', 'puzzleEloHistory', 'puzzleAttemptCount', 'blindfoldElo', 'blindfoldEloHistory', 'streakCount', 'streakLastDate'] };
+  const here = { puzzleElo: 2506, puzzleEloHistory: [{ date: '2026-12-09', value: 2395 }, { date: '2026-12-17', value: 2506 }], puzzleAttemptCount: 136,
+    blindfoldElo: 2521, blindfoldEloHistory: [{ date: '2026-12-17', value: 2521 }], streakCount: 0, streakLastDate: '2026-12-17', bestStreak: 9 };
+  const file = { puzzleElo: 2647, puzzleEloHistory: [{ date: '2026-12-17', value: 2506 }, { date: '2026-12-20', value: 2647 }], puzzleAttemptCount: 120,
+    blindfoldElo: 2400, blindfoldEloHistory: [{ date: '2026-12-10', value: 2400 }], streakCount: 3, streakLastDate: '2026-12-20', bestStreak: 9 };
+  const r = mergeKv(here, file, acc);
+  assert.equal(r.puzzleElo, 2647);
+  assert.deepEqual(r.puzzleEloHistory.map(e => e.date), ['2026-12-09', '2026-12-17', '2026-12-20']);
+  assert.equal(r.puzzleAttemptCount, undefined);   // the account's 136 is higher: kept
+  assert.equal(r.blindfoldElo, undefined);          // the file's blindfold is older: the account's stays
+  assert.equal(r.streakCount, 3); assert.equal(r.streakLastDate, '2026-12-20');
+  assert.deepEqual(mergeKv({ ...here, ...r }, file, acc), {});   // twice: nothing more
+});
 test('signed out, the rating comes from whoever played more', () => {
   const file = { puzzleAttemptCount: 900, puzzleElo: 1700, bestStreak: 40, streakCount: 18, streakLastDate: '2026-12-18' };
   const r = mergeKv({ puzzleAttemptCount: 2, puzzleElo: 1200 }, file);
