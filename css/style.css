@@ -5949,3 +5949,41 @@ img.emo-c-img { width: 72%; height: 72%; object-fit: contain; border-radius: 22%
 .emo-kb { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
 .emo-kb .input { flex: 1; min-width: 0; }
 .emo-rm { background: transparent; border: 0; color: var(--muted); text-decoration: underline; font-size: 14px; min-height: 44px; padding: 0 6px; cursor: pointer; }
+
+/* ── v415 board focus (js/board-focus.js): on a screen with a board and its
+   moves, the screen is one column that fits <main>: everything keeps its
+   height and the move list (.fill) takes the rest and scrolls by itself, so
+   the board never scrolls away. Too little room (a small phone): the list
+   keeps 96px and the page scrolls as before. ── */
+body.board-focus .screen.fit:not(.hidden) { display: flex; flex-direction: column; height: 100%; }
+body.board-focus .screen.fit > *, body.board-focus .fit-col > * { flex-shrink: 0; }
+body.board-focus .fit-col:not(.hidden) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+body.board-focus .movelist.fill { flex: 1 1 0; min-height: 96px; max-height: none; margin-bottom: 0; }
+body.board-focus .fill-box:not(.hidden) { flex: 1 1 0; min-height: 120px; overflow-y: auto; }
+/* The rows of the moves a little closer: more of the game under the board. */
+body.board-focus .movelist.fill:not(.small) { line-height: 1.65; }
+/* The ways back at the top: one small size everywhere. */
+body.board-focus .nav-row { margin-bottom: 4px; }
+body.board-focus .nav-row .nav-back { min-height: 32px; padding: 4px 10px 4px 2px; font-size: 14px; }
+body.board-focus .ana-way .btn.small { padding: 5px 10px; font-size: 13px; min-height: 32px; }
+
+/* The bar tucks down: only the top of Inicio shows. Its first tap (captured in
+   js/board-focus.js) brings it back. */
+.navbar { transition: transform .45s cubic-bezier(.3, 1.2, .5, 1), background-color .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.navbar button:not(.nb-home), .navbar .nb-ind { transition: opacity .25s ease; }
+body.nav-tucked .navbar {
+  transform: translateY(calc(48px + env(safe-area-inset-bottom)));
+  background: transparent; border-color: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; cursor: pointer;
+}
+body.nav-tucked .navbar button:not(.nb-home), body.nav-tucked .navbar .nb-ind { opacity: 0 !important; pointer-events: none; }
+body.nav-tucked .navbar button.nb-home { box-shadow: 0 -4px 14px rgba(0, 0, 0, .35); }
+body.nav-tucked .navbar button.nb-home .nb-ic { transform: translateY(-14px); transition: transform .45s ease; }
+body.nav-tucked .navbar button.nb-home > span:last-child { opacity: 0; }
+.navbar button.nb-home .nb-ic { transition: transform .45s ease; }
+.navbar button.nb-home > span:last-child { transition: opacity .25s ease; }
+body.nav-tucked main { padding-bottom: calc(44px + env(safe-area-inset-bottom)); }
+main { transition: padding-bottom .45s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .navbar, .navbar button, .navbar .nb-ic, main { transition: none !important; }
+}

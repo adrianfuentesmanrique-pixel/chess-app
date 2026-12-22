@@ -491,7 +491,7 @@
   </section>
 
   <!-- ══════════ ANALYSIS ══════════ -->
-  <section id="screen-analysis" class="screen">
+  <section id="screen-analysis" class="screen fit">
     <div id="ana-gr-nav" class="row ana-way hidden">
       <button id="ana-gr-exit" class="btn small way-back"></button>
     </div>
@@ -626,8 +626,8 @@
       </button>
       <button id="ana-setup-btn" class="tool-btn" data-i18n-aria="setup_position"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>
     </div>
-    <div id="ana-moves" class="movelist"></div>
-    <div id="ana-games-view" class="hidden">
+    <div id="ana-moves" class="movelist fill"></div>
+    <div id="ana-games-view" class="hidden fill-box">
       <div id="ana-games-status" class="hint"></div>
       <div id="ana-games-list" class="list"></div>
     </div>
@@ -716,7 +716,7 @@
   </section>
 
   <!-- ══════════ PLAY ══════════ -->
-  <section id="screen-play" class="screen hidden">
+  <section id="screen-play" class="screen fit hidden">
     <div id="play-setup">
       <img src="icons/logo-mark.png" class="watermark" alt="" loading="lazy">
       <div class="option-group tab-lead">
@@ -749,7 +749,7 @@
       <!-- Fixed at the foot of the screen, saying what it starts. -->
       <button id="play-start" class="btn primary big play-start"><span data-i18n="start_game"></span><small id="play-start-sum"></small></button>
     </div>
-    <div id="play-game" class="hidden">
+    <div id="play-game" class="hidden fit-col">
       <div class="nav-row">
         <button id="play-back" class="nav-back" data-i18n-aria="back">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -778,7 +778,7 @@
         </button>
         <button id="play-analyze" class="tool-btn" data-i18n-aria="analyze_game"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16l4-5 3 3 5-7"/></svg></button>
       </div>
-      <div id="play-moves" class="movelist small"></div>
+      <div id="play-moves" class="movelist small fill"></div>
     </div>
     <div id="play-history" class="hidden">
       <div class="nav-row">
@@ -934,7 +934,7 @@
   </section>
 
   <!-- ══════════ OPENING TRAINER ══════════ -->
-  <section id="screen-trainer" class="screen hidden" data-view="library">
+  <section id="screen-trainer" class="screen fit hidden" data-view="library">
     <!-- Library | My databases. The section's data-view decides which of the two
          is drawn (css); the last one used is remembered on the device
          (js/opening-lib-ui.js). Hidden inside an opening, a preview and a game. -->
@@ -957,7 +957,7 @@
       <div id="tree-tip" class="tree-tip hidden"></div>
       <button id="tree-practise" class="btn big tree-practise" data-i18n="tree_practice"></button>
     </div>
-    <div id="trainer-library">
+    <div id="trainer-library" class="fit-col">
       <div id="lib-list">
         <!-- A study game left half-way, saved on this device (kv libStudy). -->
         <!-- v284: opening lines to review today (OpeningLib.renderReview). -->
@@ -1005,7 +1005,7 @@
         <input id="lib-filter" class="input" type="search" autocomplete="off" data-i18n-ph="lib_filter" data-i18n-aria="lib_filter">
         <div id="lib-rows" class="list"></div>
       </div>
-      <div id="lib-preview" class="hidden">
+      <div id="lib-preview" class="hidden fit-col">
         <div class="lib-head">
           <button id="lib-preview-back" class="nav-back" data-i18n-aria="back">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1026,7 +1026,7 @@
           <button id="lib-study" class="btn primary" data-i18n="lib_study"></button>
           <button id="lib-analyze" class="btn" data-i18n="lib_to_analysis"></button>
         </div>
-        <div id="lib-moves" class="movelist small"></div>
+        <div id="lib-moves" class="movelist small fill"></div>
         <div id="lib-next" class="hidden">
           <div class="group-head" data-i18n="lib_continues"></div>
           <div id="lib-next-rows" class="list"></div>
@@ -1059,7 +1059,7 @@
       </div>
       <button id="trainer-start" class="btn primary big" data-i18n="start_game"></button>
     </div>
-    <div id="trainer-game" class="hidden">
+    <div id="trainer-game" class="hidden fit-col">
       <div class="nav-row">
         <button id="trainer-back" class="nav-back" data-i18n-aria="back">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1085,7 +1085,7 @@
         </button>
         <button id="trainer-analyze" class="tool-btn" data-i18n-aria="analyze_game">🔬</button>
       </div>
-      <div id="trainer-moves" class="movelist small"></div>
+      <div id="trainer-moves" class="movelist small fill"></div>
     </div>
   </section>
 

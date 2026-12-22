@@ -83,6 +83,7 @@ import { logActivity, ActivityFeed } from './activity-log.js';
 import { Notifications } from './notifications.js';
 import { shouldInvite, MAX_ASKS } from './remind-invite.js';
 import { Awake } from './awake.js';
+import { BoardFocus } from './board-focus.js';
 import { hourLabel } from './remind-time.js';
 import Tour from './tour.js';
 import { kaelLine, greetName, welcomeChips, missionsDone, HOME_OPENINGS, discoverPick, homeBlock } from './home.js';
@@ -7479,6 +7480,7 @@ export async function main() {
   SimulUI.init();
   Activity.init(() => activeScreen);
   Awake.init().catch(e => console.error('[awake]', e));
+  BoardFocus.init();   // v415: board screens keep the board whole; the bar tucks away
   Setup.init();
   await Themes.init();
   await Streak.init();

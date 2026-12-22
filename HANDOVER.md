@@ -9,6 +9,17 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v415 (2026-12-22): board screens keep the board whole; the bottom bar tucks away.**
+  Adrian: to see the last moves he had to scroll the page and the board went off screen.
+  js/board-focus.js: on analysis/play/trainer/endgame/simul/torneos while a real `.board` shows,
+  body gets `board-focus` + `nav-tucked`. CSS "v415 board focus": `.screen.fit` / `.fit-col` are
+  one column filling <main>; `.movelist.fill` (ana-moves, play-moves, lib-moves, trainer-moves;
+  #ana-games-view `.fill-box`) takes the rest and scrolls itself (min 96px, else the page
+  scrolls as before). The bar slides down to the top of Inicio; its first tap (captured) only
+  brings it back. Back rows at the top are one small size (32px). Checked 384x832 + 375x667 +
+  375x812, es-dark/en-light: no page scroll, last move visible, tap reveals, 2nd tap = Home.
+  cdp-verify-opening-lib (200/242) and cdp-verify-play-clock (7 FAILED) fail the SAME way
+  without this change: stale tests, not chased.
 - **v414 (2026-12-22): a restore while signed in brings a newer rating and the streak.**
   RayosyCentellas trained in Chrome signed out (19-20 Dec, puzzles 2647), restored into the app
   signed in and kept the account's 2506 (17 Dec) and a 0 streak: mergeKv skipped every account
