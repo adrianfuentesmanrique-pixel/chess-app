@@ -5978,7 +5978,7 @@ body.nav-tucked .navbar {
 }
 body.nav-tucked .navbar button:not(.nb-home), body.nav-tucked .navbar .nb-ind { opacity: 0 !important; pointer-events: none; }
 body.nav-tucked .navbar button.nb-home { box-shadow: 0 -4px 14px rgba(0, 0, 0, .35); }
-body.nav-tucked .navbar button.nb-home .nb-ic { transform: translateY(-9px); transition: transform .45s ease; }
+body.nav-tucked .navbar button.nb-home .nb-ic { transform: translateY(-6px); transition: transform .45s ease; }
 body.nav-tucked .navbar button.nb-home > span:last-child { opacity: 0; }
 .navbar button.nb-home .nb-ic { transition: transform .45s ease; }
 .navbar button.nb-home > span:last-child { transition: opacity .25s ease; }

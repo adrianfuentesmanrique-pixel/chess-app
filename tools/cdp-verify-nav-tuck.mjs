@@ -98,7 +98,7 @@ for (const [lang, scheme, W, H] of [['es', 'dark', 384, 832], ['en', 'light', 37
   check(`[${tag}] no page scroll`, await ev(`const m = document.querySelector('main'); return m.scrollHeight - m.clientHeight <= 12`));
   const ic = await ev(`const t = document.querySelector('#navbar .nb-home').getBoundingClientRect(), i = document.querySelector('#navbar .nb-home svg').getBoundingClientRect();
     const seen = Math.min(innerHeight, t.bottom) - t.top; return { seen: Math.round(seen), iconMid: Math.round((i.top + i.bottom) / 2 - t.top) }`);
-  check(`[${tag}] the house sits in the middle of the part that shows`, Math.abs(ic.iconMid - ic.seen / 2) <= 5, ic);
+  check(`[${tag}] the house sits exactly in the middle of the part that shows (inside the 2px gold frame)`, Math.abs(ic.iconMid - (2 + (ic.seen - 2) / 2)) <= 1.5, ic);
   await shot(`${tag}-1-tucked`);
   check(`[${tag}] tap Inicio: the bar comes back, still on Analysis`, await tap('#navbar .nb-home', 700) && !(await tucked()) && await ev(`return !document.getElementById('screen-analysis').classList.contains('hidden')`));
   check(`[${tag}] the ⌄ tab shows`, await tabShown());

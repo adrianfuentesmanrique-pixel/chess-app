@@ -9,6 +9,8 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v417 (2026-12-22): the house on the tucked Inicio is exactly centred** in the part that shows
+  (inside the 2px frame): `.nb-ic` translateY(-6px). cdp-verify-nav-tuck checks it to 1.5px.
 - **v416 (2026-12-22): the tucked bar, refined.** More of Inicio shows (bar translateY 40px) and
   the house is centred in what shows. Once brought back on a board screen it goes down again by
   the small gold ⌄ tab above Inicio (#nav-tuck, js/board-focus.js) or a tap anywhere outside the
