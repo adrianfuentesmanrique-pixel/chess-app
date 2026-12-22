@@ -245,15 +245,22 @@ async function fresh() {
     let held = null;
     for (let i = 0; i < 60 && !held; i++) { await sleep(500); const now = await c.evalP(CACHE_STATE); if (now.some(x => x.wasm && x.name === KEEP_CACHE)) held = now; }
     const n2 = state.hits.filter(h => h === WASM).length;
-    await c.evalP(`const db = await import('/js/db.js'); await db.kvSet('onboardingDone', true); await db.kvSet('tourDone', true);`);
+    for (let i = 0; i < 20; i++) { if (await c.evalP(`const k = await caches.open('${KEEP_CACHE}'); return (await Promise.all(['pdf.worker.min.mjs', 'jbig2.wasm', 'openjpeg.wasm'].map(f => k.match('/vendor/pdfjs-6.3.289/' + f)))).every(Boolean);`)) break; await sleep(500); }
+    const pdfKept = await c.evalP(`const k = await caches.open('${KEEP_CACHE}'); return (await Promise.all(['pdf.worker.min.mjs', 'jbig2.wasm', 'openjpeg.wasm'].map(f => k.match('/vendor/pdfjs-6.3.289/' + f)))).every(Boolean);`);
+    await c.evalP(`const db = await import('/js/db.js'); await db.kvSet('onboardingDone', true); await db.kvSet('tourDone', true); await (await caches.open('t')).put('/t.pdf', await fetch('/__test-book.pdf'));`);
     await web.stop();
     await c.send('Page.reload', {});
     const up = await opened(c);
     await sleep(800);
     const bot = up ? await playBot(c) : { replied: false, status: 'splash' };
     await shoot(c, 'fresh-offline-play');
-    const ok2 = !!held && n2 === 1 && bot.replied;
-    console.log(`${ok2 ? 'PASS' : 'FAIL'} fresh, stored by itself: .wasm ${held ? 'held in ' + KEEP_CACHE : 'NOT stored'} (requested ${n2}x); offline bot ${bot.replied ? `replied in ${bot.ms} ms - "${bot.moves}"` : `NO REPLY - "${bot.status}"`}`);
+    // and a book opens offline: pdf.js reads a PDF with the server stopped
+    const book = up ? await c.evalP(`const lib = await import('/vendor/pdfjs-6.3.289/pdf.min.mjs');
+      lib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs-6.3.289/pdf.worker.min.mjs';
+      const data = new Uint8Array(await (await (await caches.open('t')).match('/t.pdf')).arrayBuffer());
+      const d = await lib.getDocument({ data }).promise; return d.numPages;`).catch(e => 'error ' + e.message) : 'no';
+    const ok2 = !!held && n2 === 1 && bot.replied && pdfKept && book > 0;
+    console.log(`${ok2 ? 'PASS' : 'FAIL'} fresh, stored by itself: .wasm ${held ? 'held in ' + KEEP_CACHE : 'NOT stored'} (requested ${n2}x); offline bot ${bot.replied ? `replied in ${bot.ms} ms - "${bot.moves}"` : `NO REPLY - "${bot.status}"`}; book reader files ${pdfKept ? 'stored' : 'NOT stored'}, offline PDF pages: ${book}`);
     return ok && ok2;
   } finally { await c.close(); await web.stop().catch(() => {}); }
 }

@@ -9,6 +9,11 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v413 (2026-12-22): restored books "won't open".** Backup -> restore -> open works in Chrome
+  (rebuilt by hand: the book opens, 3 pages drawn). Most likely the same cause as v412 (offline,
+  reader's pdf.js worker never stored); v412 now stores it at start (offline-engine "fresh" case
+  opens a PDF with the server stopped). openBook now says `read_needs_net` instead of
+  "Couldn't open the book" when the worker cannot load. NOT confirmed on Adrian's phone yet.
 - **v412 (2026-12-22): the bot works offline after a new install / restored backup.** Adrian's
   photo: "No se pudo descargar el motor de ajedrez (7 MB)" playing the bot offline. The .wasm
   was only stored on first USE online. Now sw.js `stockKeep()` (run with 'stock-art', 8 s

@@ -510,7 +510,9 @@ async function openBook(id) {
     checkHasText();   // not awaited: only decides whether the Training button is live
   } catch (err) {
     console.error('[read] open failed', err);
-    toast(t('read_open_failed'));
+    // v412: offline before the reader was ever stored, the worker cannot load
+    // ("Setting up fake worker failed", a failed fetch): say so, not "broken".
+    toast(/worker|fetch|NetworkError|Failed to load|import/i.test(String(err && (err.message || err))) ? t('read_needs_net') : t('read_open_failed'), 4000);
     closeBook();
   } finally {
     setLoading(false);
