@@ -94,3 +94,23 @@ export const isMatch = tour => /match/i.test(tour?.info?.format || '');
 
 // Home's "live now" strip (v305): the first top event whose round is being played.
 export const liveOne = d => (d?.active || []).find(b => b.round?.ongoing && b.tour?.id) || null;
+
+// v427 (Adrian, 2026-12-22): an event in several parts (the World Rapid &
+// Blitz: Rapid Open, Rapid Women, Blitz…) is ONE card with a button per part.
+// The Worker names each item's event in `group`; items without one stand alone.
+export function groupItems(list) {
+  const out = [], at = new Map();
+  for (const b of list || []) {
+    const key = b.group || 'id:' + b.tour?.id;
+    if (!at.has(key)) { at.set(key, out.length); out.push({ group: b.group || null, items: [] }); }
+    out[at.get(key)].items.push(b);
+  }
+  return out;
+}
+// "FIDE World … 2026 Blitz | Stage 1 | Open | Boards 1-30" in its event → "Blitz · Stage 1 · Open".
+export function partLabel(name, group) {
+  let s = String(name || '');
+  if (group && s.startsWith(group)) s = s.slice(group.length);
+  s = s.replace(/\|\s*boards\s*1\s*-\s*\d+\s*/i, '').replace(/^[\s|:–-]+/, '').replace(/[\s|]+$/, '');
+  return s.split(/\s*\|\s*/).filter(Boolean).join(' · ');
+}

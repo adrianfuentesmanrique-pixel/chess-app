@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { splitPgn, parseGame, clocksAt, evalAt, evalPct, resultMarks, halfScore, pickRound, roundShort, isMatch, surname } from '../../js/torneos-rules.js';
+import { splitPgn, parseGame, clocksAt, evalAt, evalPct, resultMarks, halfScore, pickRound, roundShort, isMatch, surname, groupItems, partLabel } from '../../js/torneos-rules.js';
 
 // World Championship 2026, game 9, as the broadcast sends it (clocks, evals).
 const WC9 = readFileSync(new URL('./fixtures/torneos-wc9.pgn', import.meta.url), 'utf8');
@@ -47,4 +47,23 @@ test('Home strip: only an event whose round is being played', async () => {
   assert.equal(liveOne({ active: [{ tour: { id: 'a' }, round: { ongoing: false } }] }), null);
   const d = { active: [{ tour: { id: 'a' }, round: { ongoing: false } }, { tour: { id: 'b' }, round: { ongoing: true, name: 'Round 3' } }] };
   assert.equal(liveOne(d).tour.id, 'b');
+});
+
+test('v427: the parts of one event share one card, in order; lone events stand alone', () => {
+  const G = 'FIDE World Rapid & Blitz Championships 2026';
+  const list = [
+    { tour: { id: 'r1', name: G + ' | Rapid | Open | Boards 1-30' }, group: G },
+    { tour: { id: 'x', name: 'Chessfestival Groningen 2026' }, group: null },
+    { tour: { id: 'r2', name: G + ' | Rapid | Women' }, group: G },
+    { tour: { id: 'b1', name: G + ' Blitz | Stage 1 | Open | Boards 1-30' }, group: G },
+    { tour: { id: 'y', name: 'Ladder Legends' } },
+  ];
+  const g = groupItems(list);
+  assert.deepEqual(g.map(x => x.items.map(b => b.tour.id)), [['r1', 'r2', 'b1'], ['x'], ['y']]);
+  assert.equal(g[0].group, G);
+  assert.equal(partLabel(list[0].tour.name, G), 'Rapid · Open');
+  assert.equal(partLabel(list[2].tour.name, G), 'Rapid · Women');
+  assert.equal(partLabel(list[3].tour.name, G), 'Blitz · Stage 1 · Open');
+  assert.equal(partLabel('Other | Final', 'Nope'), 'Other · Final');
+  assert.deepEqual(groupItems(null), []);
 });

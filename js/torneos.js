@@ -17,7 +17,7 @@ import { miniBoardHtml, Board } from './board.js';
 import { parsePgn, GameTree } from './tree.js';
 import { renderMoveList } from './movelist.js';
 import { pvWithNumbers } from './engine.js';
-import { splitPgn, parseGame, clocksAt, evalAt, evalPct, resultMarks, halfScore, pickRound, roundShort, isMatch, surname, liveOne } from './torneos-rules.js';
+import { splitPgn, parseGame, clocksAt, evalAt, evalPct, resultMarks, halfScore, pickRound, roundShort, isMatch, surname, liveOne, groupItems, partLabel } from './torneos-rules.js';
 
 export const TORNEOS_API = 'https://torneos.chesstrainingcenter.app';
 // The browser tests (and trying it before the Worker is live) point it at
@@ -47,6 +47,7 @@ function when(ms) {
 const dateRange = dates => (dates?.length ? dates.map(x => new Date(x).toLocaleDateString(loc(), { day: 'numeric', month: 'short' })).join(' – ') : '');
 // The feed names rounds in English: "Round 5", "Game 10".
 const rname = n => String(n || '').replace(/^Round\b/i, t('tr_round')).replace(/^Game\b/i, t('tr_game'));
+const endOf = b => { const d = b.tour?.dates || []; return d.length ? d[d.length - 1] : 0; };
 // ── Saving to Bases (2026-12-08, Adrian) ──
 // A broadcast game as a Bases record, with every header the feed sends
 // (players, ratings, event, round, opening…) and without the clock/eval
@@ -82,7 +83,8 @@ const savedMsg = ({ added, updated }) => (added || updated
 const pl = (title, name, elo) => `${title ? `<i>${esc(title)}</i>` : ''}${esc(surname(name))}${elo ? `<small>${esc(elo)}</small>` : ''}`;
 
 export const Torneos = {
-  view: 'list',        // 'list' | 'event' | 'game'
+  view: 'list',        // 'list' | 'archive' | 'event' | 'game'
+  from: 'list',        // where the event's Back goes: 'list' | 'archive'
   tour: null, rounds: [], round: null, games: [], tab: 'games', players: null,
   game: null, ply: -1, follow: true, timer: null,
 
@@ -112,7 +114,7 @@ export const Torneos = {
     el.innerHTML = `<span class="k">${live ? `<span class="tr-live">${esc(t('tr_live'))}</span>` : '🏆'} ${esc(t('tab_torneos'))}${place ? ` · ${esc(place)}` : ''}</span>`
       + `<b>${esc(tr.name)}</b>${isMatch(tr) ? '<span class="tr-score" id="home-live-score"></span>' : ''}`
       + `<span class="row2"><span>${foot}</span><span class="tr-go">${esc(t('tr_open'))} →</span></span>`;
-    el.onclick = () => { showScreen('torneos'); this.openEvent(tr.id); };
+    el.onclick = () => { this.view = 'list'; this.from = 'list'; showScreen('torneos'); this.openEvent(tr.id); };
     if (!isMatch(tr)) return;
     const hs = this.homeScore;
     let ps = hs && hs.id === tr.id && Date.now() - hs.at < 120000 ? hs.ps : null;
@@ -122,7 +124,7 @@ export const Torneos = {
   },
 
   // Leaving the screen stops the app's engine (showScreen): start it again here.
-  onEnter() { this.engineRunning = false; this.view === 'list' ? this.list() : this.view === 'event' ? this.paintEvent() : this.paintGame(); this.tick(); },
+  onEnter() { this.engineRunning = false; this.view === 'list' ? this.list() : this.view === 'archive' ? this.openArchive() : this.view === 'event' ? this.paintEvent() : this.paintGame(); this.tick(); },
 
   body() { return $('tr-body'); },
   state(msg, retry = true) {
@@ -132,32 +134,25 @@ export const Torneos = {
 
   // ── The list ──
   async list() {
-    this.view = 'list';
+    this.view = 'list'; this.from = 'list';
     const body = this.body();
     if (!body.querySelector('.tr-hero')) body.innerHTML = `<p class="tr-loading">${esc(t('loading'))}</p>`;
     let d;
     try { d = await get('/events'); } catch { this.state(t('tr_offline')); return; }
     if (this.view !== 'list') return;
-    const card = (b, live) => {
-      const tr = b.tour, r = b.round, info = tr.info || {};
-      const sub = [info.format, info.location].filter(Boolean).join(' · ');
-      const foot = live && r?.ongoing ? `<span><span class="tr-live">${esc(t('tr_playing'))}</span> ${esc(rname(r.name))}</span>`
-        : live && r ? `<span>${esc(rname(r.name))}${r.startsAt ? ` · ${esc(when(r.startsAt))}` : ''}</span>`
-        : `<span>${esc(r?.startsAt ? when(r.startsAt) : dateRange(tr.dates))}</span>`;
-      return `<button type="button" class="tr-ev" data-id="${esc(tr.id)}"><span class="k">${esc(info.location || t('tr_event'))}</span><b>${esc(tr.name)}</b>`
-        + `${sub ? `<small>${esc(sub)}</small>` : ''}${isMatch(tr) ? `<span class="tr-score" data-score="${esc(tr.id)}"></span>` : ''}`
-        + `<span class="row2">${foot}<span class="tr-go">${esc(t('tr_open'))} →</span></span></button>`;
-    };
-    const sec = (title, list, live, live0) => list.length ? `<h3 class="tr-sec">${live0 ? `<span class="tr-live">${esc(t('tr_live'))}</span>` : esc(title)}</h3>${list.map(b => card(b, live)).join('')}` : '';
+    const sec = (title, list, live, live0) => this.sections(title, list, live, live0);
     body.innerHTML = `<div class="tr-hero"><b>${esc(t('tab_torneos'))}</b><small>${esc(t('tr_hero'))}</small></div>`
       + (d.active.length + d.upcoming.length + d.past.length ? '' : `<div class="tr-state"><span aria-hidden="true">🏆</span><p>${esc(t('tr_none'))}</p></div>`)
       // LIVE only while a game is being played; an event between rounds is
       // "in progress" (Adrian, 2026-12-09).
       + sec('', d.active.filter(b => b.round?.ongoing), true, true)
       + sec(t('tr_ongoing'), d.active.filter(b => !b.round?.ongoing), true)
-      + sec(t('tr_upcoming'), d.upcoming, false) + sec(t('tr_past'), d.past, false)
+      + sec(t('tr_upcoming'), d.upcoming, false) + sec(t('tr_past_month'), d.past, false)
+      // Only a Worker that keeps the archive sends `group` (v427): the button waits for it.
+      + ([...d.active, ...d.upcoming, ...d.past].some(b => 'group' in b) ? `<button type="button" class="btn tr-archive-btn" id="tr-archive">🗂 ${esc(t('tr_archive_open'))}</button>` : '')
       + `<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
-    body.querySelectorAll('.tr-ev').forEach(b => { b.onclick = () => this.openEvent(b.dataset.id); });
+    this.wire(body);
+    const arc = $('tr-archive'); if (arc) arc.onclick = () => this.openArchive();
     // A match shows its score: the standings of its two players.
     body.querySelectorAll('[data-score]').forEach(async el => {
       try {
@@ -165,6 +160,61 @@ export const Torneos = {
         if (ps.length === 2) el.innerHTML = `<span>${esc(surname(ps[0].name))}<small>${esc(ps[0].rating ?? '')}</small></span><em>${halfScore(ps[0].score)} – ${halfScore(ps[1].score)}</em><span>${esc(surname(ps[1].name))}<small>${esc(ps[1].rating ?? '')}</small></span>`;
       } catch { /* the card stands without it */ }
     });
+  },
+
+  card(b, live) {
+    const tr = b.tour, r = b.round, info = tr.info || {};
+    const sub = [info.format, info.location].filter(Boolean).join(' · ');
+    const foot = live && r?.ongoing ? `<span><span class="tr-live">${esc(t('tr_playing'))}</span> ${esc(rname(r.name))}</span>`
+      : live && r ? `<span>${esc(rname(r.name))}${r.startsAt ? ` · ${esc(when(r.startsAt))}` : ''}</span>`
+      : `<span>${esc(r?.startsAt ? when(r.startsAt) : dateRange(tr.dates))}</span>`;
+    return `<button type="button" class="tr-ev" data-id="${esc(tr.id)}"><span class="k">${esc(info.location || t('tr_event'))}</span><b>${esc(tr.name)}</b>`
+      + `${sub ? `<small>${esc(sub)}</small>` : ''}${isMatch(tr) ? `<span class="tr-score" data-score="${esc(tr.id)}"></span>` : ''}`
+      + `<span class="row2">${foot}<span class="tr-go">${esc(t('tr_open'))} →</span></span></button>`;
+  },
+  // One event with several parts: its name once, then a button per part.
+  groupCard(g, live) {
+    const first = g.items[0], info = first.tour.info || {};
+    const ds = g.items.flatMap(b => b.tour.dates || []);
+    const span = ds.length ? dateRange([Math.min(...ds), Math.max(...ds)]) : '';
+    const parts = g.items.map(b => {
+      const r = b.round, on = live && r?.ongoing;
+      return `<button type="button" class="tr-part${on ? ' lv' : ''}" data-id="${esc(b.tour.id)}">${esc(partLabel(b.tour.name, g.group) || t('tr_event'))}`
+        + `${live && r ? `<small>${on ? esc(t('tr_playing')) + ' · ' : ''}${esc(rname(r.name))}${!on && r.startsAt ? ` · ${esc(when(r.startsAt))}` : ''}</small>` : ''}</button>`;
+    }).join('');
+    return `<div class="tr-ev tr-ev-group"><span class="k">${esc(info.location || t('tr_event'))}</span><b>${esc(g.group)}</b>`
+      + `${span ? `<small>${esc(span)}</small>` : ''}<div class="tr-parts">${parts}</div></div>`;
+  },
+  sections(title, list, live, live0) {
+    if (!list.length) return '';
+    const cards = groupItems(list).map(g => (g.items.length > 1 && g.group ? this.groupCard(g, live) : g.items.map(b => this.card(b, live)).join(''))).join('');
+    return `<h3 class="tr-sec">${live0 ? `<span class="tr-live">${esc(t('tr_live'))}</span>` : esc(title)}</h3>${cards}`;
+  },
+  wire(body) {
+    body.querySelectorAll('button.tr-ev, .tr-part').forEach(b => { b.onclick = () => this.openEvent(b.dataset.id); });
+  },
+
+  // ── The archive (v427): every finished top event our server has kept, by month ──
+  async openArchive() {
+    this.view = 'archive'; this.from = 'archive';
+    const body = this.body();
+    body.innerHTML = `<p class="tr-loading">${esc(t('loading'))}</p>`;
+    document.querySelector('main').scrollTop = 0;
+    let list;
+    try { list = await get('/archive'); } catch { this.state(t('tr_offline')); return; }
+    if (this.view !== 'archive') return;
+    const months = [];
+    for (const b of list) {
+      const e = endOf(b), key = e ? new Date(e).toLocaleDateString(loc(), { month: 'long', year: 'numeric' }) : '—';
+      if (!months.length || months[months.length - 1].key !== key) months.push({ key, items: [] });
+      months[months.length - 1].items.push(b);
+    }
+    body.innerHTML = `${this.back()}<div class="tr-hero"><b>${esc(t('tr_archive'))}</b><small>${esc(t('tr_archive_hint'))}</small></div>`
+      + (list.length ? months.map(m => this.sections(m.key.charAt(0).toUpperCase() + m.key.slice(1), m.items, false)).join('')
+        : `<div class="tr-state"><span aria-hidden="true">🗂</span><p>${esc(t('tr_none'))}</p></div>`)
+      + `<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
+    this.wire(body);
+    $('tr-back').onclick = () => { this.from = 'list'; this.view = 'list'; this.list(); };
   },
 
   // ── One event ──
@@ -205,7 +255,7 @@ export const Torneos = {
     this.body().innerHTML = `${this.back()}<div class="tr-ev tr-ev-head"><span class="k">${esc(info.location || t('tr_event'))}</span><b>${esc(tr.name)}</b>`
       + `${info.format || info.tc ? `<small>${esc([info.format, info.tc].filter(Boolean).join(' · '))}</small>` : ''}</div>`
       + `<div class="pseg tr-tabs" role="tablist">${tabs}</div>${inner}<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
-    $('tr-back').onclick = () => { this.view = 'list'; this.list(); };
+    $('tr-back').onclick = () => { if (this.from === 'archive') this.openArchive(); else { this.view = 'list'; this.list(); } };
     this.body().querySelector('.tr-tabs').onclick = async e => {
       const b = e.target.closest('[data-t]'); if (!b) return;
       this.tab = b.dataset.t; this.paintEvent();

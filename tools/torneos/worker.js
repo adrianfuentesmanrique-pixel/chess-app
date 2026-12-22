@@ -12,16 +12,25 @@
 // token Adrian creates and deletes each time). tools/torneos/serve-local.mjs runs it on this computer
 // for the browser tests.
 //
-// GET /events          the top (tier 5) events: live, upcoming, finished
+// GET /events          the top (tier 4 and 5) events: live, upcoming, and those
+//                      finished in the last 30 days
+// GET /archive         every finished top event the Worker has seen, newest first
+//                      (kept in the KV namespace ARCHIVE, never dropped)
 // GET /event/<id>      one event: info and rounds
 // GET /round/<id>      one round's games, as PGN
 // GET /players/<id>    the event's standings
 const LICHESS = 'https://lichess.org';
 const ID = /^[A-Za-z0-9]{8}$/;
 const UA = 'ChessTrainingCenter-Torneos/1 (+https://chesstrainingcenter.app)';
-const TOP_TIER = 5;      // Lichess's own "best" tier: world-class events only
+// v427 (Adrian, 2026-12-22): tier 4 too. Lichess put the FIDE World Rapid &
+// Blitz 2026 at 4 ("high"); 5 ("best") alone left the list empty.
+const TOP_TIER = 4;
+const PAST_DAYS = 30;    // a finished event stays in the list this long
+const PAST_PAGES = 5;    // Lichess serves 5 pages of its finished list (~3 days each); page 6 is a 400
+const SEED_PAGES = 10;   // the archive's first fill: pages of Lichess's search per year (tier-sorted). Cloudflare allows 50 upstream calls a request: 1 + parts + 5 + 2x10 stays under
+const GROUP_MAX = 8;     // parts of one event (Rapid, Blitz, Women…) listed at most
 
-const KEEP = { events: 120, event: 60, round: 15, players: 60 };   // seconds at the edge
+const KEEP = { events: 120, event: 60, round: 15, players: 60, past: 3600, archive: 3600 };   // seconds at the edge
 
 function answer(body, type, keep, status = 200) {
   return new Response(body, {
@@ -45,11 +54,129 @@ async function upstream(path, accept) {
 const slimTour = t => ({ id: t.id, name: t.name, info: t.info || {}, dates: t.dates || null, tier: t.tier ?? null });
 const slimRound = r => r ? ({ id: r.id, name: r.name, ongoing: !!r.ongoing, finished: !!r.finished, startsAt: r.startsAt ?? null }) : null;
 
-async function events() {
+const top = list => (list || []).filter(b => (b.tour?.tier ?? 0) >= TOP_TIER);
+// v427: `group` names the event a part belongs to ("FIDE World Rapid & Blitz
+// Championships 2026"), so the app shows one card per event with its parts.
+// Lichess sends it on most lists; otherwise it is the name before the first " | ".
+const groupOf = (b, g) => g || b.group || (String(b.tour?.name || '').includes(' | ') ? String(b.tour.name).split(' | ')[0] : null);
+const slim = (b, g) => ({ tour: slimTour(b.tour), round: slimRound(b.round), group: groupOf(b, g) });
+const ends = b => { const d = b.tour?.dates || []; return d.length ? d[d.length - 1] : (b.tour?.createdAt || 0); };
+
+// The round a part shows on its card: the one being played, else the next to
+// start, else the last.
+function roundOf(rounds) {
+  return rounds.find(r => r.ongoing) || rounds.find(r => !r.finished) || rounds[rounds.length - 1] || null;
+}
+
+// Lichess lists one part of an event made of several (the World Rapid & Blitz:
+// Rapid Open, Rapid Women, Blitz…). Each part still running gets its own card,
+// in the event's order. "Boards 31+" is the same section's lower boards: left out.
+async function withParts(list) {
+  const out = [], seen = new Set();
+  for (const b of list) {
+    if (seen.has(b.tour.id)) continue;
+    seen.add(b.tour.id);
+    if (!b.group) { out.push(slim(b)); continue; }
+    let d = null;
+    try { d = await (await upstream(`/api/broadcast/${b.tour.id}`, 'application/json')).json(); } catch { d = null; }
+    const parts = (d?.group?.tours || []).filter(x => x.active && !/boards\s*\d+\s*\+/i.test(x.name)).slice(0, GROUP_MAX);
+    if (!parts.length) { out.push(slim(b, d?.group?.name)); continue; }
+    for (const part of parts) {
+      seen.add(part.id);
+      if (part.id === b.tour.id) { out.push(slim(b, d.group.name)); continue; }
+      try {
+        const e = await (await upstream(`/api/broadcast/${part.id}`, 'application/json')).json();
+        out.push({ tour: slimTour(e.tour), round: slimRound(roundOf(e.rounds || [])), group: d.group.name });
+      } catch { /* a part that will not answer is simply not listed */ }
+    }
+  }
+  return out;
+}
+
+// One event made of many parts lists its lower boards and later match blocks
+// as parts of their own: in the archive only the main part stays.
+const minorPart = name => /\|\s*(boards\s*\d+\s*\+|matches\s*(?!1\s*-)\d+\s*-\s*\d+)/i.test(name || '');
+const finished = b => { const e = ends(b); return e && e < Date.now() - 6 * 3600e3; };
+
+// What Lichess still lists as finished: its 5 pages, the top tiers only.
+async function recentPast() {
+  const out = [];
+  for (let page = 1; page <= PAST_PAGES; page++) {
+    let d;
+    try { d = await (await upstream(`/api/broadcast/top?page=${page}`, 'application/json')).json(); } catch { break; }
+    const items = d.past?.currentPageResults || [];
+    out.push(...top(items));
+    if (!items.length || !d.past?.nextPage) break;
+  }
+  return out;
+}
+
+// The archive's first fill: Lichess's search for this year and the last,
+// which answers the top tiers first.
+async function seed() {
+  const out = [], y = new Date().getUTCFullYear();
+  for (const year of [y, y - 1]) {
+    for (let page = 1; page <= SEED_PAGES; page++) {
+      let d;
+      try { d = await (await upstream(`/api/broadcast/search?q=${year}&page=${page}`, 'application/json')).json(); } catch { break; }
+      const items = d.currentPageResults || [], keep = top(items);
+      out.push(...keep);
+      if (!items.length || !d.nextPage || keep.length < items.length / 2) break;
+    }
+  }
+  return out;
+}
+
+const slimPast = b => ({ tour: slimTour(b.tour), round: null, group: groupOf(b) });
+function merge(old, add) {
+  const by = new Map((old || []).map(x => [x.tour.id, x]));
+  let changed = false;
+  for (const b of add) {
+    if (!b?.tour?.id || by.has(b.tour.id) || minorPart(b.tour.name) || !finished(b)) continue;
+    by.set(b.tour.id, slimPast(b)); changed = true;
+  }
+  const list = [...by.values()].sort((x, y) => ends(y) - ends(x));
+  // A part named "<event> Blitz | Stage 1" has the prefix "<event> Blitz":
+  // it joins the event whose name it starts with.
+  const groups = [...new Set(list.map(x => x.group).filter(Boolean))].sort((a, b) => a.length - b.length);
+  for (const x of list) {
+    const g = x.group && groups.find(n => n !== x.group && x.group.startsWith(n + ' '));
+    if (g) { x.group = g; changed = true; }
+  }
+  return { list, changed };
+}
+
+// Every finished top event seen, kept in KV. Without KV (the local tests) it is
+// just what Lichess still lists.
+async function archive(env, recent) {
+  const kv = env?.ARCHIVE;
+  if (!kv) return merge([], recent).list;
+  let old = await kv.get('past', 'json');
+  const fresh = old ? recent : [...recent, ...(await seed())];
+  const { list, changed } = merge(old || [], fresh);
+  if (changed || !old) await kv.put('past', JSON.stringify(list));
+  return list;
+}
+
+async function events(cache = null, origin = '', env = null) {
   const d = await (await upstream('/api/broadcast/top?page=1', 'application/json')).json();
-  const top = list => (list || []).filter(b => (b.tour?.tier ?? 0) >= TOP_TIER)
-    .map(b => ({ tour: slimTour(b.tour), round: slimRound(b.round) }));
-  return { active: top(d.active), upcoming: top(d.upcoming), past: top(d.past?.currentPageResults).slice(0, 10) };
+  // The finished list changes slowly: worked out at most once an hour, on its own key.
+  let past = null;
+  const key = origin && new Request(`${origin}/_past`);
+  const hit = cache && key && await cache.match(key);
+  if (hit) past = await hit.json();
+  else {
+    try {
+      const since = Date.now() - PAST_DAYS * 864e5;
+      past = (await archive(env, await recentPast())).filter(b => ends(b) >= since);
+    } catch { past = top(d.past?.currentPageResults).map(slim); }
+    if (cache && key) await cache.put(key, answer(JSON.stringify(past), 'application/json', KEEP.past));
+  }
+  return { active: await withParts(top(d.active)), upcoming: await withParts(top(d.upcoming)), past };
+}
+
+async function fullArchive(env) {
+  return archive(env, await recentPast());
 }
 
 async function event(id) {
@@ -65,12 +192,13 @@ async function players(id) {
   }));
 }
 
-export async function handle(request, cache = null) {
+export async function handle(request, cache = null, env = null) {
   if (request.method === 'OPTIONS') return answer('', 'text/plain', 86400, 204);
   if (request.method !== 'GET') return fail(405, 'GET only');
   const url = new URL(request.url);
   const [, kind, id] = url.pathname.split('/');
-  if (!KEEP[kind] || (kind !== 'events' && !ID.test(id || '')) || (kind === 'events' && id)) return fail(404, 'unknown');
+  const listKind = kind === 'events' || kind === 'archive';
+  if (!KEEP[kind] || kind === 'past' || (!listKind && !ID.test(id || '')) || (listKind && id)) return fail(404, 'unknown');
   const key = new Request(`${url.origin}/${kind}${id ? '/' + id : ''}`);
   const hit = cache && await cache.match(key);
   if (hit) return hit;
@@ -78,7 +206,7 @@ export async function handle(request, cache = null) {
   try {
     if (kind === 'round') res = answer(await (await upstream(`/api/broadcast/round/${id}.pgn`, 'application/x-chess-pgn')).text(), 'application/x-chess-pgn; charset=utf-8', KEEP.round);
     else {
-      const body = kind === 'events' ? await events() : kind === 'event' ? await event(id) : await players(id);
+      const body = kind === 'events' ? await events(cache, url.origin, env) : kind === 'archive' ? await fullArchive(env) : kind === 'event' ? await event(id) : await players(id);
       res = answer(JSON.stringify(body), 'application/json; charset=utf-8', KEEP[kind]);
     }
   } catch (e) {
@@ -89,5 +217,5 @@ export async function handle(request, cache = null) {
 }
 
 export default {
-  fetch: (request, env, ctx) => handle(request, typeof caches !== 'undefined' ? caches.default : null),
+  fetch: (request, env, ctx) => handle(request, typeof caches !== 'undefined' ? caches.default : null, env),
 };
