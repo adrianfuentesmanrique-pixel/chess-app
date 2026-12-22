@@ -14,8 +14,8 @@
 //
 // GET /events          the top (tier 4 and 5) events: live, upcoming, and those
 //                      finished in the last 30 days
-// GET /archive         every finished top event the Worker has seen, newest first
-//                      (kept in the KV namespace ARCHIVE, never dropped)
+// GET /archive         the finished top events of the last 2 months, newest first
+//                      (kept in the KV namespace ARCHIVE; older ones are dropped)
 // GET /event/<id>      one event: info and rounds
 // GET /round/<id>      one round's games, as PGN
 // GET /players/<id>    the event's standings
@@ -25,7 +25,8 @@ const UA = 'ChessTrainingCenter-Torneos/1 (+https://chesstrainingcenter.app)';
 // v427 (Adrian, 2026-12-22): tier 4 too. Lichess put the FIDE World Rapid &
 // Blitz 2026 at 4 ("high"); 5 ("best") alone left the list empty.
 const TOP_TIER = 4;
-const PAST_DAYS = 30;    // a finished event stays in the list this long
+const PAST_DAYS = 30;    // a finished event stays in the main list this long
+const ARCHIVE_DAYS = 60; // and in the archive this long (Adrian: 2 months is enough to go back)
 const PAST_PAGES = 5;    // Lichess serves 5 pages of its finished list (~3 days each); page 6 is a 400
 const SEED_PAGES = 10;   // the archive's first fill: pages of Lichess's search per year (tier-sorted). Cloudflare allows 50 upstream calls a request: 1 + parts + 5 + 2x10 stays under
 const GROUP_MAX = 8;     // parts of one event (Rapid, Blitz, Women…) listed at most
@@ -129,10 +130,12 @@ async function seed() {
 
 const slimPast = b => ({ tour: slimTour(b.tour), round: null, group: groupOf(b) });
 function merge(old, add) {
-  const by = new Map((old || []).map(x => [x.tour.id, x]));
-  let changed = false;
+  const cut = Date.now() - ARCHIVE_DAYS * 864e5;
+  const keep = (old || []).filter(x => ends(x) >= cut);
+  const by = new Map(keep.map(x => [x.tour.id, x]));
+  let changed = keep.length !== (old || []).length;
   for (const b of add) {
-    if (!b?.tour?.id || by.has(b.tour.id) || minorPart(b.tour.name) || !finished(b)) continue;
+    if (!b?.tour?.id || by.has(b.tour.id) || minorPart(b.tour.name) || !finished(b) || ends(b) < cut) continue;
     by.set(b.tour.id, slimPast(b)); changed = true;
   }
   const list = [...by.values()].sort((x, y) => ends(y) - ends(x));
@@ -146,7 +149,7 @@ function merge(old, add) {
   return { list, changed };
 }
 
-// Every finished top event seen, kept in KV. Without KV (the local tests) it is
+// The finished top events of the last ARCHIVE_DAYS, kept in KV. Without KV (the local tests) it is
 // just what Lichess still lists.
 async function archive(env, recent) {
   const kv = env?.ARCHIVE;
