@@ -1,4 +1,4 @@
-const CACHE = 'chess-training-center-v411';
+const CACHE = 'chess-training-center-v412';
 // Transient hand-off for the Web Share Target: the POST below stashes the shared
 // file here and the app reads it on the next load. Kept OUT of the version wipe in
 // `activate` so an update mid-share doesn't drop it.
@@ -341,8 +341,24 @@ self.addEventListener('activate', e => {
 
 // The page asks once per start (js/app.js), when it is idle.
 self.addEventListener('message', e => {
-  if (e.data === 'stock-art') e.waitUntil(stockArt().catch(err => console.warn('[sw] art', err)));
+  if (e.data === 'stock-art') e.waitUntil(Promise.all([
+    stockArt().catch(err => console.warn('[sw] art', err)),
+    stockKeep().catch(err => console.warn('[sw] keep', err))]));
 });
+
+// v412: the engine and the book reader are stored the first time the app is
+// open with a connection, not the first time they are used. Before, a phone
+// that had never opened the bot or Analysis online (a new install, a restored
+// backup) found no engine offline: "Couldn't download the chess engine".
+// One file at a time; a dropped connection is simply tried again next start.
+async function stockKeep() {
+  const keep = await caches.open(KEEP_CACHE);
+  for (const url of KEEP_URLS) {
+    if (await keep.match(url)) continue;
+    const res = await fetch(url, { cache: 'no-store' }).catch(() => null);
+    if (res && res.ok) await keep.put(url, res);
+  }
+}
 
 // Runs at install, while the old caches are still there. Each art file that is
 // not in the art cache yet is taken from an old versioned cache if one has it,

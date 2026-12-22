@@ -9,6 +9,12 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v412 (2026-12-22): the bot works offline after a new install / restored backup.** Adrian's
+  photo: "No se pudo descargar el motor de ajedrez (7 MB)" playing the bot offline. The .wasm
+  was only stored on first USE online. Now sw.js `stockKeep()` (run with 'stock-art', 8 s
+  after start) stores every KEEP file (engine + pdf.js worker/wasm) in ctc-engine. A new
+  install still does not download it during install. Check: cdp-verify-offline-engine.mjs
+  "fresh, stored by itself" + all bump/rescue cases PASS.
 - **v411 (2026-12-21): 6 boards and 4 piece designs for everyone.** Adrian picked from the
   design sheets (marketing/membership/design/, git-ignored). Boards: wood/green/blue + navy
   (#eadfc8/#3e5a80), stone (#e6e3dc/#9a958c), coral (#f6e4d6/#d08a6c) — css `body.theme-*`,

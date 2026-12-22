@@ -8,6 +8,8 @@
 // fresh, SHORT profile folder and its own local server.
 //
 //   fresh — ONE online visit, nothing tapped. The server's own request log must
+//           (v412: then, still untouched, the engine is stored by itself and
+//           the bot answers with the server stopped.)
 //           NOT contain the Stockfish .wasm: a new install stays light.
 //   bump  — online: a game against the bot (this is the first use, it downloads
 //           the .wasm). Then sw.js is served with the CACHE name bumped by one
@@ -237,7 +239,22 @@ async function fresh() {
     const n = state.hits.filter(h => h === WASM).length;
     const ok = n === 0 && !st.some(x => x.wasm);
     console.log(`${ok ? 'PASS' : 'FAIL'} fresh: new install, nothing tapped - the .wasm was requested ${n} time(s), held in ${wasmIn(st)}; ${versioned(st)[0].count} entries precached`);
-    return ok;
+    // v412: a few seconds later, still untouched, the app stores the engine
+    // itself (sw.js stockKeep), so the bot works offline without ever having
+    // been opened online.
+    let held = null;
+    for (let i = 0; i < 60 && !held; i++) { await sleep(500); const now = await c.evalP(CACHE_STATE); if (now.some(x => x.wasm && x.name === KEEP_CACHE)) held = now; }
+    const n2 = state.hits.filter(h => h === WASM).length;
+    await c.evalP(`const db = await import('/js/db.js'); await db.kvSet('onboardingDone', true); await db.kvSet('tourDone', true);`);
+    await web.stop();
+    await c.send('Page.reload', {});
+    const up = await opened(c);
+    await sleep(800);
+    const bot = up ? await playBot(c) : { replied: false, status: 'splash' };
+    await shoot(c, 'fresh-offline-play');
+    const ok2 = !!held && n2 === 1 && bot.replied;
+    console.log(`${ok2 ? 'PASS' : 'FAIL'} fresh, stored by itself: .wasm ${held ? 'held in ' + KEEP_CACHE : 'NOT stored'} (requested ${n2}x); offline bot ${bot.replied ? `replied in ${bot.ms} ms - "${bot.moves}"` : `NO REPLY - "${bot.status}"`}`);
+    return ok && ok2;
   } finally { await c.close(); await web.stop().catch(() => {}); }
 }
 
