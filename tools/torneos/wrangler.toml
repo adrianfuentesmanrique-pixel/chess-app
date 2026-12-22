@@ -5,3 +5,8 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
 routes = [{ pattern = "torneos.chesstrainingcenter.app", custom_domain = true }]
+
+# v427: the tournament archive (2 months of finished top events, key 'past').
+[[kv_namespaces]]
+binding = "ARCHIVE"
+id = "4f6999113d5849ff8401327f410e07fb"
