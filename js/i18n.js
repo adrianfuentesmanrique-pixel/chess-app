@@ -352,6 +352,7 @@ const DICT = {
   read_full_body: { es: 'Este libro ocupa {size} pero solo quedan {free} libres en el teléfono. Borra algún libro u otros archivos y vuelve a intentarlo. No se guardó nada.', en: 'This book is {size} but only {free} is free on the phone. Delete a book or other files and try again. Nothing was saved.' },
   read_full_mid: { es: 'El teléfono se quedó sin espacio a mitad de guardar. No se guardó el libro; los demás no se tocaron.', en: 'The phone ran out of space partway through saving. The book was not saved; your other books were untouched.' },
   read_open_failed: { es: 'No se pudo abrir el libro.', en: "Couldn't open the book." },
+  nav_tuck: { es: 'Esconder el menú', en: 'Hide the menu' },
   read_needs_net: { es: 'El lector de libros se descarga una sola vez: conéctate a internet, abre la app y vuelve a intentarlo.', en: 'The book reader downloads once: connect to the internet, open the app and try again.' },
   read_missing: { es: 'Ese libro ya no está.', en: 'That book is no longer here.' },
   // Shown in place of a page that came out blank because its scanned image is

@@ -9,6 +9,11 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v416 (2026-12-22): the tucked bar, refined.** More of Inicio shows (bar translateY 40px) and
+  the house is centred in what shows. Once brought back on a board screen it goes down again by
+  the small gold ⌄ tab above Inicio (#nav-tuck, js/board-focus.js) or a tap anywhere outside the
+  bar (pointerdown capture; not on #navbar/#tabbar/modals). Check: tools/cdp-verify-nav-tuck.mjs
+  16/16 (es-dark 384x832, en-light 375x667).
 - **v415 (2026-12-22): board screens keep the board whole; the bottom bar tucks away.**
   Adrian: to see the last moves he had to scroll the page and the board went off screen.
   js/board-focus.js: on analysis/play/trainer/endgame/simul/torneos while a real `.board` shows,
