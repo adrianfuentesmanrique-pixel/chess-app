@@ -9,6 +9,7 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v419 (2026-12-22)** — the four naming questions, settled (Adrian: "use the term you believe are better"). Trophy opening_3 is now "Tres aperturas entrenadas / Three Openings Trained" (id unchanged), so "Opening Explorer" names only the Analysis tool, and its button now carries that title/aria (key ana_explore). Every visible "avatar" now says icono/icon, and the Spanish is spelled "icono" throughout. Daily Missions and the 240-months streak label were already consistent (badges.js, app.js STREAK_TIERS end at 5 years).
 - **v418 (2026-12-22)** — the small ⌄ tab above Inicio (v416) is gone (Adrian: redundant). The bar still tucks on entering a board screen and when tapping outside it (js/board-focus.js). Check: tools/cdp-verify-nav-tuck.mjs 14/14.
 - **v417 (2026-12-22): the house on the tucked Inicio is exactly centred** in the part that shows
   (inside the 2px frame): `.nb-ic` translateY(-6px). cdp-verify-nav-tuck checks it to 1.5px.
@@ -10063,7 +10064,7 @@ used to fill this section were out of date; what they listed is done or below.
    (byte-checked copy); tools/build_avatars.py and build_badges.py read them
    there. They are no longer served. Old commits still hold them (`.git` stays
    ~190 MB): Adrian chose NOT to rewrite history — never do it.
-5. **Four naming questions** (Adrian's call, from the English review): the
+5. **Four naming questions — DONE (v419).** Was (Adrian's call, from the English review): the
    `Opening Explorer` badge vs the Analysis panel of the same name; `Daily
    Mission` vs `Daily Missions`; `STREAK_TIERS` saying `240 months` where
    English says 20 years; "icon" vs "avatar". Leave unless he raises one.

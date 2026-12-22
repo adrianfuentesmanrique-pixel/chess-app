@@ -1117,6 +1117,7 @@ const DICT = {
   report_puzzles_already: { es: 'Ya están en tu repaso.', en: 'They are already in your review.' },
   report_start_review: { es: 'Empezar el repaso', en: 'Start the review' },
   // v286: "Kael explica" in Analysis.
+  ana_explore: { es: 'Explorador de aperturas', en: 'Opening Explorer' },
   kx_title: { es: '¿Por qué esta jugada?', en: 'Why this move?' },
   kx_thinking: { es: 'Kael está pensando…', en: 'Kael is thinking…' },
   kx_last: { es: 'Lo que hizo {m}', en: 'What {m} did' },
@@ -1521,8 +1522,8 @@ const DICT = {
   privacy_public: { es: 'Público', en: 'Public' },
   privacy_private: { es: 'Privado', en: 'Private' },
   privacy_hint: {
-    es: 'Controla lo que ven los demás jugadores cuando abren tu perfil desde la clasificación. En privado solo verán tu avatar, tu nombre y tus ELO. Tú siempre ves tu perfil completo.',
-    en: 'Controls what other players see when they open your profile from the leaderboard. When private, they only see your avatar, your name, and your ELO ratings. You always see your own full profile.',
+    es: 'Controla lo que ven los demás jugadores cuando abren tu perfil desde la clasificación. En privado solo verán tu icono, tu nombre y tus ELO. Tú siempre ves tu perfil completo.',
+    en: 'Controls what other players see when they open your profile from the leaderboard. When private, they only see your profile icon, your name, and your ELO ratings. You always see your own full profile.',
   },
   // Daily streak reminder (Settings sheet + the Profile streak card). The On/Off
   // pair reuses sound_on / sound_off.
@@ -1667,7 +1668,7 @@ const DICT = {
   stu_accept: { es: '✓ Aceptar', en: '✓ Accept' },
   stu_decline: { es: '✕ Rechazar', en: '✕ Decline' },
   stu_invite_lead: { es: '{n} quiere ser tu profesor. Si aceptas, verá:', en: '{n} wants to be your teacher. If you accept, they will see:' },
-  stu_share_profile: { es: 'Tu nombre de perfil, usuario y avatar', en: 'Your profile name, username and avatar' },
+  stu_share_profile: { es: 'Tu nombre de perfil, usuario e icono', en: 'Your profile name, username and icon' },
   stu_share_ratings: { es: 'Tus ratings de puzzles, aperturas, finales y a ciegas, y su historial', en: 'Your puzzle, opening, endgame and blindfold ratings, and their history' },
   stu_share_themes: { es: 'Tu rating de puzzles por tema', en: 'Your puzzle rating for each theme' },
   stu_share_counts: { es: 'Puzzles resueltos, intentos y tu racha', en: 'Puzzles solved, attempts and your streak' },
@@ -2556,8 +2557,8 @@ const DICT = {
   blindfold_elo: { es: 'ELO a ciegas', en: 'Blindfold ELO' },
   to_move_short: { es: 'juegan', en: 'to move' },
   kael_fab_hint: { es: 'Un consejo de Kael', en: 'A tip from Kael' },
-  choose_avatar: { es: 'Elige tu ícono', en: 'Choose your icon' },
-  edit_avatar: { es: 'Cambiar ícono', en: 'Change icon' },
+  choose_avatar: { es: 'Elige tu icono', en: 'Choose your icon' },
+  edit_avatar: { es: 'Cambiar icono', en: 'Change icon' },
   edit_profile: { es: 'Editar perfil', en: 'Edit profile' },
   edit_profile_title: { es: 'Editar perfil', en: 'Edit profile' },
   pe_tab_icon: { es: 'Icono', en: 'Icon' },
@@ -2894,7 +2895,7 @@ const DICT = {
   wall_signin: { es: 'Inicia sesión para aparecer en el muro.', en: 'Sign in to appear on the wall.' },
   wall_private: { es: 'Tu perfil es privado: los demás no te ven en el muro.', en: 'Your profile is private: other players don\'t see you on the wall.' },
   tester_thanks_title: { es: '¡Gracias por tu ayuda!', en: 'Thank you for your help!' },
-  tester_thanks_text: { es: 'Fuiste de las primeras personas en probar Chess Training Center, antes de que llegara a Google Play. Tus pruebas y comentarios nos ayudaron a mejorarla. Como agradecimiento, este ícono de perfil es tuyo:', en: 'You were one of the first people to try Chess Training Center, before it reached Google Play. Your testing and feedback helped make it better. As a thank-you, this profile icon is yours:' },
+  tester_thanks_text: { es: 'Fuiste de las primeras personas en probar Chess Training Center, antes de que llegara a Google Play. Tus pruebas y comentarios nos ayudaron a mejorarla. Como agradecimiento, este icono de perfil es tuyo:', en: 'You were one of the first people to try Chess Training Center, before it reached Google Play. Your testing and feedback helped make it better. As a thank-you, this profile icon is yours:' },
   tester_thanks_name: { es: 'Kael bebé', en: 'Baby Kael' },
   tester_thanks_only: { es: 'Solo lo tienen quienes probaron la beta.', en: 'Only our beta testers have it.' },
   tester_thanks_use: { es: 'Usarlo ahora', en: 'Use it now' },
@@ -3092,7 +3093,7 @@ const DICT = {
   tour_setup_t: { es: 'Armar una posición', en: 'Set up a position' },
   tour_setup_b: { es: '¿Quieres estudiar una posición concreta? Aquí la construyes pieza por pieza.', en: 'Want to study one particular position? Build it here, piece by piece.' },
   tour_ana_more_t: { es: 'Y aquí hay más', en: "There's more here" },
-  tour_ana_more_b: { es: 'Explorador de aperturas, flechas de colores para marcar ideas y la navegación de jugadas. Explóralos con calma al terminar.', en: "The Opening Explorer, colored arrows to mark ideas, and the move navigation. Explore them once you're done." },
+  tour_ana_more_b: { es: 'El explorador de aperturas, flechas de colores para marcar ideas y la navegación de jugadas. Explóralos con calma al terminar.', en: "The Opening Explorer, colored arrows to mark ideas, and the move navigation. Explore them once you're done." },
 
   tour_learn_tab_t: { es: 'Aprender', en: 'Learn' },
   tour_learn_tab_b: { es: 'Toca Aprender. Dentro están las Reglas, los Jaque mates básicos y los Finales.', en: "Tap Learn. Inside you'll find Rules, Basic Checkmates, and Endings." },

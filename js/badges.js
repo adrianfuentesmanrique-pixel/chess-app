@@ -87,7 +87,7 @@ export const BADGE_DEFS = [
   })),
   // opening trainer
   { id: 'opening_1', icon: '📖', name: { es: 'Primera apertura entrenada', en: 'First Opening Trained' }, check: s => s.openingCount >= 1 },
-  { id: 'opening_3', icon: '📖', name: { es: 'Explorador de aperturas', en: 'Opening Explorer' }, check: s => s.openingCount >= 3 },
+  { id: 'opening_3', icon: '📖', name: { es: 'Tres aperturas entrenadas', en: 'Three Openings Trained' }, check: s => s.openingCount >= 3 },
   // study / onboarding
   { id: 'first_import', icon: '📥', name: { es: 'Primera partida importada', en: 'First Game Imported' }, check: s => !!s.firstImportDone },
   { id: 'first_engine', icon: '💡', name: { es: 'Primer análisis con motor', en: 'First Engine Analysis' }, check: s => !!s.firstEngineUsed },
