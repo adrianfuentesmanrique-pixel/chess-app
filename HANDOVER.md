@@ -9,6 +9,7 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v420–v426 (2026-12-22)** — js/app.js split, round 3 (Adrian: "make sure nothing is lost"). Seven pieces moved VERBATIM, one commit each: GameReview → js/game-review.js, PuzzleLog + eloDeltaText → js/puzzle-log.js, the daily streak (STREAK_TIERS, streakTierIndex, streakIcon, Streak, STREAK_MIN_RUSH_SOLVED, noteStreakMove) → js/streak.js, RemindInvite → js/remind-invite-ui.js, DailyMissions + puzzleOfDay → js/daily-missions.js, Setup → js/setup.js, KaelQuotes + pickKael → js/kael-quotes.js. app.js 371 → 314 KB, still exports the same 80 names. Only non-verbatim edits: `export` added to puzzleOfDay, and setup.js imports getPieceSet (caught by the first boot). Checked per move: a before/after browser run (every screen, the moved feature, es+en) identical; test:tree. Then all 55 tools/cdp-verify-*.mjs run before and after: no result got worse (the failing ones fail the same on v419 — stale tests).
 - **v419 (2026-12-22)** — the four naming questions, settled (Adrian: "use the term you believe are better"). Trophy opening_3 is now "Tres aperturas entrenadas / Three Openings Trained" (id unchanged), so "Opening Explorer" names only the Analysis tool, and its button now carries that title/aria (key ana_explore). Every visible "avatar" now says icono/icon, and the Spanish is spelled "icono" throughout. Daily Missions and the 240-months streak label were already consistent (badges.js, app.js STREAK_TIERS end at 5 years).
 - **v418 (2026-12-22)** — the small ⌄ tab above Inicio (v416) is gone (Adrian: redundant). The bar still tucks on entering a board screen and when tapping outside it (js/board-focus.js). Check: tools/cdp-verify-nav-tuck.mjs 14/14.
 - **v417 (2026-12-22): the house on the tucked Inicio is exactly centred** in the part that shows
@@ -10267,6 +10268,13 @@ clothes), reward art (banners, icons, badges), the player-picked blue
 variation colour and board themes.
 
 ## Structural debt — splitting js/app.js (IN PROGRESS)
+
+**2026-12-22 (v420–v426):** seven more out (see the v420–v426 entry above); app.js is 314 KB.
+Left on purpose: Onboarding (needs openMenu/closeMenu, not exported), Base
+(needs six private helpers), Lichess (OAuth, not testable here), Settings
+(needs Lichess, tourCtx, openLegalModal), and the core Analysis/Puzzles/Home.
+Lesson: a name-scanner must read code inside `${...}` in templates — a
+"string" regex hid getPieceSet; the first real boot caught it.
 
 **2026-12-08 (v325–v331), redone on `main`:** six objects moved VERBATIM out of
 `js/app.js` (485 KB → 336 KB), one commit each, each played through in the
