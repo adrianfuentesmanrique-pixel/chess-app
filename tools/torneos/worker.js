@@ -16,6 +16,7 @@
 //                      finished in the last 30 days
 // GET /archive         the finished top events of the last 2 months, newest first
 //                      (kept in the KV namespace ARCHIVE; older ones are dropped)
+// GET /search?q=<text> v429: Lichess's broadcast search, every tier and year, best first
 // GET /event/<id>      one event: info and rounds
 // GET /round/<id>      one round's games, as PGN
 // GET /players/<id>    the event's standings
@@ -31,7 +32,7 @@ const PAST_PAGES = 5;    // Lichess serves 5 pages of its finished list (~3 days
 const SEED_PAGES = 10;   // the archive's first fill: pages of Lichess's search per year (tier-sorted). Cloudflare allows 50 upstream calls a request: 1 + parts + 5 + 2x10 stays under
 const GROUP_MAX = 8;     // parts of one event (Rapid, Blitz, Women…) listed at most
 
-const KEEP = { events: 120, event: 60, round: 15, players: 60, past: 3600, archive: 3600 };   // seconds at the edge
+const KEEP = { events: 120, event: 60, round: 15, players: 60, past: 3600, archive: 3600, search: 600 };   // seconds at the edge
 
 function answer(body, type, keep, status = 200) {
   return new Response(body, {
@@ -178,6 +179,17 @@ async function events(cache = null, origin = '', env = null) {
   return { active: await withParts(top(d.active)), upcoming: await withParts(top(d.upcoming)), past };
 }
 
+// Two pages of Lichess's search (it answers the top tiers first), finished or not.
+async function search(q) {
+  const out = [];
+  for (let page = 1; page <= 2; page++) {
+    const d = await (await upstream(`/api/broadcast/search?q=${encodeURIComponent(q)}&page=${page}`, 'application/json')).json();
+    out.push(...(d.currentPageResults || []).filter(b => b?.tour?.id && !minorPart(b.tour.name)));
+    if (!d.nextPage) break;
+  }
+  return out.map(b => slim(b));
+}
+
 async function fullArchive(env) {
   return archive(env, await recentPast());
 }
@@ -200,16 +212,18 @@ export async function handle(request, cache = null, env = null) {
   if (request.method !== 'GET') return fail(405, 'GET only');
   const url = new URL(request.url);
   const [, kind, id] = url.pathname.split('/');
-  const listKind = kind === 'events' || kind === 'archive';
+  const listKind = kind === 'events' || kind === 'archive' || kind === 'search';
+  const q = kind === 'search' ? (url.searchParams.get('q') || '').trim().slice(0, 60) : '';
+  if (kind === 'search' && q.length < 2) return fail(400, 'q');
   if (!KEEP[kind] || kind === 'past' || (!listKind && !ID.test(id || '')) || (listKind && id)) return fail(404, 'unknown');
-  const key = new Request(`${url.origin}/${kind}${id ? '/' + id : ''}`);
+  const key = new Request(`${url.origin}/${kind}${id ? '/' + id : ''}${q ? '?q=' + encodeURIComponent(q.toLowerCase()) : ''}`);
   const hit = cache && await cache.match(key);
   if (hit) return hit;
   let res;
   try {
     if (kind === 'round') res = answer(await (await upstream(`/api/broadcast/round/${id}.pgn`, 'application/x-chess-pgn')).text(), 'application/x-chess-pgn; charset=utf-8', KEEP.round);
     else {
-      const body = kind === 'events' ? await events(cache, url.origin, env) : kind === 'archive' ? await fullArchive(env) : kind === 'event' ? await event(id) : await players(id);
+      const body = kind === 'events' ? await events(cache, url.origin, env) : kind === 'archive' ? await fullArchive(env) : kind === 'search' ? await search(q) : kind === 'event' ? await event(id) : await players(id);
       res = answer(JSON.stringify(body), 'application/json; charset=utf-8', KEEP[kind]);
     }
   } catch (e) {

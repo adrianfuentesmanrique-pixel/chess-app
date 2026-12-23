@@ -83,8 +83,9 @@ const savedMsg = ({ added, updated }) => (added || updated
 const pl = (title, name, elo) => `${title ? `<i>${esc(title)}</i>` : ''}${esc(surname(name))}${elo ? `<small>${esc(elo)}</small>` : ''}`;
 
 export const Torneos = {
-  view: 'list',        // 'list' | 'archive' | 'event' | 'game'
-  from: 'list',        // where the event's Back goes: 'list' | 'archive'
+  view: 'list',        // 'list' | 'archive' | 'search' | 'event' | 'game'
+  from: 'list',        // where the event's Back goes: 'list' | 'archive' | 'search'
+  query: '',           // v429: the last search, kept when coming back to it
   tour: null, rounds: [], round: null, games: [], tab: 'games', players: null,
   game: null, ply: -1, follow: true, timer: null,
 
@@ -124,7 +125,7 @@ export const Torneos = {
   },
 
   // Leaving the screen stops the app's engine (showScreen): start it again here.
-  onEnter() { this.engineRunning = false; this.view === 'list' ? this.list() : this.view === 'archive' ? this.openArchive() : this.view === 'event' ? this.paintEvent() : this.paintGame(); this.tick(); },
+  onEnter() { this.engineRunning = false; this.view === 'list' ? this.list() : this.view === 'archive' ? this.openArchive() : this.view === 'search' ? this.openSearch() : this.view === 'event' ? this.paintEvent() : this.paintGame(); this.tick(); },
 
   body() { return $('tr-body'); },
   state(msg, retry = true) {
@@ -141,7 +142,8 @@ export const Torneos = {
     try { d = await get('/events'); } catch { this.state(t('tr_offline')); return; }
     if (this.view !== 'list') return;
     const sec = (title, list, live, live0) => this.sections(title, list, live, live0);
-    body.innerHTML = `<div class="tr-hero"><b>${esc(t('tab_torneos'))}</b><small>${esc(t('tr_hero'))}</small></div>`
+    body.innerHTML = `<div class="tr-hero has-find"><b>${esc(t('tab_torneos'))}</b><small>${esc(t('tr_hero'))}</small>`
+      + `<button type="button" class="tr-find" id="tr-find" aria-label="${esc(t('tr_search'))}" title="${esc(t('tr_search'))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>`
       + (d.active.length + d.upcoming.length + d.past.length ? '' : `<div class="tr-state"><span aria-hidden="true">🏆</span><p>${esc(t('tr_none'))}</p></div>`)
       // LIVE only while a game is being played; an event between rounds is
       // "in progress" (Adrian, 2026-12-09).
@@ -153,6 +155,7 @@ export const Torneos = {
       + `<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
     this.wire(body);
     const arc = $('tr-archive'); if (arc) arc.onclick = () => this.openArchive();
+    $('tr-find').onclick = () => this.openSearch();
     // A match shows its score: the standings of its two players.
     body.querySelectorAll('[data-score]').forEach(async el => {
       try {
@@ -217,6 +220,52 @@ export const Torneos = {
     $('tr-back').onclick = () => { this.from = 'list'; this.view = 'list'; this.list(); };
   },
 
+  // ── Search (v429, Adrian 2026-12-22) ──
+  // The Worker's /search asks Lichess's whole broadcast history (every year and
+  // tier). A Worker without it (404) leaves the search to what this screen has:
+  // the list and the archive's two months, matched here.
+  async openSearch() {
+    this.view = 'search'; this.from = 'search';
+    const body = this.body();
+    body.innerHTML = `${this.back()}<div class="tr-search"><input type="search" id="tr-q" enterkeyhint="search" autocomplete="off" placeholder="${esc(t('tr_search_ph'))}" aria-label="${esc(t('tr_search'))}"></div><div id="tr-results"></div>`;
+    document.querySelector('main').scrollTop = 0;
+    const q = $('tr-q'); q.value = this.query;
+    let timer = null;
+    q.oninput = () => { clearTimeout(timer); timer = setTimeout(() => this.runSearch(q.value), 450); };
+    q.onkeydown = e => { if (e.key === 'Enter') { clearTimeout(timer); q.blur(); this.runSearch(q.value); } };
+    $('tr-back').onclick = () => { this.from = 'list'; this.view = 'list'; this.list(); };
+    if (this.query) this.runSearch(this.query); else { this.searchHint(); q.focus(); }
+  },
+  searchHint(msg = t('tr_search_hint')) { const r = $('tr-results'); if (r) r.innerHTML = `<p class="tr-search-hint">${esc(msg)}</p>`; },
+  async runSearch(text) {
+    const q = String(text || '').trim();
+    this.query = q;
+    if (q.length < 2) { this.searchHint(); return; }
+    const box = $('tr-results'); if (!box) return;
+    box.innerHTML = `<p class="tr-loading">${esc(t('loading'))}</p>`;
+    let list = null;
+    try { list = await get('/search?q=' + encodeURIComponent(q)); }
+    catch (e) {
+      if (!/ 404$/.test(e.message)) { if (this.query === q) this.searchHint(t('tr_offline')); return; }
+      list = await this.searchHere(q);
+      if (list == null) { if (this.query === q) this.searchHint(t('tr_offline')); return; }
+    }
+    if (this.view !== 'search' || this.query !== q || !$('tr-results')) return;
+    $('tr-results').innerHTML = list.length ? this.sections(t('tr_search_found').replace('{n}', groupItems(list).length), list, true) : `<p class="tr-search-hint">${esc(t('tr_search_none'))}</p>`;
+    this.wire($('tr-results'));
+  },
+  async searchHere(q) {
+    let a, b;
+    try { [a, b] = await Promise.all([get('/events'), get('/archive').catch(() => [])]); } catch { return null; }
+    const norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const words = norm(q).split(/\s+/).filter(Boolean), seen = new Set();
+    return [...a.active, ...a.upcoming, ...a.past, ...b].filter(x => {
+      const hay = norm([x.tour?.name, x.group, x.tour?.info?.location, x.tour?.info?.players].join(' '));
+      if (seen.has(x.tour?.id) || !words.every(w => hay.includes(w))) return false;
+      seen.add(x.tour.id); return true;
+    });
+  },
+
   // ── One event ──
   async openEvent(id) {
     this.view = 'event'; this.tab = 'games'; this.players = null; this.games = [];
@@ -255,7 +304,7 @@ export const Torneos = {
     this.body().innerHTML = `${this.back()}<div class="tr-ev tr-ev-head"><span class="k">${esc(info.location || t('tr_event'))}</span><b>${esc(tr.name)}</b>`
       + `${info.format || info.tc ? `<small>${esc([info.format, info.tc].filter(Boolean).join(' · '))}</small>` : ''}</div>`
       + `<div class="pseg tr-tabs" role="tablist">${tabs}</div>${inner}<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
-    $('tr-back').onclick = () => { if (this.from === 'archive') this.openArchive(); else { this.view = 'list'; this.list(); } };
+    $('tr-back').onclick = () => { if (this.from === 'archive') this.openArchive(); else if (this.from === 'search') this.openSearch(); else { this.view = 'list'; this.list(); } };
     this.body().querySelector('.tr-tabs').onclick = async e => {
       const b = e.target.closest('[data-t]'); if (!b) return;
       this.tab = b.dataset.t; this.paintEvent();
