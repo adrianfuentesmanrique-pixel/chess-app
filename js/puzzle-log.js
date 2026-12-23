@@ -1,7 +1,7 @@
 // Puzzle log: the strip of solved/missed dots under a puzzle board, and reopening any of them.
 // Moved verbatim out of js/app.js (v420+ split, 2026-12-22). Imports from
 // js/app.js (cycle): used inside functions only.
-import { $, esc, modal } from './app.js';
+import { $, esc, modal, Puzzles } from './app.js';
 import { t } from './i18n.js';
 import { Chess } from '../vendor/chess.js';
 import { uciToMove } from './engine.js';
@@ -65,7 +65,10 @@ export const PuzzleLog = {
         (entry.note ? ` — ${entry.note.text}` : '');
       b.title = label;
       b.setAttribute('aria-label', label);
-      b.onclick = () => this.review(mode, i);
+      // v432 (Adrian): a Rush or Survival miss opens on the Puzzles tab, to be
+      // solved again (half the ELO), not shown with its answer.
+      b.onclick = !entry.solved && (mode === 'rush' || mode === 'survival') && !entry.puzzle.eg
+        ? () => Puzzles.openFromRun(mode, entry.puzzle) : () => this.review(mode, i);
       el.appendChild(b);
     });
   },

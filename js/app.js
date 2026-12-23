@@ -57,7 +57,7 @@ import { Friends } from './friends.js';
 import { PulsoUI } from './pulso-ui.js';
 import { PulsoMatch } from './pulso-match.js';
 import { CalcUI } from './calc-ui.js';
-import { PzHub, paintModeStats } from './puzzle-hub.js';
+import { PzHub, paintModeStats, modeName } from './puzzle-hub.js';
 // v284: spaced review — what you got wrong comes back after 1, 3, 7, 21 days.
 import { scheduleMiss, scheduleSolve, dueItems, nextDue } from './review-schedule.js';
 import { CoordUI } from './coord-ui.js';
@@ -74,6 +74,7 @@ import { Students } from './students.js';
 // A teacher's own problems in a homework (v273): no rating, no opening move,
 // and the engine's answers when the teacher allows another good line.
 import { isCustom, judgeMove } from './custom-puzzles.js';
+import { pickFromQueue, playedPuzzle, loadQueue } from './puzzle-queue.js';
 import { SimulUI } from './simul-ui.js';
 import { Activity } from './activity.js';
 import { Survival } from './survival.js';
@@ -1488,7 +1489,8 @@ export function showScreen(name) {
   // of dumping the user on the shelf (e.g. after long-press → Setup → back).
   if (name === 'read') Read.onEnter(); else Read.closeBook(true);
   if (name === 'trainer') { Trainer.refreshBases(); OpeningLib.onEnter(); }
-  if (name === 'puzzles') Puzzles.ensureLoaded();
+  if (name === 'puzzles') { Puzzles.ensureLoaded(); Puzzles.afterRun(); }
+  else Puzzles.leaveRun();
   if (name === 'pzhub') PzHub.render();
   if (name === 'home') { WeekPlan.paintHome(); Challenges.paintHome(); PlanNotes.paintHome(); }
   if (name === 'challenges') Challenges.onEnter();
@@ -4074,6 +4076,11 @@ export const Puzzles = {
   // like homework.
   mistakes: [],
   review: false,
+  // v432 (Adrian): a puzzle missed in a Rush or Survival run, opened from the
+  // run's results to be solved here: 'rush' | 'survival' | null. Half the ELO
+  // either way; Back (bar or gesture) returns to the run's results.
+  fromRun: null,
+  staleRun: false,   // the run's puzzle is still on the board: a fresh one next time
   themeFilter: 'random',      // 'random' | Set<themeId>
   // Students homework mode: {id, title, themes[], minRating, maxRating, count,
   // done} while a homework runs (started from its card, js/students.js). It
@@ -4104,6 +4111,7 @@ export const Puzzles = {
       const done = e.currentTarget.classList.contains('done');
       if (!e.target.closest('#puzzle-next') && !done) return;
       if (!done && this.current && !await this.askSkip()) return;
+      if (this.fromRun) { this.backToRun(); return; }
       this.nextPuzzle();
     };
     $('puzzle-hint').onclick = () => this.hint();
@@ -4394,6 +4402,56 @@ export const Puzzles = {
     this.nextPuzzle();
   },
 
+  async openFromRun(mode, puzzle) {
+    if (!puzzle) return;
+    if (!this.loaded) await this.ensureLoaded();
+    if (this.review) { this.review = false; this.paintReview(); }
+    if (this.homework) { this.homework = null; Students.hwStop(); this.paintHomework(); }
+    this.fromRun = mode;
+    this.staleRun = false;
+    this.paintFromRun();
+    showScreen('puzzles');
+    document.querySelector('main').scrollTop = 0;
+    this.isDailyPuzzle = false;
+    this.loadPuzzle(puzzle);
+  },
+
+  // Back to the run's results, the way the back gesture goes.
+  backToRun() {
+    const mode = this.fromRun;
+    if (mode) goBackTab(mode);
+  },
+
+  // Leaving the Puzzles tab (showScreen): the run's review is over.
+  leaveRun() {
+    if (!this.fromRun) return;
+    this.fromRun = null;
+    this.staleRun = true;
+    this.paintFromRun();
+  },
+
+  // Coming back to the tab after a run's review: a puzzle of its own again.
+  afterRun() {
+    if (!this.staleRun || this.fromRun) return;
+    this.staleRun = false;
+    if (this.loaded) this.nextPuzzle();
+  },
+
+  // The bar over the board: "‹ Puzzle Rush" and "Review · ½ ELO" while a
+  // run's puzzle is on; "‹ Modes" and the mode's name otherwise.
+  paintFromRun() {
+    const bar = document.querySelector('#screen-puzzles .pz-backbar');
+    if (!bar) return;
+    const run = this.fromRun;
+    bar.classList.toggle('from-run', !!run);
+    const label = bar.querySelector('.pz-back span'), name = bar.querySelector('.pz-mode-name');
+    label.textContent = run ? modeName(run) : t('pzh_modes_back');
+    if (run) label.removeAttribute('data-i18n'); else label.setAttribute('data-i18n', 'pzh_modes_back');
+    name.textContent = run ? t('pz_run_review') : modeName('puzzles');
+    bar.querySelector('.pz-back').onclick = run ? () => this.backToRun() : () => showScreen('pzhub');
+    $('puzzle-theme-btn').classList.toggle('hidden', !!run || this.review || !!this.homework);
+  },
+
   exitReview() {
     if (!this.review) return;
     this.review = false;
@@ -4549,13 +4607,17 @@ export const Puzzles = {
     db.kvSet('puzzleAttemptCount', this.attemptCount);
     const before = this.elo;
     this.elo = eloAfter({ elo: this.elo, rating, win, attemptCount });
+    // v432: a Rush/Survival mistake solved here moves half (win +2 -> +1, miss -10 -> -5).
+    const half = this.fromRun ? 0.5 : 1;
+    this.elo = before + (this.elo - before) * half;
     // Whole points, measured off the rounded rating, so the number always
     // matches what the badge reads before and after (the stored rating keeps
     // its fraction).
     this.lastDelta = Math.round(this.elo) - Math.round(before);
     db.kvSet('puzzleElo', this.elo);
     for (const th of this.current.themes) {
-      this.themeElo[th] = eloAfter({ elo: this.themeElo[th] ?? 1200, rating, win, attemptCount });
+      const was = this.themeElo[th] ?? 1200;
+      this.themeElo[th] = was + (eloAfter({ elo: was, rating, win, attemptCount }) - was) * half;
     }
     db.kvSet('puzzleThemeElo', this.themeElo);
     this.updateEloBadge();
@@ -4708,6 +4770,7 @@ export const Puzzles = {
     // only serve puzzles hundreds of points below the player. Ask for the band
     // that matches the target every time; loadBand() is a no-op once cached.
     try { await ensureForRating(target); } catch { /* keep playing what we have */ }
+    await loadQueue();
     if (this.picks !== pick) return;
     let pool = this.pool();
     if (!pool.length) return;
@@ -4721,19 +4784,17 @@ export const Puzzles = {
       fresh = pool.filter(p => !this.solved[p.id]);
     }
     const list = fresh.length ? fresh : pool;
-    let windowSize = 100, candidates = [];
-    while (candidates.length === 0 && windowSize <= 1200) {
-      candidates = list.filter(p => Math.abs(p.rating - target) <= windowSize);
-      windowSize += 100;
-    }
-    if (!candidates.length) candidates = list;
+    // v432 (Adrian): the queue. Never played near the level first (within
+    // ±100, then ±200, ±400); once all are played, the one played longest ago.
+    // Missed ones too go to the back, so yesterday's do not come round again.
     this.isDailyPuzzle = false;
-    this.loadPuzzle(candidates[Math.floor(Math.random() * candidates.length)]);
+    this.loadPuzzle(pickFromQueue(list, target, { w0: 100, wMax: 400 }));
   },
 
   picks: 0,        // bumped by every loadPuzzle(); see nextPuzzle()
   loadPuzzle(puzzle) {
     this.picks++;
+    playedPuzzle(puzzle?.id);
     $('puzzle-analyze').classList.add('hidden');
     this.setDone(false);
     this.board.clearPremove();
@@ -4931,7 +4992,7 @@ export const Puzzles = {
     // Long enough to see the final move land and hear the sound, short
     // enough that a session keeps its rhythm. The identity check stops a
     // queued jump from firing after the player already moved on by hand.
-    if (this.autoNext) {
+    if (this.autoNext && !this.fromRun) {
       const solvedPuzzle = this.current;
       setTimeout(() => {
         if (activeScreen === 'puzzles' && this.current === solvedPuzzle) this.nextPuzzle();
@@ -6268,6 +6329,7 @@ export async function main() {
   Read.init();
   Trainer.init();
   OpeningLib.init();
+  loadQueue();
   Puzzles.init();
   Rush.init();
   Survival.init();

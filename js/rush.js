@@ -21,6 +21,7 @@ import { getLang } from './i18n.js';
 import { paintModeStats } from './puzzle-hub.js';
 import { finishKind } from './endgame.js';
 import { $, KaelQuotes, PuzzleLog, STREAK_MIN_RUSH_SOLVED, Streak, engine, monthStr, practiceColor, segInit, segValue, shareStatCard, showScreen, toast } from './app.js';
+import { pickFromQueue, playedPuzzle } from './puzzle-queue.js';
 
 // ═════════════════════ PUZZLE RUSH ═════════════════════
 export const Rush = {
@@ -133,10 +134,11 @@ export const Rush = {
     // the same 5 every run — so every run opened with the same puzzles. The
     // window only widens when it holds too few to choose from (a band still
     // loading, or the thin top of the scale).
-    let top = [];
-    for (let w = 50; top.length < 30 && w <= 3200; w *= 2) top = candidates.filter(p => Math.abs(p.rating - target) <= w);
-    const pick = top[Math.floor(Math.random() * top.length)];
+    // v432 (Adrian): and from the queue, so a new run does not open with the
+    // puzzles of yesterday's runs: never played first, else the oldest played.
+    const pick = pickFromQueue(candidates, target, { w0: 50, wMax: 400, min: 30 });
     this.usedIds.add(pick.id);
+    playedPuzzle(pick.id);
     return pick;
   },
 

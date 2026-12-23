@@ -19,6 +19,7 @@ import { logActivity } from './activity-log.js';
 import { paintModeStats } from './puzzle-hub.js';
 import { uciToMove } from './engine.js';
 import { $, confirmCost, KaelQuotes, PuzzleLog, Puzzles, Streak, activeScreen, engine, esc, modal, paintHwBar, pickKael, recordEloHistory, shareStatCard, showScreen, sleep, toast } from './app.js';
+import { pickOldest, playedPuzzle } from './puzzle-queue.js';
 
 // ═════════════════════ BLIND PUZZLES ═════════════════════
 // Look at the position for the chosen time (1-20 s, default 10), then the
@@ -342,7 +343,10 @@ export const Blind = {
     // Ones not solved here before come first; a solved one moves nothing (v262).
     const fresh = pick.list.filter(p => !this.solved[p.id]);
     const list = fresh.length ? fresh : pick.list;
-    this.loadPicked(list[Math.floor(Math.random() * list.length)]);
+    // v432: and from the puzzle queue, the oldest played last.
+    const next = pickOldest(list);
+    playedPuzzle(next.id);
+    this.loadPicked(next);
   },
 
   // Puts one puzzle on the board for its memorising look (or its list).

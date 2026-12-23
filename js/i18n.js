@@ -496,6 +496,7 @@ const DICT = {
   lib_study: { es: 'Estudiar', en: 'Study' },
   lib_to_analysis: { es: 'Abrir en Análisis', en: 'Open in Analysis' },
   lib_continues: { es: 'Continúa con', en: 'Continues with' },
+  pz_run_review: { es: 'Repaso · ½ ELO', en: 'Review · ½ ELO' },
   lib_study_book: { es: 'El motor juega las líneas con nombre de la biblioteca que pasan por aquí ({n}). Cuando se acaban, sigue jugando solo.', en: 'The engine plays the library\'s named lines that pass through here ({n}). When they run out, it plays on its own.' },
   // v284: opening lines on the spaced review.
   lib_review_title: { es: 'Repasa tus aperturas', en: 'Review your openings' },
