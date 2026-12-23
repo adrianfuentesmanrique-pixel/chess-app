@@ -9,6 +9,41 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v433: SECURITY AUDIT + A SECURITY POLICY (Adrian, 2026-12-23: "focus on
+  cybersecurity… safety of me, the users, and the app").**
+  - **Tools** (outside the repo, `C:\Users\Adrian\sec-tools`, checksum-verified
+    GitHub releases, none newer than a week): gitleaks 8.30.1 (secrets in git
+    history), osv-scanner 2.7.1 (known-vulnerable packages), nuclei 3.11.1
+    (live-site scan; templates in ~/nuclei-templates), retire 6.1.2 (vendored
+    JS), zizmor 1.33.1 via pip (GitHub Actions). Re-run, e.g.:
+    `C:\Users\Adrian\sec-tools\gitleaks.exe git . --redact=100`.
+  - **Result: nothing serious.** Only "leak" = the Firebase web key (public by
+    design, referrer-restricted; same key in the widget). vendor/ libraries:
+    no known advisories. 678/678 rules tests. Cross-user text (names, emoji,
+    avatars, Lichess data) is escaped/allow-listed. Worker: GET only, IDs
+    validated, no secrets. Workflow: hardened. Settings only Adrian can change
+    are in "Still to do" item 8.
+  - **Built:** `<meta http-equiv="Content-Security-Policy">` in index.html:
+    `script-src 'self' 'wasm-unsafe-eval'` + Sentry, apis.google.com,
+    reCAPTCHA + a SHA-256 per inline script; `object-src 'none'; base-uri
+    'self'`. Only scripts are restricted (no default-src/connect-src: Firebase,
+    Lichess, Torneos, Sentry ingest stay untouched). **After editing any
+    inline script in index.html run `node tools/csp-hash.mjs`** —
+    tests/unit/csp.test.js fails otherwise, and also fails on any `on…=""`
+    attribute in index.html or HTML built in js/ (the policy blocks them: use
+    `el.onerror = …`). The module tag's onerror became a capture-phase
+    `error` listener in the boot guard; badges.js's fallback is a property.
+  - **Frame guard** (first inline script): framed by another origin → the page
+    hides itself (clickjacking). Same-origin frames still work. GitHub Pages
+    cannot send `frame-ancestors`/X-Frame-Options, hence the script.
+  - Verified: `node tools/cdp-verify-csp.mjs <outDir>` 24/24 (boot with zero
+    violations over 8 screens, engine, PDF, chart, badge fallback, Sentry
+    loader+library, reCAPTCHA, sign-in popup; external script, planted
+    onerror, inline script and javascript: link all blocked; cross-origin
+    frame hidden, same-origin shown). test:tree 663/0, precache OK.
+  - Android (chess-app-native e307ea0, local, next release): openOutside()
+    scheme allow-list.
+
 - **v432 (2026-12-23) — Puzzle queue + Rush mistakes solved on the Puzzles tab.** (1) `js/puzzle-queue-rules.js` (pickQueued/pickNear/markSeen, unit-tested) + `js/puzzle-queue.js` (kv `puzzleSeen`, device only, cap 30000): every puzzle put on a board goes to the back of the queue; Puzzles.nextPuzzle picks never-played within ±100/200/400 else the oldest played; Rush/Survival `pickNext` the same (w0 50, min 30); Blindfold `pickOldest`. Mistakes review and homework keep their own order. (2) PuzzleLog: a MISSED Rush/Survival dot calls `Puzzles.openFromRun(mode, puzzle)`: played on the Puzzles tab, ELO (and theme ELO) moves half, bar reads "‹ Puzzle Rush · Repaso · ½ ELO", bar/Next/back gesture return to the same results (`goBackTab(mode)`); leaving clears it (`leaveRun`/`afterRun` in showScreen). Solved dots keep the replay modal. cdp puzzle-next 30/50, puzzle-modes 7/70, blind 1/2, rush FATAL: all identical on 7748c8e (stale).
 - **v431 (2026-12-22) — Shorter tucked Inicio.** On board screens the tucked Home button shows 29px instead of 41px (`body.nav-tucked .navbar` translateY 52px, house icon -13px, `main` padding-bottom 32px); its width stays 72px (Adrian: "only the tall"). ~20px more for the moves and the next lines. `tools/cdp-verify-nav-tuck.mjs` taps the visible part of a button: 14/14.
 - **v430 (2026-12-22) — Openings preview + one back button.** `#lib-preview`: one-line head (36px, opening + variation in small), moves in Analysis-style `.mv-row` rows (js/opening-lib-ui.js `goto()`, `#lib-moves` no longer `.small`), ~4–5 rows in their own scroll box; "Continúa con" rows compact (name, moves + count on one line) in their own scroll box (`body.board-focus #lib-next`), so the board never scrolls (no page scroll at 375x812 / 412x890; 375x667 scrolls 122px as the fallback). `.nav-back` is now ONE style everywhere: 32px, gold chevron (accent2 in light); Torneos `#tr-back` and Puzzles `.pz-back` use it too. Analysis `.way-back` gold pills and `.cm-back` left as they were. Worker `/search` deployed the same day (full Lichess history). cdp-verify-opening-lib: same 42 stale fails as on 775aa3b, nothing new.
@@ -10242,6 +10277,44 @@ cut at the screen edge and now go on two lines (`drawRadar`, labels over 11
 letters split at the middle space); the Leaderboard's 405px overflow was already gone.
 The English review record stays in `docs/STYLE-EN.md` and
 `docs/EN-REVIEW-PLAN.md`.
+
+8. **Security settings only Adrian can change (security audit, 2026-12-23).**
+   He is remote and asked to keep them here until he is at the computer. None
+   is urgent; none is a hole someone is using. Remind him when he is back:
+   - **GitHub → chess-app → Settings → Pages → tick "Enforce HTTPS".**
+     `http://chesstrainingcenter.app` answers 200 instead of redirecting.
+     Browsers are covered anyway (every `.app` domain is HSTS-preloaded); this
+     closes it for everything else.
+   - **GitHub → Settings → Emails → "Keep my email addresses private"** (and
+     "Block command line pushes that expose my email"). The repo is PUBLIC and
+     every commit carries a Gmail address as author. Then set
+     `git config user.email` to the `…@users.noreply.github.com` address GitHub
+     shows on that page. Old commits keep the address: never rewrite history.
+   - **Cloudflare → chesstrainingcenter.app → SSL/TLS → Edge Certificates →
+     Minimum TLS Version: TLS 1.2.** torneos.chesstrainingcenter.app still
+     accepts TLS 1.0/1.1 (Nuclei, 2026-12-23).
+   - **Torneos Worker security headers** (`x-content-type-options: nosniff`,
+     `strict-transport-security`, `referrer-policy`) in `answer()` of
+     `tools/torneos/worker.js`: code is a two-line change, but the deploy needs
+     a new "Edit Cloudflare Workers" token from Adrian.
+   - **Android, next release after 2.0.5:** chess-app-native commit e307ea0
+     (openOutside() opens only https/http/mailto/market/googlechrome/intent)
+     is committed locally, compiled, not yet on a phone; it ships whenever the
+     next AAB is built. Not done, deliberately: making `window.CTCNative`
+     answer only our own origin (WebViewCompat.addWebMessageListener with
+     allowed origins) means rewriting js/native.js's synchronous calls
+     (info, notifyPermission, takeIncomingFile) as messages and testing on a
+     phone. Today the only frames in the app are Google's (App Check,
+     Firebase Auth), so it is defence in depth, for when Adrian is at the PC.
+   - Optional: move the reminder workflow's two secrets (`GCP_SA_KEY`,
+     `VAPID_PRIVATE_KEY`) into a GitHub **Environment** (zizmor
+     `secrets-outside-env`, medium). Defence in depth only: the workflow
+     already runs on schedule/dispatch only, with pinned actions.
+   - Optional, developer-only packages: `npm audit` / OSV list known issues in
+     firebase-tools' and the reminder job's dependencies (cross-spawn,
+     websocket-driver, undici…). None ships to users; the worst
+     (cross-spawn) is Windows-only and the job runs on Linux. Update when
+     firebase-tools is next upgraded, not before.
 
 ## Token rules — paste these into every new chess session
 

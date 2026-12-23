@@ -234,7 +234,10 @@ export const Badges = {
       cell.tabIndex = 0;
       cell.setAttribute('role', 'button');
       cell.onclick = () => showTip(cell, { kicker: t(got ? 'how_got' : 'how_locked'), title: label, text: badgeHow(def), img: `icons/badges/${def.id}.png`, progress: progressView(def.id, state, got) });
-      cell.innerHTML = `<div class="badge-icon"><img src="icons/badges/${def.id}.png" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${def.icon}'))"></div><div class="badge-name">${esc(label)}</div>`;
+      cell.innerHTML = `<div class="badge-icon"><img src="icons/badges/${def.id}.png" alt="" loading="lazy"></div><div class="badge-name">${esc(label)}</div>`;
+      // v433: set here, not as onerror="" (the security policy forbids those).
+      const img = cell.querySelector('img');
+      img.onerror = () => img.replaceWith(document.createTextNode(def.icon));
       el.appendChild(cell);
     }
   },
