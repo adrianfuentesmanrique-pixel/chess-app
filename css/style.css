@@ -6008,17 +6008,17 @@ body.board-focus .ana-way .btn.small { padding: 5px 10px; font-size: 13px; min-h
 .navbar { transition: transform .45s cubic-bezier(.3, 1.2, .5, 1), background-color .3s ease, border-color .3s ease, box-shadow .3s ease; }
 .navbar button:not(.nb-home), .navbar .nb-ind { transition: opacity .25s ease; }
 body.nav-tucked .navbar {
-  transform: translateY(calc(40px + env(safe-area-inset-bottom)));
+  transform: translateY(calc(52px + env(safe-area-inset-bottom)));
   background: transparent; border-color: transparent; box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none; cursor: pointer;
 }
 body.nav-tucked .navbar button:not(.nb-home), body.nav-tucked .navbar .nb-ind { opacity: 0 !important; pointer-events: none; }
 body.nav-tucked .navbar button.nb-home { box-shadow: 0 -4px 14px rgba(0, 0, 0, .35); }
-body.nav-tucked .navbar button.nb-home .nb-ic { transform: translateY(-6px); transition: transform .45s ease; }
+body.nav-tucked .navbar button.nb-home .nb-ic { transform: translateY(-13px); transition: transform .45s ease; }
 body.nav-tucked .navbar button.nb-home > span:last-child { opacity: 0; }
 .navbar button.nb-home .nb-ic { transition: transform .45s ease; }
 .navbar button.nb-home > span:last-child { transition: opacity .25s ease; }
-body.nav-tucked main { padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
+body.nav-tucked main { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 main { transition: padding-bottom .45s ease; }
 @media (prefers-reduced-motion: reduce) {
   .navbar, .navbar button, .navbar .nb-ic, main { transition: none !important; }

@@ -75,7 +75,7 @@ const touch = (type, p) => send('Input.dispatchTouchEvent', { type, touchPoints:
 const tap = async (sel, ms = 350) => {
   const pt = await ev(`const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null;
     e.scrollIntoView({ block: 'nearest' });
-    const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
+    const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = (r.top + Math.min(r.bottom, innerHeight)) / 2, hit = document.elementFromPoint(x, y);
     return { x, y, onTop: !!hit && (hit === e || e.contains(hit)) };`);
   if (!pt || !pt.onTop) return false;
   await touch('touchStart', pt); await sleep(40); await touch('touchEnd'); await sleep(ms);
