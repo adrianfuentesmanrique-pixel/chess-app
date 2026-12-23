@@ -283,7 +283,7 @@ export const Torneos = {
     const text = await get('/round/' + this.round.id, true);
     this.games = splitPgn(text).map(parseGame);
   },
-  back() { return `<button type="button" class="btn tr-back" id="tr-back">← ${esc(t('back'))}</button>`; },
+  back() { return `<button type="button" class="nav-back tr-back" id="tr-back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${esc(t('back'))}</span></button>`; },
   paintEvent() {
     if (this.view !== 'event' || !this.tour) return;
     const tr = this.tour, info = tr.info || {};

@@ -353,27 +353,27 @@ export const OpeningLib = {
     // v295: the variation in Spanish too ("variante Najdorf"), as the tail of its full name.
     const vn = hit ? this.lib[hit.o].lines[hit.l][1] : '';
     $('lib-name-variation').textContent = vn && getLang() === 'es' ? shown(`${this.lib[hit.o].name}: ${vn}`).replace(/^[^:]*:\s*/, '') : vn;
-    // The moves as one running text: a line of theory has no variations and no
-    // comments, and a row for each pair (js/movelist.js) would push the list off
-    // a small screen. Same .mv classes, so it looks and taps like the others.
+    // v430 (Adrian): the moves in rows like the Analysis tab (number, White,
+    // Black: .mv-row), in a box of their own that scrolls under a board that
+    // never moves. Same .mv classes, so a tap goes to that move.
     const list = $('lib-moves');
     list.innerHTML = '';
-    let unit = null;
+    let row = null;
     L.moves.forEach((san, i) => {
       if (i % 2 === 0) {
-        unit = document.createElement('span');
-        unit.className = 'mv-unit';
+        row = document.createElement('div');
+        row.className = 'mv-row';
         const num = document.createElement('span');
         num.className = 'mv-num';
         num.textContent = `${i / 2 + 1}.`;
-        unit.appendChild(num);
-        list.append(unit, ' ');
+        row.appendChild(num);
+        list.appendChild(row);
       }
       const mv = document.createElement('span');
       mv.className = 'mv' + (i + 1 === L.ply ? ' current' : '');
       mv.dataset.ply = i + 1;
       mv.textContent = san;
-      unit.append(' ', mv);
+      row.appendChild(mv);
     });
     // Only the list scrolls to its move: scrollIntoView would move the page, and the board with it.
     const cur = list.querySelector('.mv.current');

@@ -70,7 +70,7 @@ export const PzHub = {
       const mode = seg.dataset.mode || 'puzzles';
       const bar = document.createElement('div');
       bar.className = 'pz-backbar';
-      bar.innerHTML = `<button type="button" class="pz-back">← <span data-i18n="pzh_modes_back">${esc(t('pzh_modes_back'))}</span></button>` +
+      bar.innerHTML = `<button type="button" class="nav-back pz-back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pzh_modes_back">${esc(t('pzh_modes_back'))}</span></button>` +
         `<b class="pz-mode-name">${esc(modeName(mode))}</b>`;
       bar.querySelector('.pz-back').onclick = () => showScreen('pzhub');
       seg.before(bar);
