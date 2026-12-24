@@ -9,6 +9,48 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v434: CHESS960 IN PLAY + A 2300 LEVEL (Adrian, 2026-12-24; he calls it
+  "chess360").**
+  - Mini-game: `C960_LEVELS` (js/mg-levels.js) = 1350…2150 + **2300** (Adrian
+    chose "every 200, then 2300": 6 levels, 18 stars). Stars are keyed by
+    index (`c960-5` is the new one), so nobody's stars moved. "Maestro de
+    Ajedrez 960" (`mg_all_c960`) and the Constelación challenge
+    (`MG_MAX_STARS`) count levels, so they follow by themselves; a badge
+    already earned stays earned.
+  - **js/c960.js** (new, unit-tested in tests/unit/c960.test.js): Chess960
+    rules for any GameTree. Positions keep castling field `-` (chess.js has no
+    960 castling); rights come from the start position and the moves
+    (`initialRights`, `loseRights`, `rightsAt(tree, node)`), `castle()`,
+    `castleWing(san)`, `engineFen()` (Shredder letters for UCI_Chess960),
+    `engineCastleWing()` (engine castles king-onto-rook), `threefold()`.
+    The mini-game still uses its own copy (mg-engine-games.js Chess960Game),
+    left untouched on purpose.
+  - **js/tree.js**: `tree.chess960 = true` → `play('O-O' | 'O-O-O' |
+    {castle})` castles by those rules; `toPgn()` writes `[Variant "Chess960"]`
+    and the FEN with Shredder castling ("GEge"); `parsePgn()` reads them back
+    (castling field → `-`). `treeFromHistory(fen, sans, { chess960 })`.
+  - **Play** (js/play.js): setup card "Modalidad" — Clásico / Ajedrez 960
+    (`#play-variant`, colour-card style); colour, clock and level as for any
+    game. `begin(color, fen, tc, hwId, c960)`; a 960 game keeps its moves in
+    `Play.tree` (`sans()`, `gameTree()`, `applyMove()`); O-O / O-O-O gold
+    buttons in the toolbar (`#play-oo`, `#play-ooo`, `paintCastle()`), undo
+    works across a castle; the engine plays it like the mini-game (UCI_Chess960,
+    no book, no guard); repetition counted on the tree (`rep`). GameReview gets
+    `chess960`. `Play.openVariant('960')` = the mini-game's shortcut.
+  - **History**: record field `variant: 'chess960'` (optional, like
+    timeControl; local only, no rules change), `opening: ''`; gold "960" tag
+    (`History.variantTag`) on History cards and Play's last games, line 2 says
+    "Ajedrez 960 · <end>". Reopens with castling. `loadPlayGames` (report,
+    "Mi árbol") leaves 960 games out.
+  - Mini-game Chess960 levels screen: "Partida libre" card (`#mg-c960-free`)
+    → Play with Ajedrez 960 chosen (closes History / a finished game first).
+  - **Limit:** in Analysis a 960 game is shown and navigated with its castles,
+    but castling cannot be ADDED by hand there (no O-O buttons in Analysis).
+  - **csp-hash.mjs now hashes LF-normalised text**: this PC's copies can be
+    CRLF, GitHub serves LF (autocrlf) and the browser hashes what is served.
+  - Verified: `node tools/cdp-verify-c960-play.mjs <outDir>` 84/84 (375px,
+    es/en × light/dark), cdp-verify-csp 24/24, test:tree 671/0.
+
 - **v433: SECURITY AUDIT + A SECURITY POLICY (Adrian, 2026-12-23: "focus on
   cybersecurity… safety of me, the users, and the app").**
   - **Tools** (outside the repo, `C:\Users\Adrian\sec-tools`, checksum-verified

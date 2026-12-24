@@ -408,6 +408,17 @@ const DICT = {
   // Play
   // v274: Play's last games (design audit "A").
   play_recent: { es: 'Últimas partidas', en: 'Recent games' },
+  // v434: Chess960 in Play
+  play_variant: { es: 'Modalidad', en: 'Mode' },
+  play_vstd: { es: 'Clásico', en: 'Classic' },
+  play_vstd_sub: { es: 'La posición de siempre', en: 'The usual start' },
+  play_v960: { es: 'Ajedrez 960', en: 'Chess960' },
+  play_v960_sub: { es: 'Piezas barajadas', en: 'Shuffled pieces' },
+  play_castle_k: { es: 'Enroque corto', en: 'Castle kingside' },
+  play_castle_q: { es: 'Enroque largo', en: 'Castle queenside' },
+  play_960_hint: { es: 'Posición barajada. Para enrocar, usa los botones O-O y O-O-O.', en: 'A shuffled position. To castle, use the O-O and O-O-O buttons.' },
+  mg_c960_free: { es: 'Partida libre', en: 'Free game' },
+  mg_c960_free_sub: { es: 'Juega 960 en Jugar: color, reloj y nivel a tu gusto', en: 'Play 960 in Play: your colour, clock and level' },
   play_see_all: { es: 'Ver todas', en: 'See all' },
   play_recent_none: { es: 'Aún no has jugado ninguna partida aquí.', en: 'No games played here yet.' },
   play_moves_n: { es: '{n} jugadas', en: '{n} moves' },

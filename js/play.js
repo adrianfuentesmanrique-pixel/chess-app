@@ -10,7 +10,8 @@ import * as History from './history.js';
 import { LOW_MS, TIME_CONTROLS, controlById, controlLabel, createClock, flagOutcome, flagged, formatClock, pressClock, startClock, stopClock, thinkTime, timeLeft } from './play-clock.js';
 import { REPLY_MS } from './move-feel.js';
 import * as Read from './read.js';
-import { START_FEN } from './tree.js';
+import { GameTree, START_FEN } from './tree.js';
+import { castleWing, engineCastleWing, engineFen, random960Fen, rightsAt, canCastle, threefold } from './c960.js';
 import { Sound } from './sound.js';
 import { Students } from './students.js';
 import { WeekPlan } from './week-plan-ui.js';
@@ -40,13 +41,32 @@ export const Play = {
   // Such a game has no clock and no taking back, and its end is reported.
   hwId: null,
   recent: [],
+  // v434: a Chess960 game (setup "Modalidad"). Its moves live in `tree`, a
+  // Chess960 GameTree: chess.js knows no Chess960 castling and forgets its
+  // history at every castle, so `chess` is only the current position then.
+  c960: false,
+  tree: null,
+  rep: false,        // a Chess960 game drawn by threefold repetition
+
+  // The moves of the game, as SAN, whichever kind it is.
+  sans() {
+    if (!this.c960) return this.chess.history();
+    const out = [];
+    for (let n = this.tree.current; n && n.parent; n = n.parent) out.unshift(n.san);
+    return out;
+  },
+  // The game as a tree, for the move list, the review and Analysis.
+  gameTree() {
+    return treeFromHistory(this.startFen, this.sans(), { chess960: this.c960 });
+  },
 
   // v274: what the fixed start button will start — colour · clock · level.
   paintStartSum() {
     const c = segValue($('play-color')), lv = +(segValue($('play-level')) ?? 2);
     const tc = controlById(segValue($('play-tc')));
-    $('play-start-sum').textContent = [t(c === 'b' ? 'black' : c === 'r' ? 'random' : 'white'),
-      tc ? controlLabel(tc) : t('play_no_clock'), t('level_names')[lv]].join(' · ');
+    $('play-start-sum').textContent = [segValue($('play-variant')) === '960' ? t('play_v960') : '',
+      t(c === 'b' ? 'black' : c === 'r' ? 'random' : 'white'),
+      tc ? controlLabel(tc) : t('play_no_clock'), t('level_names')[lv]].filter(Boolean).join(' · ');
   },
 
   // v274: the last three games, newest first, under the setup.
@@ -62,7 +82,7 @@ export const Play = {
       const foe = rec.playerColor === 'w' ? black : white;
       const sub = [rec.opening, t('play_moves_n').replace('{n}', rec.moveCount || 0), History.formatWhen(rec.playedAt)].filter(Boolean).join(' · ');
       return `<button type="button" class="play-game" data-i="${i}"><span class="play-res ${esc(rec.outcome || '')}">${esc(History.displayResult(rec))}</span>` +
-        `<span class="play-game-txt"><b>${esc(t('play_vs').replace('{n}', foe))}</b><small>${esc(sub)}</small></span>` +
+        `<span class="play-game-txt"><b>${History.variantTag(rec)}${esc(t('play_vs').replace('{n}', foe))}</b><small>${esc(sub)}</small></span>` +
         `<span class="play-game-go">${esc(t('play_review'))}</span></button>`;
     }).join('');
   },
@@ -77,6 +97,7 @@ export const Play = {
         : `<img class="play-king" src="pieces/${k}.svg" alt="" aria-hidden="true">`);
     }
     const sum = () => this.paintStartSum();
+    segInit($('play-variant'), sum);
     segInit($('play-color'), sum);
     segInit($('play-level'), sum);
     for (const c of TIME_CONTROLS) {
@@ -96,8 +117,11 @@ export const Play = {
       this.level = +segValue($('play-level'));
       let c = segValue($('play-color'));
       if (c === 'r') c = Math.random() < 0.5 ? 'w' : 'b';
-      this.begin(c, START_FEN, controlById(segValue($('play-tc'))));
+      const v960 = segValue($('play-variant')) === '960';
+      this.begin(c, v960 ? random960Fen() : START_FEN, controlById(segValue($('play-tc'))), null, v960);
     };
+    $('play-oo').onclick = () => this.castleMine('k');
+    $('play-ooo').onclick = () => this.castleMine('q');
     $('play-history-btn').onclick = () => History.open();
     $('play-recent').addEventListener('click', e => {
       const b = e.target.closest('[data-i]');
@@ -111,7 +135,7 @@ export const Play = {
     // v344 (Adrian): leaving a game still in play abandons it, so ask first,
     // from this button and from Back alike (Back presses this button).
     $('play-back').onclick = async () => {
-      if (!this.over && this.chess?.history().length && !(await askConfirm(t('play_abandon_q')))) return;
+      if (!this.over && this.chess && this.sans().length && !(await askConfirm(t('play_abandon_q')))) return;
       engine.stop();
       this.closeOpening();
       if (!this.over) this.saveToHistory({ abandoned: true });
@@ -134,15 +158,38 @@ export const Play = {
     if (this.clock || this.hwId) return;
     if (this.thinking) return;
     if (this.chess.turn() !== this.playerColor) return;
-    if (this.chess.history().length < 2) return;
-    this.chess.undo();
-    this.chess.undo();
+    if (this.sans().length < 2) return;
+    if (this.c960) {
+      for (let i = 0; i < 2; i++) { const n = this.tree.current; this.tree.prev(); this.tree.deleteNode(n); }
+      this.chess = new Chess(this.tree.fen());
+      this.rep = false;
+    } else {
+      this.chess.undo();
+      this.chess.undo();
+    }
     this.over = false;
     this.board.clearPremove();
     this.board.interactive = true;
     this.board.setPosition(this.chess.fen());
     this.renderMoves();
     this.setStatus(t('your_turn'));
+    this.paintCastle();
+  },
+
+  // v434: the Chess960 mini-game's "Free game": Play, with that mode chosen.
+  // A game still being played stays on the board; a finished one makes way
+  // for the setup.
+  openVariant(v) {
+    showScreen('play');
+    if (!$('play-history').classList.contains('hidden')) History.close();
+    if (this.over && !$('play-game').classList.contains('hidden')) $('play-back').click();
+    const seg = $('play-variant'), b = seg.querySelector(`[data-v="${v}"]`);
+    if (!b) return;
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    this.paintStartSum();
+    if ($('play-setup').classList.contains('hidden')) return;
+    b.scrollIntoView({ block: 'nearest' });
+    b.classList.remove('pv-pulse'); void b.offsetWidth; b.classList.add('pv-pulse');
   },
 
   startFromFen(fen) {
@@ -163,8 +210,12 @@ export const Play = {
     this.begin(color, fen, null, id);
   },
 
-  begin(color, fen, timeControl = null, hwId = null) {
+  begin(color, fen, timeControl = null, hwId = null, c960 = false) {
     this.hwId = hwId;
+    this.c960 = !!c960;
+    this.rep = false;
+    this.tree = null;
+    if (this.c960) { this.tree = new GameTree(fen); this.tree.chess960 = true; }
     this.playerColor = color;
     this.startFen = fen;
     this.chess = new Chess(fen);
@@ -186,11 +237,12 @@ export const Play = {
     this.board.clearPremove();
     this.board.setPosition(fen);
     this.renderMoves();
-    this.setStatus(t('your_turn'));
+    this.setStatus(this.c960 ? t('play_960_hint') : t('your_turn'));
+    this.paintCastle();
     this.closeOpening();
     // The opening is played without the main engine; started now, it is
     // ready by the time the opening ends instead of loading on that move.
-    if (fen === START_FEN) engine.init().catch(() => {});
+    if (fen === START_FEN || this.c960) engine.init().catch(() => {});
     if (this.chess.turn() !== color) this.engineMove();
   },
 
@@ -273,8 +325,8 @@ export const Play = {
     if (this.chess.turn() !== this.playerColor) return;
     // A move made after the time has gone is not a move.
     if (this.checkFlag()) return;
-    let m;
-    try { m = this.chess.move(mv); } catch { return; }
+    const m = this.applyMove(mv);
+    if (!m) return;
     this.pressClock();
     this.board.setPosition(this.chess.fen(), { from: m.from, to: m.to });
     this.renderMoves();
@@ -287,6 +339,7 @@ export const Play = {
 
   async engineMove() {
     this.thinking = true;
+    this.paintCastle();
     this.board.interactive = false;
     this.board.armPremove();
     this.setStatus(t('thinking'));
@@ -297,7 +350,18 @@ export const Play = {
       // The opening is not left to the limited engine: it gave pieces away at
       // every level (js/play-book.js has the measurement and the rules).
       let m = null;
-      if (this.startFen === START_FEN) {
+      // v434: Chess960 — the engine plays it as the mini-game's does, in
+      // UCI_Chess960 (castling = the king onto its own rook). No book, no guard:
+      // both are made for the ordinary start.
+      if (this.c960) {
+        const fen = chess.fen(), rights = rightsAt(this.tree, this.tree.current);
+        const uci = await engine.bestMove(engineFen(fen, rights), { movetime, elo: lv.elo, chess960: true });
+        if (!uci || this.over || this.chess !== chess || this.checkFlag()) return;
+        const w = engineCastleWing(fen, rights, uci);
+        m = this.applyMove(w ? { castle: w } : uciToMove(uci));
+        if (!m) throw new Error('engine move ' + uci);
+      }
+      if (!m && this.startFen === START_FEN) {
         const pick = await openingMove({
           sans: chess.history(), level: this.level,
           topMoves: count => this.openingSearch(chess.fen(), movetime, count),
@@ -338,8 +402,46 @@ export const Play = {
       // In the finally, not after the try: every success path above returns
       // from inside it. A queued pre-move that is no longer legal is discarded
       // by firePremove() itself, so the error path needs no guard of its own.
+      this.paintCastle();
       if (!this.over) this.board.firePremove();
     }
+  },
+
+  // v434: one move in either kind of game: {from,to,promotion}, SAN, or in
+  // Chess960 { castle: 'k' | 'q' }. Returns { from, to } or null if illegal.
+  applyMove(mv) {
+    if (!this.c960) {
+      try { const m = this.chess.move(mv); return m ? { from: m.from, to: m.to } : null; } catch { return null; }
+    }
+    const node = this.tree.play(mv);
+    if (!node) return null;
+    this.chess = new Chess(node.fen);
+    return { from: node.from, to: node.to };
+  },
+
+  // Chess960 castling, from the O-O / O-O-O buttons.
+  castleMine(w) {
+    if (!this.c960 || !this.chess || this.over || this.thinking || this.chess.turn() !== this.playerColor) return;
+    if (this.checkFlag()) return;
+    const m = this.applyMove({ castle: w });
+    if (!m) return;
+    Sound.play('castle');
+    this.board.clearPremove();
+    this.pressClock();
+    this.board.setPosition(this.chess.fen(), { from: m.from, to: m.to });
+    this.renderMoves();
+    noteStreakMove(this);
+    this.paintCastle();
+    if (this.checkEnd()) return;
+    this.engineMove();
+  },
+
+  // The castle buttons: only in a Chess960 game, on the player's turn, while legal.
+  paintCastle() {
+    const show = w => this.c960 && this.chess && !this.over && !this.thinking && this.chess.turn() === this.playerColor
+      && canCastle(this.chess.fen(), rightsAt(this.tree, this.tree.current), this.playerColor, w);
+    $('play-oo').classList.toggle('hidden', !show('k'));
+    $('play-ooo').classList.toggle('hidden', !show('q'));
   },
 
   // The guard's full-strength search. It has an engine of its own, so the main
@@ -376,7 +478,15 @@ export const Play = {
       return true;
     }
     if (this.chess.isDraw() || this.chess.isStalemate()) { Sound.play('game-draw'); this.finish(t('draw')); return true; }
+    // chess.js cannot see repetitions across a Chess960 castle: counted on the tree.
+    if (this.c960 && this.repeated()) { this.rep = true; Sound.play('game-draw'); this.finish(t('draw')); return true; }
     return false;
+  },
+
+  repeated() {
+    const fens = [];
+    for (let n = this.tree.current; n; n = n.parent) fens.push(n.fen);
+    return threefold(fens);
   },
 
   async recordLevelBeaten() {
@@ -390,13 +500,14 @@ export const Play = {
 
   finish(msg) {
     this.over = true;
+    this.paintCastle();
     this.closeOpening();
     this.board.clearPremove();
     this.setStatus(msg);
     // Both clocks stop where they are and stay on show.
     clearInterval(this.clockTimer);
     if (this.clock) { stopClock(this.clock, Date.now()); this.renderClocks(); }
-    const hist = this.chess.history();
+    const hist = this.sans();
     if (hist.length >= 2) { DailyMissions.complete('play'); WeekPlan.note('play'); }
     if (hist.length >= 4) {
       const names = t('level_names');
@@ -405,11 +516,12 @@ export const Play = {
       const outcome = this.chess.isCheckmate()
         ? ((this.chess.turn() === 'w' ? 'b' : 'w') === this.playerColor ? 'win' : 'loss')
         : this.flag ? flagOutcome({ flag: this.flag, playerColor: this.playerColor, fen: this.chess.fen() }).outcome
-        : (this.chess.isDraw() || this.chess.isStalemate()) ? 'draw'
+        : (this.chess.isDraw() || this.chess.isStalemate() || this.rep) ? 'draw'
         : (msg === t('you_resigned') ? 'loss' : 'draw');
       GameReview.open({
         startFen: this.startFen,
         sanHistory: hist,
+        chess960: this.c960,
         whiteName: this.playerColor === 'w' ? me : sf,
         blackName: this.playerColor === 'b' ? me : sf,
         outcome,
@@ -454,7 +566,7 @@ export const Play = {
   // not add a second, "abandoned" copy of the same game.
   async saveToHistory({ resigned = false, abandoned = false } = {}) {
     if (this.saved || !this.chess) return;
-    const hist = this.chess.history();
+    const hist = this.sans();
     if (hist.length < History.HISTORY_MIN_PLIES) return;
     this.saved = true;
     // Read now: the awaits below give the player time to start another game
@@ -462,11 +574,12 @@ export const Play = {
     const flag = this.flag, timeControl = this.timeControl;
     const chess = this.chess, startFen = this.startFen, playerColor = this.playerColor;
     const level = this.level, playedAt = this.playedAt;
+    const c960 = this.c960, rep = this.rep;
     try {
       const profileName = await db.kvGet('profileName', '');
       const me = profileName || t('history_you');
       const bot = t('history_bot_name').replace('{lvl}', t('level_names')[level]);
-      const tree = treeFromHistory(startFen, hist);
+      const tree = treeFromHistory(startFen, hist, { chess960: c960 });
       tree.setHeader('White', playerColor === 'w' ? me : bot);
       tree.setHeader('Black', playerColor === 'b' ? me : bot);
       tree.setHeader('Date', todayStr().replace(/-/g, '.'));
@@ -479,6 +592,10 @@ export const Play = {
         playedAt,
         pgn: '',
         resigned, abandoned, flag, timeControl,
+        // v434: a Chess960 game carries its moves and its kind; a repetition
+        // there is a draw chess.js could not see.
+        ...(c960 ? { sans: hist, variant: 'chess960' } : {}),
+        ...(rep && !resigned ? { ended: { result: '1/2-1/2', outcome: 'draw', endReason: 'repetition' } } : {}),
       });
       tree.setHeader('Result', rec.result);
       rec.pgn = tree.toPgn();
@@ -490,12 +607,12 @@ export const Play = {
 
   renderMoves() {
     const el = $('play-moves');
-    renderMoveList(el, treeFromHistory(this.startFen, this.chess.history()));
+    renderMoveList(el, this.gameTree());
     el.scrollTop = el.scrollHeight;
   },
 
   toAnalysis() {
-    const tree = treeFromHistory(this.startFen, this.chess.history());
+    const tree = this.gameTree();
     const names = t('level_names');
     const me = getLang() === 'es' ? 'Yo' : 'Me';
     const sf = `Stockfish (${names[this.level]})`;
@@ -504,7 +621,7 @@ export const Play = {
     tree.setHeader('Date', todayStr().replace(/-/g, '.'));
     if (this.over && this.chess.isCheckmate()) tree.setHeader('Result', this.chess.turn() === 'w' ? '0-1' : '1-0');
     else if (this.over && this.flag) tree.setHeader('Result', flagOutcome({ flag: this.flag, playerColor: this.playerColor, fen: this.chess.fen() }).result);
-    else if (this.over && this.chess.isDraw()) tree.setHeader('Result', '1/2-1/2');
+    else if (this.over && (this.chess.isDraw() || this.rep)) tree.setHeader('Result', '1/2-1/2');
     engine.stop();
     Analysis.loadTree(tree, { baseId: null, gameId: null, fromGameReview: true });
   },

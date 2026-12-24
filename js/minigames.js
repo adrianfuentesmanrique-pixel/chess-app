@@ -21,6 +21,7 @@ import { ArmyGame, Chess960Game } from './mg-engine-games.js';
 import { PlaceGame, HuntGame, MemoryGame, FlashGame } from './mg-games.js';
 import { CoordUI } from './coord-ui.js';
 import { $, esc, showScreen } from './app.js';
+import { Play } from './play.js';
 
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.85 5.95 6.5.82-4.78 4.5 1.22 6.45L12 17.2l-5.79 3.12 1.22-6.45-4.78-4.5 6.5-.82z"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -138,6 +139,9 @@ export const MiniGames = {
         `<span class="mg-lv-name">${esc(this.g.game.levelName(lv, t))}</span><span class="mg-lv-stars">${stars}</span></button>`;
     }).join('');
     for (const b of $('mg-level-grid').querySelectorAll('.mg-lv:not(.locked)')) b.onclick = () => this.play(+b.dataset.i);
+    // v434: Chess960 can also be played freely, in Play, set up as any game.
+    $('mg-c960-free').classList.toggle('hidden', id !== 'c960');
+    $('mg-c960-free').onclick = () => Play.openVariant('960');
   },
 
   // ── a level ──

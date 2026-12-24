@@ -76,4 +76,5 @@ export const ARMY_LEVELS = [
 // "Chess960": a game from a shuffled back rank (Fischer Random), White
 // against the engine, stronger each level. A win in `fast` moves or fewer is
 // three stars, a longer win two, a draw one.
-export const C960_LEVELS = [1350, 1550, 1750, 1950, 2150].map(elo => ({ elo, fast: 40 }));
+// v434 (Adrian): a sixth level, 2300, on top.
+export const C960_LEVELS = [1350, 1550, 1750, 1950, 2150, 2300].map(elo => ({ elo, fast: 40 }));

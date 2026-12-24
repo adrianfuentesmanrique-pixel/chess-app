@@ -42,7 +42,21 @@ function grAccuracy(avgCpLoss) {
   return Math.max(0, Math.min(100, acc));
 }
 
-function grBuildMoves(startFen, sanHistory) {
+function grBuildMoves(startFen, sanHistory, chess960 = false) {
+  // v434: a Chess960 game is replayed through its tree, which knows its castling.
+  if (chess960) {
+    const tree = treeFromHistory(startFen, sanHistory, { chess960 });
+    const moves = [];
+    for (let n = tree.root; n.children[0];) {
+      const parent = n; n = n.children[0];
+      const chess = new Chess(parent.fen);
+      const legalMoveCount = chess.moves().length;
+      let mv = null;
+      try { mv = chess.move(n.san); } catch { mv = null; }
+      moves.push({ san: n.san, color: parent.fen.split(' ')[1], piece: mv ? mv.piece : 'k', captured: mv?.captured, to: n.to, afterFen: n.fen, legalMoveCount });
+    }
+    return moves;
+  }
   const chess = new Chess(startFen);
   const moves = [];
   for (const san of sanHistory) {
@@ -76,8 +90,8 @@ function grChartSvg(evals, cats) {
 }
 
 export const GameReview = {
-  async open({ startFen, sanHistory, whiteName, blackName, outcome }) {
-    const moves = grBuildMoves(startFen, sanHistory);
+  async open({ startFen, sanHistory, whiteName, blackName, outcome, chess960 = false }) {
+    const moves = grBuildMoves(startFen, sanHistory, chess960);
     const fens = [startFen, ...moves.map(m => m.afterFen)];
 
     await modal(async (box, close) => {
@@ -151,7 +165,7 @@ export const GameReview = {
       $('gr-close').onclick = () => close(null);
       $('gr-analyze').onclick = () => {
         close(null);
-        const tree = treeFromHistory(startFen, moves.map(m => m.san));
+        const tree = treeFromHistory(startFen, moves.map(m => m.san), { chess960 });
         const NAG_FOR = { brilliant: 3, mistake: 2, blunder: 4 };
         let node = tree.root;
         moves.forEach((mv, i) => {

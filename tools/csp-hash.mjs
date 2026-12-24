@@ -27,7 +27,11 @@ export const SCRIPT_SOURCES = [
   'https://www.gstatic.com/recaptcha/',
 ];
 
+// GitHub stores and serves index.html with LF line ends (core.autocrlf), and
+// the browser fingerprints the bytes it is served: so do we, whatever this
+// computer's copy of the file uses.
 export function inlineScripts(html) {
+  html = html.replace(/\r\n/g, '\n');
   const out = [];
   const re = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/g;
   let m;

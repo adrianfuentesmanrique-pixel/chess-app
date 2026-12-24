@@ -1,6 +1,7 @@
 // Game tree with variations, comments and NAGs, plus a PGN parser/writer.
 // chess.js is used only for move legality and SAN; the tree itself is ours.
 import { Chess } from '../vendor/chess.js';
+import { castle, castleWing, initialRights, isVariant960, plainFen, rightsAt } from './c960.js';
 
 export const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -57,6 +58,21 @@ export class GameTree {
   // Play a move from the current position. Accepts {from,to,promotion} or SAN.
   // If the move already exists as a child, we just walk into it.
   play(move) {
+    // v434: a Chess960 tree castles by its own rules (js/c960.js): "O-O",
+    // "O-O-O" or { castle: 'k' | 'q' }.
+    if (this.chess960) {
+      const w = typeof move === 'string' ? castleWing(move) : move?.castle;
+      if (w) {
+        const c = castle(this.current.fen, rightsAt(this, this.current), w);
+        if (!c) return null;
+        const existing = this.current.children.find(n => n.san === c.san);
+        if (existing) { this.current = existing; return existing; }
+        const node = new Node(this.current, c.san, c.fen, c.from, c.to);
+        this.current.children.push(node);
+        this.current = node;
+        return node;
+      }
+    }
     const chess = new Chess(this.current.fen);
     let m;
     try { m = chess.move(move); } catch { return null; }
@@ -141,9 +157,20 @@ export class GameTree {
     const lines = [];
     for (const k of order) lines.push(`[${k} "${H[k] ?? (k === 'Result' ? '*' : k === 'Date' ? '????.??.??' : '?')}"]`);
     for (const k of Object.keys(H)) if (!order.includes(k)) lines.push(`[${k} "${H[k]}"]`);
+    if (this.chess960 && !H.Variant) lines.push(`[Variant "Chess960"]`);
     if (this.startFen !== START_FEN) {
       lines.push(`[SetUp "1"]`);
-      lines.push(`[FEN "${this.startFen}"]`);
+      // v434: a Chess960 start carries its castling rights as the rooks' files
+      // (Shredder letters, "HAha"), the form other chess programs read.
+      let fen = this.startFen;
+      if (this.chess960) {
+        const r = initialRights(fen), p = fen.split(' ');
+        let s = '';
+        for (const c of ['w', 'b']) for (const w of ['k', 'q']) if (r[c][w] != null) s += c === 'w' ? 'abcdefgh'[r[c][w]].toUpperCase() : 'abcdefgh'[r[c][w]];
+        p[2] = s || '-';
+        fen = p.join(' ');
+      }
+      lines.push(`[FEN "${fen}"]`);
     }
     let body = '';
     const rootComment = commentWithShapes(this.root);
@@ -331,6 +358,12 @@ export function parsePgn(text) {
     tree.headers[m[1]] = m[2].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
     lastHeaderEnd = headerRe.lastIndex;
   }
+  // v434: a Chess960 game. Its FEN's castling letters are not chess.js's: the
+  // rights are worked out from the start position instead (js/c960.js).
+  if (isVariant960(tree.headers['Variant'])) {
+    tree.chess960 = true;
+    if (tree.headers['FEN']) tree.headers['FEN'] = plainFen(tree.headers['FEN']);
+  }
   if (tree.headers['FEN']) {
     tree.startFen = tree.headers['FEN'];
     tree.root.fen = tree.startFen;
@@ -367,6 +400,16 @@ export function parsePgn(text) {
       let nag = null;
       if (sfx) { nag = SUFFIX_NAG[sfx[1]]; san = san.slice(0, -sfx[1].length); }
       if (!san || /^\d/.test(san)) continue;
+      if (tree.chess960 && castleWing(san)) {
+        const c = castle(cursor.fen, rightsAt(tree, cursor), castleWing(san));
+        if (!c) continue;
+        let node = cursor.children.find(n => n.san === c.san);
+        if (!node) { node = new Node(cursor, c.san, c.fen, c.from, c.to); cursor.children.push(node); }
+        if (nag && !node.nags.includes(nag)) node.nags.push(nag);
+        cursor = node;
+        lastMoveNode = node;
+        continue;
+      }
       const chess = new Chess(cursor.fen);
       let mv;
       try { mv = chess.move(san); } catch { continue; } // skip junk tokens

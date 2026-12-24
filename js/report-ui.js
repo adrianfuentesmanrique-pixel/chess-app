@@ -360,7 +360,8 @@ export const Report = {
 // history list is kept without the moves). Also for "Mi árbol" (v288).
 export async function loadPlayGames(count = 50) {
   const page = await db.pageHistory({ count }).catch(() => ({ items: [] }));
-  const ids = (page.items || []).filter(r => r.outcome && r.outcome !== 'unfinished').map(r => r.id);
+  // v434: Chess960 games are left out: their openings are not openings.
+  const ids = (page.items || []).filter(r => r.outcome && r.outcome !== 'unfinished' && r.variant !== 'chess960').map(r => r.id);
   const all = (await Promise.all(ids.map(id => db.getHistoryGame(id).catch(() => null)))).filter(r => r && r.pgn);
   return all.map(r => {
     const { white, black } = namesFor(r);

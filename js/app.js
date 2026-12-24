@@ -4017,8 +4017,10 @@ async function restoreBackup(file) {
 
 
 
-export function treeFromHistory(startFen, sanList) {
+export function treeFromHistory(startFen, sanList, { chess960 = false } = {}) {
   const tree = new GameTree(startFen === START_FEN ? undefined : startFen);
+  // v434: a Chess960 game castles by its own rules (js/c960.js).
+  if (chess960) tree.chess960 = true;
   for (const san of sanList) tree.play(san);
   return tree;
 }

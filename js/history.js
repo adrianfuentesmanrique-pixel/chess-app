@@ -74,8 +74,11 @@ export function resultOf(chess, playerColor, { resigned = false, flag = null } =
 export function buildRecord({ chess, startFen, playerColor, level, levelElo,
                               playedAt, pgn, resigned = false, abandoned = false,
                               flag = null, timeControl = null,
-                              source = 'stockfish', opponent = null, ended = null, endedAt = Date.now() }) {
-  const history = chess.history();
+                              source = 'stockfish', opponent = null, ended = null, endedAt = Date.now(),
+                              sans = null, variant = null }) {
+  // v434: a Chess960 game passes its moves (`sans`): chess.js forgets them at
+  // every castle, which the game makes by its own rules (js/c960.js).
+  const history = sans || chess.history();
   const { result, outcome } = ended || resultOf(chess, playerColor, { resigned, flag });
   // Only a game played with a clock carries `timeControl` ({ base, inc }, in
   // seconds); a record without the field was played with none. An optional
@@ -83,6 +86,8 @@ export function buildRecord({ chess, startFen, playerColor, level, levelElo,
   const timed = timeControl ? { timeControl: { base: timeControl.base, inc: timeControl.inc } } : {};
   return {
     ...timed,
+    // v434: optional like `timeControl`; a record without it is ordinary chess.
+    ...(variant ? { variant } : {}),
     uid: newUid(),
     version: HISTORY_VERSION,
     source,
@@ -94,7 +99,7 @@ export function buildRecord({ chess, startFen, playerColor, level, levelElo,
     outcome,
     endReason: ended ? ended.endReason : endReasonOf(chess, { resigned, abandoned, flag }),
     moveCount: Math.ceil(history.length / 2),
-    opening: classifyOpening(history) || '',
+    opening: variant ? '' : (classifyOpening(history) || ''),
     startFen,
     finalFen: chess.fen(),
     pgn,
@@ -259,7 +264,9 @@ function render() {
 
 function card(rec) {
   const { white, black } = namesFor(rec);
-  const line2 = rec.opening || t(`history_end_${rec.endReason}`);
+  const line2 = rec.variant === 'chess960'
+    ? `${t('play_v960')} · ${t(`history_end_${rec.endReason}`)}`
+    : rec.opening || t(`history_end_${rec.endReason}`);
   const meta = [
     rec.source === 'simul' ? t('history_simul') : '',
     rec.timeControl ? controlLabel(rec.timeControl) : '',
@@ -271,7 +278,7 @@ function card(rec) {
   const item = document.createElement('button');
   item.className = `list-item hist-item ${rec.outcome}`;
   item.innerHTML =
-    `<span class="hist-players"><span class="ellipsis">${esc(white)} – ${esc(black)}</span>` +
+    `<span class="hist-players"><span class="ellipsis">${variantTag(rec)}${esc(white)} – ${esc(black)}</span>` +
     `<span class="hist-result">${esc(displayResult(rec))}</span></span>` +
     `<span class="hist-line2 ellipsis">${esc(line2)}</span>` +
     `<span class="hist-meta">${esc(meta)}</span>`;
@@ -286,10 +293,17 @@ function card(rec) {
   return item;
 }
 
+// v434: the gold "960" mark in front of a Chess960 game, in History and in
+// Play's last games. '' for ordinary chess.
+export function variantTag(rec) {
+  return rec?.variant === 'chess960' ? `<span class="var-tag" title="${esc(t('play_v960'))}">960</span>` : '';
+}
+
 // The one line the card had no room for.
 export function headline(rec) {
   const { white, black } = namesFor(rec);
   return [
+    rec.variant === 'chess960' ? t('play_v960') : '',
     `${white} – ${black}`,
     displayResult(rec),
     t(`history_end_${rec.endReason}`),

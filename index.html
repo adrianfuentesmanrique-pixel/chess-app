@@ -740,7 +740,21 @@
   <section id="screen-play" class="screen fit hidden">
     <div id="play-setup">
       <img src="icons/logo-mark.png" class="watermark" alt="" loading="lazy">
+      <!-- v434: ordinary chess or Chess960 (a shuffled back rank, js/c960.js). -->
       <div class="option-group tab-lead">
+        <label data-i18n="play_variant"></label>
+        <div class="seg play-variant" id="play-variant">
+          <button data-v="std" class="on" type="button">
+            <span class="pv-ico" aria-hidden="true"><img src="pieces/wK.svg" alt=""><img src="pieces/wQ.svg" alt=""></span>
+            <span class="pv-txt"><b data-i18n="play_vstd"></b><small data-i18n="play_vstd_sub"></small></span>
+          </button>
+          <button data-v="960" type="button">
+            <span class="pv-ico pv-960" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2.5 0 3.5 1.5 5 5s2.5 5 5 5H21"/><path d="M18 14l3 3-3 3"/><path d="M3 17h3.5c1.3 0 2.2-.4 3-1.2M14.5 8.2c.8-.8 1.7-1.2 3-1.2H21"/><path d="M18 4l3 3-3 3"/></svg></span>
+            <span class="pv-txt"><b data-i18n="play_v960"></b><small data-i18n="play_v960_sub"></small></span>
+          </button>
+        </div>
+      </div>
+      <div class="option-group">
         <label data-i18n="color"></label>
         <div class="seg" id="play-color">
           <button data-v="w" class="on" data-i18n="white"></button>
@@ -790,6 +804,9 @@
       <!-- Icon-only actions: the accessible name lives on title/aria-label via
            data-i18n-aria, matching the Openings toolbar. -->
       <div class="toolbar" id="play-actions">
+        <!-- v434: Chess960 castling, shown only when it is legal (js/play.js paintCastle). -->
+        <button id="play-oo" class="tool-btn castle-btn hidden" type="button" data-i18n-aria="play_castle_k">O-O</button>
+        <button id="play-ooo" class="tool-btn castle-btn hidden" type="button" data-i18n-aria="play_castle_q">O-O-O</button>
         <button id="play-undo" class="tool-btn" data-i18n-aria="undo_move"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
         <button id="play-resign" class="tool-btn danger" data-i18n-aria="resign">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -846,6 +863,12 @@
       </div>
       <p id="mg-levels-how" class="mg-how"></p>
       <div id="mg-level-grid" class="mg-level-grid"></div>
+      <!-- v434: Chess960 only — the same game freely, in Play, with its choices. -->
+      <button id="mg-c960-free" class="mg-free hidden" type="button">
+        <span class="mg-free-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2.5 0 3.5 1.5 5 5s2.5 5 5 5H21"/><path d="M18 14l3 3-3 3"/><path d="M3 17h3.5c1.3 0 2.2-.4 3-1.2M14.5 8.2c.8-.8 1.7-1.2 3-1.2H21"/><path d="M18 4l3 3-3 3"/></svg></span>
+        <span class="mg-free-txt"><b data-i18n="mg_c960_free"></b><small data-i18n="mg_c960_free_sub"></small></span>
+        <span class="mg-free-go" aria-hidden="true">›</span>
+      </button>
     </div>
     <div id="mg-game" class="hidden">
       <div class="nav-row mg-game-top"><button id="mg-game-back" class="nav-back" data-i18n-aria="back" type="button">
