@@ -22,7 +22,7 @@ defaults:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel   # the arm64 Macs were full on 2026-12-24 (job never started)
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
