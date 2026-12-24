@@ -10342,7 +10342,9 @@ The English review record stays in `docs/STYLE-EN.md` and
      `http://chesstrainingcenter.app` answers 200 instead of redirecting.
      Browsers are covered anyway (every `.app` domain is HSTS-preloaded); this
      closes it for everything else.
-   - **GitHub → Settings → Emails → "Keep my email addresses private"** (and
+   - **DONE 2026-12-24:** both email toggles on; global `git config user.email` is now the
+     `247287157+…@users.noreply.github.com` address (the push block rejects Gmail-authored commits).
+     Was: **GitHub → Settings → Emails → "Keep my email addresses private"** (and
      "Block command line pushes that expose my email"). The repo is PUBLIC and
      every commit carries a Gmail address as author. Then set
      `git config user.email` to the `…@users.noreply.github.com` address GitHub
