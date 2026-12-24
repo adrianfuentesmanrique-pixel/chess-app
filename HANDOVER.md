@@ -10139,6 +10139,13 @@ has no business address; a coworking/virtual-office address or a second phone
 number can replace them later. Optional, not done: website verification in
 Account details needs chesstrainingcenter.app verified in Search Console first.
 
+**Play Console "Protected with Play" — reviewed 2026-12-24, nothing changed.**
+"Good protection": automatic protection on (111 installs, 100% from Play), Play
+App Signing on, 5 always-on scans. Left OFF on purpose: "Prevent installs on
+risky devices" (would only block rooted/uncertified phones, nothing to protect),
+Play Integrity API (needs native code + a server check) and Play Billing
+protection (no in-app purchases). Revisit all three when the membership ships.
+
 1. **Photo function (the next big feature).** A photo of a real board becomes a
    position. Only a feasibility test exists (`tools/board-camera/`, see the
    CAMERA entries above): 85% of squares right, 0/20 whole positions. Plan:
