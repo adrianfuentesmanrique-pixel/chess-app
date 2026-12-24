@@ -10356,7 +10356,7 @@ The English review record stays in `docs/STYLE-EN.md` and
      `strict-transport-security`, `referrer-policy`) in `answer()` of
      `tools/torneos/worker.js`: code is a two-line change, but the deploy needs
      a new "Edit Cloudflare Workers" token from Adrian.
-   - **Android, next release after 2.0.5:** chess-app-native commit e307ea0
+   - **BUILT as 2.0.6 (2026-12-24, native 732cd90, ctc-2.0.6.aab, versionCode 15, upload key SHA1 58:E6... same as 2.0.5; JAVA_HOME must be C:\Program Files\Eclipse Adoptium\jdk-17.0.20.8-hotspot, the bubblewrap JDK now fails to start the VM). Sent to Adrian to upload; confirm on his phone that outside links (Lichess, mail, Play) still open.** Was: **Android, next release after 2.0.5:** chess-app-native commit e307ea0
      (openOutside() opens only https/http/mailto/market/googlechrome/intent)
      is committed locally, compiled, not yet on a phone; it ships whenever the
      next AAB is built. Not done, deliberately: making `window.CTCNative`
