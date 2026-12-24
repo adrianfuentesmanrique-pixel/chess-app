@@ -10131,6 +10131,14 @@ ewards). An icon, once drawn, joins AVATAR_OPTIONS
 **Re-checked against the code on 2026-12-08 (v324).** The August notes that
 used to fill this section were out of date; what they listed is done or below.
 
+**Google Play trader status — DECLARED (Adrian, 2026-12-24).** Personal account,
+"Trader", phone verified, both consents ticked and saved; Account details now
+shows Trader status: Trader. Public on Play (worldwide, "App support"): legal
+name, developer@ email, street-level address (no house number), phone. Adrian
+has no business address; a coworking/virtual-office address or a second phone
+number can replace them later. Optional, not done: website verification in
+Account details needs chesstrainingcenter.app verified in Search Console first.
+
 1. **Photo function (the next big feature).** A photo of a real board becomes a
    position. Only a feasibility test exists (`tools/board-camera/`, see the
    CAMERA entries above): 85% of squares right, 0/20 whole positions. Plan:
