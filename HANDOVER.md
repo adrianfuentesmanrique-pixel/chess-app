@@ -10349,7 +10349,7 @@ The English review record stays in `docs/STYLE-EN.md` and
      every commit carries a Gmail address as author. Then set
      `git config user.email` to the `…@users.noreply.github.com` address GitHub
      shows on that page. Old commits keep the address: never rewrite history.
-   - **Cloudflare → chesstrainingcenter.app → SSL/TLS → Edge Certificates →
+   - **DONE 2026-12-24 (Adrian).** Was: **Cloudflare → chesstrainingcenter.app → SSL/TLS → Edge Certificates →
      Minimum TLS Version: TLS 1.2.** torneos.chesstrainingcenter.app still
      accepts TLS 1.0/1.1 (Nuclei, 2026-12-23).
    - **DONE 2026-12-24** (deployed, version f2bdbb30; nosniff, HSTS 1 year, referrer-policy no-referrer on every answer; edge-cached answers pick them up as they expire). Was: **Torneos Worker security headers** (`x-content-type-options: nosniff`,
