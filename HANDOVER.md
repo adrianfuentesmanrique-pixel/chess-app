@@ -10338,7 +10338,7 @@ The English review record stays in `docs/STYLE-EN.md` and
 8. **Security settings only Adrian can change (security audit, 2026-12-23).**
    He is remote and asked to keep them here until he is at the computer. None
    is urgent; none is a hole someone is using. Remind him when he is back:
-   - **GitHub → chess-app → Settings → Pages → tick "Enforce HTTPS".**
+   - **DONE 2026-12-24** (http:// now answers 301 to https://). Was: **GitHub → chess-app → Settings → Pages → tick "Enforce HTTPS".**
      `http://chesstrainingcenter.app` answers 200 instead of redirecting.
      Browsers are covered anyway (every `.app` domain is HSTS-preloaded); this
      closes it for everything else.
@@ -10352,7 +10352,7 @@ The English review record stays in `docs/STYLE-EN.md` and
    - **Cloudflare → chesstrainingcenter.app → SSL/TLS → Edge Certificates →
      Minimum TLS Version: TLS 1.2.** torneos.chesstrainingcenter.app still
      accepts TLS 1.0/1.1 (Nuclei, 2026-12-23).
-   - **Torneos Worker security headers** (`x-content-type-options: nosniff`,
+   - **DONE 2026-12-24** (deployed, version f2bdbb30; nosniff, HSTS 1 year, referrer-policy no-referrer on every answer; edge-cached answers pick them up as they expire). Was: **Torneos Worker security headers** (`x-content-type-options: nosniff`,
      `strict-transport-security`, `referrer-policy`) in `answer()` of
      `tools/torneos/worker.js`: code is a two-line change, but the deploy needs
      a new "Edit Cloudflare Workers" token from Adrian.

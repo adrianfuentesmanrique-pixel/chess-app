@@ -41,6 +41,9 @@ function answer(body, type, keep, status = 200) {
       'content-type': type,
       'cache-control': `public, max-age=${keep}`,
       'access-control-allow-origin': '*',
+      'x-content-type-options': 'nosniff',
+      'strict-transport-security': 'max-age=31536000',
+      'referrer-policy': 'no-referrer',
     },
   });
 }
