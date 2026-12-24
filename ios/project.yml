@@ -1,0 +1,49 @@
+# The iPhone app (Adrian 2026-12-24: "build first, pay later").
+# XcodeGen turns this into CTC.xcodeproj on a Mac (GitHub's macOS runner,
+# .github/workflows/ios.yml); nobody edits the Xcode project by hand.
+name: CTC
+options:
+  bundleIdPrefix: com.chesstrainingcenter
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "2.0.6"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+targets:
+  CTC:
+    type: application
+    platform: iOS
+    sources:
+      - CTC
+    info:
+      path: CTC/Info.plist
+      properties:
+        CFBundleDisplayName: Chess Training Center
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchLogo
+          UIImageRespectsSafeAreaInsets: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown,
+           UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
+        # Service workers (offline play) run in WKWebView only on these domains.
+        WKAppBoundDomains:
+          - chesstrainingcenter.app
+          - torneos.chesstrainingcenter.app
+          - chess-training-center.firebaseapp.com
+          - www.google.com
+          - www.gstatic.com
+          - apis.google.com
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.chesstrainingcenter.app
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO

@@ -1,0 +1,86 @@
+# The iPhone app (ios/), built on GitHub's Mac. No Apple account yet
+# (Adrian 2026-12-24: build first, pay later), so this builds for the
+# simulator only, runs it, and pushes screenshots to the `ios-shots` branch.
+name: iOS build
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          xcodebuild -project CTC.xcodeproj -scheme CTC -sdk iphonesimulator \
+            -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
+            > build.log 2>&1 || { grep -E "error:|warning:" build.log | head -60; tail -40 build.log; exit 1; }
+          grep -c "warning:" build.log || true
+
+      - name: Run it and take screenshots
+        working-directory: ios
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          phones = [x for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          pro = [x for x in phones if 'Pro' in x['name'] and 'Max' not in x['name']]
+          print((pro or phones)[-1]['udid'])")
+          xcrun simctl list devices | grep "$DEV"
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/CTC.app
+          mkdir -p shots
+          shot() { xcrun simctl io "$DEV" screenshot "shots/$1.png"; }
+
+          xcrun simctl launch "$DEV" com.chesstrainingcenter.app
+          sleep 2;  shot 1-launch
+          sleep 35; shot 2-en-first-start
+          xcrun simctl ui "$DEV" appearance dark
+          sleep 4;  shot 3-en-system-dark
+          xcrun simctl ui "$DEV" appearance light
+
+          # A second start: the page should now come from the service worker.
+          xcrun simctl terminate "$DEV" com.chesstrainingcenter.app
+          xcrun simctl launch "$DEV" com.chesstrainingcenter.app -AppleLanguages "(es)" -AppleLocale es_PA
+          sleep 20; shot 4-es-second-start
+
+      - name: Publish the screenshots to the ios-shots branch
+        working-directory: ios
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          cp shots/*.png "$RUNNER_TEMP/out/"
+          grep -E "warning:" build.log | sort -u | head -40 > "$RUNNER_TEMP/out/warnings.txt" || true
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q origin ios-shots; then git switch -q -c ios-shots FETCH_HEAD; else git switch -q --orphan ios-shots; fi
+          git clean -qfdx
+          rm -rf shots && mkdir shots && cp "$RUNNER_TEMP/out/"* shots/
+          git add -A shots
+          git commit -q -m "iOS simulator screenshots for $GITHUB_SHA"
+          git push -q origin ios-shots
