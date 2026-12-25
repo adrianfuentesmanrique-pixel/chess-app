@@ -1,0 +1,15 @@
+  -0.00s native: launch
+  14.07s page: state 3s ready=interactive splash=shown/flex sw=none body=
+  15.87s native: didFinish https://chesstrainingcenter.app/
+  21.35s page: state 10s ready=interactive splash=shown/flex sw=none body=mode-light board-focus nav-tucked theme-wood
+  41.42s page: state 20s ready=complete splash=hide/flex sw=none body=mode-light theme-wood varcol-grey
+  44.83s page: warn [2026-12-25T00:57:59.332Z]  @firebase/app-check: AppCheck: Requests throttled due to 403 error. Attempts allowed again after 01d:00m:00s (appCheck/throttled).
+  51.05s page: state 40s ready=complete splash=hide/flex sw=controlled body=mode-light theme-wood varcol-grey
+  74.83s page: warn [2026-12-25T00:58:29.335Z]  @firebase/app-check: AppCheck: Requests throttled due to 403 error. Attempts allowed again after 23h:59m:30s (appCheck/throttled).
+ 134.83s page: warn [2026-12-25T00:59:29.337Z]  @firebase/app-check: AppCheck: Requests throttled due to 403 error. Attempts allowed again after 23h:58m:30s (appCheck/throttled).
+  -0.00s native: launch
+   5.63s page: state 3s ready=interactive splash=shown/flex sw=controlled body=
+   6.78s native: didFinish https://chesstrainingcenter.app/
+  12.63s page: state 10s ready=complete splash=hide/flex sw=controlled body=mode-light theme-wood varcol-grey
+  22.63s page: state 20s ready=complete splash=hide/flex sw=controlled body=mode-light theme-wood varcol-grey
+  42.63s page: state 40s ready=complete splash=hide/flex sw=controlled body=mode-light theme-wood varcol-grey
