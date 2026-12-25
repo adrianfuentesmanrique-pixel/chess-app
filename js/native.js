@@ -4,6 +4,10 @@
 // Answers that take time come back through window.CTCNativeDone(id, json).
 
 export const NATIVE = typeof window !== 'undefined' && !!window.CTCNative;
+// The iPhone app (ios/, Bridge.swift) has the same CTCNative; only Android had
+// a browser version before it (the move-from-Chrome sheet, Downloads).
+export const NATIVE_IOS = NATIVE && window.CTCNative.platform === 'ios';
+export const NATIVE_ANDROID = NATIVE && !NATIVE_IOS;
 
 const waiting = new Map();
 let seq = 0;

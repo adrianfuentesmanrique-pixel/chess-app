@@ -270,6 +270,7 @@ const DICT = {
   tr_save_title: { es: 'Esto es lo que hay aquí', en: 'This is what is stored here' },
   tr_save_text: { es: 'Guarda todo en un archivo: bases, partidas, libros y progreso. Luego lo abres en la app.', en: 'Save it all in one file: databases, games, books and progress. Then open it in the app.' },
   tr_save_text_app: { es: 'Guarda todo en un archivo: bases, partidas, libros y progreso. Para recuperarlo, usa «Restaurar desde una copia».', en: 'Save it all in one file: databases, games, books and progress. To get it back, use "Restore from a backup".' },
+  tr_saved_text_ios: { es: 'Está en Archivos › En mi iPhone › CTC ({mb}). Guárdalo también fuera del teléfono, por ejemplo en iCloud o Drive: si lo pierdes, la copia sigue ahí.', en: 'It is in Files › On My iPhone › CTC ({mb}). Keep it outside the phone too, for example in iCloud or Drive: if you lose the phone, the copy is still there.' },
   tr_saved_text_app: { es: 'Está en Descargas ({mb}). Guárdalo también fuera del teléfono, por ejemplo en Drive: si lo pierdes, la copia sigue ahí.', en: 'It is in Downloads ({mb}). Keep it outside the phone too, for example in Drive: if you lose the phone, the copy is still there.' },
   tr_share: { es: 'Enviar a Drive u otra app', en: 'Send to Drive or another app' },
   tr_none_title: { es: 'Aquí no hay datos guardados', en: 'There is no data stored here' },

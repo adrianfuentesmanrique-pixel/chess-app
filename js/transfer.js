@@ -9,7 +9,7 @@
 // Imports from js/app.js (cycle): every binding is only touched inside a function.
 import * as db from './db.js';
 import { t, tn } from './i18n.js';
-import { NATIVE, nativeSaveBig, nativeShareSaved } from './native.js';
+import { NATIVE, NATIVE_IOS, NATIVE_ANDROID, nativeSaveBig, nativeShareSaved } from './native.js';
 import { $, modal, esc, toast, showScreen } from './app.js';
 import { Auth, SYNCED_KEYS } from './firebase.js';
 import { packFile, unpackFile, isBackupFile, mergeKv, movableLocal, newGames, gameKey, joinLists } from './transfer-rules.js';
@@ -157,7 +157,7 @@ export function openSaveSheet() {
           if (NATIVE) await nativeSaveBig(file, name, f => { go.textContent = t('tr_working') + ' ' + Math.round(f * 100) + '%'; });
           else saveBlob(file, name);
           box.querySelector('h3').textContent = t('tr_saved_title');
-          box.querySelector('.hint').textContent = t(NATIVE ? 'tr_saved_text_app' : 'tr_saved_text').replace('{mb}', mb(file.size));
+          box.querySelector('.hint').textContent = t(NATIVE_IOS ? 'tr_saved_text_ios' : NATIVE ? 'tr_saved_text_app' : 'tr_saved_text').replace('{mb}', mb(file.size));
           go.remove();
           if (NATIVE) acts.prepend(btn(t('tr_share'), 'big stage-gold', () => nativeShareSaved(t('tr_share'))));
           else if (/Android/.test(navigator.userAgent)) {
@@ -223,8 +223,8 @@ export function openMoveSheet() {
     box.innerHTML = `<h3>${esc(t('tr_move_title'))}</h3><p class="hint">${esc(t('tr_move_text'))}</p>
       <ol class="tr-steps"><li>${esc(t('tr_step1'))}</li><li>${esc(t('tr_step2'))}</li><li>${esc(t('tr_step3'))}</li></ol>`;
     const acts = document.createElement('div'); acts.className = 'cap-actions';
-    if (NATIVE) acts.append(btn(t('tr_open_chrome'), 'big stage-gold', () => window.CTCNative.openExternal('googlechrome://navigate?url=' + SITE + '?backup=1')));
-    acts.append(btn(t('tr_pick'), NATIVE ? 'big' : 'big stage-gold', () => pickBackup(f => { close(null); bringIn(f); })),
+    if (NATIVE_ANDROID) acts.append(btn(t('tr_open_chrome'), 'big stage-gold', () => window.CTCNative.openExternal('googlechrome://navigate?url=' + SITE + '?backup=1')));
+    acts.append(btn(t('tr_pick'), NATIVE_ANDROID ? 'big' : 'big stage-gold', () => pickBackup(f => { close(null); bringIn(f); })),
       btn(t('close'), 'cap-close', () => close(null)));
     box.append(acts, Object.assign(document.createElement('p'), { className: 'hint tr-note', textContent: t('tr_note') }));
   });
@@ -237,7 +237,7 @@ export const Transfer = {
   async paintHome() {
     const el = $('home-move');
     if (!el) return;
-    let show = NATIVE && Date.now() < NOTICE_UNTIL && !(await db.kvGet('transferDone', false));
+    let show = NATIVE_ANDROID && Date.now() < NOTICE_UNTIL && !(await db.kvGet('transferDone', false));
     if (show && Auth.user) { const made = Date.parse(Auth.user.metadata?.creationTime); show = !(made >= V2_DAY); }
     if (show) { const h = await holdings(); show = !h.bases && !h.books; }
     el.classList.toggle('hidden', !show);

@@ -7,7 +7,9 @@ import WebKit
 final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     static let home = URL(string: "https://chesstrainingcenter.app/")!
 
-    private var web: WKWebView!
+    private(set) var web: WKWebView!
+    private let bridge = Bridge()
+    private var barStyle: UIStatusBarStyle = .darkContent
     private let cover = UIView()
     private let message = UILabel()
     private let retry = UIButton(type: .system)
@@ -22,6 +24,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         #if DEBUG
         DebugLog.attach(to: cfg.userContentController)
         #endif
+        bridge.controller = self
+        bridge.attach(to: cfg.userContentController)
 
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
@@ -42,7 +46,14 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in self?.hideCover() }
     }
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .default }
+    override var preferredStatusBarStyle: UIStatusBarStyle { barStyle }
+
+    // CTCNative.setBars(background, light): the page's colours (js/appearance.js).
+    func setBars(background: String, light: Bool) {
+        barStyle = light ? .darkContent : .lightContent
+        setNeedsStatusBarAppearanceUpdate()
+        if let c = UIColor(hex: background) { web.backgroundColor = c; web.scrollView.backgroundColor = c }
+    }
 
     // MARK: cover (splash until the page draws, and the offline message)
 
@@ -129,7 +140,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     }
 
     // Only web, mail, phone-store and maps links leave the app (same idea as Android's OUTSIDE_SCHEMES).
-    private func openOutside(_ url: URL?) {
+    func openOutside(_ url: URL?) {
         guard let url, ["https", "http", "mailto", "itms-apps"].contains(url.scheme?.lowercased() ?? "") else { return }
         UIApplication.shared.open(url)
     }
@@ -154,6 +165,17 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         webView.reload()
     }
 
+    // prompt(): the bridge's synchronous calls (Bridge.answerSync); a real prompt() gets a text field.
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
+        if prompt.hasPrefix(Bridge.syncPrefix) { completionHandler(bridge.answerSync(prompt)); return }
+        let a = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
+        a.addTextField { $0.text = defaultText }
+        a.addAction(UIAlertAction(title: spanish ? "Cancelar" : "Cancel", style: .cancel) { _ in completionHandler(nil) })
+        a.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(a.textFields?.first?.text) })
+        present(a, animated: true)
+    }
+
     // alert() / confirm() from the page.
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage text: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
@@ -168,5 +190,18 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         a.addAction(UIAlertAction(title: spanish ? "Cancelar" : "Cancel", style: .cancel) { _ in completionHandler(false) })
         a.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
         present(a, animated: true)
+    }
+}
+
+extension UIColor {
+    // "#0e131a" or "#fff"; nil for anything else (rgb(), names).
+    convenience init?(hex: String) {
+        var h = hex.trimmingCharacters(in: .whitespaces)
+        guard h.hasPrefix("#") else { return nil }
+        h.removeFirst()
+        if h.count == 3 { h = h.map { "\($0)\($0)" }.joined() }
+        guard h.count == 6, let v = UInt32(h, radix: 16) else { return nil }
+        self.init(red: CGFloat((v >> 16) & 0xff) / 255, green: CGFloat((v >> 8) & 0xff) / 255,
+                  blue: CGFloat(v & 0xff) / 255, alpha: 1)
     }
 }

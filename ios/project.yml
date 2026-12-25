@@ -6,6 +6,10 @@ options:
   bundleIdPrefix: com.chesstrainingcenter
   deploymentTarget:
     iOS: "16.0"
+packages:
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: 8.0.0
 settings:
   base:
     MARKETING_VERSION: "2.0.6"
@@ -17,6 +21,8 @@ targets:
     platform: iOS
     sources:
       - CTC
+    dependencies:
+      - package: GoogleSignIn
     info:
       path: CTC/Info.plist
       properties:
@@ -38,6 +44,15 @@ targets:
            UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UIRequiresFullScreen: true
         ITSAppUsesNonExemptEncryption: false
+        # Google sign-in (iPhone client registered in Firebase 2026-12-24).
+        GIDClientID: 250476356665-la996o2031eev3jaqmvlj4k5fu2kpvfm.apps.googleusercontent.com
+        GIDServerClientID: 250476356665-i6mrgp8oupn49eco6nattt4dbo1ee388.apps.googleusercontent.com
+        CFBundleURLTypes:
+          - CFBundleURLSchemes:
+              - com.googleusercontent.apps.250476356665-la996o2031eev3jaqmvlj4k5fu2kpvfm
+        # Backups saved by the app show in Files → On My iPhone → CTC.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
         # Service workers (offline play) run in WKWebView only on these domains.
         WKAppBoundDomains:
           - chesstrainingcenter.app

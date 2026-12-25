@@ -12,7 +12,7 @@ import { Report } from './report-ui.js';
 // v289: the weekly plan; WeekPlan.note() ticks its tasks from each mode.
 import { WeekPlan } from './week-plan-ui.js';
 import { PlanNotes } from './plan-notes.js';
-import { NATIVE, nativeShareFiles, nativeIncomingFile, nativeCanSaveBig } from './native.js';
+import { NATIVE, NATIVE_ANDROID, nativeShareFiles, nativeIncomingFile, nativeCanSaveBig } from './native.js';
 import { Transfer, isBackupFile, openSaveSheet, openMoveSheet, pickBackup, bringIn } from './transfer.js';
 import { Challenges } from './challenges.js';
 import { Torneos } from './torneos.js';
@@ -3891,7 +3891,7 @@ function openLimitsSheet() {
     const done = document.createElement('button');
     done.className = 'btn cap-close'; done.textContent = t('close');
     done.onclick = () => close(null);
-    actions.append(backup, restore, ...(NATIVE ? [move] : []), done);
+    actions.append(backup, restore, ...(NATIVE_ANDROID ? [move] : []), done);
     box.append(actions);
   });
 }
