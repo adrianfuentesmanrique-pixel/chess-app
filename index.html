@@ -950,6 +950,12 @@
         </button>
         <span id="read-book-title" class="read-book-title ellipsis"></span>
         <button id="read-page-ind" class="read-page-ind" type="button" data-i18n-aria="read_jump"></button>
+        <!-- Bookmarks (js/read-marks.js): gold when the page on screen has one. -->
+        <button id="read-marks" class="read-fs-btn read-marks-btn" type="button" data-i18n-aria="read_marks">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4.2L6 21V4.5a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </button>
         <!-- Training mode: covers every "!" move; tap a cover to reveal it. Dimmed
              (aria-disabled, still tappable for the explanation) on a scanned book. -->
         <button id="read-training" class="read-fs-btn read-train-btn" type="button" aria-pressed="false" data-i18n-aria="read_training">

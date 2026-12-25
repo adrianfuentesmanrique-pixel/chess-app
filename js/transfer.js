@@ -10,6 +10,7 @@
 import * as db from './db.js';
 import { t, tn } from './i18n.js';
 import { NATIVE, NATIVE_IOS, NATIVE_ANDROID, nativeSaveBig, nativeShareSaved } from './native.js';
+import { mergeMarks } from './read-marks.js';
 import { $, modal, esc, toast, showScreen } from './app.js';
 import { Auth, SYNCED_KEYS } from './firebase.js';
 import { packFile, unpackFile, isBackupFile, mergeKv, movableLocal, newGames, gameKey, joinLists } from './transfer-rules.js';
@@ -113,7 +114,10 @@ export async function restoreBackup(file, onStep = () => {}) {
     try {
       const { type, ...meta } = p.meta;
       const same = shelf.find(b => b.size === meta.size && b.name === meta.name);
-      if (same) { if ((meta.page || 1) > (same.page || 1)) await db.updateBookMeta(same.id, { page: meta.page }); }
+      if (same) {
+        if ((meta.page || 1) > (same.page || 1)) await db.updateBookMeta(same.id, { page: meta.page });
+        if (meta.bookmarks?.length) await db.updateBookMeta(same.id, { bookmarks: mergeMarks(same.bookmarks, meta.bookmarks) });
+      }
       else {
         if (meta.folder && !folders.has(meta.folder)) delete meta.folder;
         // A real copy: a slice of the chosen file would point back at that file.

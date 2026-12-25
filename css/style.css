@@ -2684,6 +2684,44 @@ body.read-spread #read-reader {
    still takes a tap to say why. */
 .read-train-btn.on { color: var(--text); background: var(--gold-bg); box-shadow: inset 0 0 0 1.5px var(--gold); }
 .read-train-btn.unavailable { opacity: .4; }
+/* Bookmarks (js/read-marks.js). The bar's ribbon: gold outline once the book has
+   any, filled gold when the page on screen carries one. */
+.read-marks-btn.some { color: var(--gold); }
+.read-marks-btn.on { color: var(--gold); background: var(--gold-bg); }
+.read-marks-btn.on svg path { fill: currentColor; }
+/* On the page: a gold ribbon hanging from the top right corner, its text beside
+   it. Fixed navy and gold: the paper is white in either app theme. */
+.read-flag {
+  position: absolute; top: 0; right: 14px; z-index: 2; pointer-events: none;
+  max-width: 62%; padding: 5px 10px 7px; box-sizing: border-box;
+  background: #f5b942; color: var(--nv-102a43); font-weight: 700; font-size: 12px; line-height: 1.2;
+  border-radius: 0 0 6px 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.read-flag.hidden { display: none; }
+/* The bookmarks sheet. */
+.rm-nav { display: flex; gap: 8px; margin: 4px 0 10px; }
+.rm-nav .btn { flex: 1 1 0; margin: 0; min-height: 40px; }
+.rm-list { list-style: none; margin: 0 0 6px; padding: 0; max-height: 46vh; overflow: auto; }
+.rm-item { display: flex; align-items: stretch; gap: 6px; margin-bottom: 6px; }
+.rm-go {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 10px 12px; border-radius: 12px; border: 1px solid var(--input-border);
+  background: var(--panel2); color: var(--text); cursor: pointer; font: inherit;
+}
+.rm-item.here .rm-go { border-color: var(--gold); background: var(--gold-bg); }
+.rm-ribbon {
+  flex: 0 0 auto; width: 14px; height: 22px; background: var(--gold);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+}
+.rm-txt { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.rm-txt b { font-size: 15px; }
+.rm-txt small { color: var(--muted); font-size: 12.5px; }
+.rm-more {
+  flex: 0 0 44px; border-radius: 12px; border: 1px solid var(--input-border);
+  background: var(--panel2); color: var(--muted); font-size: 20px; cursor: pointer;
+}
+.rm-empty { color: var(--muted); text-align: center; padding: 14px 6px; line-height: 1.45; }
 /* The covers over "!" moves. Placed in % of the page by js/read.js so they follow
    zoom; taps are hit-tested by the stage's own gesture code, hence no pointer
    events. Fixed navy and gold: the paper is white in either app theme. */

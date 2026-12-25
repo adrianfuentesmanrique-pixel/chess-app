@@ -26,6 +26,7 @@ import { $, esc, toast, modal, askConfirm, askText, sheet, Setup, BASE_COLORS, B
 import { sortItems, folderAdded } from './sort-list.js';
 import { shelfView, newFolder, cleanFolderName, FOLDER_NAME_MAX } from './read-folders.js';
 import { getPieceSet } from './board.js';
+import { openMarks, onPages } from './read-marks.js';
 import { START_FEN } from './tree.js';
 import { detectBoard, buildTemplates, buildTemplatesFromGrid, classifyBoard,
          boardCells, learnFromCells, cropBoardCanvas, gridToFen } from './diagram.js';
@@ -453,6 +454,7 @@ const R = {
   spread: false,                // two-page view: rows of two pages, the cover alone
   lastSingle: 0,                // the page shown when two-page view took over
   slots: new Map(),             // page number -> slot object (see makeSlotEl)
+  marks: [],                    // this book's bookmarks (js/read-marks.js); never moves `page`
   pool: [],                     // detached .read-page elements for reuse
   scrollRaf: 0, reRenderTimer: null,
   saveTimer: null,
@@ -487,6 +489,7 @@ async function openBook(id) {
     // re-learn the book with the current method instead of reusing a broken read.
     R.templates = (book.templates && book.templates.ver >= 3) ? book.templates : null;
     R.training = !!book.training;
+    R.marks = Array.isArray(book.bookmarks) ? book.bookmarks : [];
     R.hasText = typeof book.hasText === 'boolean' ? book.hasText : null;
     syncTrainBtn();
     R.zoom = 1;
@@ -614,9 +617,24 @@ function makeSlotEl() {
       `<p class="read-blank-title">${esc(t('read_blank_title'))}</p>` +
       `<p class="hint">${esc(t('read_blank_body'))}</p>` +
     `</div>`;
-  el.append(canvas, blank);
+  // A bookmark's ribbon in the page's corner, with its text (paintFlag).
+  const flag = document.createElement('div');
+  flag.className = 'read-flag hidden';
+  flag.setAttribute('aria-hidden', 'true');
+  el.append(canvas, blank, flag);
   return el;
 }
+
+function paintFlag(slot) {
+  const here = onPages(R.marks, slot.n);
+  const flag = slot.el.querySelector('.read-flag');
+  flag.classList.toggle('hidden', !here.length);
+  flag.textContent = here.map(m => m.label).join(' · ');
+}
+const paintFlags = () => R.slots.forEach(paintFlag);
+
+const markCtx = () => ({ id: R.id, marks: R.marks, page: () => R.page, pageCount: R.pageCount,
+  go: n => scrollToPage(clampPage(n)), changed: () => { updatePageInd(); paintFlags(); } });
 
 function ensureSlot(n) {
   let slot = R.slots.get(n);
@@ -633,6 +651,7 @@ function ensureSlot(n) {
            task: null, rendered: false, render: null,
            covers: null, covering: false };   // Training mode's layer of covers
   R.slots.set(n, slot);
+  paintFlag(slot);
   slot.render = renderSlot(n);
   return slot;
 }
@@ -854,6 +873,9 @@ async function pagePaintsImage(page) {
 function updatePageInd() {
   const last = rowLast(rowOf(R.page));   // two-page view names both pages: "4–5 / 12"
   $('read-page-ind').textContent = (last > R.page ? R.page + '–' + last : R.page) + ' / ' + R.pageCount;
+  const marked = onPages(R.marks, R.page, last).length > 0;
+  $('read-marks').classList.toggle('on', marked);
+  $('read-marks').classList.toggle('some', R.marks.length > 0);
 }
 
 // ── two-page view ───────────────────────────────────────────────────────────
@@ -1506,6 +1528,7 @@ export function init() {
   $('read-folder-more').onclick = () => { const f = folders.find(x => x.id === openFolder); if (f) folderMenu({ ...f }); };
   $('read-back').onclick = () => { closeBook(); refresh(); };
   $('read-page-ind').onclick = jumpToPage;
+  $('read-marks').onclick = () => { if (R.doc) openMarks(markCtx()); };
   // Immersive reading: hide the app header + tab bar so the page fills the screen.
   // The reader's own bar stays, so this same button (and Back) always gets you out.
   $('read-fullscreen').onclick = toggleFullscreen;
