@@ -19,6 +19,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         cfg.websiteDataStore = .default()
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
         cfg.applicationNameForUserAgent = "Mobile CTCiOS/\(version)"
+        #if DEBUG
+        DebugLog.attach(to: cfg.userContentController)
+        #endif
 
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
@@ -132,15 +135,24 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        DebugLog.write("native: didFinish \(webView.url?.absoluteString ?? "-")")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.hideCover() }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        DebugLog.write("native: didFailProvisional \(error.localizedDescription)")
         if (error as NSError).code == NSURLErrorCancelled { return }
         showOffline()
     }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        DebugLog.write("native: didFail \(error.localizedDescription)")
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        DebugLog.write("native: web process terminated, reloading")
+        webView.reload()
+    }
 
     // alert() / confirm() from the page.
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage text: String,

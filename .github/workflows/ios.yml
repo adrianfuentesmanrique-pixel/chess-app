@@ -69,12 +69,14 @@ jobs:
           xcrun simctl launch "$DEV" com.chesstrainingcenter.app -AppleLanguages "(es)" -AppleLocale es_PA
           sleep 20; shot 4-es-second-start
           sleep 25; shot 5-es-second-start-later
+          C=$(xcrun simctl get_app_container "$DEV" com.chesstrainingcenter.app data)
+          cp "$C/Documents/console.log" shots/console.txt || echo "no console.log" > shots/console.txt
 
       - name: Publish the screenshots to the ios-shots branch
         working-directory: ios
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          cp shots/*.png "$RUNNER_TEMP/out/"
+          cp shots/*.png shots/*.txt "$RUNNER_TEMP/out/"
           grep -E "warning:" build.log | sort -u | head -40 > "$RUNNER_TEMP/out/warnings.txt" || true
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
