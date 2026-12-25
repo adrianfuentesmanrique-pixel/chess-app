@@ -68,6 +68,7 @@ jobs:
           xcrun simctl terminate "$DEV" com.chesstrainingcenter.app
           xcrun simctl launch "$DEV" com.chesstrainingcenter.app -AppleLanguages "(es)" -AppleLocale es_PA
           sleep 20; shot 4-es-second-start
+          sleep 25; shot 5-es-second-start-later
 
       - name: Publish the screenshots to the ios-shots branch
         working-directory: ios

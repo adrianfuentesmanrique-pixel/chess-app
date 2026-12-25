@@ -20,7 +20,12 @@ targets:
     info:
       path: CTC/Info.plist
       properties:
-        CFBundleDisplayName: Chess Training Center
+        # Under the icon only ~12 letters fit (Adrian 2026-12-24: "CTC"); the store
+        # name stays "Chess Training Center". Siri and on-phone search also know the full name.
+        CFBundleDisplayName: CTC
+        INAlternativeAppNames:
+          - INAlternativeAppName: Chess Training Center
+          - INAlternativeAppName: Chess Training
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen:
