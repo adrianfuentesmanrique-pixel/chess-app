@@ -688,6 +688,13 @@ h2 { margin: 4px 0 10px; font-size: 20px; }
 .sq.hintsq::before {
   content: ''; position: absolute; inset: 0; background: var(--sq-hint);
 }
+/* v439: the puzzle hint, gold and kept until a move is made */
+.sq.hint-strong::before { background: rgba(245, 185, 66, .42); box-shadow: inset 0 0 0 3px #f5b942; animation: hintPulse 1.2s ease-in-out infinite; }
+.sq.hintsq-to::after {
+  content: ''; position: absolute; inset: 30%; border-radius: 50%; background: rgba(245, 185, 66, .85);
+  box-shadow: 0 0 0 3px rgba(16, 42, 67, .35), 0 0 12px rgba(245, 185, 66, .8); z-index: 2; animation: hintPulse 1.2s ease-in-out infinite;
+}
+@keyframes hintPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 .shapes-layer { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; z-index: 3; }
 .coords { position: absolute; inset: 0; pointer-events: none; font-size: 10px; font-weight: 700; }
 .coord { position: absolute; color: rgba(0,0,0,.45); }

@@ -9,6 +9,8 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v439 (2026-12-26): puzzle hint is visible and stays.** Adrian: after a mistake the hint "did nothing" — it was a faint 1.5 s tint on the piece he had just tried (no cost question after a mistake, so no visible response). Now Puzzles.hint: 1st tap = gold pulsing square on the piece + status "Hint: move the queen on e7…"; 2nd tap on the same move = also a gold dot on the destination + "…goes from e7 to d4". Cleared by place() (any move), loadPuzzle; Puzzles.clearHint, keys puzzle_hint_from/to, css .hint-strong/.hintsq-to. Trainer/calc hints unchanged.
+
 - **v438 (2026-12-26): Chess960 mini-game shows its star rule.** The level screen has a box under the description: ★ Draw / ★★ Win / ★★★ Win in 40 moves or fewer (#mg-levels-rule, c960 only, keys mg_c960_star1-3, {n} = level.fast). The star sentence left mg_c960_how; the in-game goal (mg_c960_goal) now says win in 40 for 3 stars. Adrian chose this over "3 stars = 3 wins". Scoring itself unchanged (starsFor). Checked 20/20 es/en light/dark 375px; test:tree 671/0.
 
 - **v437 (2026-12-26): Hawk eye, Random level, shows the side.** Before each square lights up, a card on the board (white king on cream / black king on navy) says "From White's side" / "From Black's side" for 1.1 s, and the goal line keeps saying it while the square flashes. Only the Random level (side r); FlashGame.showSide in js/mg-games.js, keys mg_side_from_w/b, css .mg-side-card. Checked 76/76 in es/en, light/dark at 375px; test:tree 671/0.

@@ -2443,6 +2443,8 @@ const DICT = {
   mg_flash_two: { es: 'Dos casillas seguidas', en: 'Two squares in a row' },
   mg_flash_goal: { es: 'Una casilla se ilumina {s} s. Fíjate bien.', en: 'A square lights up for {s} s. Watch closely.' },
   mg_flash_goal2: { es: 'Se iluminan dos casillas, una tras otra. Recuérdalas en orden.', en: 'Two squares light up, one after the other. Remember them in order.' },
+  puzzle_hint_from: { es: 'Pista: mueve {p} de {a}. Toca la bombilla otra vez para ver adónde.', en: 'Hint: move {p} on {a}. Tap the bulb again to see where.' },
+  puzzle_hint_to: { es: 'Pista: {p} va de {a} a {b}.', en: 'Hint: {p} goes from {a} to {b}.' },
   mg_side_from_w: { es: 'Desde el lado de las blancas', en: "From White's side" },
   mg_side_from_b: { es: 'Desde el lado de las negras', en: "From Black's side" },
   mg_flash_q: { es: '¿Qué casilla era?', en: 'Which square was it?' },

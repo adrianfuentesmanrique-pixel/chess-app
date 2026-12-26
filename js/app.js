@@ -4702,6 +4702,7 @@ export const Puzzles = {
 
   // Renders a move and records it in the browsable history.
   place(fen, lastMove) {
+    this.clearHint();
     this.board.setPosition(fen, lastMove);
     this.posHistory.push({ fen, lastMove });
     this.viewIdx = this.posHistory.length - 1;
@@ -4815,6 +4816,8 @@ export const Puzzles = {
     this.logged = false;
     this.posHistory = [];
     this.viewIdx = -1;
+    this.hintAt = -1;
+    this.clearHint();
     this.updateProgress();
     this.armCheckin();
     this.startTimer();
@@ -5027,9 +5030,21 @@ export const Puzzles = {
       if (this.offBook || this.moveIdx >= this.current.moves.length) return;
     }
     this.markFailed();
+    // v439: the hint stays until a move is made, and says it in words. The
+    // first tap shows the piece; a second tap on the same move, where it goes.
     const u = this.current.moves[this.moveIdx];
-    const sq = this.board.squares[u.slice(0, 2)];
-    if (sq) { sq.classList.add('hintsq'); setTimeout(() => sq.classList.remove('hintsq'), 1500); }
+    const from = u.slice(0, 2), to = u.slice(2, 4);
+    const second = this.hintAt === this.moveIdx;
+    this.hintAt = this.moveIdx;
+    this.clearHint();
+    const p = t('stage_pc_by_' + (this.chess.get(from)?.type || 'p'));
+    const piece = p.charAt(0).toLowerCase() + p.slice(1);
+    this.board.squares[from]?.classList.add('hintsq', 'hint-strong');
+    if (second) this.board.squares[to]?.classList.add('hintsq-to');
+    this.setStatus(t(second ? 'puzzle_hint_to' : 'puzzle_hint_from').replace('{p}', piece).replace('{a}', from).replace('{b}', to));
+  },
+  clearHint() {
+    this.board?.el?.querySelectorAll('.hint-strong, .hintsq-to').forEach(s => s.classList.remove('hintsq', 'hint-strong', 'hintsq-to'));
   },
 
   async showSolution() {
