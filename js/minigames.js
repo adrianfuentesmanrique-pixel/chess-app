@@ -141,6 +141,11 @@ export const MiniGames = {
     for (const b of $('mg-level-grid').querySelectorAll('.mg-lv:not(.locked)')) b.onclick = () => this.play(+b.dataset.i);
     // v434: Chess960 can also be played freely, in Play, set up as any game.
     $('mg-c960-free').classList.toggle('hidden', id !== 'c960');
+    // Chess960 is played to the end, so say plainly what 1, 2 and 3 stars mean.
+    const rule = $('mg-levels-rule');
+    rule.classList.toggle('hidden', id !== 'c960');
+    rule.innerHTML = id !== 'c960' ? '' : [1, 2, 3].map(n =>
+      `<li><span class="mg-rule-st">${STAR.repeat(n)}</span><span>${esc(t('mg_c960_star' + n).replace('{n}', this.g.levels[0].fast))}</span></li>`).join('');
     $('mg-c960-free').onclick = () => Play.openVariant('960');
   },
 
