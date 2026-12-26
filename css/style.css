@@ -6128,3 +6128,33 @@ main { transition: padding-bottom .45s ease; }
 @media (prefers-reduced-motion: reduce) {
   .navbar, .navbar button, .navbar .nb-ic, main { transition: none !important; }
 }
+
+/* ── v440 tablets turned sideways: wide and not short (a phone on its side
+   is too short and keeps the one column). Any block that holds a board puts
+   the board on the left, as tall as the screen allows and kept in view, and
+   everything else beside it on the right, in the same order as before. The
+   Rush boards sit in a stack with their countdown, so the stack moves as one.
+   The other screens just get wider. ── */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 500px) {
+  body { --ls-board: min(calc(100dvh - 170px), 56vw); }
+  .screen { max-width: 1180px; }
+  body .screen.screen:has(> .board-wrap):not(.hidden),
+  body .screen :is(:has(> .board-wrap), :has(> .rush-board-stack)):not(.hidden):not(.rush-board-stack) {
+    display: grid; grid-template-columns: var(--ls-board) minmax(0, 1fr); column-gap: 26px; row-gap: 0;
+    align-content: start; align-items: start; grid-auto-flow: row dense; height: auto;
+  }
+  body .screen:has(> .board-wrap) > *,
+  body .screen :is(:has(> .board-wrap), :has(> .rush-board-stack)):not(.rush-board-stack) > * { grid-column: 2; min-width: 0; }
+  body .screen:has(> .board-wrap) > .board-wrap,
+  body .screen :has(> .board-wrap):not(.rush-board-stack) > .board-wrap,
+  body .screen :has(> .rush-board-stack) > .rush-board-stack {
+    grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 0; max-width: none; width: 100%; margin: 0;
+  }
+  .rush-board-stack > .board-wrap { max-width: none; }
+  /* Sealed Moves and Coordinates size their boards by id; the same two columns here. */
+  #screen-calc:not(.hidden), #coord-run:not(.hidden) { display: grid; gap: 8px 26px; height: auto; margin-bottom: 0; min-height: 0; }
+  #calc-board, #coord-board { grid-column: 1; grid-row: 1 / span 60; width: 100%; height: auto; max-width: none; align-self: start; }
+  #screen-calc > .calc-tree { max-height: 46dvh; }
+  body.board-focus .movelist.fill { flex: none; max-height: 42dvh; }
+  body.board-focus .fill-box:not(.hidden) { flex: none; max-height: 42dvh; }
+}
