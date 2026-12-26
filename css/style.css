@@ -5652,6 +5652,17 @@ body.mode-light .mg-off { background: rgba(60, 45, 25, .55); }
   content: '?'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 96px; font-weight: 800;
   color: var(--gold); text-shadow: 0 0 24px rgba(245, 185, 66, .5); animation: mgPop .3s ease both;
 }
+#mg-board .mg-side-card {
+  position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; z-index: 5;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 22px 12px;
+  border-radius: 18px; border: 2px solid var(--gold); box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  font-weight: 800; font-size: 17px; text-align: center; animation: mgPop .25s ease both; transition: opacity .2s ease;
+}
+#mg-board .mg-side-card.w { background: #f7f3ea; color: #102a43; }
+#mg-board .mg-side-card.b { background: #102a43; color: #f7f3ea; }
+#mg-board .mg-side-card img { width: 64px; height: 64px; }
+#mg-board .mg-side-card.out { opacity: 0; }
+#mg-board .mg-side-card.b img { background: radial-gradient(circle, rgba(247, 243, 234, .9) 45%, transparent 70%); border-radius: 50%; }
 .board.mg-wipe .sq img { animation: mgFade .45s ease reverse; }
 
 /* memory: the 10 seconds, and the pieces to place */

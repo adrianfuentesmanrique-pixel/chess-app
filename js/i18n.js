@@ -2440,6 +2440,8 @@ const DICT = {
   mg_flash_two: { es: 'Dos casillas seguidas', en: 'Two squares in a row' },
   mg_flash_goal: { es: 'Una casilla se ilumina {s} s. Fíjate bien.', en: 'A square lights up for {s} s. Watch closely.' },
   mg_flash_goal2: { es: 'Se iluminan dos casillas, una tras otra. Recuérdalas en orden.', en: 'Two squares light up, one after the other. Remember them in order.' },
+  mg_side_from_w: { es: 'Desde el lado de las blancas', en: "From White's side" },
+  mg_side_from_b: { es: 'Desde el lado de las negras', en: "From Black's side" },
   mg_flash_q: { es: '¿Qué casilla era?', en: 'Which square was it?' },
   mg_flash_q2: { es: '¿Qué casillas eran, en orden?', en: 'Which squares were they, in order?' },
   mg_line_flash: { es: 'Aciertos: {n} · estrellas desde {g}', en: 'Correct: {n} · stars from {g}' },

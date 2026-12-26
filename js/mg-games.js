@@ -6,6 +6,7 @@
 // A game has:  levelName(level, t)  tileArt(level, pieceImg)
 //              start(mg, level, i)  tap(square)  stop()
 import { t } from './i18n.js';
+import { getPieceSet } from './board.js';
 import { Sound } from './sound.js';
 import { ENDGAMES } from './endgames-data.js';
 import { PUZZLES, ensureForRating } from './puzzles.js';
@@ -378,7 +379,8 @@ export const FlashGame = {
   async round() {
     if (this.done) return;
     const mg = this.mg, lv = this.lv;
-    if (lv.side === 'r') mg.board.setOrientation(Math.random() < .5 ? 'w' : 'b');
+    let side = null;
+    if (lv.side === 'r') { side = Math.random() < .5 ? 'w' : 'b'; mg.board.setOrientation(side); }
     this.asked = [];
     while (this.asked.length < lv.seq) {
       const s = name(Math.floor(Math.random() * 64));
@@ -391,6 +393,7 @@ export const FlashGame = {
     this.keysOn(false);
     mg.clearMarks();
     mg.$board.classList.remove('mg-veiled');
+    if (side) await this.showSide(side);
     for (const s of this.asked) {
       await wait(250);
       if (this.done) return;
@@ -402,6 +405,22 @@ export const FlashGame = {
     mg.$board.classList.add('mg-veiled');
     mg.setGoal(t(lv.seq > 1 ? 'mg_flash_q2' : 'mg_flash_q'));
     this.keysOn(true);
+  },
+
+  // Random level: say which side the board is seen from before the square lights up,
+  // and keep saying it on the goal line, so the answer is a skill and not a guess.
+  async showSide(side) {
+    const mg = this.mg, key = side === 'w' ? 'mg_side_from_w' : 'mg_side_from_b';
+    mg.setGoal(t(key));
+    mg.$board.querySelector('.mg-side-card')?.remove();
+    const card = document.createElement('div');
+    card.className = 'mg-side-card ' + side;
+    card.innerHTML = `<img src="${getPieceSet()}/${side}K.svg" alt=""><span>${t(key)}</span>`;
+    mg.$board.appendChild(card);
+    await wait(1100);
+    card.classList.add('out');
+    await wait(220);
+    card.remove();
   },
 
   paintAnswer() {
@@ -444,7 +463,7 @@ export const FlashGame = {
     this.mg.finish(flashStars(this.score, this.lv.goals), t('mg_line_flash').replace('{n}', this.score).replace('{g}', this.lv.goals.join(' / ')));
   },
 
-  stop() { this.done = true; this.running = false; clearInterval(this.timer); },
+  stop() { this.done = true; this.running = false; clearInterval(this.timer); this.mg?.$board.querySelector('.mg-side-card')?.remove(); },
 };
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
