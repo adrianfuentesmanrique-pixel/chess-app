@@ -287,7 +287,7 @@ export const Endgame = {
     const coord = document.createElement('button');
     coord.className = 'list-item lp-card lp-practise';
     coord.id = 'learn-coord-item';
-    coord.innerHTML = `<span class="lp-ic lp-glyph" aria-hidden="true">🎯</span>`
+    coord.innerHTML = `<span class="lp-ic lp-glyph" aria-hidden="true">🔠</span>`
       + `<span class="stage-txt"><b>${esc(t('coord_title'))}</b><span class="sub">${esc(t('coord_sub'))}</span></span>`;
     coord.onclick = () => CoordUI.open();
     pr.appendChild(coord);

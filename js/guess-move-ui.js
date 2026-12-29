@@ -41,7 +41,7 @@ export const Guess = {
     const best = (await db.kvGet('guessBest', {})) || {};
     const el = $('guess-list');
     el.classList.remove('hidden');
-    el.innerHTML = `<div class="rp-hero gm-hero"><b>🎯 ${esc(t('guess_title'))}</b><span>${esc(t('guess_lead'))}</span></div>`
+    el.innerHTML = `<div class="rp-hero gm-hero"><b>🔮 ${esc(t('guess_title'))}</b><span>${esc(t('guess_lead'))}</span></div>`
       + CLASSIC_GAMES.map(g => {
         const b = best[g.id];
         return `<button class="gm-card" data-id="${g.id}"><span class="gm-year">${g.year}</span><span class="gm-txt"><b>${esc(L(g.event))}</b>`

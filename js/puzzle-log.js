@@ -143,7 +143,7 @@ export const PuzzleLog = {
         const give = document.createElement('button');
         give.className = 'btn btn-wide';
         give.style.marginTop = '8px';
-        give.textContent = '🎯 ' + t('hw_assign_puzzle');
+        give.textContent = '📘 ' + t('hw_assign_puzzle');
         give.onclick = () => Students.addToDraft(p);
         box.appendChild(give);
       }

@@ -92,7 +92,16 @@ const BODY = {
  "black": "<circle cx=\"12\" cy=\"12\" r=\"7\" fill=\"currentColor\"/>",
  "gold1": "<path d=\"M8 3l2.5 6M16 3l-2.5 6\"/><circle cx=\"12\" cy=\"15\" r=\"6\" fill=\"#e2b13c\" stroke=\"#e2b13c\"/><text x=\"12\" y=\"18.6\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"800\" fill=\"#fff\" stroke=\"none\" font-family=\"system-ui,sans-serif\">1</text>",
  "silver2": "<path d=\"M8 3l2.5 6M16 3l-2.5 6\"/><circle cx=\"12\" cy=\"15\" r=\"6\" fill=\"#a9b3bf\" stroke=\"#a9b3bf\"/><text x=\"12\" y=\"18.6\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"800\" fill=\"#fff\" stroke=\"none\" font-family=\"system-ui,sans-serif\">2</text>",
- "bronze3": "<path d=\"M8 3l2.5 6M16 3l-2.5 6\"/><circle cx=\"12\" cy=\"15\" r=\"6\" fill=\"#c07a45\" stroke=\"#c07a45\"/><text x=\"12\" y=\"18.6\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"800\" fill=\"#fff\" stroke=\"none\" font-family=\"system-ui,sans-serif\">3</text>"
+ "bronze3": "<path d=\"M8 3l2.5 6M16 3l-2.5 6\"/><circle cx=\"12\" cy=\"15\" r=\"6\" fill=\"#c07a45\" stroke=\"#c07a45\"/><text x=\"12\" y=\"18.6\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"800\" fill=\"#fff\" stroke=\"none\" font-family=\"system-ui,sans-serif\">3</text>",
+ // v441: one drawing per thing (Adrian: Progress and Guess the move shared the target).
+ "guess": "<circle cx=\"8\" cy=\"7.5\" r=\"2.5\"/><path d=\"M6.2 10.5h3.6l1 7H5.2zM4 20.5h8\"/><path d=\"M15 8.6a2.6 2.6 0 1 1 3.7 2.4c-.9.4-1.4 1-1.4 1.9v.8M17.3 17.2v.01\"/>",
+ "coords": "<path d=\"M8 4v16M4 16h16\"/><path d=\"M12 8h4v4h-4z\"/>",
+ "tag": "<path d=\"M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>",
+ "podium": "<path d=\"M3 21h18M4 21v-6h5v6M9.5 21V10h5v11M15 21v-8h5v8\"/><path d=\"M12 2.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z\"/>",
+ "rosette": "<circle cx=\"12\" cy=\"9\" r=\"6\"/><circle cx=\"12\" cy=\"9\" r=\"2.5\"/><path d=\"M8.5 13.8 7 22l5-3 5 3-1.5-8.2\"/>",
+ "plan": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V2.8h6V4M8.5 10l1.5 1.5 3-3M8.5 16l1.5 1.5 3-3\"/>",
+ "setup": "<rect x=\"3\" y=\"3\" width=\"13\" height=\"13\" rx=\"1.5\"/><path d=\"M3 9.5h13M9.5 3v13\"/><path d=\"M19 14v7M15.5 17.5h7\"/>",
+ "invite": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M19 8v6M16 11h6\"/>",
 };
 const CLEAR_DARK = "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M7 16l6-6M9.5 10H13v3.5\"/><path d=\"M15 15l4 4M19 15l-4 4\" stroke-width=\"2.4\"/>";
 const CLEAR_LIGHT = "<path d=\"M3 13L11 5M6 5h5v5\"/><path d=\"M13 21l-4-4 7-7 5 5-4 6z\"/><path d=\"M12 14l5 5M9 21h12\"/>";
@@ -103,7 +112,7 @@ export function ico(name) {
 }
 
 // Emoji (without the U+FE0F variation mark) -> icon name.
-const EMOJI = {"📤": "share", "🗑": "delete", "✏": "edit", "📋": "copy", "💾": "save", "📥": "import", "🔄": "flip", "⏱": "timer", "⏳": "wait", "⚠": "warn", "💡": "hint", "👁": "show", "🙈": "hide", "💬": "comment", "📂": "folder", "📁": "move", "🌐": "web", "🏳": "resign", "🧹": "clear", "➡": "next", "👣": "steps", "➕": "add", "⚙": "settings", "🔒": "lock", "🔓": "unlock", "🖥": "engine", "🔬": "analyse", "🤖": "playfrom", "📚": "explore", "📝": "details", "🎨": "look", "☀": "sun", "🌙": "moon", "🎯": "target", "🗓": "calendar", "📅": "calendar", "🎓": "cap", "📈": "trend", "🧩": "puzzle", "⚡": "bolt", "🏁": "finish", "📖": "book", "🏆": "trophy", "🔍": "search", "👑": "crown", "⏮": "first", "⏭": "last", "🔥": "streak", "🧗": "survival", "⚔": "duel", "🔴": "live", "📘": "homework", "🔁": "review", "🎬": "clapper", "🖼": "picture", "🙋": "student", "👥": "people", "🌳": "tree", "🎁": "gift", "🎲": "dice", "📜": "history", "🔔": "bell", "🤝": "draw", "⚖": "scales", "⏰": "alarm", "✉": "sealed", "⬇": "down", "⬆": "up", "📊": "bars", "📄": "page", "👆": "tap", "👍": "good", "❌": "wrong", "❓": "help", "⚪": "white", "⚫": "black", "🥇": "gold1", "🥈": "silver2", "🥉": "bronze3", "🔎": "search", "🧠": "engine"};
+const EMOJI = {"📤": "share", "🗑": "delete", "✏": "edit", "📋": "copy", "💾": "save", "📥": "import", "🔄": "flip", "⏱": "timer", "⏳": "wait", "⚠": "warn", "💡": "hint", "👁": "show", "🙈": "hide", "💬": "comment", "📂": "folder", "📁": "move", "🌐": "web", "🏳": "resign", "🧹": "clear", "➡": "next", "👣": "steps", "➕": "add", "⚙": "settings", "🔒": "lock", "🔓": "unlock", "🖥": "engine", "🔬": "analyse", "🤖": "playfrom", "📚": "explore", "📝": "details", "🎨": "look", "☀": "sun", "🌙": "moon", "🎯": "target", "🗓": "calendar", "📅": "calendar", "🎓": "cap", "📈": "trend", "🧩": "puzzle", "⚡": "bolt", "🏁": "finish", "📖": "book", "🏆": "trophy", "🔍": "search", "👑": "crown", "⏮": "first", "⏭": "last", "🔥": "streak", "🧗": "survival", "⚔": "duel", "🔴": "live", "📘": "homework", "🔁": "review", "🎬": "clapper", "🖼": "picture", "🙋": "student", "👥": "people", "🌳": "tree", "🎁": "gift", "🎲": "dice", "📜": "history", "🔔": "bell", "🤝": "draw", "⚖": "scales", "⏰": "alarm", "✉": "sealed", "⬇": "down", "⬆": "up", "📊": "bars", "📄": "page", "👆": "tap", "👍": "good", "❌": "wrong", "❓": "help", "⚪": "white", "⚫": "black", "🥇": "gold1", "🥈": "silver2", "🥉": "bronze3", "🔎": "search", "🧠": "engine", "🔮": "guess", "🔠": "coords", "🏷": "tag", "🏅": "podium", "🎖": "rosette", "🗒": "plan", "👤": "invite"};
 const RE = new RegExp('(' + Object.keys(EMOJI).join('|') + ')\\uFE0F?', 'gu');
 
 function swapText(node) {

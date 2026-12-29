@@ -490,7 +490,7 @@
       <h3 id="home-next-head" class="home-sec"></h3>
       <!-- v289: the weekly plan (js/week-plan-ui.js); since v305 the first row of
            "Tu entrenamiento" (Adrian chose Home order "A"). -->
-      <button id="home-week" class="rp-entry home-week" type="button"><span class="rp-ic">🗓️</span><span><b id="home-week-title"></b><small id="home-week-sub"></small></span><span id="home-week-ring" class="hw-ring"></span></button>
+      <button id="home-week" class="rp-entry home-week" type="button"><span class="rp-ic">🗒️</span><span><b id="home-week-title"></b><small id="home-week-sub"></small></span><span id="home-week-ring" class="hw-ring"></span></button>
       <div id="home-next-list" class="list home-list"></div>
     </div>
     <!-- "Descubre": one endgame or one opening, picked at random once each time
@@ -645,7 +645,7 @@
           <path d="M17.5 14.7v5.6M14.7 17.5h5.6" stroke="var(--btn-text)" stroke-width="1.7" stroke-linecap="round"/>
         </svg>
       </button>
-      <button id="ana-setup-btn" class="tool-btn" data-i18n-aria="setup_position"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>
+      <button id="ana-setup-btn" class="tool-btn" data-i18n-aria="setup_position"><svg class="tb-ico" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="1.5"/><path d="M3 9.5h13M9.5 3v13"/><path d="M19 14v7M15.5 17.5h7"/></svg></button>
     </div>
     <div id="ana-moves" class="movelist fill"></div>
     <div id="ana-games-view" class="hidden fill-box">
@@ -1158,7 +1158,7 @@
     <div id="pzh-modes" class="pzh-modes"></div>
     <!-- v290: "Adivina la jugada" (js/guess-move-ui.js). -->
     <h3 class="group-head" data-i18n="guess_head"></h3>
-    <button id="pzh-guess" class="rp-entry pzh-guess" type="button"><span class="rp-ic">🎯</span><span><b data-i18n="guess_title"></b><small data-i18n="guess_entry_sub"></small></span><span class="rp-arrow">›</span></button>
+    <button id="pzh-guess" class="rp-entry pzh-guess" type="button"><span class="rp-ic">🔮</span><span><b data-i18n="guess_title"></b><small data-i18n="guess_entry_sub"></small></span><span class="rp-arrow">›</span></button>
     <div id="pzh-foryou" class="hidden">
       <h3 class="group-head" data-i18n="pzh_for_you"></h3>
       <div class="pzh-review">
@@ -1323,7 +1323,7 @@
         <li><span aria-hidden="true">⏱</span><span data-i18n="survival_rule_calm"></span></li>
       </ul>
       <div class="row wrap profile-elo-row mode-old-stat">
-        <div class="elo-card"><span>🏆 <span data-i18n="survival_best"></span></span><b id="survival-best-score"></b></div>
+        <div class="elo-card"><span>🥇 <span data-i18n="survival_best"></span></span><b id="survival-best-score"></b></div>
       </div>
       <button id="survival-start" class="btn primary big sv-start" data-i18n="survival_start"></button>
     </div>
@@ -1340,7 +1340,7 @@
     <div id="survival-result" class="hidden">
       <div class="profile-card" style="text-align:center">
         <h2 id="survival-result-title" class="sv-result-title"></h2>
-        <span id="survival-result-new" class="sv-new hidden">🏆 <span data-i18n="survival_new_best"></span></span>
+        <span id="survival-result-new" class="sv-new hidden">🥇 <span data-i18n="survival_new_best"></span></span>
         <div id="survival-result-score" class="sv-result-num"></div>
         <div id="survival-result-label" class="hint sv-result-label"></div>
         <p id="survival-result-best" class="hint"></p>
@@ -1798,7 +1798,7 @@
       </div>
       <div id="endgame-study-actions" class="eg-ways">
         <button id="endgame-walk-btn" class="eg-way gold"><span aria-hidden="true">👣</span><b data-i18n="eg_cta_walk"></b><small data-i18n="eg_cta_walk_sub"></small></button>
-        <button id="endgame-practice-start" class="eg-way"><span aria-hidden="true">🎯</span><b data-i18n="eg_cta_play"></b><small data-i18n="eg_cta_play_sub"></small></button>
+        <button id="endgame-practice-start" class="eg-way"><span aria-hidden="true">🤖</span><b data-i18n="eg_cta_play"></b><small data-i18n="eg_cta_play_sub"></small></button>
       </div>
       <span id="endgame-walk-row" class="hidden"></span>
       <div id="endgame-walk-nav" class="eg-tools hidden">
@@ -1978,7 +1978,7 @@
     </div>
     <div class="seg cm-seg" id="wall-mode">
       <button data-v="now" class="on">🔥 <span data-i18n="wall_now"></span></button>
-      <button data-v="record">🏆 <span data-i18n="wall_record"></span></button>
+      <button data-v="record">🥇 <span data-i18n="wall_record"></span></button>
     </div>
     <div id="wall-status" class="hint"></div>
     <div id="wall-podium" class="podium"></div>
@@ -2129,7 +2129,7 @@
           <div id="stu-groups" class="cls-groups"></div>
           <h3 class="group-head" data-i18n="cls_quick"></h3>
           <div class="cls-acts">
-            <button id="stu-invite" class="cls-act" type="button"><i>➕</i><span data-i18n="cls_act_invite"></span></button>
+            <button id="stu-invite" class="cls-act" type="button"><i>👤</i><span data-i18n="cls_act_invite"></span></button>
             <button id="cls-mc-go" class="cls-act" type="button"><i>🎬</i><span data-i18n="mc_section"></span></button>
             <!-- Only for a teacher with at least one student who accepted. -->
             <button id="stu-simul-open" class="cls-act hidden" type="button"><i>♟</i><span data-i18n="cls_act_simul"></span></button>
