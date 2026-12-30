@@ -9,6 +9,8 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v452 — tablet Profile banner: full width but 2.8:1, not 2:1** (Adrian: v451 "too tall"; keep the design, premium and user friendly). Same rule as v451 with aspect-ratio 2.8/1 (1180x421, about half of an 800px-tall screen) and background-position 50% 40% so tall pieces keep their heads; a little of each picture's top and bottom is trimmed. Checked all subjects stay whole on aurora, invierno, campeon, constelacion, rey_final, tormenta; Settings + tabs visible without scrolling. Phone unchanged. NEW BANNER ART: keep the main subject inside the middle ~70% of the height.
+
 - **v451 — tablet Profile banner = the WHOLE picture across the full width** (Adrian: "the banner taller, so the image is in all the width of the tablet"; this is the decided design, replacing v447/v450's art-on-the-right + fade/blur). Landscape-tablet block: .has-banner hero has aspect-ratio 2/1 (1180x590), background = left shade + bottom shade + var(--banner) center/cover; name 26px top left, the four ratings in one row of frosted tiles at the bottom (margin-top:auto, max 640px). No ::before/::after any more. Checked aurora, invierno, campeon, tormenta, es dark / en light. Phone unchanged.
 
 - **v450 — tablet Profile banner blends into its OWN colours** (Adrian: the pale Aurora art faded into navy looked grey and horrible). Landscape-tablet block: ::after = the same banner, cover, blur(26px) saturate brightness(.62), filling the card behind; ::before = the sharp 2:1 art on the right, mask fade 0->45%; a light navy veil on the left 60% (hero > :first-child::before) keeps the name and ratings readable. Checked aurora, invierno, campeon, gala, tormenta at 1280. Phone unchanged.
