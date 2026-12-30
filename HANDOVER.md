@@ -9,6 +9,8 @@ are in `CLAUDE.md` under "Finish by pushing".
 
 ## Already done and pushed — do NOT redo these
 
+- **v448 — the Read shelf on a tablet sideways: book-sized covers.** In the landscape-tablet block, #read-shelf .read-grid uses repeat(auto-fill, minmax(150px, 1fr)) instead of the phone's fixed 2 columns, which made each folder/book cover ~580px wide. Up to 7 per row at 1180px, both the folders and the books inside a folder. Phone unchanged (2 columns).
+
 - **v447 — the tablet Profile banner is a tall premium card, not a strip** (Adrian: the strip lost the premium look). Same landscape-tablet block: the hero is 340px tall, the banner art (::before, 2:1) fills the right ~660px fading into navy, the name (24px) and the four ratings as a 2x2 grid of larger tiles on the left (children max 440px). Checked 1280x800 es dark / en light with invierno and campeon; phone unchanged.
 
 - **v446 — tablet sideways: the Home carousel and the Profile banner are no longer cut.** In the landscape tablet block (css/style.css, @media landscape min-width 900px) the "¡Nuevo!" card turns into a row: the whole 2:1 picture on the left (290px tall), the words on the right, the arrows on the picture edges. The Profile banner (#profile-account / #pubprofile-hero .has-banner) draws the art in a ::before at its own 2:1 shape on the right, fading into navy, with the ratings row capped at 640px. Phones unchanged (checked 375px). Checked 1280x800 es dark and en light.

@@ -6224,4 +6224,8 @@ main { transition: padding-bottom .45s ease; }
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%); mask-image: linear-gradient(90deg, transparent, #000 32%);
   }
   :is(#profile-account, #pubprofile-hero).has-banner > * { max-width: 440px; }
+  /* v448: the Read shelf (folders, and the books inside a folder) was two
+     giant covers across the tablet; now a row of book-sized covers. */
+  #read-shelf .read-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  #read-shelf .rf-sign { font-size: 40px; }
 }
