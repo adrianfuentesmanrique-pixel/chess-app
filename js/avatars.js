@@ -157,6 +157,11 @@ export const AVATAR_OPTIONS = [
   // v449: Invierno nórdico.
   { id: 'cuervo', challenge: 'nor_cuervo' }, { id: 'lobo', challenge: 'nor_lobo' },
   { id: 'rey_vikingo', challenge: 'nor_rey' },
+  // v456: Año Nuevo Lunar and Primavera en Japón.
+  { id: 'cabra', challenge: 'lny_cabra' }, { id: 'gato_suerte', challenge: 'lny_gato' },
+  { id: 'dragon_dorado', challenge: 'lny_dragon' },
+  { id: 'koi', challenge: 'jap_koi' }, { id: 'grulla', challenge: 'jap_grulla' },
+  { id: 'samurai', challenge: 'jap_samurai' },
 ];
 
 export function avatarHtml(avatarId, sizePx = 40) {

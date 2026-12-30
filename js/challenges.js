@@ -4,7 +4,12 @@
 //   kv chDone       { challengeId: ms }   what was won, kept for ever
 //   kv bannerId     the chosen banner, also on the public profile
 //   kv chSeasonBest { season: { rush3, pawnWins } } the season's best 3-minute
-//                   Rush; v449: the pawn endgames won in it (study ids, once each)
+//                   Rush; v449: the pawn endgames won in it (study ids, once each);
+//                   v456: daily (days the puzzle of the day was solved), th_<theme>
+//                   (puzzle ids of a theme a season challenge asks for), survival
+//                   is read from the activity log, coordFind (best Find the square),
+//                   path (Your path levels passed, stage:level), engine (the
+//                   highest engine level beaten in Play)
 //   kv chPlanWeeks  [monday]              weeks of the Planner done to 100%
 //   kv chAnalyzed   [gameKey]             own games looked at with the engine
 // Imports from js/app.js (cycle): used inside functions only.
@@ -16,7 +21,7 @@ import { showTip } from './tip.js';
 import { ENDGAME_CATEGORIES } from './endgames-data.js';
 import { setAfterLog, LOG_KEY, dayStr } from './activity-log.js';
 import { weekEntry } from './week-plan.js';
-import { CHALLENGES, BANNERS, PLAIN_BANNERS, SEASONS, evaluate, owned, bannerToShow, activeSeason, daysLeft, ICON_ART } from './challenge-rules.js';
+import { CHALLENGES, BANNERS, PLAIN_BANNERS, SEASONS, evaluate, owned, bannerToShow, activeSeason, daysLeft, ICON_ART, seasonBanner } from './challenge-rules.js';
 
 const bannerUrl = id => `banners/${id}.webp`;
 // For a CSS variable: a relative url() there would be read against
@@ -91,21 +96,42 @@ export const Challenges = {
     })), 900);
   },
 
-  async noteRush3(score) {
-    const id = activeSeason(dayStr()); if (!id) return;
-    const s = await db.kvGet('chSeasonBest', {});
-    if ((s[id]?.rush3 || 0) >= score) return;
-    await db.kvSet('chSeasonBest', { ...s, [id]: { ...(s[id] || {}), rush3: score } });
-    this.check();
+  // v456: the season's numbers in kv chSeasonBest, changed one after another
+  // (through `chain`) so two notes at once never overwrite each other.
+  // `edit(cur)` gets the active season's entry and returns the changes, or null.
+  noteSeason(edit) {
+    const id = activeSeason(dayStr()); if (!id) return chain;
+    chain = chain.then(async () => {
+      const s = await db.kvGet('chSeasonBest', {});
+      const cur = s[id] || {}, add = edit(cur, id);
+      if (add) await db.kvSet('chSeasonBest', { ...s, [id]: { ...cur, ...add } });
+      return !!add;
+    }).then(changed => { if (changed) this.check(); }).catch(e => console.error('[challenges]', e));
+    return chain;
   },
+  noteBest(key, v) { return this.noteSeason(cur => (v > (cur[key] ?? -1) ? { [key]: v } : null)); },
+  noteOnce(key, item) {
+    return this.noteSeason(cur => {
+      const list = Array.isArray(cur[key]) ? cur[key] : [];
+      return item == null || list.includes(item) ? null : { [key]: [...list, item].slice(-300) };
+    });
+  },
+  noteRush3(score) { return this.noteBest('rush3', score); },
   // v449: a pawn endgame won in practice, during a season (each study once).
-  async notePawnWin(studyId) {
-    const id = activeSeason(dayStr()); if (!id || !studyId) return;
-    const s = await db.kvGet('chSeasonBest', {});
-    const list = Array.isArray(s[id]?.pawnWins) ? s[id].pawnWins : [];
-    if (list.includes(studyId)) return;
-    await db.kvSet('chSeasonBest', { ...s, [id]: { ...(s[id] || {}), pawnWins: [...list, studyId].slice(-200) } });
-    this.check();
+  notePawnWin(studyId) { return this.noteOnce('pawnWins', studyId); },
+  // v456: a puzzle solved: the puzzle of the day (one a day) and the themes
+  // this season's challenges count (each puzzle once).
+  notePuzzle({ daily, themes, id }) {
+    const sid = activeSeason(dayStr()); if (!sid) return;
+    const want = CHALLENGES.filter(c => c.season === sid && c.theme && (themes || []).includes(c.theme)).map(c => 'th_' + c.theme);
+    if (!daily && !want.length) return;
+    return this.noteSeason(cur => {
+      const add = {};
+      const push = (k, x) => { const l = Array.isArray(cur[k]) ? cur[k] : []; if (x != null && !l.includes(x)) add[k] = [...l, x].slice(-300); };
+      if (daily) push('daily', dayStr());
+      for (const k of want) push(k, id);
+      return Object.keys(add).length ? add : null;
+    });
   },
   // The Planner's week, each time it is saved: a week done to 100% counts once.
   async notePlan(plan) {
@@ -153,7 +179,7 @@ export const Challenges = {
     const left = daysLeft(id, today);
     btn.innerHTML = `<span class="rp-ic">${SEASONS[id].icon}</span><span><b>${esc(t('season_' + id))}</b>`
       + `<small>${esc(t('ch_home_sub').replace('{n}', n).replace('{t}', list.length).replace('{d}', left))}</small></span>`
-      + `<span class="hs-art" style="background-image:url('${bannerUrl(id)}')" aria-hidden="true"></span>`;
+      + `<span class="hs-art" style="background-image:url('${bannerUrl(seasonBanner(id))}')" aria-hidden="true"></span>`;
     btn.classList.remove('hidden');
   },
 
@@ -176,7 +202,7 @@ export const Challenges = {
       + `<div><b>${own.banners.length}<i>/${allBanners.length}</i></b><span>${esc(t('ch_stat_banners'))}</span></div>`
       + `<div><b>${own.icons.length}<i>/${allIcons}</i></b><span>${esc(t('ch_stat_icons'))}</span></div></div></div>`;
     const sid = activeSeason(today);
-    const season = sid ? `<div class="ch-season" style='--banner:${bannerVar(sid)}'><div class="ch-season-top"><span>${SEASONS[sid].icon} ${esc(t('ch_season'))}</span>`
+    const season = sid ? `<div class="ch-season" style='--banner:${bannerVar(seasonBanner(sid))}'><div class="ch-season-top"><span>${SEASONS[sid].icon} ${esc(t('ch_season'))}</span>`
       + `<b>${esc(t('season_' + sid))}</b><small>${esc(t('ch_ends').replace('{d}', daysLeft(sid, today)))}</small></div>`
       + rows.filter(r => r.c.season === sid).map(r => this.row(r)).join('') + `</div>` : '';
     const gone = rows.filter(r => r.c.season && r.when === 'gone' && r.done);
@@ -235,8 +261,26 @@ export const Challenges = {
       const { Rush } = await import('./rush.js');
       await Rush.openIntro(where === 'egrush3' ? 'endgames' : 'puzzles');
       document.querySelector(`#rush-duration button[data-v="${where === 'rush5' ? 300 : 180}"]`)?.click();
-    } else if (where === 'puzzles' || where === 'blind') openPuzzleMode(where);
-    else if (where === 'endings') {
+    } else if (where === 'puzzles' || where === 'blind' || where === 'survival') openPuzzleMode(where);
+    // v456: the puzzle of the day, a theme's puzzles, Find the square, Your path.
+    else if (where === 'daily') {
+      const { DailyMissions } = await import('./daily-missions.js');
+      DailyMissions.goPuzzle();
+    } else if (where.startsWith('th_')) {
+      const { Puzzles } = await import('./app.js');
+      const was = Puzzles.loaded;
+      Puzzles.themeFilter = new Set([where.slice(3)]);
+      if (Puzzles.review) { Puzzles.review = false; Puzzles.paintReview(); }
+      openPuzzleMode('puzzles');   // a first load serves the theme by itself
+      if (was) Puzzles.nextPuzzle();
+    } else if (where === 'coords') {
+      const { CoordUI } = await import('./coord-ui.js');
+      CoordUI.prefs.mode = 'find';
+      CoordUI.openFrom('minigames');
+    } else if (where === 'path') {
+      showScreen('endgame');
+      document.querySelector('.lp-head')?.scrollIntoView({ block: 'start' });
+    } else if (where === 'endings') {
       showScreen('endgame');
       const { Endgame } = await import('./endgame.js');
       Endgame.showCategories();

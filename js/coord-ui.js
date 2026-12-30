@@ -26,6 +26,7 @@ import { t } from './i18n.js';
 import { Board } from './board.js';
 import * as db from './db.js';
 import { Sound } from './sound.js';
+import { Challenges } from './challenges.js';
 import { COORD_SECONDS, COORD_SECONDS_MAX, COORD_SECONDS_STEP, COORD_LENGTHS, coordSeconds, coordNewRun, coordBar, coordAnswer, coordKey, coordBestKey, coordIsBest, coordCountsForStreak, coordClock } from './coord.js';
 import { $, modal, esc, segInit, Endgame, Streak, KaelQuotes, setMenuArea, showScreen, updateTabMenu } from './app.js';
 
@@ -231,6 +232,8 @@ export const CoordUI = {
       db.kvSet(key, run.score);
     }
     this.last = { reason, score: run.score, wrong: run.wrong, isBest, timed: run.timed, best: run.timed ? this.best[key] : 0, key };
+    // v456: a season can ask for a Find the square score (any length, timed).
+    if (run.mode === 'find' && run.timed) Challenges.noteBest('coordFind', run.score);
     this.clear();
     this.paintSetup();
     if (coordCountsForStreak(run)) Streak.recordActivity();

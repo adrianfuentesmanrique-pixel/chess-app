@@ -8,6 +8,7 @@ import { t, tn, getLang } from './i18n.js';
 import { Board } from './board.js';
 import * as db from './db.js';
 import { Sound } from './sound.js';
+import { Challenges } from './challenges.js';
 import { Chess } from '../vendor/chess.js';
 import { STAGE_SECTIONS } from './stages-data.js';
 import { STAGE_NOTES } from './stage-notes.js';
@@ -288,6 +289,7 @@ export const StagesUI = {
     $('stage-hint').classList.add('hidden');
     const before = stageStars(this.progress, stage).complete;
     this.progress = recordLevel(this.progress, stage.id, idx, stars, stage.levels.length);
+    Challenges.noteOnce('path', `${stage.id}:${idx}`);   // v456: levels passed in a season
     this.paintDots();
     db.kvSet(PROGRESS_KEY, this.progress);
     Streak.recordActivity();

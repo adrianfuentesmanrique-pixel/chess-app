@@ -15,10 +15,15 @@ export const MG_MAX_STARS = [PLACE_LEVELS, HUNT_LEVELS, MEMORY_LEVELS, FLASH_LEV
 
 // Inclusive dates, in the player's own calendar. Invierno ends on Reyes.
 // v449: Invierno nórdico (Adrian's seasons calendar, January 2027: 7-31).
+// v456: Año Nuevo Lunar (February) and Primavera en Japón (March).
+// `banner` is the picture the season card wears (default: the season's id).
 export const SEASONS = {
   invierno: { from: '2026-12-01', to: '2027-01-06', icon: '❄️' },
-  nordico: { from: '2027-01-07', to: '2027-01-31', icon: '🪓' },
+  nordico: { from: '2027-01-07', to: '2027-01-31', icon: '🪓', banner: 'aurora' },
+  lunar: { from: '2027-02-01', to: '2027-02-28', icon: '🏮', banner: 'farolillos' },
+  japon: { from: '2027-03-01', to: '2027-03-31', icon: '🌸', banner: 'cerezos' },
 };
+export const seasonBanner = id => SEASONS[id]?.banner || id;
 
 // The Profile banners. `art` = the picture is in banners/ (the rest are won
 // but wait for their drawing, shown as "coming soon").
@@ -33,6 +38,8 @@ export const BANNERS = {
   relampago: { art: true },
   rey_final: { art: true },
   aurora: { art: true, season: 'nordico' },
+  farolillos: { art: true, season: 'lunar' },
+  cerezos: { art: true, season: 'japon' },
 };
 // v316: plain colours, free for everyone (Adrian: "white, for the light
 // theme"). The default navy-blue card is "no banner" (null). The value says
@@ -40,14 +47,18 @@ export const BANNERS = {
 export const PLAIN_BANNERS = { c_white: 'light', c_gold: 'light', c_graphite: 'dark' };
 // The icons won here: drawn ones are in AVATAR_OPTIONS (js/avatars.js),
 // unlocked by their challenge. The rest show as "coming soon".
-export const ICONS = ['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago', 'cuervo', 'lobo', 'rey_vikingo'];
-export const ICON_ART = new Set(['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago', 'cuervo', 'lobo', 'rey_vikingo']);
+export const ICONS = ['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago', 'cuervo', 'lobo', 'rey_vikingo', 'cabra', 'gato_suerte', 'dragon_dorado', 'koi', 'grulla', 'samurai'];
+export const ICON_ART = new Set(['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago', 'cuervo', 'lobo', 'rey_vikingo', 'cabra', 'gato_suerte', 'dragon_dorado', 'koi', 'grulla', 'samurai']);
 
 const trained = d => Object.values(d || {}).some(a => a && a.n > 0);
 const inSeason = (day, id) => day >= SEASONS[id].from && day <= SEASONS[id].to;
 const daysWhere = (log, id, f) => Object.entries(log || {}).filter(([day, d]) => inSeason(day, id) && f(d || {})).length;
 // v449: a number added up over the season's days (e.g. blindfold puzzles solved).
 const sumWhere = (log, id, f) => Object.entries(log || {}).reduce((a, [day, d]) => a + (inSeason(day, id) ? (+f(d || {}) || 0) : 0), 0);
+// v456: the best of one day's number over the season (e.g. a Survival score).
+const maxWhere = (log, id, f) => Object.entries(log || {}).reduce((a, [day, d]) => Math.max(a, inSeason(day, id) ? (+f(d || {}) || 0) : 0), 0);
+// v456: a season's list in kv chSeasonBest (unique items), counted.
+const listLen = (s, id, key) => (Array.isArray(s.season?.[id]?.[key]) ? s.season[id][key].length : 0);
 
 // The most training days inside any `span` consecutive days.
 export function bestWindow(log, span = 30) {
@@ -88,6 +99,16 @@ export const CHALLENGES = [
   { id: 'nor_lobo', go: 'endings', season: 'nordico', emoji: '🐺', target: 6, reward: ['icon', 'lobo'], val: s => (s.season?.nordico?.pawnWins || []).length },
   { id: 'nor_rey', go: 'rush3', season: 'nordico', emoji: '🛡️', target: 22, reward: ['icon', 'rey_vikingo'], val: s => s.season?.nordico?.rush3 || 0 },
   { id: 'nor_aurora', go: 'pzhub', season: 'nordico', emoji: '🌌', target: 20, reward: ['banner', 'aurora'], val: s => daysWhere(s.log, 'nordico', trained) },
+  // Año Nuevo Lunar (v456). `theme`: the puzzle theme Challenges.notePuzzle counts for it.
+  { id: 'lny_cabra', go: 'daily', season: 'lunar', emoji: '🐐', target: 5, reward: ['icon', 'cabra'], val: s => listLen(s, 'lunar', 'daily') },
+  { id: 'lny_gato', go: 'th_fork', season: 'lunar', theme: 'fork', emoji: '🐱', target: 30, reward: ['icon', 'gato_suerte'], val: s => listLen(s, 'lunar', 'th_fork') },
+  { id: 'lny_dragon', go: 'survival', season: 'lunar', emoji: '🐉', target: 25, reward: ['icon', 'dragon_dorado'], val: s => maxWhere(s.log, 'lunar', d => d.survival?.best) },
+  { id: 'lny_farolillos', go: 'puzzles', season: 'lunar', emoji: '🏮', target: 200, reward: ['banner', 'farolillos'], val: s => sumWhere(s.log, 'lunar', d => d.puzzle?.ok) },
+  // Primavera en Japón (v456). Strong club = engine level 4 (js/engine.js LEVELS).
+  { id: 'jap_koi', go: 'coords', season: 'japon', emoji: '🎏', target: 20, reward: ['icon', 'koi'], val: s => s.season?.japon?.coordFind || 0 },
+  { id: 'jap_grulla', go: 'path', season: 'japon', emoji: '🕊️', target: 6, reward: ['icon', 'grulla'], val: s => listLen(s, 'japon', 'path') },
+  { id: 'jap_samurai', go: 'th_skewer', season: 'japon', theme: 'skewer', emoji: '⚔️', target: 40, reward: ['icon', 'samurai'], val: s => listLen(s, 'japon', 'th_skewer') },
+  { id: 'jap_cerezos', go: 'play', season: 'japon', emoji: '🌸', target: 1, reward: ['banner', 'cerezos'], val: s => ((s.season?.japon?.engine ?? -1) >= 4 ? 1 : 0) },
 ];
 
 // 'soon' before its season, 'open' during it (or always), 'gone' after it.

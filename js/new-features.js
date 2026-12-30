@@ -23,6 +23,8 @@ export const NEWS = [
   { id: 'season_invierno', season: 'invierno', img: 'banners/invierno.webp', tag: 'news_tag_season', hue: 'blue' },
   // v449: Invierno nórdico (7-31 January 2027); shows by itself from the 7th.
   { id: 'season_nordico', season: 'nordico', img: 'banners/aurora.webp', tag: 'news_tag_season', hue: 'blue' },
+  { id: 'season_lunar', season: 'lunar', img: 'banners/farolillos.webp', tag: 'news_tag_season', hue: 'orange' },
+  { id: 'season_japon', season: 'japon', img: 'banners/cerezos.webp', tag: 'news_tag_season', hue: 'purple' },
   // v394: the new trophies and banners (v391-v392) and the Endgame Rush review.
   { id: 'rewards', tag: 'news_tag_new', hue: 'gold' },
   // v385: Scan, the gold camera top-left (a board, a diagram or a screenshot).

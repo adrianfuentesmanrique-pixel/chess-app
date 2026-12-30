@@ -13,6 +13,7 @@ import * as Read from './read.js';
 import { GameTree, START_FEN } from './tree.js';
 import { castleWing, engineCastleWing, engineFen, random960Fen, rightsAt, canCastle, threefold } from './c960.js';
 import { Sound } from './sound.js';
+import { Challenges } from './challenges.js';
 import { Students } from './students.js';
 import { WeekPlan } from './week-plan-ui.js';
 import * as db from './db.js';
@@ -490,6 +491,7 @@ export const Play = {
   },
 
   async recordLevelBeaten() {
+    Challenges.noteBest('engine', this.level);   // v456: a season can ask to beat a level
     const beaten = await db.kvGet('engineLevelsBeaten', {});
     if (!beaten[this.level]) {
       beaten[this.level] = true;

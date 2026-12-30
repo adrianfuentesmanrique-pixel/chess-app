@@ -4552,6 +4552,8 @@ export const Puzzles = {
     if (this.eloRecorded || !this.current) return;
     this.eloRecorded = true;
     logActivity('puzzle', win ? { ok: true } : { miss: true });
+    // v456: the season's puzzle of the day and theme counts (Challenges.notePuzzle).
+    if (win && !this.review) Challenges.notePuzzle({ daily: this.isDailyPuzzle && !this.homework, themes: this.current.themes, id: this.current.id });
     if (win) WeekPlan.note(this.review ? 'review' : 'puzzles', { themes: this.current.themes || [] });
     // Inside a homework a puzzle is rated once: its first win or first miss.
     // Replaying it in the same homework (a list brings a missed one back, a
