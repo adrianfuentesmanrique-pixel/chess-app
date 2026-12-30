@@ -20,6 +20,8 @@
 // GET /event/<id>      one event: info and rounds
 // GET /round/<id>      one round's games, as PGN
 // GET /players/<id>    the event's standings
+// GET /games/<id>      v443: every game of the event, all rounds, as one PGN
+//                      (a player's page in the app: one request, not one a round)
 const LICHESS = 'https://lichess.org';
 const ID = /^[A-Za-z0-9]{8}$/;
 const UA = 'ChessTrainingCenter-Torneos/1 (+https://chesstrainingcenter.app)';
@@ -32,7 +34,7 @@ const PAST_PAGES = 5;    // Lichess serves 5 pages of its finished list (~3 days
 const SEED_PAGES = 10;   // the archive's first fill: pages of Lichess's search per year (tier-sorted). Cloudflare allows 50 upstream calls a request: 1 + parts + 5 + 2x10 stays under
 const GROUP_MAX = 8;     // parts of one event (Rapid, Blitz, Women…) listed at most
 
-const KEEP = { events: 120, event: 60, round: 15, players: 60, past: 3600, archive: 3600, search: 600 };   // seconds at the edge
+const KEEP = { events: 120, event: 60, round: 15, players: 60, games: 60, past: 3600, archive: 3600, search: 600 };   // seconds at the edge
 
 function answer(body, type, keep, status = 200) {
   return new Response(body, {
@@ -225,6 +227,7 @@ export async function handle(request, cache = null, env = null) {
   let res;
   try {
     if (kind === 'round') res = answer(await (await upstream(`/api/broadcast/round/${id}.pgn`, 'application/x-chess-pgn')).text(), 'application/x-chess-pgn; charset=utf-8', KEEP.round);
+    else if (kind === 'games') res = answer(await (await upstream(`/api/broadcast/${id}.pgn`, 'application/x-chess-pgn')).text(), 'application/x-chess-pgn; charset=utf-8', KEEP.games);
     else {
       const body = kind === 'events' ? await events(cache, url.origin, env) : kind === 'archive' ? await fullArchive(env) : kind === 'search' ? await search(q) : kind === 'event' ? await event(id) : await players(id);
       res = answer(JSON.stringify(body), 'application/json; charset=utf-8', KEEP[kind]);

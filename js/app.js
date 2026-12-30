@@ -6370,6 +6370,7 @@ export async function main() {
   PublicProfile.init();
   Friends.init();
   PulsoUI.init();
+  Torneos.init();   // v443: reads a ?tr= link before the address is tidied
   CalcUI.init(engine);
   PzHub.init();
   Report.init();
@@ -6475,6 +6476,7 @@ export async function main() {
   showScreen('home');
   PulsoUI.boot();
   SimulUI.boot();
+  Torneos.boot();   // v443: a shared tournament / game link
   // make sure at least one base exists so saving is one tap
   const bases = await db.listBases();
   if (!bases.length) await db.createBase(t('my_games'));

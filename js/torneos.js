@@ -10,13 +10,14 @@
 // Lichess directly: TORNEOS_API. A live round is asked again every 20 s while
 // it is on screen. Rules in js/torneos-rules.js.
 // Imports from js/app.js (cycle): used inside functions only.
-import { t, getLang } from './i18n.js';
+import { t, tn, getLang } from './i18n.js';
 import { $, esc, showScreen, activeScreen, Analysis, toast, chooseBase, engine } from './app.js';
 import * as db from './db.js';
 import { miniBoardHtml, Board } from './board.js';
 import { parsePgn, GameTree } from './tree.js';
 import { renderMoveList } from './movelist.js';
 import { pvWithNumbers } from './engine.js';
+import { NATIVE, nativeShareText } from './native.js';
 import { splitPgn, parseGame, clocksAt, evalAt, evalPct, resultMarks, halfScore, pickRound, roundShort, isMatch, surname, liveOne, groupItems, partLabel } from './torneos-rules.js';
 
 export const TORNEOS_API = 'https://torneos.chesstrainingcenter.app';
@@ -80,6 +81,29 @@ const savedMsg = ({ added, updated }) => (added || updated
   ? t('tr_saved').replace('{n}', added) + (updated ? ' ' + t('tr_saved_upd').replace('{n}', updated) : '')
   : t('tr_saved_none'));
 
+// ── v443 (Adrian, 2026-12-29): share links, players, favourite games, pins ──
+// A shared link: ?tr=<event>[&r=<round>&g=<game>]. The game is Lichess's own
+// id, the last part of its GameURL, so the link still finds it after the round
+// adds games. Favourites and pins live on this phone (kv trFavs / trPins).
+const LINK = 'https://chesstrainingcenter.app/?tr=';
+const ID8 = /^\w{8}$/;
+const gidOf = g => { const id = String(g?.h?.GameURL || '').split('/').pop(); return ID8.test(id) ? id : `${g?.white}|${g?.black}|${g?.h?.Round || ''}`; };
+const doneRounds = new Map();   // a finished round's games never change: fetched once per visit
+const PAST_DAYS = 30;   // a finished event stays in the list this long (tools/torneos/worker.js)
+const norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const I = {
+  star: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6-4.5-4.2 6.1-.8z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3H7l3-3-1-6zM12 12v9"/></svg>',
+  share: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg>',
+  find: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
+};
+const act = (id, icon, label, on = false) => `<button type="button" class="tr-act${on ? ' on' : ''}" id="${id}" aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="${on}">${icon}</button>`;
+async function shareText(text) {
+  if (NATIVE) { nativeShareText(text); return; }
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast(t('tr_share_copied'), 3000); } catch { toast(text, 6000); }
+}
+
 const pl = (title, name, elo) => `${title ? `<i>${esc(title)}</i>` : ''}${esc(surname(name))}${elo ? `<small>${esc(elo)}</small>` : ''}`;
 
 export const Torneos = {
@@ -88,6 +112,220 @@ export const Torneos = {
   query: '',           // v429: the last search, kept when coming back to it
   tour: null, rounds: [], round: null, games: [], tab: 'games', players: null,
   game: null, ply: -1, follow: true, timer: null,
+  favs: null, pins: null,   // v443: kv trFavs / trPins, read once
+  link: null,               // v443: the ?tr= link the app was opened with
+  gameBack: 'event',        // where the game's Back goes: 'event' | 'player' | 'list'
+  player: null, allRounds: null, psearch: false, psq: '',
+
+  // ── v443: the link, read once and taken out of the address ──
+  init() {
+    const q = new URLSearchParams(location.search), tr = q.get('tr');
+    if (tr === null) return;
+    const r = q.get('r'), g = q.get('g');
+    for (const k of ['tr', 'r', 'g']) q.delete(k);
+    const rest = q.toString();
+    history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    if (ID8.test(tr)) this.link = { tr, r: ID8.test(r || '') ? r : null, g: ID8.test(g || '') ? g : null };
+  },
+  // Called once the app's first screen is up (js/app.js).
+  async boot() {
+    const l = this.link; if (!l) return;
+    this.link = null;
+    this.view = 'list'; this.from = 'list';   // the list paints behind; openEvent takes over
+    showScreen('torneos');
+    await this.openEvent(l.tr, l.r);
+    if (l.g && this.view === 'event') { const i = this.games.findIndex(x => gidOf(x) === l.g); if (i >= 0) { this.gameBack = 'event'; this.openGame(i); } }
+  },
+  async loadMine() {
+    if (this.favs) return;
+    this.favs = (await db.kvGet('trFavs', null)) || [];
+    this.pins = (await db.kvGet('trPins', null)) || [];
+  },
+  share(kind) {
+    const tr = this.tour; if (!tr) return;
+    if (kind === 'game' && this.game) {
+      const g = this.game, id = gidOf(g);
+      const url = LINK + tr.id + (this.round && ID8.test(id) ? `&r=${this.round.id}&g=${id}` : '');
+      shareText(t('tr_share_game').replace('{w}', surname(g.white)).replace('{b}', surname(g.black)).replace('{e}', tr.name) + '\n' + url);
+    } else shareText(t('tr_share_event').replace('{e}', tr.name) + '\n' + LINK + tr.id);
+  },
+
+  // ── v443: favourite games ──
+  favKey(g) { return (this.tour?.id || '') + ':' + gidOf(g); },
+  isFav(g) { return !!this.favs?.some(f => f.key === this.favKey(g)); },
+  async toggleFav(g) {
+    await this.loadMine();
+    const key = this.favKey(g), i = this.favs.findIndex(f => f.key === key);
+    if (i >= 0) { this.favs.splice(i, 1); toast(t('tr_fav_removed')); }
+    else {
+      const last = g.plies.at(-1);
+      this.favs.unshift({ key, tour: this.tour.id, tname: this.tour.name, round: this.round?.id || '', rname: this.round?.name || '', gid: gidOf(g),
+        white: g.white, black: g.black, wt: g.whiteTitle, bt: g.blackTitle, result: g.result, fen: (last?.fen || '').split(' ')[0], at: Date.now() });
+      toast(t('tr_fav_added'));
+    }
+    await db.kvSet('trFavs', this.favs);
+  },
+  async openFav(key) {
+    const f = this.favs.find(x => x.key === key); if (!f) return;
+    await this.openEvent(f.tour, f.round);
+    if (this.view !== 'event') return;
+    const i = this.games.findIndex(x => gidOf(x) === f.gid);
+    if (i < 0) { toast(t('tr_fav_gone')); return; }
+    const g = this.games[i], last = g.plies.at(-1);
+    f.result = g.result; f.fen = (last?.fen || f.fen || '').split(' ')[0];
+    db.kvSet('trFavs', this.favs);
+    this.gameBack = 'list'; this.openGame(i);
+  },
+  favsHtml() {
+    if (!this.favs?.length) return '';
+    return `<h3 class="tr-sec">${esc(t('tr_favs'))}</h3>` + this.favs.map(f => {
+      const [a, b] = resultMarks(f.result);
+      return `<div class="tr-gw"><button type="button" class="tr-g tr-fav-g" data-fav="${esc(f.key)}"><span class="mini-board">${miniBoardHtml(f.fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR')}</span><span class="ps">`
+        + `<span><span>${pl(f.wt, f.white, '')}</span><em>${f.result === '*' ? '' : a}</em></span><span><span>${pl(f.bt, f.black, '')}</span><em>${f.result === '*' ? '' : b}</em></span>`
+        + `<span class="st">${esc(f.tname)}${f.rname ? ' · ' + esc(rname(f.rname)) : ''}</span></span></button>`
+        + `<button type="button" class="tr-star on" data-unfav="${esc(f.key)}" aria-label="${esc(t('tr_fav_remove'))}">${I.star}</button></div>`;
+    }).join('');
+  },
+
+  // ── v443: pinned events ──
+  isPinned(id) { return !!this.pins?.some(p => p.id === id); },
+  async togglePin() {
+    await this.loadMine();
+    const tr = this.tour, i = this.pins.findIndex(p => p.id === tr.id);
+    if (i >= 0) { this.pins.splice(i, 1); toast(t('tr_unpinned')); }
+    else {
+      const d = tr.dates || [];
+      this.pins.unshift({ id: tr.id, name: tr.name, loc: tr.info?.location || '', end: d.length ? d[d.length - 1] : 0, at: Date.now() });
+      toast(t('tr_pinned'));
+    }
+    await db.kvSet('trPins', this.pins);
+  },
+  // The pinned events, on top of the list. One that ended shows how long it
+  // stays; past that it is unpinned (it has left the list too, but search and
+  // the archive still find it).
+  pinsHtml(d) {
+    if (!this.pins?.length) return '';
+    const now = Date.now(), live = new Map([...d.active, ...d.upcoming].map(b => [b.tour.id, b])), past = new Map(d.past.map(b => [b.tour.id, b]));
+    const keep = [], cards = [];
+    for (const p of this.pins) {
+      const b = live.get(p.id) || past.get(p.id) || { tour: { id: p.id, name: p.name, info: { location: p.loc }, dates: p.end ? [p.end] : [] }, round: null };
+      const end = endOf(b) || p.end, over = !live.has(p.id) && end && end < now;
+      const left = over ? Math.ceil(PAST_DAYS - (now - end) / 864e5) : null;
+      if (over && left <= 0) continue;
+      keep.push(p);
+      const note = over ? `<span class="tr-pin-note">${I.pin}${esc(tn('tr_pin_finished', left).replace('{n}', left))}</span>` : `<span class="tr-pin-note">${I.pin}${esc(t('tr_pinned_tag'))}</span>`;
+      cards.push(this.card(b, live.has(p.id)).replace('<span class="k">', note + '<span class="k">'));
+    }
+    if (keep.length !== this.pins.length) { this.pins = keep; db.kvSet('trPins', keep); }
+    return cards.length ? `<h3 class="tr-sec">${esc(t('tr_pins'))}</h3>${cards.join('')}` : '';
+  },
+
+  // ── v443: one player in this event — the standings line and every game ──
+  async roundsAll() {
+    const id = this.tour.id;
+    if (this.allRounds?.id === id && Date.now() - this.allRounds.at < 60000) return this.allRounds.list;
+    // v443: the Worker's /games gives the whole event in one request; only the
+    // games of the player asked for are read (parseGame plays every move).
+    // Until that Worker is live: one round after another, gently — Lichess
+    // turns away a burst (502) — and a round that fails is left out, said so.
+    const list = []; let missed = 0, fetched = 0;
+    try {
+      const byRound = new Map();
+      for (const pgn of splitPgn(await get('/games/' + id, true))) {
+        const rid = String(pgn.match(/\[GameURL "[^"]*\/(\w{8})\/\w{8}"\]/)?.[1] || '');
+        if (!byRound.has(rid)) byRound.set(rid, []);
+        byRound.get(rid).push(pgn);
+      }
+      for (const r of this.rounds) if (byRound.has(r.id)) list.push({ r, pgns: byRound.get(r.id) });
+      if (list.length) { this.allRounds = { id, at: Date.now(), list, missed: 0 }; return list; }
+    } catch { /* not live yet, or a hiccup: the rounds one by one */ }
+    for (const r of this.rounds.filter(r => r.ongoing || r.finished)) {
+      let games = doneRounds.get(r.id) || (r.id === this.round?.id && this.games.length ? this.games : null);
+      if (!games) {
+        if (fetched++) await new Promise(res => setTimeout(res, 120));
+        try { games = splitPgn(await get('/round/' + r.id, true)).map(parseGame); } catch { missed++; continue; }
+      }
+      if (r.finished) doneRounds.set(r.id, games);
+      list.push({ r, games, pgns: null });
+    }
+    if (!list.length && missed) throw new Error('offline');
+    this.allRounds = { id, at: Date.now(), list, missed };
+    return list;
+  },
+  async openPlayer(name) {
+    if (this.view === 'event' || this.view === 'game') this.playerBack = this.view;
+    this.stopEngine();
+    this.view = 'player'; this.player = name; this.psearch = false;
+    this.body().innerHTML = `${this.back()}<p class="tr-loading">${esc(t('loading'))}</p>`;
+    $('tr-back').onclick = () => this.leavePlayer();
+    document.querySelector('main').scrollTop = 0;
+    try {
+      if (!this.players) { try { this.players = await get('/players/' + this.tour.id); } catch { this.players = []; } }
+      this.playerGames = await this.roundsAll();
+    } catch { this.playerGames = null; }
+    this.paintPlayer();
+  },
+  leavePlayer() {
+    if (this.playerBack === 'game' && this.game) { this.view = 'game'; this.paintGame(); return; }
+    this.view = 'event'; this.paintEvent();
+  },
+  paintPlayer() {
+    if (this.view !== 'player') return;
+    const name = this.player, me = norm(name);
+    const p = (this.players || []).find(x => norm(x.name) === me);
+    const rows = [];
+    for (const x of this.playerGames || []) {
+      const { r } = x;
+      // Raw PGN: only this player's games are read (by the header), not the round.
+      const head = (p, k) => norm(p.match(new RegExp(`\\[${k} "([^"]*)"\\]`))?.[1]);
+      const idx = x.games ? x.games.map((_, i) => i) : x.pgns.map((p, i) => (head(p, 'White') === me || head(p, 'Black') === me ? i : -1)).filter(i => i >= 0);
+      x.one = x.one || new Map();
+      idx.forEach(i => {
+        const g = x.games ? x.games[i] : (x.one.get(i) || x.one.set(i, parseGame(x.pgns[i])).get(i));
+        const w = norm(g.white) === me, b = norm(g.black) === me;
+        if (!w && !b) return;
+        const [ra, rb] = resultMarks(g.result), mine = w ? ra : rb;
+        const opp = w ? pl(g.blackTitle, g.black, g.blackElo) : pl(g.whiteTitle, g.white, g.whiteElo);
+        rows.push(`<button type="button" class="tr-pg" data-r="${esc(r.id)}" data-i="${i}"><span class="rd">${esc(roundShort(r.name, t('tr_game_short')))}</span>`
+          + `<span class="cl ${w ? 'w' : 'b'}" aria-label="${esc(t(w ? 'white' : 'black'))}"></span><span class="op">${opp}</span>`
+          + `<em>${g.live ? `<span class="tr-live">${esc(t('tr_playing'))}</span>` : mine}</em></button>`);
+      });
+    }
+    const title = p?.title || '', elo = p?.rating || '';
+    const stats = p ? `<div class="tr-pstats"><div><b>${esc(p.rank ?? '–')}</b><span>${esc(t('tr_p_rank'))}</span></div><div><b>${halfScore(p.score)}</b><span>${esc(t('tr_p_points').replace('{n}', p.played ?? 0))}</span></div>${p.fed ? `<div><b>${esc(p.fed)}</b><span>${esc(t('tr_p_fed'))}</span></div>` : ''}</div>` : '';
+    this.body().innerHTML = `${this.back()}<div class="tr-ev tr-ev-head tr-phead"><span class="k">${esc(this.tour?.name || '')}</span><b>${title ? `<i>${esc(title)}</i> ` : ''}${esc(name)}${elo ? ` <small class="elo">${esc(elo)}</small>` : ''}</b>${stats}</div>`
+      + `<h3 class="tr-sec">${esc(t('tr_p_games'))}</h3>`
+      + (this.allRounds?.missed ? `<p class="tr-search-hint">${esc(t('tr_p_partial'))}</p>` : '')
+      + (this.playerGames == null ? `<div class="tr-state small"><p>${esc(t('tr_offline'))}</p></div>` : rows.length ? `<div class="tr-pgs">${rows.join('')}</div>` : `<div class="tr-state small"><p>${esc(t('tr_p_none'))}</p></div>`)
+      + `<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
+    $('tr-back').onclick = () => this.leavePlayer();
+    this.body().querySelectorAll('.tr-pg').forEach(b => b.onclick = () => {
+      const x = this.playerGames.find(y => y.r.id === b.dataset.r); if (!x) return;
+      this.round = x.r; this.games = this.gamesOf(x); this.gameBack = 'player'; this.openGame(+b.dataset.i);
+    });
+  },
+  // A round's games, read on first need (a /games round arrives as raw PGN).
+  gamesOf(x) {
+    if (!x.games) x.games = x.pgns.map(parseGame);
+    return x.games;
+  },
+  // Every name the event knows: the standings, else the players of the games loaded.
+  playerNames() {
+    const set = new Map();
+    for (const p of this.players || []) set.set(norm(p.name), { name: p.name, title: p.title, elo: p.rating });
+    for (const g of [...(this.allRounds?.id === this.tour?.id ? this.allRounds.list.flatMap(x => x.games || []) : []), ...this.games]) {
+      for (const [n, ti, e] of [[g.white, g.whiteTitle, g.whiteElo], [g.black, g.blackTitle, g.blackElo]]) if (n && n !== '?' && !set.has(norm(n))) set.set(norm(n), { name: n, title: ti, elo: e });
+    }
+    return [...set.values()];
+  },
+  paintFind() {
+    const box = $('tr-pfind-res'); if (!box) return;
+    const q = norm(this.psq).trim();
+    if (q.length < 2) { box.innerHTML = `<p class="tr-search-hint">${esc(t('tr_find_hint'))}</p>`; return; }
+    const hits = this.playerNames().filter(p => q.split(/\s+/).every(w => norm(p.name).includes(w))).slice(0, 30);
+    box.innerHTML = hits.length ? hits.map(p => `<button type="button" class="tr-pfind-hit" data-player="${esc(p.name)}">${pl(p.title, p.name, p.elo).replace(esc(surname(p.name)), esc(p.name))}</button>`).join('')
+      : `<p class="tr-search-hint">${esc(t('tr_find_none'))}</p>`;
+  },
 
   // The tab is always in the menu (Adrian, 2026-12-09); with no connection the
   // screen says so and offers Try again. This only fills Home's card.
@@ -125,7 +363,7 @@ export const Torneos = {
   },
 
   // Leaving the screen stops the app's engine (showScreen): start it again here.
-  onEnter() { this.engineRunning = false; this.view === 'list' ? this.list() : this.view === 'archive' ? this.openArchive() : this.view === 'search' ? this.openSearch() : this.view === 'event' ? this.paintEvent() : this.paintGame(); this.tick(); },
+  onEnter() { this.engineRunning = false; this.view === 'list' ? this.list() : this.view === 'archive' ? this.openArchive() : this.view === 'search' ? this.openSearch() : this.view === 'event' ? this.paintEvent() : this.view === 'player' ? this.paintPlayer() : this.paintGame(); this.tick(); },
 
   body() { return $('tr-body'); },
   state(msg, retry = true) {
@@ -140,10 +378,16 @@ export const Torneos = {
     if (!body.querySelector('.tr-hero')) body.innerHTML = `<p class="tr-loading">${esc(t('loading'))}</p>`;
     let d;
     try { d = await get('/events'); } catch { this.state(t('tr_offline')); return; }
+    await this.loadMine();
     if (this.view !== 'list') return;
+    // v443: my pinned events first (taken out of their own section), then my favourite games.
+    const mine = this.pinsHtml(d) + this.favsHtml();
+    const pinned = new Set(this.pins.map(p => p.id));
+    d = { ...d, active: d.active.filter(b => !pinned.has(b.tour?.id)), upcoming: d.upcoming.filter(b => !pinned.has(b.tour?.id)), past: d.past.filter(b => !pinned.has(b.tour?.id)) };
     const sec = (title, list, live, live0) => this.sections(title, list, live, live0);
     body.innerHTML = `<div class="tr-hero has-find"><b>${esc(t('tab_torneos'))}</b><small>${esc(t('tr_hero'))}</small>`
       + `<button type="button" class="tr-find" id="tr-find" aria-label="${esc(t('tr_search'))}" title="${esc(t('tr_search'))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>`
+      + mine
       + (d.active.length + d.upcoming.length + d.past.length ? '' : `<div class="tr-state"><span aria-hidden="true">🏆</span><p>${esc(t('tr_none'))}</p></div>`)
       // LIVE only while a game is being played; an event between rounds is
       // "in progress" (Adrian, 2026-12-09).
@@ -155,6 +399,8 @@ export const Torneos = {
       + `<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
     this.wire(body);
     const arc = $('tr-archive'); if (arc) arc.onclick = () => this.openArchive();
+    body.querySelectorAll('[data-fav]').forEach(b => { b.onclick = () => this.openFav(b.dataset.fav); });
+    body.querySelectorAll('[data-unfav]').forEach(b => { b.onclick = async () => { const f = this.favs.find(x => x.key === b.dataset.unfav); if (!f) return; this.favs = this.favs.filter(x => x !== f); await db.kvSet('trFavs', this.favs); toast(t('tr_fav_removed')); this.list(); }; });
     $('tr-find').onclick = () => this.openSearch();
     // A match shows its score: the standings of its two players.
     body.querySelectorAll('[data-score]').forEach(async el => {
@@ -267,13 +513,14 @@ export const Torneos = {
   },
 
   // ── One event ──
-  async openEvent(id) {
-    this.view = 'event'; this.tab = 'games'; this.players = null; this.games = [];
+  async openEvent(id, roundId = null) {
+    this.view = 'event'; this.tab = 'games'; this.players = null; this.games = []; this.psearch = false; this.psq = ''; this.allRounds = null;
+    await this.loadMine();
     this.body().innerHTML = `<p class="tr-loading">${esc(t('loading'))}</p>`;
     document.querySelector('main').scrollTop = 0;
     try {
       const d = await get('/event/' + id);
-      this.tour = d.tour; this.rounds = d.rounds; this.round = pickRound(d.rounds);
+      this.tour = d.tour; this.rounds = d.rounds; this.round = (roundId && d.rounds.find(r => r.id === roundId)) || pickRound(d.rounds);
       await this.loadRound();
     } catch { this.state(t('tr_offline')); return; }
     this.paintEvent();
@@ -295,15 +542,30 @@ export const Torneos = {
         + (this.games.length ? this.games.map((g, i) => this.gameRow(g, i)).join('') : `<div class="tr-state small"><p>${esc(t('tr_no_games'))}</p></div>`)
         + (this.rounds.some(r => r.ongoing || r.finished) ? `<button type="button" class="btn tr-save-all" id="tr-save-all">📚 ${esc(t('tr_save_all'))}</button>` : '');
     } else if (this.tab === 'standings') {
-      inner = this.players ? (this.players.length ? `<div class="tr-table">${this.players.map(p => `<div><span class="n">${esc(p.rank ?? '')}</span><span class="p">${pl(p.title, p.name, p.rating)}</span><b>${halfScore(p.score)}</b><small>/${esc(p.played)}</small></div>`).join('')}</div>`
+      inner = this.players ? (this.players.length ? `<div class="tr-table">${this.players.map(p => `<button type="button" data-player="${esc(p.name)}"><span class="n">${esc(p.rank ?? '')}</span><span class="p">${pl(p.title, p.name, p.rating)}</span><b>${halfScore(p.score)}</b><small>/${esc(p.played)}</small></button>`).join('')}</div>`
         : `<div class="tr-state small"><p>${esc(t('tr_no_standings'))}</p></div>`) : `<p class="tr-loading">${esc(t('loading'))}</p>`;
     } else {
       const row = (k, v) => (v ? `<div><span>${esc(t(k))}</span><b>${esc(v)}</b></div>` : '');
       inner = `<div class="tr-info">${row('tr_i_format', info.format)}${row('tr_i_tc', info.tc)}${row('tr_i_place', info.location)}${row('tr_i_players', info.players)}${row('tr_i_dates', dateRange(tr.dates))}</div>`;
     }
-    this.body().innerHTML = `${this.back()}<div class="tr-ev tr-ev-head"><span class="k">${esc(info.location || t('tr_event'))}</span><b>${esc(tr.name)}</b>`
+    const acts = `<div class="tr-acts-row">${act('tr-pin', I.pin, t(this.isPinned(tr.id) ? 'tr_unpin' : 'tr_pin'), this.isPinned(tr.id))}${act('tr-pfind', I.find, t('tr_find_player'), this.psearch)}${act('tr-share', I.share, t('tr_share'))}</div>`;
+    const find = this.psearch ? `<div class="tr-search tr-pfind"><input type="search" id="tr-pq" enterkeyhint="search" autocomplete="off" placeholder="${esc(t('tr_find_ph'))}" aria-label="${esc(t('tr_find_player'))}"></div><div id="tr-pfind-res" class="tr-pfind-res"></div>` : '';
+    this.body().innerHTML = `${this.back()}<div class="tr-ev tr-ev-head">${acts}<span class="k">${esc(info.location || t('tr_event'))}</span><b>${esc(tr.name)}</b>`
       + `${info.format || info.tc ? `<small>${esc([info.format, info.tc].filter(Boolean).join(' · '))}</small>` : ''}</div>`
-      + `<div class="pseg tr-tabs" role="tablist">${tabs}</div>${inner}<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
+      + find + `<div class="pseg tr-tabs" role="tablist">${tabs}</div>${inner}<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
+    $('tr-pin').onclick = async () => { await this.togglePin(); this.paintEvent(); };
+    $('tr-share').onclick = () => this.share('event');
+    $('tr-pfind').onclick = async () => {
+      this.psearch = !this.psearch; this.paintEvent();
+      if (this.psearch) { $('tr-pq').focus(); if (!this.players) { try { this.players = await get('/players/' + this.tour.id); } catch { this.players = []; } this.paintFind(); } }
+    };
+    if (this.psearch) {
+      const q = $('tr-pq'); q.value = this.psq; this.paintFind();
+      q.oninput = () => { this.psq = q.value; this.paintFind(); };
+      $('tr-pfind-res').onclick = e => { const b = e.target.closest('[data-player]'); if (b) this.openPlayer(b.dataset.player); };
+    }
+    this.body().querySelectorAll('.tr-table [data-player]').forEach(b => { b.onclick = () => this.openPlayer(b.dataset.player); });
+    this.body().querySelectorAll('[data-star]').forEach(b => { b.onclick = async e => { e.stopPropagation(); const g = this.games[+b.dataset.star]; if (!g) return; await this.toggleFav(g); const on = this.isFav(g); b.classList.toggle('on', on); b.setAttribute('aria-label', t(on ? 'tr_fav_remove' : 'tr_fav_add')); }; });
     $('tr-back').onclick = () => { if (this.from === 'archive') this.openArchive(); else if (this.from === 'search') this.openSearch(); else { this.view = 'list'; this.list(); } };
     this.body().querySelector('.tr-tabs').onclick = async e => {
       const b = e.target.closest('[data-t]'); if (!b) return;
@@ -320,7 +582,7 @@ export const Torneos = {
       try { await this.loadRound(); } catch { /* shows "no games" */ }
       this.paintEvent();
     });
-    this.body().querySelectorAll('.tr-g').forEach(row => { row.onclick = () => this.openGame(+row.dataset.i); });
+    this.body().querySelectorAll('.tr-g').forEach(row => { row.onclick = () => { this.gameBack = 'event'; this.openGame(+row.dataset.i); }; });
     const all = $('tr-save-all'); if (all) all.onclick = () => this.saveAll(all);
     this.body().querySelector('.tr-rounds .on')?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
   },
@@ -343,10 +605,12 @@ export const Torneos = {
     const last = g.plies.at(-1), fen = (last?.fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR').split(' ')[0];
     const [a, b] = resultMarks(g.result), c = clocksAt(g, g.plies.length - 1);
     const st = g.live ? (g.plies.length ? `<span class="tr-live">${esc(t('tr_playing'))}</span> · ${esc(t('tr_move').replace('{n}', Math.ceil(g.plies.length / 2)))}` : esc(t('tr_not_started'))) : esc(t('tr_finished'));
-    return `<button type="button" class="tr-g" data-i="${i}"><span class="mini-board">${miniBoardHtml(fen, { last: last ? { from: last.from, to: last.to } : null })}</span><span class="ps">`
+    const fav = this.isFav(g);
+    return `<div class="tr-gw"><button type="button" class="tr-g" data-i="${i}"><span class="mini-board">${miniBoardHtml(fen, { last: last ? { from: last.from, to: last.to } : null })}</span><span class="ps">`
       + `<span><span>${pl(g.whiteTitle, g.white, g.whiteElo)}</span><em>${g.live ? esc(c.w || '') : a}</em></span>`
       + `<span><span>${pl(g.blackTitle, g.black, g.blackElo)}</span><em>${g.live ? esc(c.b || '') : b}</em></span>`
-      + `<span class="st">${st}</span></span></button>`;
+      + `<span class="st">${st}</span></span></button>`
+      + `<button type="button" class="tr-star${fav ? ' on' : ''}" data-star="${i}" aria-label="${esc(t(fav ? 'tr_fav_remove' : 'tr_fav_add'))}">${I.star}</button></div>`;
   },
 
   // ── One game ──
@@ -383,11 +647,12 @@ export const Torneos = {
   paintGame() {
     const g = this.game; if (this.view !== 'game' || !g) return;
     const [ra, rb] = resultMarks(g.result);
-    this.body().innerHTML = `${this.back()}<div class="tr-ev tr-ev-head small"><span class="k">${esc(this.tour?.name || '')} · ${esc(rname(this.round?.name))}</span>`
+    const fav = this.isFav(g);
+    this.body().innerHTML = `${this.back()}<div class="tr-ev tr-ev-head small"><div class="tr-acts-row">${act('tr-gfav', I.star, t(fav ? 'tr_fav_remove' : 'tr_fav_add'), fav)}${act('tr-gshare', I.share, t('tr_share'))}</div><span class="k">${esc(this.tour?.name || '')} · ${esc(rname(this.round?.name))}</span>`
       + `<b>${esc(surname(g.white))} – ${esc(surname(g.black))}${g.live ? '' : ` · ${ra}–${rb}`}</b>${g.live ? `<span class="tr-live">${esc(t('tr_playing'))}</span>` : ''}</div>`
-      + `<div class="tr-pl"><span>${pl(g.blackTitle, g.black, g.blackElo)}</span><span class="tr-clk" id="tr-clk-b">–</span></div>`
+      + `<div class="tr-pl"><button type="button" class="tr-pname" data-player="${esc(g.black)}">${pl(g.blackTitle, g.black, g.blackElo)}</button><span class="tr-clk" id="tr-clk-b">–</span></div>`
       + `<div class="tr-bd"><div class="tr-ev-bar" id="tr-evbar"><i></i></div><div id="tr-board-slot"></div></div>`
-      + `<div class="tr-pl"><span>${pl(g.whiteTitle, g.white, g.whiteElo)}</span><span class="tr-clk" id="tr-clk-w">–</span></div>`
+      + `<div class="tr-pl"><button type="button" class="tr-pname" data-player="${esc(g.white)}">${pl(g.whiteTitle, g.white, g.whiteElo)}</button><span class="tr-clk" id="tr-clk-w">–</span></div>`
       + `<div class="tr-nav"><button type="button" data-go="first" aria-label="${esc(t('tr_first'))}">⏮</button><button type="button" data-go="prev" aria-label="${esc(t('tr_prev'))}">◀</button>`
       + `<button type="button" data-go="next" aria-label="${esc(t('tr_next'))}">▶</button><button type="button" data-go="last" aria-label="${esc(t('tr_last'))}">⏭</button>`
       + `<button type="button" data-go="engine" id="tr-eng-btn" aria-label="${esc(t('tr_engine'))}" aria-pressed="false">🖥</button>`
@@ -409,7 +674,15 @@ export const Torneos = {
     }
     $('tr-board-slot').replaceWith(this.board.el);
     this.applyFlip();
-    $('tr-back').onclick = () => { this.stopEngine(); this.view = 'event'; this.paintEvent(); };
+    $('tr-back').onclick = () => {
+      this.stopEngine();
+      if (this.gameBack === 'player' && this.player) { this.gameBack = 'event'; this.view = 'player'; this.paintPlayer(); return; }
+      if (this.gameBack === 'list') { this.gameBack = 'event'; this.view = 'list'; this.list(); return; }
+      this.view = 'event'; this.paintEvent();
+    };
+    $('tr-gfav').onclick = async () => { await this.toggleFav(g); const on = this.isFav(g), b = $('tr-gfav'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', t(on ? 'tr_fav_remove' : 'tr_fav_add')); };
+    $('tr-gshare').onclick = () => this.share('game');
+    this.body().querySelectorAll('.tr-pname').forEach(b => { b.onclick = () => { this.gameBack = 'event'; this.openPlayer(b.dataset.player); }; });
     this.body().querySelector('.tr-nav').onclick = e => {
       const b = e.target.closest('[data-go]'); if (!b) return;
       const k = b.dataset.go, tr = this.tree;
