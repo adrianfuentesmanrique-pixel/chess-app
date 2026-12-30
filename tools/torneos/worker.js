@@ -37,6 +37,7 @@ const PAST_PAGES = 5;    // Lichess serves 5 pages of its finished list (~3 days
 const SEED_PAGES = 10;   // the archive's first fill: pages of Lichess's search per year (tier-sorted). Cloudflare allows 50 upstream calls a request: 1 + parts + 5 + 2x10 stays under
 const GROUP_MAX = 8;     // parts of one event (Rapid, Blitz, Women…) listed at most
 
+const DAY = 86400;
 const KEEP = { events: 120, event: 60, round: 15, players: 60, games: 60, player: 60, past: 3600, archive: 3600, search: 600 };   // seconds at the edge
 
 function answer(body, type, keep, status = 200) {
@@ -252,18 +253,32 @@ export async function handle(request, cache = null, env = null) {
   const key = new Request(`${url.origin}/${kind}${id ? '/' + id : ''}${pid ? '/' + encodeURIComponent(pid) : ''}${q ? '?q=' + encodeURIComponent(q.toLowerCase()) : ''}`);
   const hit = cache && await cache.match(key);
   if (hit) return hit;
+  const stale = new Request(key.url + (key.url.includes('?') ? '&' : '?') + 'stale=1');
   let res;
   try {
-    if (kind === 'round') res = answer(await (await upstream(`/api/broadcast/round/${id}.pgn`, 'application/x-chess-pgn')).text(), 'application/x-chess-pgn; charset=utf-8', KEEP.round);
+    if (kind === 'round') {
+      // v445: a round with every game over never changes — kept a day, so a big
+      // lower-boards round (Lichess takes ~9 s to make it) is slow only once.
+      const pgn = await (await upstream(`/api/broadcast/round/${id}.pgn`, 'application/x-chess-pgn')).text();
+      const over = /\[Result "/.test(pgn) && !/\[Result "\*"\]/.test(pgn);
+      res = answer(pgn, 'application/x-chess-pgn; charset=utf-8', over ? DAY : KEEP.round);
+    }
     else if (kind === 'games') res = answer(await (await upstream(`/api/broadcast/${id}.pgn`, 'application/x-chess-pgn')).text(), 'application/x-chess-pgn; charset=utf-8', KEEP.games);
     else {
       const body = kind === 'events' ? await events(cache, url.origin, env) : kind === 'archive' ? await fullArchive(env) : kind === 'search' ? await search(q) : kind === 'event' ? await event(id) : kind === 'player' ? await player(id, pid) : await players(id);
       res = answer(JSON.stringify(body), 'application/json; charset=utf-8', KEEP[kind]);
     }
   } catch (e) {
+    // v445: Lichess turns the Worker away now and then (Adrian: a favourite
+    // would not open). The last good answer, kept 2 days, is better than none.
+    const old = e.status !== 404 && cache && await cache.match(stale);
+    if (old) return old;
     return fail(e.status || 502, 'source unavailable');
   }
-  if (cache) await cache.put(key, res.clone());
+  if (cache) {
+    await cache.put(key, res.clone());
+    if (!listKind) { const copy = res.clone(); await cache.put(stale, new Response(copy.body, { status: 200, headers: { ...Object.fromEntries(copy.headers), 'cache-control': `public, max-age=${2 * DAY}` } })); }
+  }
   return res;
 }
 

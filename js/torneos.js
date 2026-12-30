@@ -28,8 +28,18 @@ const LIVE_MS = 20000;
 
 async function get(path, text = false) {
   // A Wi-Fi with no internet can leave a request hanging: give up after 12 s
-  // so the screen shows its "check your connection" message instead.
-  const r = await fetch(api() + path, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+  // so the screen shows its "check your connection" message instead. v445: a
+  // round's games get 25 s — Lichess makes a big round (100 games) in ~9 s the
+  // first time, and then it still has to reach the phone.
+  // Lichess also turns such a request away now and then (the Worker answers
+  // 502): one more try, for every request, before the "check your connection" message.
+  const slow = /^\/(round|games|player)\//.test(path);
+  let r;
+  for (let n = 0; ; n++) {
+    try { r = await fetch(api() + path, { cache: 'no-store', signal: AbortSignal.timeout(slow ? 25000 : 12000) }); } catch (e) { if (n) throw e; r = null; }
+    if (r?.ok || n || (r && r.status < 500)) break;
+    await new Promise(res => setTimeout(res, 1500));
+  }
   if (!r.ok) throw new Error('torneos ' + r.status);
   return text ? r.text() : r.json();
 }

@@ -33,3 +33,34 @@ test('/player/<id>/<fide> lists the games of the other part too, with round name
     assert.equal((await handle(new Request('https://x.test/player/AAAAAAAA/'))).status, 404);
   } finally { globalThis.fetch = real; }
 });
+
+// v445: a finished round is kept a day at the edge; one still being played, 15 s.
+test('/round/<id>: a finished round is cached a day, a live one 15 s', async () => {
+  const real = globalThis.fetch;
+  let body = '[Result "1-0"]\n\n1. e4 1-0\n\n[Result "1/2-1/2"]\n\n1. d4 1/2-1/2\n';
+  globalThis.fetch = async () => new Response(body, { status: 200 });
+  try {
+    assert.match((await handle(new Request('https://x.test/round/AAAAAAAA'))).headers.get('cache-control'), /max-age=86400/);
+    body = '[Result "1-0"]\n\n1. e4 1-0\n\n[Result "*"]\n\n1. d4 *\n';
+    assert.match((await handle(new Request('https://x.test/round/AAAAAAAA'))).headers.get('cache-control'), /max-age=15\b/);
+  } finally { globalThis.fetch = real; }
+});
+
+// v445: when Lichess turns the Worker away, the last good answer is served.
+test('a refused request gets the last good answer (the stale copy)', async () => {
+  const real = globalThis.fetch, store = new Map();
+  const cache = { match: async r => store.get(r.url)?.clone(), put: async (r, res) => { store.set(r.url, res); } };
+  let up = 200;
+  globalThis.fetch = async () => new Response(JSON.stringify({ tour: { id: 'AAAAAAAA', name: 'E' }, rounds: [] }), { status: up });
+  try {
+    assert.equal((await handle(new Request('https://x.test/event/AAAAAAAA'), cache)).status, 200);
+    store.delete('https://x.test/event/AAAAAAAA');   // the short copy has expired
+    up = 429;
+    const r = await handle(new Request('https://x.test/event/AAAAAAAA'), cache);
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).tour.name, 'E');
+    up = 404;
+    store.clear();
+    assert.equal((await handle(new Request('https://x.test/event/AAAAAAAA'), cache)).status, 404);
+  } finally { globalThis.fetch = real; }
+});
