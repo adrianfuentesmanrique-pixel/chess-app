@@ -6192,4 +6192,30 @@ main { transition: padding-bottom .45s ease; }
   #screen-calc > .calc-tree { max-height: 46dvh; }
   body.board-focus .movelist.fill { flex: none; max-height: 42dvh; }
   body.board-focus .fill-box:not(.hidden) { flex: none; max-height: 42dvh; }
+
+  /* v446: the pictures were cut on a tablet (the screen is 1180px wide, the
+     pictures are 2:1). The "¡Nuevo!" card turns sideways: the whole picture on
+     the left at its own shape, the words beside it; the arrows sit on the
+     picture's two edges. */
+  .home-new-stage { --news-img-h: 290px; }
+  .news-card { flex-direction: row; }
+  .news-img { flex: 0 0 calc(var(--news-img-h) * 2); }
+  .news-body { align-content: center; padding: 20px 30px; gap: 8px 12px; }
+  .news-title { font-size: 24px; }
+  .news-text { font-size: 15px; -webkit-line-clamp: 4; min-height: 0; }
+  .news-cta { font-size: 14px; }
+  .home-new-arrow.next { right: auto; left: calc(var(--news-img-h) * 2 - 46px); }
+  .home-new-dotbox { margin-top: 10px; }
+  /* The Profile banner: the art whole on the right at its own 2:1 shape,
+     melting into the navy on its left edge; the ratings stay left of it. */
+  :is(#profile-account, #pubprofile-hero).profile-hero.has-banner {
+    position: relative; isolation: isolate; overflow: hidden;
+    background: linear-gradient(90deg, var(--nv-0a1a2c), var(--nv-102a43));
+  }
+  :is(#profile-account, #pubprofile-hero).profile-hero.has-banner::before {
+    content: ''; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; aspect-ratio: 2 / 1;
+    background: var(--banner) center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%);
+  }
+  :is(#profile-account, #pubprofile-hero).has-banner .profile-elo-row { max-width: 640px; }
 }
