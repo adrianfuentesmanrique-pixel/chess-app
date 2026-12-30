@@ -20,6 +20,9 @@
 // GET /event/<id>      one event: info and rounds
 // GET /round/<id>      one round's games, as PGN
 // GET /players/<id>    the event's standings
+// GET /player/<id>/<p> v444: one player of the event (<p> = FIDE id, else the name):
+//                      the standings line and EVERY game, also those of the event's
+//                      other parts ("Boards 31+"), each with its round's name and event
 // GET /games/<id>      v443: every game of the event, all rounds, as one PGN
 //                      (a player's page in the app: one request, not one a round)
 const LICHESS = 'https://lichess.org';
@@ -34,7 +37,7 @@ const PAST_PAGES = 5;    // Lichess serves 5 pages of its finished list (~3 days
 const SEED_PAGES = 10;   // the archive's first fill: pages of Lichess's search per year (tier-sorted). Cloudflare allows 50 upstream calls a request: 1 + parts + 5 + 2x10 stays under
 const GROUP_MAX = 8;     // parts of one event (Rapid, Blitz, Women…) listed at most
 
-const KEEP = { events: 120, event: 60, round: 15, players: 60, games: 60, past: 3600, archive: 3600, search: 600 };   // seconds at the edge
+const KEEP = { events: 120, event: 60, round: 15, players: 60, games: 60, player: 60, past: 3600, archive: 3600, search: 600 };   // seconds at the edge
 
 function answer(body, type, keep, status = 200) {
   return new Response(body, {
@@ -208,20 +211,45 @@ async function players(id) {
   const list = await (await upstream(`/broadcast/${id}/players`, 'application/json')).json();
   return (Array.isArray(list) ? list : []).map(p => ({
     name: p.name, title: p.title || null, rating: p.rating ?? null, fed: p.fed || null,
-    played: p.played ?? 0, score: p.score ?? null, rank: p.rank ?? null,
+    played: p.played ?? 0, score: p.score ?? null, rank: p.rank ?? null, fideId: p.fideId ?? null,
   }));
+}
+
+// v444 (Adrian, 2026-12-29): a player outside the top boards showed no games —
+// Lichess puts the World Blitz's lower boards in a part of its own. Its player
+// page lists every game of the player in the whole event; the rounds it names
+// are looked up in this part, then in the event's other parts (a few at most).
+async function player(id, pid) {
+  const p = await (await upstream(`/broadcast/${id}/players/${encodeURIComponent(pid)}`, 'application/json')).json();
+  const where = new Map();
+  const learn = (tour, rounds) => { for (const r of rounds || []) where.set(r.id, { tour, name: r.name }); };
+  const ev = await (await upstream(`/api/broadcast/${id}`, 'application/json')).json();
+  learn(id, ev.rounds);
+  const games = Array.isArray(p.games) ? p.games : [];
+  for (const part of (ev.group?.tours || []).filter(x => x.id !== id).slice(0, 8)) {
+    if (games.every(g => where.has(g.round))) break;
+    try { learn(part.id, (await (await upstream(`/api/broadcast/${part.id}`, 'application/json')).json()).rounds); } catch { /* that part stays unnamed */ }
+  }
+  return {
+    name: p.name, title: p.title || null, rating: p.rating ?? null, fed: p.fed || null,
+    played: p.played ?? 0, score: p.score ?? null, rank: p.rank ?? null,
+    games: games.map(g => ({ round: g.round, id: g.id, tour: where.get(g.round)?.tour || id, rname: where.get(g.round)?.name || '',
+      color: g.color, points: g.points ?? null, opp: { name: g.opponent?.name || '?', title: g.opponent?.title || null, rating: g.opponent?.rating ?? null } })),
+  };
 }
 
 export async function handle(request, cache = null, env = null) {
   if (request.method === 'OPTIONS') return answer('', 'text/plain', 86400, 204);
   if (request.method !== 'GET') return fail(405, 'GET only');
   const url = new URL(request.url);
-  const [, kind, id] = url.pathname.split('/');
+  const [, kind, id, pidRaw] = url.pathname.split('/');
+  let pid = '';
+  if (kind === 'player') { try { pid = decodeURIComponent(pidRaw || '').trim(); } catch { pid = ''; } if (!pid || pid.length > 80) return fail(404, 'unknown'); }
   const listKind = kind === 'events' || kind === 'archive' || kind === 'search';
   const q = kind === 'search' ? (url.searchParams.get('q') || '').trim().slice(0, 60) : '';
   if (kind === 'search' && q.length < 2) return fail(400, 'q');
   if (!KEEP[kind] || kind === 'past' || (!listKind && !ID.test(id || '')) || (listKind && id)) return fail(404, 'unknown');
-  const key = new Request(`${url.origin}/${kind}${id ? '/' + id : ''}${q ? '?q=' + encodeURIComponent(q.toLowerCase()) : ''}`);
+  const key = new Request(`${url.origin}/${kind}${id ? '/' + id : ''}${pid ? '/' + encodeURIComponent(pid) : ''}${q ? '?q=' + encodeURIComponent(q.toLowerCase()) : ''}`);
   const hit = cache && await cache.match(key);
   if (hit) return hit;
   let res;
@@ -229,7 +257,7 @@ export async function handle(request, cache = null, env = null) {
     if (kind === 'round') res = answer(await (await upstream(`/api/broadcast/round/${id}.pgn`, 'application/x-chess-pgn')).text(), 'application/x-chess-pgn; charset=utf-8', KEEP.round);
     else if (kind === 'games') res = answer(await (await upstream(`/api/broadcast/${id}.pgn`, 'application/x-chess-pgn')).text(), 'application/x-chess-pgn; charset=utf-8', KEEP.games);
     else {
-      const body = kind === 'events' ? await events(cache, url.origin, env) : kind === 'archive' ? await fullArchive(env) : kind === 'search' ? await search(q) : kind === 'event' ? await event(id) : await players(id);
+      const body = kind === 'events' ? await events(cache, url.origin, env) : kind === 'archive' ? await fullArchive(env) : kind === 'search' ? await search(q) : kind === 'event' ? await event(id) : kind === 'player' ? await player(id, pid) : await players(id);
       res = answer(JSON.stringify(body), 'application/json; charset=utf-8', KEEP[kind]);
     }
   } catch (e) {

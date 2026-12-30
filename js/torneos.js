@@ -255,25 +255,54 @@ export const Torneos = {
   async openPlayer(name) {
     if (this.view === 'event' || this.view === 'game') this.playerBack = this.view;
     this.stopEngine();
-    this.view = 'player'; this.player = name; this.psearch = false;
+    this.view = 'player'; this.player = name; this.psearch = false; this.pdata = null;
+    // v444: the event as it was, to come back to (a game of the lower boards opens its own part).
+    this.pctx = { tour: this.tour, rounds: this.rounds, round: this.round, games: this.games, players: this.players, game: this.game, gameIdx: this.gameIdx };
     this.body().innerHTML = `${this.back()}<p class="tr-loading">${esc(t('loading'))}</p>`;
     $('tr-back').onclick = () => this.leavePlayer();
     document.querySelector('main').scrollTop = 0;
     try {
       if (!this.players) { try { this.players = await get('/players/' + this.tour.id); } catch { this.players = []; } }
-      this.playerGames = await this.roundsAll();
+      this.pctx.players = this.players;
+      // v444: the Worker's /player — every game in the whole event, one request.
+      // Before that Worker is live: the rounds of this part (v443).
+      const p = this.players.find(x => norm(x.name) === norm(name));
+      try { this.pdata = await get(`/player/${this.tour.id}/${encodeURIComponent(p?.fideId || name)}`); this.playerGames = []; }
+      catch { this.pdata = null; this.playerGames = await this.roundsAll(); }
     } catch { this.playerGames = null; }
     this.paintPlayer();
   },
+  // v444: a game named by the player page — maybe in another part of the event.
+  async openExact(tourId, roundId, gid) {
+    this.body().innerHTML = `${this.back()}<p class="tr-loading">${esc(t('loading'))}</p>`;
+    $('tr-back').onclick = () => this.paintPlayer();
+    try {
+      if (tourId !== this.tour.id) { const d = await get('/event/' + tourId); this.tour = d.tour; this.rounds = d.rounds; this.players = null; }
+      this.round = this.rounds.find(r => r.id === roundId) || { id: roundId, name: '' };
+      this.games = splitPgn(await get('/round/' + roundId, true)).map(parseGame);
+      if (this.view !== 'player') return;
+      const i = this.games.findIndex(g => gidOf(g) === gid);
+      if (i < 0) { toast(t('tr_fav_gone')); this.paintPlayer(); return; }
+      this.gameBack = 'player'; this.openGame(i);
+    } catch { toast(t('tr_offline')); this.paintPlayer(); }
+  },
   leavePlayer() {
+    const c = this.pctx;
+    if (c) { Object.assign(this, { tour: c.tour, rounds: c.rounds, round: c.round, games: c.games, players: c.players, game: c.game, gameIdx: c.gameIdx }); this.pctx = null; }
     if (this.playerBack === 'game' && this.game) { this.view = 'game'; this.paintGame(); return; }
     this.view = 'event'; this.paintEvent();
   },
   paintPlayer() {
     if (this.view !== 'player') return;
     const name = this.player, me = norm(name);
-    const p = (this.players || []).find(x => norm(x.name) === me);
+    const p = this.pdata || (this.pctx?.players || this.players || []).find(x => norm(x.name) === me);
     const rows = [];
+    for (const g of this.pdata?.games || []) {
+      const mine = g.points == null ? null : g.points === '1/2' ? '½' : String(g.points);
+      rows.push(`<button type="button" class="tr-pg" data-t="${esc(g.tour)}" data-r="${esc(g.round)}" data-g="${esc(g.id)}"><span class="rd">${esc(g.rname ? roundShort(g.rname, t('tr_game_short')) : '·')}</span>`
+        + `<span class="cl ${g.color === 'white' ? 'w' : 'b'}" aria-label="${esc(t(g.color === 'white' ? 'white' : 'black'))}"></span><span class="op">${pl(g.opp.title, g.opp.name, g.opp.rating || '')}</span>`
+        + `<em>${mine == null ? `<span class="tr-live">${esc(t('tr_playing'))}</span>` : esc(mine)}</em></button>`);
+    }
     for (const x of this.playerGames || []) {
       const { r } = x;
       // Raw PGN: only this player's games are read (by the header), not the round.
@@ -293,13 +322,14 @@ export const Torneos = {
     }
     const title = p?.title || '', elo = p?.rating || '';
     const stats = p ? `<div class="tr-pstats"><div><b>${esc(p.rank ?? '–')}</b><span>${esc(t('tr_p_rank'))}</span></div><div><b>${halfScore(p.score)}</b><span>${esc(t('tr_p_points').replace('{n}', p.played ?? 0))}</span></div>${p.fed ? `<div><b>${esc(p.fed)}</b><span>${esc(t('tr_p_fed'))}</span></div>` : ''}</div>` : '';
-    this.body().innerHTML = `${this.back()}<div class="tr-ev tr-ev-head tr-phead"><span class="k">${esc(this.tour?.name || '')}</span><b>${title ? `<i>${esc(title)}</i> ` : ''}${esc(name)}${elo ? ` <small class="elo">${esc(elo)}</small>` : ''}</b>${stats}</div>`
+    this.body().innerHTML = `${this.back()}<div class="tr-ev tr-ev-head tr-phead"><span class="k">${esc((this.pctx?.tour || this.tour)?.name || '')}</span><b>${title ? `<i>${esc(title)}</i> ` : ''}${esc(name)}${elo ? ` <small class="elo">${esc(elo)}</small>` : ''}</b>${stats}</div>`
       + `<h3 class="tr-sec">${esc(t('tr_p_games'))}</h3>`
       + (this.allRounds?.missed ? `<p class="tr-search-hint">${esc(t('tr_p_partial'))}</p>` : '')
       + (this.playerGames == null ? `<div class="tr-state small"><p>${esc(t('tr_offline'))}</p></div>` : rows.length ? `<div class="tr-pgs">${rows.join('')}</div>` : `<div class="tr-state small"><p>${esc(t('tr_p_none'))}</p></div>`)
       + `<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
     $('tr-back').onclick = () => this.leavePlayer();
     this.body().querySelectorAll('.tr-pg').forEach(b => b.onclick = () => {
+      if (b.dataset.g) { this.openExact(b.dataset.t, b.dataset.r, b.dataset.g); return; }
       const x = this.playerGames.find(y => y.r.id === b.dataset.r); if (!x) return;
       this.round = x.r; this.games = this.gamesOf(x); this.gameBack = 'player'; this.openGame(+b.dataset.i);
     });

@@ -17,3 +17,19 @@ test('/games/<id> asks Lichess for the whole event, once', async () => {
     assert.equal(asked.length, 1);
   } finally { globalThis.fetch = real; }
 });
+
+// v444: a player's every game in the event, the rounds named from the event's parts.
+test('/player/<id>/<fide> lists the games of the other part too, with round names', async () => {
+  const real = globalThis.fetch, asked = [];
+  const R = { 'https://lichess.org/broadcast/AAAAAAAA/players/123': { name: 'P', rank: 9, score: 1, played: 2, games: [{ round: 'rA000001', id: 'g0000001', color: 'white', points: '1', opponent: { name: 'Q' } }, { round: 'rB000001', id: 'g0000002', color: 'black', opponent: { name: 'S' } }] },
+    'https://lichess.org/api/broadcast/AAAAAAAA': { rounds: [{ id: 'rA000001', name: 'Round 1' }], group: { tours: [{ id: 'AAAAAAAA' }, { id: 'BBBBBBBB' }, { id: 'CCCCCCCC' }] } },
+    'https://lichess.org/api/broadcast/BBBBBBBB': { rounds: [{ id: 'rB000001', name: 'Round 2' }] } };
+  globalThis.fetch = async url => { asked.push(String(url)); return new Response(JSON.stringify(R[String(url)] || {}), { status: R[String(url)] ? 200 : 404 }); };
+  try {
+    const d = await (await handle(new Request('https://x.test/player/AAAAAAAA/123'))).json();
+    assert.equal(d.rank, 9);
+    assert.deepEqual(d.games.map(g => [g.tour, g.rname, g.points, g.opp.name]), [['AAAAAAAA', 'Round 1', '1', 'Q'], ['BBBBBBBB', 'Round 2', null, 'S']]);
+    assert.ok(!asked.includes('https://lichess.org/api/broadcast/CCCCCCCC'), 'stops once every round is named');
+    assert.equal((await handle(new Request('https://x.test/player/AAAAAAAA/'))).status, 404);
+  } finally { globalThis.fetch = real; }
+});
