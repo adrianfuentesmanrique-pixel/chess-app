@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setWeights, classifySquares, CLASSES } from '../../js/diagram-net.js';
-import { findDiagram, squaresOf, readSquares, applySense, scanDiagram, gridToFen, flipReading, looksFlipped, diagramFlipped } from '../../js/scan.js';
+import { solidity, readStrict, READ_SURE, findDiagram, squaresOf, readSquares, applySense, scanDiagram, gridToFen, flipReading, looksFlipped, diagramFlipped } from '../../js/scan.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FX = path.join(here, '..', 'fixtures', 'scan');
@@ -82,4 +82,29 @@ test('squaresOf returns 64 grey 32x32 squares', () => {
   assert.equal(sq.length, 64 * 32 * 32);
   const rd = readSquares(sq);
   assert.equal(rd.grid.length, 8);
+});
+
+// v442: the Read tab shows a piece only when it is sure AND the ink agrees.
+test('solidity: a filled shape is solid, an outline and hatching are not', () => {
+  const C = 32, sq = new Uint8Array(64 * C * C).fill(240);
+  const put = (q, f) => { for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) if (f(x, y)) sq[q * C * C + y * C + x] = 20; };
+  put(0, (x, y) => x >= 8 && x < 24 && y >= 6 && y < 26);                               // a black body
+  put(1, (x, y) => (x === 8 || x === 23 || y === 6 || y === 25) && x >= 8 && x < 24 && y >= 6 && y < 26);  // an outline
+  put(2, (x, y) => (x + y) % 4 === 0);                                                  // hatching
+  const s = solidity(sq);
+  assert.ok(s[0] > 0.3, 'body ' + s[0]);
+  assert.ok(s[1] < 0.02 && s[2] < 0.02, 'outline ' + s[1] + ', hatch ' + s[2]);
+});
+
+test('readStrict leaves the real diagrams whole and only empties, never adds', () => {
+  for (const name of ['he', 'dv']) {
+    const sq = squaresOf(imageOf(name), findDiagram(imageOf(name)));
+    const loose = readSquares(sq), strict = readStrict(sq);
+    assert.ok(READ_SURE >= 0.9);
+    for (let i = 0; i < 64; i++) {
+      const a = loose.grid[i >> 3][i & 7], b = strict.grid[i >> 3][i & 7];
+      assert.ok(b === a || (b === '' && strict.doubt.includes(i)), name + ' square ' + i);
+    }
+    assert.equal(gridToFen(strict.grid).split(' ')[0], expected[name].fen, name);
+  }
 });

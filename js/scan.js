@@ -143,6 +143,68 @@ export function readSquares(squares) {
   return { grid, sure, doubt };
 }
 
+// ── the Read tab's strict reading (v442) ────────────────────────────────────
+// Adrian (2026-12-29): in a book, an empty square is one tap and a wrong piece
+// three, and a wrong colour is the worst of all — so a piece is shown only when
+// the network is sure of it AND the ink agrees with its colour. Measured on two
+// books the network never trained on (tools/_dg, temporary): Fundamental Chess
+// Endings kept 220 of 224 diagrams free of any wrong piece; on Silman the
+// dashed lines and crosses the author draws stopped turning into pieces.
+export const READ_SURE = 0.9;
+
+// How much of the middle of each square is SOLID ink: a black piece is a
+// filled shape, a white one only an outline. Ink is what is darker than the
+// square's own paper (the median of its outer 3-pixel ring, so a grey or
+// hatched dark square is its own background) by half the way to the board's
+// darkest ink; one 3x3 erosion then wipes thin lines — outlines, hatching —
+// and leaves bodies. → Float64Array(64), the share of the centre 22x22 kept.
+export function solidity(squares) {
+  const N = CELL * CELL, n = squares.length;
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) hist[squares[i]]++;
+  const rank = 0.02 * (n - 1), lo = Math.floor(rank), frac = rank - lo;
+  const at = k => { let s = 0; for (let v = 0; v < 256; v++) { s += hist[v]; if (s > k) return v; } return 255; };
+  const ink = at(lo) + frac * (at(lo + 1) - at(lo));
+  const out = new Float64Array(64), dark = new Uint8Array(N), ring = [];
+  for (let q = 0; q < 64; q++) {
+    const o = q * N;
+    ring.length = 0;
+    for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) {
+      if (y < 3 || y >= CELL - 3 || x < 3 || x >= CELL - 3) ring.push(squares[o + y * CELL + x]);
+    }
+    ring.sort((a, b) => a - b);
+    const m = ring.length >> 1, bg = ring.length % 2 ? ring[m] : (ring[m - 1] + ring[m]) / 2;
+    const cut = bg - 0.5 * Math.max(bg - ink, 20);
+    for (let i = 0; i < N; i++) dark[i] = squares[o + i] < cut ? 1 : 0;
+    let kept = 0;
+    for (let y = 5; y < 27; y++) for (let x = 5; x < 27; x++) {
+      let all = 1;
+      for (let dy = -1; dy <= 1 && all; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const yy = y + dy, xx = x + dx;
+        if (yy < 0 || xx < 0 || yy >= CELL || xx >= CELL || !dark[yy * CELL + xx]) { all = 0; break; }
+      }
+      kept += all;
+    }
+    out[q] = kept / (22 * 22);
+  }
+  return out;
+}
+
+// readSquares, but every square it is not sure of is left EMPTY (and listed in
+// doubt, so the review board rings it): under READ_SURE, or a white piece with
+// a solid body, or a black one with none.
+export function readStrict(squares) {
+  const rd = readSquares(squares), sol = solidity(squares);
+  const doubt = [];
+  for (let i = 0; i < 64; i++) {
+    const r = i >> 3, c = i & 7, ch = rd.grid[r][c];
+    if (!ch) continue;
+    const white = ch === ch.toUpperCase();
+    if (rd.sure[i] < READ_SURE || (white && sol[i] > 0.35) || (!white && sol[i] < 0.02)) { rd.grid[r][c] = ''; doubt.push(i); }
+  }
+  return { grid: rd.grid, sure: rd.sure, doubt, sol };
+}
+
 // Turn a picture of Black's side up: the grid and the doubts both.
 export function flipReading(rd) {
   const grid = rd.grid.map(row => row.slice().reverse()).reverse();

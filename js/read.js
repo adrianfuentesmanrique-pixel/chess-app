@@ -30,7 +30,7 @@ import { openMarks, onPages } from './read-marks.js';
 import { START_FEN } from './tree.js';
 import { detectBoard, buildTemplates, buildTemplatesFromGrid, classifyBoard,
          boardCells, learnFromCells, cropBoardCanvas, gridToFen } from './diagram.js';
-import { loadWeights, readSquares, squaresOf, boardCorners } from './scan.js';
+import { loadWeights, readStrict, squaresOf, boardCorners } from './scan.js';
 import { findCovers, textChars } from './read-training.js';
 
 const MAX_ZOOM = 4;
@@ -1238,12 +1238,13 @@ async function onLongPress(clientX, clientY) {
 
   // v388: the diagram network of Scan (js/scan.js) reads every book with no
   // teaching: on two endgame books it read 675/675 and 303/326 diagrams
-  // exactly, against 621 and 216 for the per-book templates. The pieces it is
-  // unsure of keep their guess and are ringed for the user to check. Books
+  // exactly, against 621 and 216 for the per-book templates. Since v442 the
+  // squares it is unsure of come EMPTY and ringed (readStrict), as before v388. Books
   // print White at the bottom, so the reading is never turned.
   try {
     await loadWeights();
-    const rd = readSquares(squaresOf(img, boardCorners(board)));
+    // v442: only pieces it is sure of, colour checked by the ink (readStrict).
+    const rd = readStrict(squaresOf(img, boardCorners(board)));
     const doubt = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => rd.doubt.includes(r * 8 + c)));
     await teachPieces(img, board, canvas, { review: true, net: true, initialGrid: rd.grid, doubt });
     return;
