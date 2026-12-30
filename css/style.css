@@ -6206,16 +6206,22 @@ main { transition: padding-bottom .45s ease; }
   .news-cta { font-size: 14px; }
   .home-new-arrow.next { right: auto; left: calc(var(--news-img-h) * 2 - 46px); }
   .home-new-dotbox { margin-top: 10px; }
-  /* The Profile banner: the art whole on the right at its own 2:1 shape,
-     melting into the navy on its left edge; the ratings stay left of it. */
+  /* The Profile banner (v447, Adrian: a thin strip is not premium): a tall
+     card, the art whole and large on the right at its own 2:1 shape, melting
+     into the navy; the name and the four ratings (2 x 2) on the left. */
   :is(#profile-account, #pubprofile-hero).profile-hero.has-banner {
-    position: relative; isolation: isolate; overflow: hidden;
-    background: linear-gradient(90deg, var(--nv-0a1a2c), var(--nv-102a43));
+    position: relative; isolation: isolate; overflow: hidden; min-height: 340px; padding: 28px 30px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: radial-gradient(90% 120% at 0% 100%, rgba(244, 193, 93, .12), transparent 60%), linear-gradient(90deg, var(--nv-0a1a2c), var(--nv-102a43));
   }
+  :is(#profile-account, #pubprofile-hero).profile-hero.has-banner #profile-display-name { font-size: 24px; }
+  :is(#profile-account, #pubprofile-hero).has-banner .profile-elo-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  :is(#profile-account, #pubprofile-hero).has-banner .elo-card { font-size: 12px; padding: 12px 10px; border-radius: 12px; }
+  :is(#profile-account, #pubprofile-hero).has-banner .elo-card b { font-size: 22px; }
   :is(#profile-account, #pubprofile-hero).profile-hero.has-banner::before {
     content: ''; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; aspect-ratio: 2 / 1;
     background: var(--banner) center / cover no-repeat;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%); mask-image: linear-gradient(90deg, transparent, #000 32%);
   }
-  :is(#profile-account, #pubprofile-hero).has-banner .profile-elo-row { max-width: 640px; }
+  :is(#profile-account, #pubprofile-hero).has-banner > * { max-width: 440px; }
 }
