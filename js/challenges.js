@@ -3,7 +3,8 @@
 // The rules are js/challenge-rules.js. Storage, all synced with the account:
 //   kv chDone       { challengeId: ms }   what was won, kept for ever
 //   kv bannerId     the chosen banner, also on the public profile
-//   kv chSeasonBest { season: { rush3 } } the season's best 3-minute Rush
+//   kv chSeasonBest { season: { rush3, pawnWins } } the season's best 3-minute
+//                   Rush; v449: the pawn endgames won in it (study ids, once each)
 //   kv chPlanWeeks  [monday]              weeks of the Planner done to 100%
 //   kv chAnalyzed   [gameKey]             own games looked at with the engine
 // Imports from js/app.js (cycle): used inside functions only.
@@ -95,6 +96,15 @@ export const Challenges = {
     const s = await db.kvGet('chSeasonBest', {});
     if ((s[id]?.rush3 || 0) >= score) return;
     await db.kvSet('chSeasonBest', { ...s, [id]: { ...(s[id] || {}), rush3: score } });
+    this.check();
+  },
+  // v449: a pawn endgame won in practice, during a season (each study once).
+  async notePawnWin(studyId) {
+    const id = activeSeason(dayStr()); if (!id || !studyId) return;
+    const s = await db.kvGet('chSeasonBest', {});
+    const list = Array.isArray(s[id]?.pawnWins) ? s[id].pawnWins : [];
+    if (list.includes(studyId)) return;
+    await db.kvSet('chSeasonBest', { ...s, [id]: { ...(s[id] || {}), pawnWins: [...list, studyId].slice(-200) } });
     this.check();
   },
   // The Planner's week, each time it is saved: a week done to 100% counts once.

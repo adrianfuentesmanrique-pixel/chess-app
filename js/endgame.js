@@ -20,6 +20,7 @@ import { freshState } from './endgame-fresh.js';
 import { Fav, starHtml, onStarClick } from './favorites.js';
 import { getLang, t, tn } from './i18n.js';
 import { logActivity } from './activity-log.js';
+import { Challenges } from './challenges.js';
 import { numbered } from './opening-lib.js';
 import { pvWithNumbers, uciToMove } from './engine.js';
 import { EgHistory, recordEndgames } from './eg-history-ui.js';
@@ -869,6 +870,7 @@ export const Endgame = {
     this.say(success ? 'ok' : 'bad', t(success ? (this.isDrawStudy() ? 'eg_res_draw' : 'eg_res_win') : 'eg_res_fail'), '', success ? 'proud' : 'encouraging');
     this.drawnInstead = false;
     logActivity('endgame', success ? { ok: true } : { miss: true });
+    if (success && this.current?.category === 'pawn') Challenges.notePawnWin(this.current.id);
     if (!this.elo || typeof this.elo !== 'object' || Array.isArray(this.elo)) this.elo = {};
     const cat = this.current.category;
     const cur = this.elo[cat] ?? 1200;

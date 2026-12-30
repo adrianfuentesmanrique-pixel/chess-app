@@ -14,8 +14,10 @@ import { PLACE_LEVELS, HUNT_LEVELS, MEMORY_LEVELS, FLASH_LEVELS, ARMY_LEVELS, C9
 export const MG_MAX_STARS = [PLACE_LEVELS, HUNT_LEVELS, MEMORY_LEVELS, FLASH_LEVELS, ARMY_LEVELS, C960_LEVELS].reduce((a, l) => a + l.length * 3, 0);
 
 // Inclusive dates, in the player's own calendar. Invierno ends on Reyes.
+// v449: Invierno nórdico (Adrian's seasons calendar, January 2027: 7-31).
 export const SEASONS = {
   invierno: { from: '2026-12-01', to: '2027-01-06', icon: '❄️' },
+  nordico: { from: '2027-01-07', to: '2027-01-31', icon: '🪓' },
 };
 
 // The Profile banners. `art` = the picture is in banners/ (the rest are won
@@ -30,6 +32,7 @@ export const BANNERS = {
   constelacion: { art: true },
   relampago: { art: true },
   rey_final: { art: true },
+  aurora: { art: true, season: 'nordico' },
 };
 // v316: plain colours, free for everyone (Adrian: "white, for the light
 // theme"). The default navy-blue card is "no banner" (null). The value says
@@ -37,12 +40,14 @@ export const BANNERS = {
 export const PLAIN_BANNERS = { c_white: 'light', c_gold: 'light', c_graphite: 'dark' };
 // The icons won here: drawn ones are in AVATAR_OPTIONS (js/avatars.js),
 // unlocked by their challenge. The rest show as "coming soon".
-export const ICONS = ['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago'];
-export const ICON_ART = new Set(['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago']);
+export const ICONS = ['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago', 'cuervo', 'lobo', 'rey_vikingo'];
+export const ICON_ART = new Set(['rayo', 'torre_marfil', 'ojo_vendado', 'reloj_arena', 'estrella_polar', 'lupa', 'caballo_reno', 'peon_nieve', 'rey_mago', 'cuervo', 'lobo', 'rey_vikingo']);
 
 const trained = d => Object.values(d || {}).some(a => a && a.n > 0);
 const inSeason = (day, id) => day >= SEASONS[id].from && day <= SEASONS[id].to;
 const daysWhere = (log, id, f) => Object.entries(log || {}).filter(([day, d]) => inSeason(day, id) && f(d || {})).length;
+// v449: a number added up over the season's days (e.g. blindfold puzzles solved).
+const sumWhere = (log, id, f) => Object.entries(log || {}).reduce((a, [day, d]) => a + (inSeason(day, id) ? (+f(d || {}) || 0) : 0), 0);
 
 // The most training days inside any `span` consecutive days.
 export function bestWindow(log, span = 30) {
@@ -78,6 +83,11 @@ export const CHALLENGES = [
   { id: 'inv_12', go: 'pzhub', season: 'invierno', emoji: '🦌', target: 12, reward: ['icon', 'caballo_reno'], val: s => daysWhere(s.log, 'invierno', trained) },
   { id: 'inv_nieve', go: 'rush3', season: 'invierno', emoji: '⛄', target: 25, reward: ['icon', 'peon_nieve'], val: s => s.season?.invierno?.rush3 || 0 },
   { id: 'inv_reyes', go: 'endings', season: 'invierno', emoji: '👑', target: 5, reward: ['icon', 'rey_mago'], val: s => daysWhere(s.log, 'invierno', d => (d.endgame?.ok || 0) >= 1) },
+  // Invierno nórdico (v449): easy, medium, hard (the special-edition king), legendary (the banner).
+  { id: 'nor_cuervo', go: 'blind', season: 'nordico', emoji: '🪶', target: 8, reward: ['icon', 'cuervo'], val: s => sumWhere(s.log, 'nordico', d => d.blind?.ok) },
+  { id: 'nor_lobo', go: 'endings', season: 'nordico', emoji: '🐺', target: 6, reward: ['icon', 'lobo'], val: s => (s.season?.nordico?.pawnWins || []).length },
+  { id: 'nor_rey', go: 'rush3', season: 'nordico', emoji: '🛡️', target: 22, reward: ['icon', 'rey_vikingo'], val: s => s.season?.nordico?.rush3 || 0 },
+  { id: 'nor_aurora', go: 'pzhub', season: 'nordico', emoji: '🌌', target: 20, reward: ['banner', 'aurora'], val: s => daysWhere(s.log, 'nordico', trained) },
 ];
 
 // 'soon' before its season, 'open' during it (or always), 'gone' after it.

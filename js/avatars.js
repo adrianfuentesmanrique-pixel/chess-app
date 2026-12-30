@@ -154,6 +154,9 @@ export const AVATAR_OPTIONS = [
   { id: 'estrella_polar', challenge: 'misiones' }, { id: 'lupa', challenge: 'analista' },
   { id: 'caballo_reno', challenge: 'inv_12' }, { id: 'peon_nieve', challenge: 'inv_nieve' },
   { id: 'rey_mago', challenge: 'inv_reyes' },
+  // v449: Invierno nórdico.
+  { id: 'cuervo', challenge: 'nor_cuervo' }, { id: 'lobo', challenge: 'nor_lobo' },
+  { id: 'rey_vikingo', challenge: 'nor_rey' },
 ];
 
 export function avatarHtml(avatarId, sizePx = 40) {

@@ -21,6 +21,8 @@ export const NEWS = [
   // text counts the days left). v307: the only place Home shows the season,
   // since its separate card went (Adrian's Home option "B").
   { id: 'season_invierno', season: 'invierno', img: 'banners/invierno.webp', tag: 'news_tag_season', hue: 'blue' },
+  // v449: Invierno nórdico (7-31 January 2027); shows by itself from the 7th.
+  { id: 'season_nordico', season: 'nordico', img: 'banners/aurora.webp', tag: 'news_tag_season', hue: 'blue' },
   // v394: the new trophies and banners (v391-v392) and the Endgame Rush review.
   { id: 'rewards', tag: 'news_tag_new', hue: 'gold' },
   // v385: Scan, the gold camera top-left (a board, a diagram or a screenshot).
