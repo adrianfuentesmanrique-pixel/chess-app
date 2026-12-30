@@ -6206,30 +6206,32 @@ main { transition: padding-bottom .45s ease; }
   .news-cta { font-size: 14px; }
   .home-new-arrow.next { right: auto; left: calc(var(--news-img-h) * 2 - 46px); }
   .home-new-dotbox { margin-top: 10px; }
-  /* The Profile banner on a tablet (v453; Adrian: full width was too tall,
-     and trimming the picture shows). The WHOLE picture at its own 2:1 shape,
-     never cut, on the left of the card (64% of it, so about 380px tall); the
-     name and icon over its top left on a soft shade. The four ratings move
-     beside it into their own navy panel (2 x 2), so the card is wide but not
-     tall. Every child but the name row goes into that panel. */
+  /* The Profile banner on a tablet (v454; Adrian: full width, not too tall,
+     nothing cut). The card runs the whole width at 2.8:1 (about half the
+     screen). The picture shows WHOLE at the card's full height on the right
+     (its own 2:1 shape, never trimmed); the rest of the width, on the left,
+     is the same picture blurred and darkened, and the sharp picture melts
+     into it, so it reads as one banner from edge to edge. The name sits top
+     left, the four ratings along the bottom on frosted tiles. */
   :is(#profile-account, #pubprofile-hero).profile-hero.has-banner {
-    display: grid; grid-template-columns: minmax(0, 64%) minmax(0, 1fr); grid-template-rows: auto 1fr;
-    padding: 0; overflow: hidden; gap: 0;
-    background: radial-gradient(120% 90% at 100% 0%, rgba(244, 193, 93, .16), transparent 60%), linear-gradient(160deg, var(--nv-1d4e89), var(--nv-102a43) 55%, var(--nv-0a1a2c));
+    position: relative; isolation: isolate; overflow: hidden;
+    aspect-ratio: 2.8 / 1; padding: 26px 32px; display: flex; flex-direction: column;
+    background: linear-gradient(90deg, rgba(var(--nvr-10-26-44), .5) 0%, rgba(var(--nvr-10-26-44), .2) 30%, rgba(var(--nvr-10-26-44), 0) 45%), var(--nv-0a1a2c);
+  }
+  :is(#profile-account, #pubprofile-hero).profile-hero.has-banner::after {
+    content: ''; position: absolute; z-index: -2; inset: -50px;
+    background: var(--banner) left center / cover no-repeat;
+    filter: blur(30px) saturate(1.2) brightness(.7);
   }
   :is(#profile-account, #pubprofile-hero).profile-hero.has-banner::before {
-    content: ''; grid-column: 1; grid-row: 1 / 3; aspect-ratio: 2 / 1; width: 100%; box-shadow: 1px 0 0 rgba(244, 193, 93, .4);
-    background: linear-gradient(160deg, rgba(var(--nvr-10-26-44), .6) 0%, rgba(var(--nvr-10-26-44), .2) 28%, rgba(var(--nvr-10-26-44), 0) 45%),
-      var(--banner) center / cover no-repeat;
+    content: ''; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; aspect-ratio: 2 / 1;
+    background: var(--banner) center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30%); mask-image: linear-gradient(90deg, transparent 0, #000 30%);
   }
-  :is(#profile-account, #pubprofile-hero).profile-hero.has-banner > * { grid-column: 2; min-width: 0; padding: 0 22px; }
-  :is(#profile-account, #pubprofile-hero).profile-hero.has-banner > .row:first-child { grid-column: 1; grid-row: 1; align-self: start; z-index: 1; padding: 24px 28px; }
   :is(#profile-account, #pubprofile-hero).profile-hero.has-banner #profile-display-name { font-size: 26px; text-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
-  :is(#profile-account, #pubprofile-hero).has-banner .profile-elo-row {
-    grid-row: 1 / 3; align-self: center; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 22px;
-  }
-  :is(#profile-account, #pubprofile-hero).has-banner .elo-card { font-size: 12px; padding: 18px 8px; border-radius: 14px; }
-  :is(#profile-account, #pubprofile-hero).has-banner .elo-card b { font-size: 26px; }
+  :is(#profile-account, #pubprofile-hero).has-banner .profile-elo-row { max-width: 640px; gap: 10px; margin-top: auto; }
+  :is(#profile-account, #pubprofile-hero).has-banner .elo-card { font-size: 12px; padding: 12px 8px; border-radius: 12px; }
+  :is(#profile-account, #pubprofile-hero).has-banner .elo-card b { font-size: 22px; }
   /* v448: the Read shelf (folders, and the books inside a folder) was two
      giant covers across the tablet; now a row of book-sized covers. */
   #read-shelf .read-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
