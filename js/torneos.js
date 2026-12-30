@@ -336,13 +336,57 @@ export const Torneos = {
       + `<h3 class="tr-sec">${esc(t('tr_p_games'))}</h3>`
       + (this.allRounds?.missed ? `<p class="tr-search-hint">${esc(t('tr_p_partial'))}</p>` : '')
       + (this.playerGames == null ? `<div class="tr-state small"><p>${esc(t('tr_offline'))}</p></div>` : rows.length ? `<div class="tr-pgs">${rows.join('')}</div>` : `<div class="tr-state small"><p>${esc(t('tr_p_none'))}</p></div>`)
+      + (rows.length ? `<button type="button" class="btn tr-save-all" id="tr-save-player">📚 ${esc(t('tr_save_player'))}</button>` : '')
       + `<p class="tr-credit">${esc(t('tr_credit'))}</p>`;
     $('tr-back').onclick = () => this.leavePlayer();
+    const sp = $('tr-save-player'); if (sp) sp.onclick = () => this.savePlayer(sp);
     this.body().querySelectorAll('.tr-pg').forEach(b => b.onclick = () => {
       if (b.dataset.g) { this.openExact(b.dataset.t, b.dataset.r, b.dataset.g); return; }
       const x = this.playerGames.find(y => y.r.id === b.dataset.r); if (!x) return;
       this.round = x.r; this.games = this.gamesOf(x); this.gameBack = 'player'; this.openGame(+b.dataset.i);
     });
+  },
+  // v455 (Adrian): only this player's games, into a base of their own name.
+  // From the player page of the feed (/player): each game is fetched with its
+  // round (rounds one after another, as Save all does) and picked by its id;
+  // from the rounds already read, the game's own PGN is used. Lichess now and
+  // then refuses a round for a moment: each one is tried three times, a round
+  // still refused is left out and said, and saving again fills it in (a game
+  // already in the base is never added twice).
+  async savePlayer(btn) {
+    const name = this.player, me = norm(name), tour = this.pctx?.tour || this.tour;
+    const baseId = await chooseBase(true, `${name} · ${tour?.name || ''}`); if (!baseId) return;
+    const label = btn.innerHTML; btn.disabled = true;
+    try {
+      const recs = [];
+      const want = new Map();   // round id → the game ids wanted from it
+      for (const g of this.pdata?.games || []) if (g.round && g.id) (want.get(g.round) || want.set(g.round, new Set()).get(g.round)).add(g.id);
+      let k = 0, missing = 0;
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      for (const [rid, ids] of want) {
+        btn.textContent = t('tr_saving').replace('{k}', ++k).replace('{n}', want.size);
+        let text = null;
+        for (let n = 0; n < 3 && text == null; n++) {
+          try { text = await get('/round/' + rid, true); } catch { if (n < 2) await wait(2500 * (n + 1)); }
+        }
+        if (text == null) { missing += ids.size; continue; }
+        await wait(250);
+        for (const pgn of splitPgn(text)) {
+          const gid = pgn.match(/\[GameURL "[^"]*\/(\w{8})"\]/)?.[1];
+          if (gid && ids.has(gid) && parseGame(pgn).plies.length) recs.push(gameRec(baseId, pgn));
+        }
+      }
+      if (!want.size) for (const x of this.playerGames || []) {
+        const list = x.games ? x.games.map(g => g.pgn) : x.pgns;
+        for (const pgn of list || []) {
+          const g = parseGame(pgn);
+          if ((norm(g.white) === me || norm(g.black) === me) && g.plies.length) recs.push(gameRec(baseId, pgn));
+        }
+      }
+      if (!recs.length && missing) throw new Error('none');
+      toast(savedMsg(await saveRecs(baseId, recs)) + (missing ? ' ' + t('tr_save_missing').replace('{n}', missing) : ''), missing ? 6000 : 3500);
+    } catch { toast(t('tr_save_fail')); }
+    if (btn.isConnected) { btn.disabled = false; btn.innerHTML = label; }
   },
   // A round's games, read on first need (a /games round arrives as raw PGN).
   gamesOf(x) {

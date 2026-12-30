@@ -730,6 +730,8 @@ const DICT = {
   // Saving to Bases (2026-12-08).
   tr_save: { es: 'Guardar en Bases', en: 'Save to Databases' },
   tr_save_all: { es: 'Guardar todo el torneo en Bases', en: 'Save the whole tournament to Databases' },
+  tr_save_player: { es: 'Guardar sus partidas en Bases', en: 'Save their games to Databases' },
+  tr_save_missing: { es: '{n} no se pudieron descargar ahora: vuelve a pulsar en un rato y se completan.', en: '{n} could not be fetched right now: tap again in a while to complete them.' },
   tr_saving: { es: 'Guardando… ronda {k} de {n}', en: 'Saving… round {k} of {n}' },
   tr_saved: { es: '{n} partidas nuevas guardadas.', en: '{n} new games saved.' },
   tr_saved_upd: { es: '{n} actualizadas.', en: '{n} updated.' },
